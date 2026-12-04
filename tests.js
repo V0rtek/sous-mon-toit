@@ -5,6 +5,10 @@
 (() => {
   const say = (who, pose, text) => ({ say: who, pose, text });
   const R = SCENES.rempart, T = SCENES.taverne, B = SCENES.taverne_bar, G = SCENES.galerie;
+  // the outside of a moving car (bg/voiture_*): the far city slow, the street lamps fast, their light over the people.
+  // dir = which way the outside goes by (-1: toward the left, the car going right)
+  const RIDE = (dir) => [{ src: 'bg/voiture_ville.webp', y: 0, h: 1000, w: 2400, speed: 140 * dir }, { src: 'bg/voiture_lampes.webp', y: 0, h: 1000, w: 1600, speed: 1200 * dir },
+    { src: 'bg/voiture_lumiere.webp', y: 0, h: 1350, w: 1600, speed: 1200 * dir, front: true, blend: 'screen', opacity: 0.3 }];
   Object.assign(SCENES, {
     t_rempart: { ...R, spots: { justin: R.spots.justin, kai: R.spots.melissa }, face: { justin: 'r', kai: 'r' } },
     t_terrasse: { ...T, spots: { kai: [1150, 925, 430], justin: [1350, 925, 430] }, face: { kai: 'l', justin: 'l' } },
@@ -46,6 +50,16 @@
     t_lily_devant: { ...B, spots: { lily: B.spots.melissa, justin: B.spots.candy }, face: { lily: 'r', justin: 'r' } },   // nobody in front of her, room on her right for what she holds
     t_lily_table: { image: 'ref/guides/table.webp', fg: 'ref/guides/table_fg.webp', size: [2400, 1350], front: [], spots: { lily: [1005, 1250, 620], lily2: [1395, 1250, 620] }, face: { lily: 'r', lily2: 'l' } },
     t_trois: { ...B, spots: { justin: B.spots.justin, leo: B.spots.melissa, kai: B.spots.candy }, face: { justin: 'r', leo: 'r', kai: 'r' } },
+    // the car (04/12, the sheet « Voiture »: car_*): the two front seats seen through the side window, the car turned 20°
+    // toward us like the people (tools/voiture.py draws it in 3D and gives the spots). a = from the passenger's side, the
+    // car goes right: Sam (the passenger) near the camera, Justin driving behind him; b = the reverse, from the driver's
+    // side: Justin near, Sam behind him, both turned left. Each looks at the other by turning toward the other's seat:
+    // the far one's car_to (toward the camera), the near one's car_away (we see the back of his head); his own window is
+    // the other way. Moving: the city and the street lamps go by behind the windows, a lamp's light passes over them
+    t_voiture_a: { image: 'bg/voiture_a.webp', fg: 'bg/voiture_a_fg.webp', size: [2400, 1350], front: [], outside: RIDE(-1), bump: true,
+      spots: { twin: [1100, 1489, 1300], justin: [1359, 1396, 1084] }, face: { twin: 'r', justin: 'r' } },
+    t_voiture_b: { image: 'bg/voiture_b.webp', fg: 'bg/voiture_b_fg.webp', size: [2400, 1350], front: [], outside: RIDE(1), bump: true,
+      spots: { justin: [1300, 1489, 1300], twin: [1041, 1396, 1084] }, face: { justin: 'l', twin: 'l' } },
   });
   const tpose = [
     { scene: 't_rempart', cast: { kai: 'bar', justin: 'bar' } }, { cam: 'wide', at: 700 }, { fade: 'in', ms: 900 }, { caption: 'Le rempart' }, { wait: 1400 },
@@ -308,6 +322,41 @@
     { cam: 'close', who: ['justin'] }, say('justin', 'bar_slump', 'J’aurai pas peur. Je serai trop saoul.'),
     { cam: 'wide', at: 900 }, { hush: 1500 }, { fade: 'out', ms: 800 }, { end: 'Fin du test' },
   ];
-  window.DEMO_STORIES = { ...(window.DEMO_STORIES || {}), tpose, trattrape, ttrois, tplaces, tobjets, tcomptoir, tbaiser, tlily, tobj, tpirate };
-  window.TEST_LIST = [{ id: 'tpose', name: 'Test · tout' }, { id: 'trattrape', name: 'Test · rattraper' }, { id: 'ttrois', name: 'Test · à trois' }, { id: 'tplaces', name: 'Test · placements' }, { id: 'tobjets', name: 'Test · objets' }, { id: 'tcomptoir', name: 'Test · comptoir' }, { id: 'tbaiser', name: 'Test · baiser' }, { id: 'tlily', name: 'Test · Lily' }, { id: 'tobj', name: 'Objets' }, { id: 'tpirate', name: 'Test · pirate' }];
+  // tvoiture (04/12): two in a car at night, Justin driving his brother Sam home (both Justin for now: Sam = Justin
+  // again). Shot / reverse shot from each side of the car ({scene} a or b: a cut), every car_* pose on both. The car
+  // moves, then pulls over ({ride: 0}): the poses of a parked car (head in his hands, leaning back, getting out) come after.
+  // Who looks where, by side: a = Sam near (car_away: at Justin, car_to: out of his window), Justin far (car_to: at Sam,
+  // car_away: out of his window); b = the reverse. Sam gets out on his side: in b, where his door is the far one
+  const A = (twin, justin) => ({ scene: 't_voiture_a', cast: { twin, justin } }), Bv = (twin, justin) => ({ scene: 't_voiture_b', cast: { justin, twin } });
+  const tvoiture = [
+    A('car_ahead', 'car_ahead'), { cam: 'wide', at: 1230 }, { fade: 'in', ms: 900 }, { caption: 'The car · 2 a.m.' }, { wait: 1600 },
+    { cam: 'two', who: ['twin', 'justin'] }, { hush: 1400 },
+    { cam: 'close', who: ['justin'] }, say('justin', 'car_ahead', 'You want music?'),
+    Bv('car_away', 'car_ahead'), { cam: 'close', who: ['twin'] }, say('twin', 'car_away', 'No.'),   // out of his window
+    A('car_to', 'car_ahead'), { cam: 'close', who: ['justin'] }, { hush: 900 }, say('justin', 'car_ahead', 'Mom thinks you’re at my place.'),
+    Bv('car_to', 'car_ahead'), { cam: 'close', who: ['twin'] }, say('twin', 'car_to', 'You told her that?'),   // he turns to him
+    A('car_away', 'car_ahead'), { cam: 'close', who: ['justin'] }, say('justin', 'car_ahead', 'I didn’t tell her anything.'), say('justin', 'car_ahead', 'She just thinks it.'),
+    Bv('car_back', 'car_ahead'), { cam: 'close', who: ['twin'] }, say('twin', 'car_back', 'You’re not gonna ask.'),
+    A('car_back', 'car_ahead'), { cam: 'close', who: ['justin'] }, say('justin', 'car_ahead', 'Nope.'),
+    { poses: { twin: 'car_away' } }, { cam: 'two', who: ['twin', 'justin'] }, { hush: 1800 },   // Sam looks at him; Justin watches the road
+    Bv('car_head', 'car_ahead'), { cam: 'close', who: ['twin'] }, say('twin', 'car_head', 'I hit him.'), { hush: 1200 },
+    A('car_head', 'car_to'), { cam: 'close', who: ['justin'] }, { hush: 1000 }, say('justin', 'car_to', 'Your hand?'),   // the one time he turns
+    Bv('car_away', 'car_ahead'), { cam: 'close', who: ['twin'] }, say('twin', 'car_away', 'It’s fine.'),
+    A('car_to', 'car_ahead'), { cam: 'close', who: ['justin'] }, say('justin', 'car_ahead', 'Did anyone see?'),
+    Bv('car_to', 'car_ahead'), { cam: 'close', who: ['twin'] }, say('twin', 'car_to', 'Everyone saw, Justin.'),
+    A('car_away', 'car_away'), { cam: 'close', who: ['justin'] }, { hush: 1300 },   // he looks out of his own window
+    // he pulls over
+    { poses: { justin: 'car_ahead' } }, { cam: 'wide', at: 1230 }, { ride: 0, ms: 2600 }, { hush: 900 },
+    { cam: 'close', who: ['justin'] }, { poses: { justin: 'car_head' } }, { hush: 1600 },
+    Bv('car_to', 'car_head'), { cam: 'close', who: ['twin'] }, say('twin', 'car_to', 'Say something.'),
+    A('car_away', 'car_back'), { cam: 'close', who: ['justin'] }, say('justin', 'car_back', 'You go home.'), say('justin', 'car_back', 'You shower.'),
+    say('justin', 'car_back', 'And you were at my place all night.'),
+    Bv('car_ahead', 'car_back'), { cam: 'close', who: ['twin'] }, { hush: 1200 }, say('twin', 'car_ahead', 'That’s your answer to everything.'),
+    { poses: { twin: 'car_out' } }, say('twin', 'car_out', 'I’ll walk.'), { exit: 'twin' }, { hush: 900 },
+    // alone: he looks at the empty seat, then gets out after him
+    { scene: 't_voiture_a', cast: { justin: 'car_to' } }, { cam: 'close', who: ['justin'] }, { hush: 1800 },
+    { poses: { justin: 'car_out' } }, { hush: 1100 }, { fade: 'out', ms: 900 }, { end: 'Fin du test' },
+  ];
+  window.DEMO_STORIES = { ...(window.DEMO_STORIES || {}), tpose, trattrape, ttrois, tplaces, tobjets, tcomptoir, tbaiser, tlily, tobj, tpirate, tvoiture };
+  window.TEST_LIST = [{ id: 'tpose', name: 'Test · tout' }, { id: 'trattrape', name: 'Test · rattraper' }, { id: 'ttrois', name: 'Test · à trois' }, { id: 'tplaces', name: 'Test · placements' }, { id: 'tobjets', name: 'Test · objets' }, { id: 'tcomptoir', name: 'Test · comptoir' }, { id: 'tbaiser', name: 'Test · baiser' }, { id: 'tlily', name: 'Test · Lily' }, { id: 'tobj', name: 'Objets' }, { id: 'tpirate', name: 'Test · pirate' }, { id: 'tvoiture', name: 'Test · voiture' }];
 })();
