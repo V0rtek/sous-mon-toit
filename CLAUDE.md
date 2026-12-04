@@ -28,7 +28,8 @@ Sa méthode : il fait un breakdown (ce qu'il voit dans une vraie scène) → on 
 - **Honnête** : « Les piles » a été faite par Claude (Opus) avec tout le contexte de la conversation. Le système (Haiku, des prompts) ne sait pas encore la faire. Le but : que le système l'atteigne à partir de **données** (fiches de personnes, techniques avec quand / quand pas, fiche de scène avec le suivi), testé **en partant de zéro**, côte à côte avec « Les piles ».
 - **Les personnes évoluent** d'un épisode à l'autre (ce qui leur arrive, un trauma) : la fiche est vivante, elle se remplit à chaque épisode.
 - **À faire** : le timing et les expressions (souvent liés aux techniques).
-- **Les techniques** : Infos › Techniques › 🗂 Tableau (`TECH_COLS` = les colonnes, `TECH_DB` = les valeurs de Justin, lui seul les décide).
+- **Les techniques** : Infos › Techniques (ouvre sur le tableau) (`TECH_COLS` = les colonnes, `TECH_DB` = les valeurs de Justin, lui seul les décide).
+- **Les blocs de scène** (04/12, sa proposition : construire une scène comme Scratch, des techniques granulaires rangées par catégorie, les stats à droite) : `BLOCS-SCENE.md` (sa demande mot pour mot, comment les scènes se font aujourd'hui, la comparaison, les types d'imbrication, IA contre système) + la maquette `essais/creer/blocs-maquette.html`.
 
 # Écriture
 Jamais beaucoup de mots d'un coup : une réplique ou une narration longue se coupe en 2-3 bulles (« Okay. » / « I come out. » / « But the gun stays in my holster. ») (demandé par Justin le 09/11).
