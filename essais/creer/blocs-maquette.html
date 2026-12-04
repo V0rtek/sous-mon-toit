@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocs de scène</title>
+<!-- Maquette (04/12, demandée par Justin) : une scène construite en blocs, comme Scratch / MCreator mais avec des liens,
+     et à droite ce que l'histoire a accumulé au bloc choisi (l'enjeu, les attachements, ce que le public sait, les boucles).
+     Rien ici n'est branché au moteur : c'est pour discuter la forme. Les blocs de la palette sont des exemples à définir. -->
+<style>
+:root{--bg:#0b0b0d;--card:#151518;--line:#2a2a2e;--mut:#8e8e93;--txt:#f2f2f7;
+  --choix:#ff453a;--attache:#0a84ff;--info:#bf5af2;--tension:#ff9f0a;--event:#30d158;--rel:#64d2ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:baseline;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:20px;letter-spacing:-.01em} header small{color:var(--mut)}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr) 360px;min-height:calc(100vh - 54px)}
+@media (max-width:1100px){.wrap{grid-template-columns:1fr}.pal{display:none}}
+.pal{border-right:1px solid var(--line);padding:14px;overflow:auto}
+.pal h3{margin:14px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.pal div{background:var(--card);border-left:4px solid var(--c);border-radius:8px;padding:6px 9px;margin:5px 0;font-size:13px}
+.pal p{color:var(--mut);font-size:12px;margin:4px 0 0}
+main{padding:16px 22px 60px;overflow:auto;position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.card h2{margin:0 0 8px;font-size:15px} .card dl{display:grid;grid-template-columns:150px 1fr;gap:3px 12px;margin:0;font-size:13px}
+.card dt{color:var(--mut)} .card dd{margin:0}
+.stack{position:relative;padding-right:70px}
+.link{margin:2px 0 2px 46px;font-size:12px;color:var(--mut);height:18px;display:flex;align-items:center;gap:6px}
+.link b{font-weight:700;color:#d1d1d6;background:#232327;border-radius:6px;padding:0 7px}
+.blk{position:relative;display:grid;grid-template-columns:26px 1fr 26px;gap:8px;align-items:stretch;cursor:pointer}
+.ring{align-self:center;width:22px;height:22px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-size:11px;color:var(--mut);background:transparent;padding:0}
+.ring.on{border-style:solid;border-color:var(--info);color:var(--info);background:color-mix(in srgb,var(--info) 16%,transparent);cursor:help}
+.body{background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;overflow:hidden;transition:transform .15s,border-color .15s}
+.blk.sel .body{border-color:#f2f2f7;transform:translateX(4px)}
+.bands{display:flex;flex-direction:column;width:8px;flex:none} .bands i{flex:1;background:var(--c)}
+.inner{padding:9px 12px;flex:1;min-width:0}
+.ttl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ttl b{font-size:14px} .ttl .path{font-size:11px;color:var(--mut)}
+.slots{display:flex;flex-wrap:wrap;gap:5px}
+.slot{font-size:12px;border-radius:7px;padding:2px 8px;background:#1f1f23;border:1px solid var(--line)} .slot em{font-style:normal;color:var(--mut);margin-right:5px}
+.slot.also{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.say{margin-top:6px;font-size:13px;color:#d1d1d6} .say q{color:#fff}
+svg.arcs{position:absolute;top:0;right:0;width:70px;height:100%;pointer-events:none;overflow:visible}
+.side{border-left:1px solid var(--line);padding:14px 16px 60px;overflow:auto;position:sticky;top:0;max-height:100vh}
+.side h3{margin:16px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.where{font-size:13px;color:var(--mut)} .where b{color:var(--txt)}
+.tree{margin:8px 0}
+.tree .lv{color:var(--mut);font-size:12px;padding-left:calc(var(--d)*14px)} .tree .lv:before{content:"› "}
+.tree .now{font-size:18px;font-weight:800;letter-spacing:-.01em;padding:4px 10px;margin-top:4px;border-radius:8px;background:color-mix(in srgb,var(--c) 22%,transparent);border-left:4px solid var(--c)}
+.also2{font-size:12px;color:var(--mut);margin-top:6px} .also2 span{color:var(--c)}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.side-c{border:1px solid var(--line);border-radius:10px;padding:8px}
+.side-c b{display:block;font-size:13px;margin-bottom:4px} .side-c small{color:var(--mut)}
+.ppl{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.ppl span{font-size:12px;border-radius:999px;padding:1px 8px;background:#26262b;transition:background .3s}
+.ppl span.new{background:color-mix(in srgb,var(--choix) 40%,transparent)}
+.bar{height:7px;border-radius:4px;background:#26262b;overflow:hidden;margin-top:4px} .bar i{display:block;height:100%;background:var(--choix);transition:width .4s}
+.holder{font-size:12px;color:var(--mut);margin-top:6px} .holder b{color:var(--txt)}
+.att{display:grid;grid-template-columns:70px 1fr;gap:4px 10px;font-size:13px;align-items:start}
+.att .meter{display:flex;gap:3px;margin-top:4px} .att .meter i{width:12px;height:12px;border-radius:3px;background:#26262b;transition:background .3s} .att .meter i.f{background:var(--attache)}
+.att ul{margin:2px 0 0;padding-left:16px;color:#d1d1d6;font-size:12px}
+.att li.new,.learn li.new,.loops li.new{color:#fff;font-weight:600}
+.learn,.loops{margin:0;padding-left:18px;font-size:13px} .learn li,.loops li{margin:3px 0;color:#c7c7cc}
+.loops small{color:var(--mut)}
+.pop{position:fixed;z-index:9;max-width:300px;background:#1c1c20;border:1px solid var(--info);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px} .legend span{font-size:11px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid var(--c)}
+</style>
+</head>
+<body>
+<header><h1>🧩 Blocs de scène</h1><small>maquette · clique un bloc : à droite, ce que l'histoire a accumulé jusque-là · clique un rond : la boucle</small></header>
+<div class="wrap">
+  <aside class="pal" id="pal"></aside>
+  <main>
+    <div class="legend" id="legend"></div>
+    <div class="card" id="scard"></div>
+    <div class="stack" id="stack"><svg class="arcs" id="arcs"></svg></div>
+  </main>
+  <aside class="side" id="side"></aside>
+</div>
+<script>
+// ---- les catégories (couleurs) ----
+const CAT = {
+  choix: { n: 'Enjeux / choix', c: 'var(--choix)' }, attache: { n: 'Attachement / perso', c: 'var(--attache)' },
+  info: { n: 'Info / boucles', c: 'var(--info)' }, tension: { n: 'Tension / temps', c: 'var(--tension)' }, event: { n: 'Événement', c: 'var(--event)' },
+};
+// ---- la palette : des blocs granulaires (exemples, à définir avec Justin) ----
+const PAL = {
+  choix: ['Poser un côté du choix', 'Montrer de quel côté on est', 'Monter la pression d’un côté', 'Annoncer le choix (tease)', 'Faire le choix'],
+  attache: ['Montrer un trait (timide, fier…)', 'Montrer une faiblesse', 'Montrer le soin par un geste', 'Un tic qui trahit un état'],
+  info: ['Ouvrir une question', 'Payer une graine', 'Exposition par la réaction', 'Agenda montré par l’inattention', 'Réplique qui vise l’autre'],
+  tension: ['Horloge', 'Le silence qui retarde', 'Interruption'],
+  event: ['Arrivée', 'Départ annoncé', 'Découverte', 'Révélation'],
+};
+// ---- la scène : la carte (les 7 prérequis de « Write a Scene ») ----
+const SCENE = { n: 'Scène 6 · Le bateau de l’aube', lieu: 'La salle, tard. Justin, Melissa, Ruby, James.',
+  vouloir: 'Melissa : qu’il vienne (histoire : partir, libre) · Ruby : qu’il reste (histoire : tenir la taverne de son père) · James : que Ruby ne reste pas seule (histoire : il l’aime, en secret) · Justin : ne perdre personne',
+  objet: 'la clé de la taverne', choix: 'Partir avec Melissa (A) ou rester avec Ruby (B)', pouvoir: 'Justin', pression: 'le bateau part à l’aube ; la clé posée ; « toute ta vie »',
+  fait: 'pas encore : la scène finit sur l’ultimatum (l’option « garder tout le monde » disparaît)', tour: 'on peut encore tout garder → il faudra perdre quelqu’un (monnaie : choix / relation)' };
+const SIDES = { A: 'Partir avec Melissa', B: 'Rester avec Ruby' };
+// ---- les blocs : quand · qui · fait · comment (qui peut servir une autre technique) · mène vers · ce que ça change ----
+const B = [
+  { id: 'b1', path: ['Choix impossible', 'Poser le choix'], now: 'POSER UN CÔTÉ DU CHOIX', cats: ['choix', 'attache'], link: null,
+    quand: '[Événement : départ annoncé]', qui: 'Melissa', fait: 'demande à Justin de venir', comment: 'tout bas, sans le regarder', also: [['attache', 'Montrer une faiblesse : la peur du refus']],
+    mene: '[Enjeux : poser l’autre côté] · [Tension : horloge]', say: '« Le bateau part à l’aube. » / « Viens. »',
+    past: 'Paie une graine de l’épisode 2 : le sac sous l’escalier (on savait qu’elle partait, pas qu’elle lui demanderait).',
+    future: 'Ouvre « Justin partira-t-il ? » : payée à l’épisode 4.', local: { opens: 'Ruby a-t-elle entendu ?', to: 'b2' },
+    d: { side: { Melissa: 'A' }, press: { A: 1 }, att: { Melissa: ['+ vulnérable : elle a peur qu’il dise non'] }, learn: ['Melissa part à l’aube', 'elle veut que Justin vienne'] } },
+  { id: 'b2', path: ['Choix impossible', 'Poser le choix'], now: 'POSER L’AUTRE CÔTÉ', cats: ['choix', 'info'], link: 'mais',
+    quand: 'après [Enjeux : un côté posé]', qui: 'Ruby', fait: 'rappelle ce qui le retient', comment: 'en comptant la caisse, sans lever les yeux', also: [['info', 'Agenda montré par l’inattention : elle a tout entendu']],
+    mene: '[Enjeux : positionnement]', say: '« Et la taverne ? »', payLocal: 'b1',
+    d: { side: { Ruby: 'B' }, press: { B: 1 }, att: { Ruby: ['+ blessée, et elle le cache'] }, learn: ['Ruby a tout entendu', 'elle a besoin de lui'] } },
+  { id: 'b3', path: ['Choix impossible', 'Positionnement des persos'], now: 'MONTRER DE QUEL CÔTÉ ON EST', cats: ['choix', 'attache', 'info'], link: 'donc',
+    quand: 'après [Enjeux : les deux côtés posés]', qui: 'James', fait: 'dit de quel côté il est', comment: 'timidement, en rougissant', also: [['attache', 'Montrer un trait : timide → on s’attache à lui'], ['info', 'Ouvrir une question : il aime Ruby ?']],
+    mene: '[Enjeux : le prix de chaque côté] · [Relation : James / Ruby]', say: '« Moi… » / « Je reste. Avec Ruby. »',
+    future: 'Ouvre « James aime Ruby ? » : payée plus tard dans la saison.',
+    d: { side: { James: 'B' }, att: { James: ['+ timide', '+ loyal à Ruby', '(peut-être plus)'] }, learn: ['James est du côté de Ruby', 'il est timide'] } },
+  { id: 'b4', path: ['Choix impossible', 'Monter les enjeux'], now: 'LE PRIX DE PARTIR', cats: ['choix', 'info'], link: 'mais',
+    quand: 'après [Enjeux : positionnement]', qui: 'Ruby', fait: 'pose la clé de la taverne entre eux', comment: 'sans un mot de plus que nécessaire', also: [['info', 'Payer une graine : la promesse faite à son père']],
+    mene: '[Enjeux : le prix de l’autre côté]', say: '« Mon père l’a tenue trente ans. » / « Je la tiendrai pas seule. »',
+    past: 'Paie une graine de l’épisode 1 : Justin a promis au père de Ruby de veiller sur la taverne.',
+    d: { press: { B: 2 }, att: { Ruby: ['+ la promesse au père'] }, learn: ['la promesse faite au père de Ruby', 'sans lui, la taverne ferme'] } },
+  { id: 'b5', path: ['Choix impossible', 'Monter les enjeux'], now: 'LE PRIX DE RESTER', cats: ['choix', 'attache'], link: 'mais',
+    quand: 'après [Enjeux : le prix d’un côté]', qui: 'Melissa', fait: 'dit ce que rester lui coûtera', comment: 'elle le regarde enfin', also: [['attache', 'Montrer le courage : la seule à oser le dire']],
+    mene: '[Tension : le silence]', say: '« Si tu restes ce soir… » / « tu restes toute ta vie. »',
+    d: { press: { A: 2 }, att: { Melissa: ['+ elle ose le dire'] }, learn: ['partir, c’est maintenant ou jamais'] } },
+  { id: 'b6', path: ['Tension', 'Retarder la réponse'], now: 'LE SILENCE QUI RETARDE', cats: ['tension', 'attache'], link: 'donc',
+    quand: 'après [Enjeux : les deux prix posés]', qui: 'Justin', fait: 'ne répond pas', comment: 'il essuie un verre déjà sec', also: [['attache', 'Un tic qui trahit un état : la peur de perdre']],
+    mene: '[Tension : horloge]', say: '(il essuie un verre déjà sec)', past: 'Paie le tic planté dans « Les piles » : il range quand il a peur.',
+    local: { opens: 'Que va-t-il répondre ?', to: null },
+    d: { att: { Justin: ['indécis : il ne veut perdre personne'] }, learn: ['il ne sait pas choisir'] } },
+  { id: 'b7', path: ['Tension', 'Horloge'], now: 'L’HORLOGE SONNE', cats: ['tension', 'choix'], link: 'soudain',
+    quand: 'après [Tension : silence]', qui: 'le monde', fait: 'la corne du bateau, au loin ; Melissa prend son sac', comment: '—', also: [['choix', 'Annoncer le choix (tease) : il tombera à l’épisode suivant']],
+    mene: '[Choix : épisode suivant]', say: '(la corne du bateau)', future: 'Ouvre « Il ira ? » : le choix, épisode 4.',
+    d: { att: {}, learn: ['Melissa partira, avec ou sans lui'] } },
+];
+// ---- rendu ----
+const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+$('#legend').innerHTML = Object.values(CAT).map((x) => `<span style="--c:${x.c}">${x.n}</span>`).join('');
+$('#pal').innerHTML = '<p>Exemples de blocs (à définir ensemble). Chaque bloc est une action précise, rangée dans une catégorie.</p>'
+  + Object.entries(PAL).map(([k, L]) => `<h3 style="--c:${CAT[k].c}">${CAT[k].n}</h3>${L.map((n) => `<div style="--c:${CAT[k].c}">${esc(n)}</div>`).join('')}`).join('');
+$('#scard').innerHTML = `<h2>${esc(SCENE.n)}</h2><dl><dt>Où, qui</dt><dd>${esc(SCENE.lieu)}</dd><dt>Ce que chacun veut</dt><dd>${esc(SCENE.vouloir)}</dd><dt>L’objet</dt><dd>${esc(SCENE.objet)}</dd>
+  <dt>Le choix</dt><dd>${esc(SCENE.choix)}</dd><dt>Qui tient le choix</dt><dd>${esc(SCENE.pouvoir)}</dd><dt>La pression</dt><dd>${esc(SCENE.pression)}</dd><dt>Le choix fait</dt><dd>${esc(SCENE.fait)}</dd><dt>Le tour</dt><dd>${esc(SCENE.tour)}</dd></dl>`;
+const stack = $('#stack');
+stack.insertAdjacentHTML('beforeend', B.map((b, i) => `${i ? `<div class="link">${b.link ? `<b>${b.link}</b>` : '<b>—</b>'}</div>` : '<div class="link"><b>début</b> <span>prérequis venu d’avant la scène (rond à gauche)</span></div>'}
+  <div class="blk" data-i="${i}" id="${b.id}">
+    <button class="ring ${b.past ? 'on' : ''}" data-ring="past" data-i="${i}" title="passé">${b.past ? '◐' : ''}</button>
+    <div class="body"><div class="bands">${b.cats.map((c) => `<i style="--c:${CAT[c].c}"></i>`).join('')}</div><div class="inner">
+      <div class="ttl"><b>${esc(b.now.charAt(0) + b.now.slice(1).toLowerCase())}</b><span class="path">${b.path.map(esc).join(' › ')}</span></div>
+      <div class="slots"><span class="slot"><em>quand</em>${esc(b.quand)}</span><span class="slot"><em>qui</em>${esc(b.qui)}</span><span class="slot"><em>fait</em>${esc(b.fait)}</span>
+        <span class="slot"><em>comment</em>${esc(b.comment)}</span>${b.also.map(([c, t]) => `<span class="slot also" style="--c:${CAT[c].c}"><em>+ aussi</em>${esc(t)}</span>`).join('')}
+        <span class="slot"><em>mène vers</em>${esc(b.mene)}</span></div>
+      <div class="say">${esc(b.say)}</div></div></div>
+    <button class="ring ${b.future || (b.local && !b.local.to) ? 'on' : ''}" data-ring="future" data-i="${i}" title="futur">${b.future || (b.local && !b.local.to) ? '◑' : ''}</button>
+  </div>`).join(''));
+// les boucles locales : un arc à droite, du bloc qui ouvre au bloc qui paie
+function arcs() { const svg = $('#arcs'), sb = stack.getBoundingClientRect(); let p = '';
+  B.forEach((b) => { if (!b.local || !b.local.to) return; const a = document.getElementById(b.id).getBoundingClientRect(), z = document.getElementById(b.local.to).getBoundingClientRect();
+    const y1 = a.top - sb.top + a.height / 2, y2 = z.top - sb.top + z.height / 2;
+    p += `<path d="M2 ${y1} C 60 ${y1}, 60 ${y2}, 2 ${y2}" fill="none" stroke="#bf5af2" stroke-width="2" stroke-dasharray="5 4"/><circle cx="2" cy="${y1}" r="4" fill="#bf5af2"/><circle cx="2" cy="${y2}" r="4" fill="#bf5af2"/>
+      <text x="44" y="${(y1 + y2) / 2}" fill="#bf5af2" font-size="11">local</text>`; });
+  svg.setAttribute('height', stack.scrollHeight); svg.innerHTML = p; }
+// le panneau de droite : ce qui s'est accumulé jusqu'au bloc choisi
+function side(n) { const side = { }, press = { A: 0, B: 0 }, att = {}, learn = [], opened = [], paid = [], used = [];
+  B.slice(0, n + 1).forEach((b, i) => { const d = b.d, isNew = i === n;
+    for (const [p, s] of Object.entries(d.side || {})) side[p] = { s, isNew };
+    for (const [k, v] of Object.entries(d.press || {})) press[k] = Math.max(press[k], v);
+    for (const [p, L] of Object.entries(d.att || {})) { att[p] = att[p] || []; for (const t of L) att[p].push({ t, isNew }); }
+    for (const t of d.learn || []) learn.push({ t, isNew });
+    if (b.future) opened.push({ t: b.future, isNew }); if (b.local) opened.push({ t: `${b.local.opens} (dans la scène)`, isNew }); if (b.past) paid.push({ t: b.past, isNew });
+    used.push(b); });
+  const b = B[n], who = (s) => Object.entries(side).filter(([, v]) => v.s === s).map(([p, v]) => `<span class="${v.isNew ? 'new' : ''}">${esc(p)}</span>`).join('') || '<small>personne</small>';
+  const ppl = ['Justin', 'Melissa', 'Ruby', 'James'];
+  $('#side').innerHTML = `<div class="where">Où en est l’histoire : <b>bloc ${n + 1} / ${B.length}</b> · ${esc(SCENE.n)}</div>
+    <h3>L’enjeu (le choix)</h3>
+    <div class="tree">${b.path.map((x, k) => `<div class="lv" style="--d:${k}">${esc(x)}</div>`).join('')}<div class="now" style="--c:${CAT[b.cats[0]].c}">${esc(b.now)}</div>
+      ${b.also.length ? `<div class="also2">et en même temps : ${b.also.map(([c, t]) => `<span style="--c:${CAT[c].c}">${esc(t)}</span>`).join(' · ')}</div>` : ''}</div>
+    <div class="choice">${['A', 'B'].map((s) => `<div class="side-c"><b>${s} · ${esc(SIDES[s])}</b><div class="ppl">${who(s)}</div><small>pression</small><div class="bar"><i style="width:${press[s] * 33}%"></i></div></div>`).join('')}</div>
+    <div class="holder">Qui tient le choix : <b>Justin</b> · techniques déjà jouées : ${used.map((u) => `<span style="color:${CAT[u.cats[0]].c}">${esc(u.now.toLowerCase())}</span>`).join(', ')}</div>
+    <h3>Les attachements · les changements</h3>
+    <div class="att">${ppl.map((p) => { const L = att[p] || [], lv = L.filter((x) => x.t.startsWith('+')).length;
+      return `<b>${p}</b><div><div class="meter">${[0, 1, 2, 3].map((k) => `<i class="${k < lv ? 'f' : ''}"></i>`).join('')}</div>${L.length ? `<ul>${L.map((x) => `<li class="${x.isNew ? 'new' : ''}">${esc(x.t)}</li>`).join('')}</ul>` : ''}</div>`; }).join('')}</div>
+    <h3>Ce que le public a appris</h3><ul class="learn">${learn.map((x) => `<li class="${x.isNew ? 'new' : ''}">${esc(x.t)}</li>`).join('')}</ul>
+    <h3>Les boucles</h3><ul class="loops">${opened.map((x) => `<li class="${x.isNew ? 'new' : ''}">◑ ${esc(x.t)}</li>`).join('')}${paid.map((x) => `<li class="${x.isNew ? 'new' : ''}">◐ ${esc(x.t)}</li>`).join('')}</ul>`;
+  document.querySelectorAll('.blk').forEach((el) => el.classList.toggle('sel', +el.dataset.i === n)); }
+let pop = null;
+document.addEventListener('click', (e) => { if (pop) { pop.remove(); pop = null; }
+  const r = e.target.closest('.ring.on'); if (r) { const b = B[+r.dataset.i], t = r.dataset.ring === 'past' ? b.past : (b.future || (b.local && `${b.local.opens} : se paie plus loin dans la scène, ou après`));
+    pop = document.createElement('div'); pop.className = 'pop'; pop.textContent = (r.dataset.ring === 'past' ? '◐ Passé · ' : '◑ Futur · ') + t; document.body.appendChild(pop);
+    const q = r.getBoundingClientRect(); pop.style.left = Math.min(innerWidth - 320, q.left + 26) + 'px'; pop.style.top = q.top + 'px'; e.stopPropagation(); return; }
+  const k = e.target.closest('.blk'); if (k) side(+k.dataset.i); });
+addEventListener('resize', arcs); side(2); requestAnimationFrame(arcs);
+</script>
+</body>
+</html>

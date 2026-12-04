@@ -3019,7 +3019,7 @@ body.watch #choices button, body.watch .looks button { pointer-events: none; }
 <script src="onbstories.js?v=20261028143259"></script>
 <script src="episodes.js?v=20261028143259"></script>
 <script src="test.js?v=20261102220000"></script>
-<script src="techniques.js?v=20261126010000"></script>
+<script src="techniques.js?v=20261204010000"></script>
 <script src="ep1.js?v=20261030030000"></script>
 <script src="plan.js?v=20261123120000"></script>
 <script src="fils.js?v=20261118200000"></script>
@@ -5933,7 +5933,7 @@ function techOpen() {
 function techGo(id) { const i = techPath.indexOf(id); if (i >= 0) techPath.length = i + 1; else techPath.push(id); techOpen(); }
 $('#techStages').innerHTML = TECH_STAGES.map((st) => `<section class="tStage"><header><i style="--c:${st.c}">${st.n}</i><div><b>${esc(st.name)}</b><p>${esc(st.line)}</p></div></header>`
   + `<div class="tChips">${st.techs.map((id) => techChip(id, st.c)).join('')}</div></section>`).join('');
-$('#techBtn').onclick = (e) => { e.stopPropagation(); $('#tech').scrollTop = 0; show('#tech'); };
+$('#techBtn').onclick = (e) => { e.stopPropagation(); $('#tech').scrollTop = 0; show('#tech'); tdbOpen(); };   // opens on the table (Justin, 04/12: « par défaut ouvre en mode tableau »); ‹ shows the stages
 const techStagesHtml = $('#techStages').innerHTML;
 // 🗂 the table: one row per technique, its stage, its level, the columns of TECH_COLS (a tap cycles the options: Justin's values,
 // kept on this browser until he sends them), what it holds (examples, sub-techniques, leads)
