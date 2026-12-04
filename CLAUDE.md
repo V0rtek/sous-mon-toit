@@ -29,7 +29,7 @@ Sa méthode : il fait un breakdown (ce qu'il voit dans une vraie scène) → on 
 - **Les personnes évoluent** d'un épisode à l'autre (ce qui leur arrive, un trauma) : la fiche est vivante, elle se remplit à chaque épisode.
 - **À faire** : le timing et les expressions (souvent liés aux techniques).
 - **Les techniques** : Infos › Techniques (ouvre sur le tableau) (`TECH_COLS` = les colonnes, `TECH_DB` = les valeurs de Justin, lui seul les décide).
-- **Les blocs de scène** (04/12, sa proposition : construire une scène comme Scratch, des techniques granulaires rangées par catégorie, les stats à droite) : `BLOCS-SCENE.md` (sa demande mot pour mot, comment les scènes se font aujourd'hui, la comparaison, les types d'imbrication, IA contre système) + la maquette `essais/creer/blocs-maquette.html`.
+- **Les blocs de scène** (04/12, sa proposition : construire une scène comme Scratch, des techniques granulaires rangées par catégorie, les stats à droite) : `BLOCS-SCENE.md` (sa demande mot pour mot, comment les scènes se font aujourd'hui, la comparaison, les types d'imbrication, IA contre système) + la maquette `essais/creer/blocs-maquette.html` (Écrire › 🧩 Blocs de scène). Sa critique de la v2, la chaîne de bout en bout et le plan v3 (en attente de sa validation) : fin de `BLOCS-SCENE.md`. Écrire › Choice game architecture = son image (les choix du joueur découpés en procédures).
 
 # Écriture
 Jamais beaucoup de mots d'un coup : une réplique ou une narration longue se coupe en 2-3 bulles (« Okay. » / « I come out. » / « But the gun stays in my holster. ») (demandé par Justin le 09/11).

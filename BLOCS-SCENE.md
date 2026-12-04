@@ -123,3 +123,84 @@ Les types (maquette v2) :
 - **Menu déroulant** : seulement les variantes d'une technique (rejette *froidement / avec une blague / devant tout le monde*).
 - **Ronds** : passé en haut (ce que le bloc paie ou ce dont il a besoin), futur en bas (ce qu'il ouvre).
 - **Couleur** = catégorie : enjeu·choix rouge, attachement bleu, info·boucles violet, tension·temps orange, événement vert.
+
+## Sa critique de la v2 (04/12, gardée telle quelle)
+
+> put this somewhere in "Écrire" section btw. Dans le cas de "Make us attached to Jaimie"
+>
+> Le but wrap le tout mais pk?? C'est le but final de la scène? Comment on gère les autre buts de scène? L'important c'est ce
+> que le plot va donné a la scene et comment on le deliver de maniere engageante. Avec les options qu'on as, souvient toi en.
+> and ur using a because, the because is a past event? cause blocs are already so -> so chains which is a causal (because)
+> chain. "Shows a trait" shouldnt just be floating there, ok it shows a trait, shows engaging trait.
+>
+> Le but de la barre a droite est de track les objectifs de scenes sont atteint et a quel point engageant.
+>
+> your blocs are unspecific "puts x on the table" doesnt mean shit, HOW? what is the action
+>
+> you can go back to more complex stuff if needed (for the blocs especially)
+>
+> and we should have links (lets say we open a loop and pay it off, a line. btw did u include future and past outta scene
+> links??)
+>
+> I dont wanna break what we had if it was better, what was tracking the previous scene stuff and how
+> * characters agenda / desires?
+> * characters current emotional state?
+> * characters current knowledge?
+>
+> where are the techniques from "The strangers Pawn"?
+>
+> I prefer "Prerequisites: should the top of a block snap under the right type ("defends" only fits under an "attacks" block)"
+>
+> ok so the subaction of "try to do good" is defending : "tries to do good" is both a technique and an action, so the line
+> between the two is blurry.
+>
+> 1. Should A and B be two slots on "Impossible choice for 👤"? : YES
+>
+> and character positioning is a category and categories shouldnt wrap anything visually now ur also forcing for the
+> character positioning to be in a single bloc when it could be spreaded.
+>
+> are you capable of thinking end to end? Are you capable of stepping back and thinking about all the issues and more
+> importanly link that with the whole system? Prompt to story, remember.
+>
+> QUestioning what we're doing and think about the goal (having an incredibly constantly engaging story that MAKES SENSE on a
+> long term basis and lead somewhere without the AI problems that breaks believability and immersion). Open to discussion
+
+Puis : son image, dans Écrire › Choice game architecture (`essais/creer/choice-game-architecture.png`, « Player choices split
+in procedural manner » : des procédures MCreator appelées de l'extérieur, reliées par des flèches qui se séparent puis se
+rejoignent), et : « make sure to validate (tell me what u plan on doing) / ask questions IF necessary before ».
+
+## De bout en bout (04/12)
+
+Le but (Justin) : engageant tout le temps, du sens sur la durée, mène quelque part, sans les cassures de l'IA.
+
+| # | Étape | Ce qu'elle garantit | Qui | Aujourd'hui |
+|---|---|---|---|---|
+| 1 | Idée → **bible** : les personnes (fiches complètes qui évoluent), le conflit philosophique, où ça finit | du sens, mène quelque part | IA propose, système garde, Justin corrige | partiel |
+| 2 | Bible → **intrigue** : événements et causes, qui apprend quoi quand, boucles, le choix de chaque épisode ; les choix du joueur appellent une branche ou l'autre, les branches se rejoignent, l'état porte la différence (son image) | du sens sur la durée | système (`orch.js`) | sans branches |
+| 3 | Intrigue → **scènes + objectifs** (ce que l'intrigue donne à la scène) | chaque scène sert l'histoire | système (`scenesOf`, `cards`) | presque |
+| 4 | Objectifs → **blocs** : techniques, actions jouables, l'état de chacun temps par temps | engageant | IA propose depuis la bibliothèque, système compte, Justin corrige | manque (la maquette) |
+| 5 | Blocs → **répliques + mise en scène** : l'IA n'écrit que les mots ; la mise en scène se compile du bloc | pas de cassures (l'IA ne décide plus faits, savoir, raisons) | IA + `mise.js` | Haiku écrit librement depuis la fiche |
+| 6 | Joué → **la bible se met à jour** (savoir, liens, trauma) | les personnes évoluent | système | manque |
+
+Aujourd'hui on saute de 3 à 5 : c'est là que ça devient plat. Les blocs sont la couche qui manque : un **format** que le système
+produit et que Justin corrige, pas un éditeur qu'on remplit à la main pour 100 scènes. Le vrai test : le système construit une pile
+depuis les objectifs + la bible, à côté d'une pile faite à la main.
+
+Ce qui suivait les personnes avant : dans « Les piles », un tableau écrit à la main (chaque temps : ce que chacun fait, veut
+vraiment, ressent ; ce que le public comprend ; la technique). Le moteur suit qui sait quoi (persos et public), les boucles, la
+fiche de scène ; rien ne suit l'émotion ni l'agenda temps par temps. La v2 avait tout perdu.
+
+## Plan v3 (proposé, en attente de Justin)
+1. Les objectifs ne contiennent plus rien : en haut de la scène, « ce que l'intrigue donne » (❤ attaché à 👤 + pourquoi ; ⚑ ce qui
+   doit arriver ; ◐ ce qui est payé ; ◑ ce qui s'ouvre ; ⚖ choix pour 👤 avec **A et B en cases**).
+2. La barre de droite : chaque objectif atteint ou non, et à quel point engageant (★ dit · ★★ montré · ★★★ le public le
+   déduit) ; au temps choisi, pour chacun : son agenda, son émotion, ce qu'il sait ; le public : appris / se demande. Une vue
+   **Suivi** = le tableau de « Les piles », tiré des blocs.
+3. Les actions = ce que l'écran sait montrer, avec l'essentiel de ce qui est dit et comment c'est joué.
+4. Plus de « because » : la raison est le bloc du dessus (so) ou un lien passé. Le trait est nommé (fiche) avec pourquoi il
+   accroche.
+5. Une technique contient ses sous-actions (tries to do good ⊃ defends + but rejected) ; une catégorie n'est qu'une couleur (le
+   positionnement peut s'étaler dans la scène).
+6. Les prérequis s'emboîtent (defends seulement sous une attaque) ; glisser depuis la palette, mauvais endroit = refusé.
+7. Des lignes : ouvrir → payer dans la scène ; vers le passé (haut) et le futur (bas) hors de la scène, jusqu'à des étiquettes.
+8. Trois scènes : Jaimie, le bateau de l'aube, **Stranger's Pawn refait en blocs** (ses noms de techniques, ses mots).

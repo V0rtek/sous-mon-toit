@@ -969,6 +969,11 @@ html.locked #peekBtn { display: none; }
 #tdbFull .tdbBar { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; } #tdbFull .tdbMsg { color: #30d158; user-select: text; }
 #tdbFull .tdb { border-collapse: collapse; width: 100%; } #tdbFull .tdb th { text-align: left; color: #86868b; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid #2c2c2e; position: sticky; top: -18px; background: #000; z-index: 1; }
 #tdbFull .tdb td { padding: 7px 10px; border-bottom: 1px solid #1c1c1e; vertical-align: top; color: #d1d1d6; } #tdbFull .tdb td small { color: #636366; }
+/* Écrire › Blocs de scène, Choice game architecture (04/12): over the whole window too, their own ‹ back */
+#wFull { position: fixed; inset: 0; z-index: 9000; background: #000; color: #f5f5f7; display: flex; flex-direction: column; font: 15px/1.45 -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif; }
+#wFull[hidden] { display: none; } #wFull header { display: flex; align-items: center; gap: 18px; padding: 12px 20px; border-bottom: 1px solid #1c1c1e; } #wFull header h2 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+#wFull header button { font: inherit; font-weight: 600; padding: 8px 16px; border-radius: 999px; border: 0; background: #1c1c1e; color: #f5f5f7; cursor: pointer; }
+#wFull iframe { flex: 1; width: 100%; border: 0; } #wFull .wImg { flex: 1; overflow: auto; padding: 20px; } #wFull .wImg img { display: block; max-width: 100%; margin: 0 auto; border-radius: 8px; }
 #tdbFull .tdbT { font: inherit; font-weight: 600; color: #f5f5f7; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; } #tdbFull .tdbV { font: inherit; cursor: pointer; min-width: 74px; } #tdbFull .tdbS { font-style: normal; color: var(--c); font-weight: 700; }
 .tStage header { display: flex; align-items: center; gap: 1.8em; }
 .tStage header i { flex: none; width: 2.4em; height: 2.4em; border-radius: 50%; box-sizing: border-box; border: .15em solid var(--c); display: grid; place-items: center; font-style: normal; font-size: 2.2em; font-weight: 600; }
@@ -2352,6 +2357,8 @@ body.watch #choices button, body.watch .looks button { pointer-events: none; }
       <button type="button" id="techBtn"><span class="art" style="--g:#8a2b4f"><img src="chars/brooke/thinking.webp" alt=""></span><b>Techniques</b></button>
       <button type="button" id="planBtn"><span class="art" style="--g:#a3561a"><img src="chars/cam/thinking.webp" alt=""></span><b>Plan de scène</b></button>
       <button type="button" id="actBtn"><span class="art" style="--g:#2f6b4f"><img src="chars/james/thinking.webp" alt=""></span><b>Acte</b></button>
+      <button type="button" id="blocsBtn"><span class="art" style="--g:#3b78c4"><img src="chars/leo/listen.webp" alt=""></span><b>🧩 Blocs de scène</b></button>
+      <button type="button" id="archBtn"><span class="art" style="--g:#c8473f"><img src="chars/kai/listen.webp" alt=""></span><b>Choice game architecture</b></button>
     </div>
     <div id="wKeys"></div>
   </div>
@@ -6007,6 +6014,13 @@ function tdbOpen() {
         (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { msg.textContent = '✓ Copié : colle-le à Claude, il l’écrit dans techniques.js.'; }, () => { msg.textContent = t; }); return; }
       const b = e.target.closest('[data-t]'); if (b) { el.hidden = true; UP['#techCard'] = '#tech'; techPath = [b.dataset.t]; techOpen(); } }; }
   el.innerHTML = `<header><button type="button" data-x="1">‹ Techniques</button><h2>🗂 Les techniques</h2></header>${techTable()}`; el.hidden = false; el.scrollTop = 0; }
+// 🧩 Écrire › Blocs de scène (the mock-up, BLOCS-SCENE.md) and Choice game architecture (Justin's image, 04/12): over the whole window
+function wFull(title, inner) {
+  let el = document.getElementById('wFull'); if (!el) { el = document.createElement('div'); el.id = 'wFull'; document.body.appendChild(el);
+    el.onclick = (e) => { if (e.target.closest('[data-x]')) { el.hidden = true; el.innerHTML = ''; } }; }
+  el.innerHTML = `<header><button type="button" data-x="1">‹ Écrire</button><h2>${title}</h2></header>${inner}`; el.hidden = false; }
+$('#blocsBtn').onclick = (e) => { e.stopPropagation(); wFull('🧩 Blocs de scène', '<iframe src="essais/creer/blocs-maquette.html" title="Blocs de scène"></iframe>'); };
+$('#archBtn').onclick = (e) => { e.stopPropagation(); wFull('Choice game architecture', '<div class="wImg"><img src="essais/creer/choice-game-architecture.png" alt="Player choices split in procedural manner"></div>'); };
 // from Créer's ⓘ: a technique's card, and ‹ goes back to Créer
 window.TECH_OPEN = (id) => { if (!TECH[id]) return; UP['#techCard'] = '#forge'; techPath = [id]; techOpen(); };
 // ---- Infos · Plan de scène (plan.js): the plan of a story, edited by hand ----
