@@ -1,194 +1,170 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blocs de scène</title>
-<!-- Maquette (04/12, demandée par Justin) : une scène construite en blocs, comme Scratch / MCreator mais avec des liens,
-     et à droite ce que l'histoire a accumulé au bloc choisi (l'enjeu, les attachements, ce que le public sait, les boucles).
-     Rien ici n'est branché au moteur : c'est pour discuter la forme. Les blocs de la palette sont des exemples à définir. -->
+<title>Scene blocks</title>
+<!-- Mock-up v2 (04/12, Justin): blocks like MCreator / Scratch. Text with typed sockets (a character goes only in a character
+     socket), dropdowns for a technique's own variants, colour = category, shape = role (goal / technique wrap; actions stack;
+     values drop in). Past ring on top, future ring at the bottom. Click a block: the stats on the right. Not wired to the engine. -->
 <style>
-:root{--bg:#0b0b0d;--card:#151518;--line:#2a2a2e;--mut:#8e8e93;--txt:#f2f2f7;
-  --choix:#ff453a;--attache:#0a84ff;--info:#bf5af2;--tension:#ff9f0a;--event:#30d158;--rel:#64d2ff}
+:root{--bg:#1b1d22;--pane:#23262d;--line:#33363e;--mut:#8b8f98;--txt:#eef0f3;
+  --stake:#c8473f;--attach:#3b78c4;--info:#8e57b3;--tension:#d9822b;--event:#3d9a57;--ring:#c58af0}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-header{display:flex;align-items:baseline;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line)}
-header h1{margin:0;font-size:20px;letter-spacing:-.01em} header small{color:var(--mut)}
-.wrap{display:grid;grid-template-columns:230px minmax(0,1fr) 360px;min-height:calc(100vh - 54px)}
-@media (max-width:1100px){.wrap{grid-template-columns:1fr}.pal{display:none}}
-.pal{border-right:1px solid var(--line);padding:14px;overflow:auto}
-.pal h3{margin:14px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
-.pal div{background:var(--card);border-left:4px solid var(--c);border-radius:8px;padding:6px 9px;margin:5px 0;font-size:13px}
-.pal p{color:var(--mut);font-size:12px;margin:4px 0 0}
-main{padding:16px 22px 60px;overflow:auto;position:relative}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px}
-.card h2{margin:0 0 8px;font-size:15px} .card dl{display:grid;grid-template-columns:150px 1fr;gap:3px 12px;margin:0;font-size:13px}
-.card dt{color:var(--mut)} .card dd{margin:0}
-.stack{position:relative;padding-right:70px}
-.link{margin:2px 0 2px 46px;font-size:12px;color:var(--mut);height:18px;display:flex;align-items:center;gap:6px}
-.link b{font-weight:700;color:#d1d1d6;background:#232327;border-radius:6px;padding:0 7px}
-.blk{position:relative;display:grid;grid-template-columns:26px 1fr 26px;gap:8px;align-items:stretch;cursor:pointer}
-.ring{align-self:center;width:22px;height:22px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-size:11px;color:var(--mut);background:transparent;padding:0}
-.ring.on{border-style:solid;border-color:var(--info);color:var(--info);background:color-mix(in srgb,var(--info) 16%,transparent);cursor:help}
-.body{background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;overflow:hidden;transition:transform .15s,border-color .15s}
-.blk.sel .body{border-color:#f2f2f7;transform:translateX(4px)}
-.bands{display:flex;flex-direction:column;width:8px;flex:none} .bands i{flex:1;background:var(--c)}
-.inner{padding:9px 12px;flex:1;min-width:0}
-.ttl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.ttl b{font-size:14px} .ttl .path{font-size:11px;color:var(--mut)}
-.slots{display:flex;flex-wrap:wrap;gap:5px}
-.slot{font-size:12px;border-radius:7px;padding:2px 8px;background:#1f1f23;border:1px solid var(--line)} .slot em{font-style:normal;color:var(--mut);margin-right:5px}
-.slot.also{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
-.say{margin-top:6px;font-size:13px;color:#d1d1d6} .say q{color:#fff}
-svg.arcs{position:absolute;top:0;right:0;width:70px;height:100%;pointer-events:none;overflow:visible}
-.side{border-left:1px solid var(--line);padding:14px 16px 60px;overflow:auto;position:sticky;top:0;max-height:100vh}
-.side h3{margin:16px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.where{font-size:13px;color:var(--mut)} .where b{color:var(--txt)}
-.tree{margin:8px 0}
-.tree .lv{color:var(--mut);font-size:12px;padding-left:calc(var(--d)*14px)} .tree .lv:before{content:"› "}
-.tree .now{font-size:18px;font-weight:800;letter-spacing:-.01em;padding:4px 10px;margin-top:4px;border-radius:8px;background:color-mix(in srgb,var(--c) 22%,transparent);border-left:4px solid var(--c)}
-.also2{font-size:12px;color:var(--mut);margin-top:6px} .also2 span{color:var(--c)}
-.choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-.side-c{border:1px solid var(--line);border-radius:10px;padding:8px}
-.side-c b{display:block;font-size:13px;margin-bottom:4px} .side-c small{color:var(--mut)}
-.ppl{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
-.ppl span{font-size:12px;border-radius:999px;padding:1px 8px;background:#26262b;transition:background .3s}
-.ppl span.new{background:color-mix(in srgb,var(--choix) 40%,transparent)}
-.bar{height:7px;border-radius:4px;background:#26262b;overflow:hidden;margin-top:4px} .bar i{display:block;height:100%;background:var(--choix);transition:width .4s}
-.holder{font-size:12px;color:var(--mut);margin-top:6px} .holder b{color:var(--txt)}
-.att{display:grid;grid-template-columns:70px 1fr;gap:4px 10px;font-size:13px;align-items:start}
-.att .meter{display:flex;gap:3px;margin-top:4px} .att .meter i{width:12px;height:12px;border-radius:3px;background:#26262b;transition:background .3s} .att .meter i.f{background:var(--attache)}
-.att ul{margin:2px 0 0;padding-left:16px;color:#d1d1d6;font-size:12px}
-.att li.new,.learn li.new,.loops li.new{color:#fff;font-weight:600}
-.learn,.loops{margin:0;padding-left:18px;font-size:13px} .learn li,.loops li{margin:3px 0;color:#c7c7cc}
-.loops small{color:var(--mut)}
-.pop{position:fixed;z-index:9;max-width:300px;background:#1c1c20;border:1px solid var(--info);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
-.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px} .legend span{font-size:11px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid var(--c)}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line)}
+header b{font-size:17px;margin-right:8px}
+.tab{font:inherit;border:0;border-radius:999px;padding:6px 14px;background:var(--pane);color:var(--txt);cursor:pointer}.tab.on{background:#eef0f3;color:#111}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;height:calc(100vh - 51px)}
+.pal,.side{overflow:auto;padding:12px;background:var(--pane)} .pal{border-right:1px solid var(--line)} .side{border-left:1px solid var(--line)}
+.pal h4,.side h4{margin:14px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+main{overflow:auto;padding:22px 28px 80px}
+/* blocks */
+.blk{position:relative;background:var(--c);color:#fff;border-radius:6px;padding:7px 10px;margin:0;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;cursor:pointer;min-height:38px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.act{display:flex;width:max-content;max-width:100%}
+.blk.sel{outline:2px solid #fff;outline-offset:2px}
+.cwrap{border-left:14px solid var(--c);border-radius:6px;margin:0}
+.chead{border-radius:6px 6px 6px 0;margin-left:-14px;display:flex}
+.cbody{padding:8px 0 8px 12px}
+.cfoot{height:12px;background:var(--c);border-radius:0 0 6px 6px;margin-left:-14px;width:120px}
+.goal>.chead{font-weight:700;letter-spacing:.02em}
+.joint{font-size:11px;color:var(--mut);margin:3px 0 3px 18px;height:16px}
+.joint b{color:#d6d8dd;background:#2c2f36;border-radius:4px;padding:0 6px;font-weight:600}
+/* rings: past on top, future at the bottom */
+.ring{position:absolute;left:10px;width:14px;height:14px;border-radius:50%;border:2px solid var(--ring);background:var(--bg);z-index:2}
+.ring.past{top:-8px}.ring.fut{bottom:-8px}.ring:hover{background:var(--ring)}
+/* sockets */
+.sk{display:inline-flex;align-items:center;gap:5px;border:2px dashed rgba(255,255,255,.55);border-radius:14px;padding:1px 8px 1px 2px;min-height:26px;background:rgba(0,0,0,.18);font-size:13px}
+.sk.full{border-style:solid;border-color:transparent;background:#fff;color:#1b1d22}
+.sk.char{border-radius:999px} .sk.char.full{padding-right:9px}
+.sk.event{clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%);border-radius:0;padding:2px 14px} .sk.event.full{background:#bfe6c8}
+.sk.manner.full{background:#cfe0f6} .sk.object{border-radius:3px} .sk.object.full{background:#f3dcb6}
+.sk.empty:before{content:attr(data-ph);color:rgba(255,255,255,.75);padding-left:6px}
+.sk.bad{animation:bad .4s;border-color:#ff3b30!important}
+@keyframes bad{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.sk.over{outline:2px solid #fff}
+.av{width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:50% 10%;background:#ddd;flex:none}
+.plus{font-size:11px;background:var(--attach);color:#fff;border-radius:999px;padding:0 6px}
+select{font:inherit;font-size:13px;border:0;border-radius:6px;padding:2px 4px;background:rgba(0,0,0,.25);color:#fff}
+/* palette values */
+.val{display:inline-flex;align-items:center;gap:5px;margin:3px;cursor:grab;font-size:13px;padding:2px 9px 2px 2px;border-radius:999px;background:#fff;color:#1b1d22}
+.val.event{background:#bfe6c8;padding:2px 10px;border-radius:4px} .val.manner{background:#cfe0f6;padding:2px 10px;border-radius:12px} .val.object{background:#f3dcb6;padding:2px 10px;border-radius:3px}
+.pblk{font-size:12px;margin:4px 0;padding:6px 8px;border-radius:5px;background:var(--c);color:#fff}
+.pblk.cw{border-left:8px solid rgba(255,255,255,.35)}
+.legend{display:flex;flex-wrap:wrap;gap:5px}.legend i{font-style:normal;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--c);color:#fff}
+/* stats */
+.path div{font-size:12px;color:var(--mut)} .path div:before{content:"› "}
+.path .big{font-size:17px;font-weight:800;color:#fff;background:var(--c);border-radius:6px;padding:5px 9px;margin-top:4px} .path .big:before{content:""}
+.also{font-size:12px;color:#cfe0f6;margin-top:5px}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:6px} .sd{background:#2c2f36;border-radius:8px;padding:6px}
+.sd b{font-size:12px;display:block;margin-bottom:4px} .sd .av{width:22px;height:22px;margin-right:2px}
+.bar{height:6px;background:#3a3e47;border-radius:3px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--stake);transition:width .4s}
+.att{display:grid;grid-template-columns:28px 1fr;gap:6px;align-items:center;margin:5px 0;font-size:12px}
+.meter{display:flex;gap:3px}.meter i{width:11px;height:11px;border-radius:3px;background:#3a3e47}.meter i.f{background:var(--attach)}
+.att small{color:var(--mut);display:block}
+ul{margin:0;padding-left:16px;font-size:13px} li{margin:2px 0;color:#c9ccd2} li.new{color:#fff;font-weight:600}
+.pop{position:fixed;z-index:9;max-width:260px;background:#2c2f36;border:1px solid var(--ring);border-radius:8px;padding:7px 9px;font-size:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#ff3b30;color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;display:none}
 </style>
 </head>
 <body>
-<header><h1>🧩 Blocs de scène</h1><small>maquette · clique un bloc : à droite, ce que l'histoire a accumulé jusque-là · clique un rond : la boucle</small></header>
+<header><b>🧩 Scene blocks</b><button class="tab on" data-sc="0">Jaimie tries to do good</button><button class="tab" data-sc="1">The dawn boat</button></header>
 <div class="wrap">
   <aside class="pal" id="pal"></aside>
-  <main>
-    <div class="legend" id="legend"></div>
-    <div class="card" id="scard"></div>
-    <div class="stack" id="stack"><svg class="arcs" id="arcs"></svg></div>
-  </main>
+  <main id="canvas"></main>
   <aside class="side" id="side"></aside>
 </div>
+<div class="toast" id="toast"></div>
 <script>
-// ---- les catégories (couleurs) ----
-const CAT = {
-  choix: { n: 'Enjeux / choix', c: 'var(--choix)' }, attache: { n: 'Attachement / perso', c: 'var(--attache)' },
-  info: { n: 'Info / boucles', c: 'var(--info)' }, tension: { n: 'Tension / temps', c: 'var(--tension)' }, event: { n: 'Événement', c: 'var(--event)' },
+const IMG = (id) => `../../chars/${id}/listen.webp`;
+const CAT = { stake: ['Stakes · choice', 'var(--stake)'], attach: ['Attachment', 'var(--attach)'], info: ['Info · loops', 'var(--info)'], tension: ['Tension · time', 'var(--tension)'], event: ['Event', 'var(--event)'] };
+// values (they drop into sockets of their own type only)
+const V = {
+  char: { jaimie: ['Jaimie', 'leo'], franck: ['Franck', 'amare'], ruby: ['Ruby', 'ruby'], justin: ['Justin', 'justin'], melissa: ['Melissa', 'melissa'], james: ['James', 'james'] },
+  event: { till: ['20 coins missing from the till'], horn: ['the boat horn'] },
+  manner: { clumsily: ['clumsily', 'shows a trait'], shyly: ['shyly', 'shows a trait'], nolook: ['without looking at him', 'fear of a no'], counting: ['counting the till', 'agenda by inattention'], dryglass: ['wiping a dry glass', 'tic: fear of losing'] },
+  object: { key: ['the tavern key'] },
 };
-// ---- la palette : des blocs granulaires (exemples, à définir avec Justin) ----
-const PAL = {
-  choix: ['Poser un côté du choix', 'Montrer de quel côté on est', 'Monter la pression d’un côté', 'Annoncer le choix (tease)', 'Faire le choix'],
-  attache: ['Montrer un trait (timide, fier…)', 'Montrer une faiblesse', 'Montrer le soin par un geste', 'Un tic qui trahit un état'],
-  info: ['Ouvrir une question', 'Payer une graine', 'Exposition par la réaction', 'Agenda montré par l’inattention', 'Réplique qui vise l’autre'],
-  tension: ['Horloge', 'Le silence qui retarde', 'Interruption'],
-  event: ['Arrivée', 'Départ annoncé', 'Découverte', 'Révélation'],
-};
-// ---- la scène : la carte (les 7 prérequis de « Write a Scene ») ----
-const SCENE = { n: 'Scène 6 · Le bateau de l’aube', lieu: 'La salle, tard. Justin, Melissa, Ruby, James.',
-  vouloir: 'Melissa : qu’il vienne (histoire : partir, libre) · Ruby : qu’il reste (histoire : tenir la taverne de son père) · James : que Ruby ne reste pas seule (histoire : il l’aime, en secret) · Justin : ne perdre personne',
-  objet: 'la clé de la taverne', choix: 'Partir avec Melissa (A) ou rester avec Ruby (B)', pouvoir: 'Justin', pression: 'le bateau part à l’aube ; la clé posée ; « toute ta vie »',
-  fait: 'pas encore : la scène finit sur l’ultimatum (l’option « garder tout le monde » disparaît)', tour: 'on peut encore tout garder → il faudra perdre quelqu’un (monnaie : choix / relation)' };
-const SIDES = { A: 'Partir avec Melissa', B: 'Rester avec Ruby' };
-// ---- les blocs : quand · qui · fait · comment (qui peut servir une autre technique) · mène vers · ce que ça change ----
-const B = [
-  { id: 'b1', path: ['Choix impossible', 'Poser le choix'], now: 'POSER UN CÔTÉ DU CHOIX', cats: ['choix', 'attache'], link: null,
-    quand: '[Événement : départ annoncé]', qui: 'Melissa', fait: 'demande à Justin de venir', comment: 'tout bas, sans le regarder', also: [['attache', 'Montrer une faiblesse : la peur du refus']],
-    mene: '[Enjeux : poser l’autre côté] · [Tension : horloge]', say: '« Le bateau part à l’aube. » / « Viens. »',
-    past: 'Paie une graine de l’épisode 2 : le sac sous l’escalier (on savait qu’elle partait, pas qu’elle lui demanderait).',
-    future: 'Ouvre « Justin partira-t-il ? » : payée à l’épisode 4.', local: { opens: 'Ruby a-t-elle entendu ?', to: 'b2' },
-    d: { side: { Melissa: 'A' }, press: { A: 1 }, att: { Melissa: ['+ vulnérable : elle a peur qu’il dise non'] }, learn: ['Melissa part à l’aube', 'elle veut que Justin vienne'] } },
-  { id: 'b2', path: ['Choix impossible', 'Poser le choix'], now: 'POSER L’AUTRE CÔTÉ', cats: ['choix', 'info'], link: 'mais',
-    quand: 'après [Enjeux : un côté posé]', qui: 'Ruby', fait: 'rappelle ce qui le retient', comment: 'en comptant la caisse, sans lever les yeux', also: [['info', 'Agenda montré par l’inattention : elle a tout entendu']],
-    mene: '[Enjeux : positionnement]', say: '« Et la taverne ? »', payLocal: 'b1',
-    d: { side: { Ruby: 'B' }, press: { B: 1 }, att: { Ruby: ['+ blessée, et elle le cache'] }, learn: ['Ruby a tout entendu', 'elle a besoin de lui'] } },
-  { id: 'b3', path: ['Choix impossible', 'Positionnement des persos'], now: 'MONTRER DE QUEL CÔTÉ ON EST', cats: ['choix', 'attache', 'info'], link: 'donc',
-    quand: 'après [Enjeux : les deux côtés posés]', qui: 'James', fait: 'dit de quel côté il est', comment: 'timidement, en rougissant', also: [['attache', 'Montrer un trait : timide → on s’attache à lui'], ['info', 'Ouvrir une question : il aime Ruby ?']],
-    mene: '[Enjeux : le prix de chaque côté] · [Relation : James / Ruby]', say: '« Moi… » / « Je reste. Avec Ruby. »',
-    future: 'Ouvre « James aime Ruby ? » : payée plus tard dans la saison.',
-    d: { side: { James: 'B' }, att: { James: ['+ timide', '+ loyal à Ruby', '(peut-être plus)'] }, learn: ['James est du côté de Ruby', 'il est timide'] } },
-  { id: 'b4', path: ['Choix impossible', 'Monter les enjeux'], now: 'LE PRIX DE PARTIR', cats: ['choix', 'info'], link: 'mais',
-    quand: 'après [Enjeux : positionnement]', qui: 'Ruby', fait: 'pose la clé de la taverne entre eux', comment: 'sans un mot de plus que nécessaire', also: [['info', 'Payer une graine : la promesse faite à son père']],
-    mene: '[Enjeux : le prix de l’autre côté]', say: '« Mon père l’a tenue trente ans. » / « Je la tiendrai pas seule. »',
-    past: 'Paie une graine de l’épisode 1 : Justin a promis au père de Ruby de veiller sur la taverne.',
-    d: { press: { B: 2 }, att: { Ruby: ['+ la promesse au père'] }, learn: ['la promesse faite au père de Ruby', 'sans lui, la taverne ferme'] } },
-  { id: 'b5', path: ['Choix impossible', 'Monter les enjeux'], now: 'LE PRIX DE RESTER', cats: ['choix', 'attache'], link: 'mais',
-    quand: 'après [Enjeux : le prix d’un côté]', qui: 'Melissa', fait: 'dit ce que rester lui coûtera', comment: 'elle le regarde enfin', also: [['attache', 'Montrer le courage : la seule à oser le dire']],
-    mene: '[Tension : le silence]', say: '« Si tu restes ce soir… » / « tu restes toute ta vie. »',
-    d: { press: { A: 2 }, att: { Melissa: ['+ elle ose le dire'] }, learn: ['partir, c’est maintenant ou jamais'] } },
-  { id: 'b6', path: ['Tension', 'Retarder la réponse'], now: 'LE SILENCE QUI RETARDE', cats: ['tension', 'attache'], link: 'donc',
-    quand: 'après [Enjeux : les deux prix posés]', qui: 'Justin', fait: 'ne répond pas', comment: 'il essuie un verre déjà sec', also: [['attache', 'Un tic qui trahit un état : la peur de perdre']],
-    mene: '[Tension : horloge]', say: '(il essuie un verre déjà sec)', past: 'Paie le tic planté dans « Les piles » : il range quand il a peur.',
-    local: { opens: 'Que va-t-il répondre ?', to: null },
-    d: { att: { Justin: ['indécis : il ne veut perdre personne'] }, learn: ['il ne sait pas choisir'] } },
-  { id: 'b7', path: ['Tension', 'Horloge'], now: 'L’HORLOGE SONNE', cats: ['tension', 'choix'], link: 'soudain',
-    quand: 'après [Tension : silence]', qui: 'le monde', fait: 'la corne du bateau, au loin ; Melissa prend son sac', comment: '—', also: [['choix', 'Annoncer le choix (tease) : il tombera à l’épisode suivant']],
-    mene: '[Choix : épisode suivant]', say: '(la corne du bateau)', future: 'Ouvre « Il ira ? » : le choix, épisode 4.',
-    d: { att: {}, learn: ['Melissa partira, avec ou sans lui'] } },
+const PH = { char: '👤', event: '⚡ event', manner: '🎭 how', object: '📦 object' };
+// a block: kind (goal / tech wrap, act stacks), cat, text = words + sockets {s,v} + dropdowns {dd,v}; joint; past / future rings; deltas d
+const S = [
+  { name: 'Jaimie tries to do good', sides: null, next: 'Next scene: a choice where Jaimie might die',
+    root: { kind: 'goal', cat: 'attach', t: ['Make us attached to', { s: 'char', v: 'jaimie' }], fut: 'Next scene: a choice where Jaimie might die. Losing him has to hurt.', kids: [
+      { kind: 'tech', cat: 'attach', t: [{ s: 'char', v: 'jaimie' }, 'tries to do good'], past: 'Because Jaimie got Franck fired from the docks last winter.', kids: [
+        { kind: 'act', cat: 'tension', t: [{ s: 'char', v: 'ruby' }, 'attacks', { s: 'char', v: 'franck' }, 'because', { s: 'event', v: 'till' }], past: 'Needs a reason to attack Franck: the 20 coins.', d: { learn: ['money is missing', 'Ruby blames Franck'] } },
+        { kind: 'act', cat: 'attach', joint: 'so', t: [{ s: 'char', v: 'jaimie' }, 'defends', { s: 'char', v: 'franck' }, { s: 'manner', v: 'clumsily' }], past: 'Needs someone attacking Franck (the block above).', d: { att: { jaimie: ['tries to do good', 'clumsy'] }, learn: ['Jaimie stands up for Franck'] } },
+        { kind: 'act', cat: 'attach', joint: 'but', t: [{ s: 'char', v: 'franck' }, 'rejects', { s: 'char', v: 'jaimie' }, { dd: ['coldly', 'with a joke', 'in front of everyone'], v: 0 }], past: 'Pays: what Jaimie did to Franck last winter.',
+          d: { att: { jaimie: ['rejected: we feel for him'] }, learn: ['Franck has not forgiven Jaimie'] } },
+      ] } ] } },
+  { name: 'The dawn boat', sides: { A: ['Leave with', 'melissa'], B: ['Stay with', 'ruby'] }, next: 'The choice falls in episode 4',
+    root: { kind: 'goal', cat: 'stake', t: ['Impossible choice for', { s: 'char', v: 'justin' }], fut: 'The choice falls in episode 4.', kids: [
+      { kind: 'tech', cat: 'stake', t: ['Character positioning'], kids: [
+        { kind: 'act', cat: 'stake', t: [{ s: 'char', v: 'melissa' }, 'puts side A on the table', { s: 'manner', v: 'nolook' }], past: 'Her bag under the stairs (episode 2).', d: { side: { melissa: 'A' }, press: { A: 1 }, att: { melissa: ['afraid he says no'] }, learn: ['Melissa leaves at dawn', 'she wants Justin to come'] } },
+        { kind: 'act', cat: 'stake', joint: 'but', t: [{ s: 'char', v: 'ruby' }, 'puts side B on the table', { s: 'manner', v: 'counting' }], d: { side: { ruby: 'B' }, press: { B: 1 }, att: { ruby: ['hurt, hides it'] }, learn: ['Ruby heard everything'] } },
+        { kind: 'act', cat: 'stake', joint: 'so', t: [{ s: 'char', v: 'james' }, 'shows they’re with', { s: 'char', v: 'ruby' }, { s: 'manner', v: 'shyly' }], fut: 'Opens: does James love Ruby?', d: { side: { james: 'B' }, att: { james: ['shy', 'loyal to Ruby'] }, learn: ['James is on Ruby’s side'] } },
+      ] },
+      { kind: 'tech', cat: 'stake', t: ['Raise the stakes'], kids: [
+        { kind: 'act', cat: 'stake', joint: 'but', t: [{ s: 'char', v: 'ruby' }, 'raises side B with', { s: 'object', v: 'key' }], past: 'Pays: Justin’s promise to her father (episode 1).', d: { press: { B: 2 }, learn: ['without him, the tavern closes'] } },
+        { kind: 'act', cat: 'stake', joint: 'but', t: [{ s: 'char', v: 'melissa' }, 'raises side A:', { dd: ['now or never', 'she won’t come back', 'he’ll regret it'], v: 0 }], d: { press: { A: 2 }, learn: ['leaving is now or never'] } },
+      ] },
+      { kind: 'act', cat: 'tension', joint: 'so', t: [{ s: 'char', v: 'justin' }, 'delays the answer', { s: 'manner', v: 'dryglass' }], past: 'Pays: his tic, planted in « Les piles ».', d: { att: { justin: ['can’t choose'] }, learn: ['he can’t choose'] } },
+      { kind: 'act', cat: 'tension', joint: 'suddenly', t: [{ s: 'event', v: 'horn' }, 'the clock rings'], fut: 'Opens: will he go? (episode 4)', d: { learn: ['she leaves, with or without him'] } },
+    ] } },
 ];
-// ---- rendu ----
-const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-$('#legend').innerHTML = Object.values(CAT).map((x) => `<span style="--c:${x.c}">${x.n}</span>`).join('');
-$('#pal').innerHTML = '<p>Exemples de blocs (à définir ensemble). Chaque bloc est une action précise, rangée dans une catégorie.</p>'
-  + Object.entries(PAL).map(([k, L]) => `<h3 style="--c:${CAT[k].c}">${CAT[k].n}</h3>${L.map((n) => `<div style="--c:${CAT[k].c}">${esc(n)}</div>`).join('')}`).join('');
-$('#scard').innerHTML = `<h2>${esc(SCENE.n)}</h2><dl><dt>Où, qui</dt><dd>${esc(SCENE.lieu)}</dd><dt>Ce que chacun veut</dt><dd>${esc(SCENE.vouloir)}</dd><dt>L’objet</dt><dd>${esc(SCENE.objet)}</dd>
-  <dt>Le choix</dt><dd>${esc(SCENE.choix)}</dd><dt>Qui tient le choix</dt><dd>${esc(SCENE.pouvoir)}</dd><dt>La pression</dt><dd>${esc(SCENE.pression)}</dd><dt>Le choix fait</dt><dd>${esc(SCENE.fait)}</dd><dt>Le tour</dt><dd>${esc(SCENE.tour)}</dd></dl>`;
-const stack = $('#stack');
-stack.insertAdjacentHTML('beforeend', B.map((b, i) => `${i ? `<div class="link">${b.link ? `<b>${b.link}</b>` : '<b>—</b>'}</div>` : '<div class="link"><b>début</b> <span>prérequis venu d’avant la scène (rond à gauche)</span></div>'}
-  <div class="blk" data-i="${i}" id="${b.id}">
-    <button class="ring ${b.past ? 'on' : ''}" data-ring="past" data-i="${i}" title="passé">${b.past ? '◐' : ''}</button>
-    <div class="body"><div class="bands">${b.cats.map((c) => `<i style="--c:${CAT[c].c}"></i>`).join('')}</div><div class="inner">
-      <div class="ttl"><b>${esc(b.now.charAt(0) + b.now.slice(1).toLowerCase())}</b><span class="path">${b.path.map(esc).join(' › ')}</span></div>
-      <div class="slots"><span class="slot"><em>quand</em>${esc(b.quand)}</span><span class="slot"><em>qui</em>${esc(b.qui)}</span><span class="slot"><em>fait</em>${esc(b.fait)}</span>
-        <span class="slot"><em>comment</em>${esc(b.comment)}</span>${b.also.map(([c, t]) => `<span class="slot also" style="--c:${CAT[c].c}"><em>+ aussi</em>${esc(t)}</span>`).join('')}
-        <span class="slot"><em>mène vers</em>${esc(b.mene)}</span></div>
-      <div class="say">${esc(b.say)}</div></div></div>
-    <button class="ring ${b.future || (b.local && !b.local.to) ? 'on' : ''}" data-ring="future" data-i="${i}" title="futur">${b.future || (b.local && !b.local.to) ? '◑' : ''}</button>
-  </div>`).join(''));
-// les boucles locales : un arc à droite, du bloc qui ouvre au bloc qui paie
-function arcs() { const svg = $('#arcs'), sb = stack.getBoundingClientRect(); let p = '';
-  B.forEach((b) => { if (!b.local || !b.local.to) return; const a = document.getElementById(b.id).getBoundingClientRect(), z = document.getElementById(b.local.to).getBoundingClientRect();
-    const y1 = a.top - sb.top + a.height / 2, y2 = z.top - sb.top + z.height / 2;
-    p += `<path d="M2 ${y1} C 60 ${y1}, 60 ${y2}, 2 ${y2}" fill="none" stroke="#bf5af2" stroke-width="2" stroke-dasharray="5 4"/><circle cx="2" cy="${y1}" r="4" fill="#bf5af2"/><circle cx="2" cy="${y2}" r="4" fill="#bf5af2"/>
-      <text x="44" y="${(y1 + y2) / 2}" fill="#bf5af2" font-size="11">local</text>`; });
-  svg.setAttribute('height', stack.scrollHeight); svg.innerHTML = p; }
-// le panneau de droite : ce qui s'est accumulé jusqu'au bloc choisi
-function side(n) { const side = { }, press = { A: 0, B: 0 }, att = {}, learn = [], opened = [], paid = [], used = [];
-  B.slice(0, n + 1).forEach((b, i) => { const d = b.d, isNew = i === n;
-    for (const [p, s] of Object.entries(d.side || {})) side[p] = { s, isNew };
-    for (const [k, v] of Object.entries(d.press || {})) press[k] = Math.max(press[k], v);
-    for (const [p, L] of Object.entries(d.att || {})) { att[p] = att[p] || []; for (const t of L) att[p].push({ t, isNew }); }
-    for (const t of d.learn || []) learn.push({ t, isNew });
-    if (b.future) opened.push({ t: b.future, isNew }); if (b.local) opened.push({ t: `${b.local.opens} (dans la scène)`, isNew }); if (b.past) paid.push({ t: b.past, isNew });
-    used.push(b); });
-  const b = B[n], who = (s) => Object.entries(side).filter(([, v]) => v.s === s).map(([p, v]) => `<span class="${v.isNew ? 'new' : ''}">${esc(p)}</span>`).join('') || '<small>personne</small>';
-  const ppl = ['Justin', 'Melissa', 'Ruby', 'James'];
-  $('#side').innerHTML = `<div class="where">Où en est l’histoire : <b>bloc ${n + 1} / ${B.length}</b> · ${esc(SCENE.n)}</div>
-    <h3>L’enjeu (le choix)</h3>
-    <div class="tree">${b.path.map((x, k) => `<div class="lv" style="--d:${k}">${esc(x)}</div>`).join('')}<div class="now" style="--c:${CAT[b.cats[0]].c}">${esc(b.now)}</div>
-      ${b.also.length ? `<div class="also2">et en même temps : ${b.also.map(([c, t]) => `<span style="--c:${CAT[c].c}">${esc(t)}</span>`).join(' · ')}</div>` : ''}</div>
-    <div class="choice">${['A', 'B'].map((s) => `<div class="side-c"><b>${s} · ${esc(SIDES[s])}</b><div class="ppl">${who(s)}</div><small>pression</small><div class="bar"><i style="width:${press[s] * 33}%"></i></div></div>`).join('')}</div>
-    <div class="holder">Qui tient le choix : <b>Justin</b> · techniques déjà jouées : ${used.map((u) => `<span style="color:${CAT[u.cats[0]].c}">${esc(u.now.toLowerCase())}</span>`).join(', ')}</div>
-    <h3>Les attachements · les changements</h3>
-    <div class="att">${ppl.map((p) => { const L = att[p] || [], lv = L.filter((x) => x.t.startsWith('+')).length;
-      return `<b>${p}</b><div><div class="meter">${[0, 1, 2, 3].map((k) => `<i class="${k < lv ? 'f' : ''}"></i>`).join('')}</div>${L.length ? `<ul>${L.map((x) => `<li class="${x.isNew ? 'new' : ''}">${esc(x.t)}</li>`).join('')}</ul>` : ''}</div>`; }).join('')}</div>
-    <h3>Ce que le public a appris</h3><ul class="learn">${learn.map((x) => `<li class="${x.isNew ? 'new' : ''}">${esc(x.t)}</li>`).join('')}</ul>
-    <h3>Les boucles</h3><ul class="loops">${opened.map((x) => `<li class="${x.isNew ? 'new' : ''}">◑ ${esc(x.t)}</li>`).join('')}${paid.map((x) => `<li class="${x.isNew ? 'new' : ''}">◐ ${esc(x.t)}</li>`).join('')}</ul>`;
-  document.querySelectorAll('.blk').forEach((el) => el.classList.toggle('sel', +el.dataset.i === n)); }
-let pop = null;
+// ---- render ----
+const $ = (q) => document.querySelector(q), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let sc = 0, sel = null, drag = null;
+const flat = (b, out = [], path = []) => { b.path = path; out.push(b); for (const k of b.kids || []) flat(k, out, [...path, b]); return out; };
+const sock = (x, bi, ti) => { if (x.dd) return `<select data-b="${bi}" data-t="${ti}">${x.dd.map((o, k) => `<option${k === x.v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  const v = x.v && V[x.s][x.v];
+  return `<span class="sk ${x.s} ${v ? 'full' : 'empty'}" data-s="${x.s}" data-b="${bi}" data-t="${ti}" data-ph="${PH[x.s]}">${v ? (x.s === 'char' ? `<img class="av" src="${IMG(v[1])}" alt="">${esc(v[0])}` : esc(v[0])) + (x.s === 'manner' && v[1] ? ` <span class="plus">+ ${esc(v[1])}</span>` : '') : ''}</span>`; };
+const words = (b, bi) => b.t.map((x, ti) => (typeof x === 'string' ? `<span>${esc(x)}</span>` : sock(x, bi, ti))).join('');
+const rings = (b, bi, top) => `${b.past ? `<span class="ring past" data-r="past" data-b="${bi}"></span>` : ''}${b.fut && !top ? `<span class="ring fut" data-r="fut" data-b="${bi}"></span>` : ''}`;
+function blockHtml(b, all) { const bi = all.indexOf(b), c = CAT[b.cat][1];
+  const joint = b.joint ? `<div class="joint"><b>${b.joint}</b></div>` : '<div class="joint"></div>';
+  if (b.kind === 'act') return `${joint}<div class="act"><div class="blk ${sel === bi ? 'sel' : ''}" data-b="${bi}" style="--c:${c}">${rings(b, bi)}${words(b, bi)}</div></div>`;
+  return `${joint}<div class="cwrap ${b.kind}" style="--c:${c}"><div class="chead"><div class="blk ${sel === bi ? 'sel' : ''}" data-b="${bi}" style="--c:${c}">${rings(b, bi, true)}${b.kind === 'goal' ? '🎯 ' : ''}${words(b, bi)}</div></div>
+    <div class="cbody">${(b.kids || []).map((k) => blockHtml(k, all)).join('')}</div><div class="cfoot" style="position:relative">${b.fut ? `<span class="ring fut" data-r="fut" data-b="${bi}"></span>` : ''}</div></div>`; }
+function render() { const s = S[sc], all = flat(s.root); $('#canvas').innerHTML = blockHtml(s.root, all); stats(); }
+function palette() {
+  const ex = { goal: [['attach', '🎯 Make us attached to 👤'], ['stake', '🎯 Impossible choice for 👤']], tech: [['attach', '👤 tries to do good'], ['stake', 'Character positioning'], ['stake', 'Raise the stakes']],
+    act: [['tension', '👤 attacks 👤 because ⚡'], ['attach', '👤 defends 👤 🎭'], ['attach', '👤 rejects 👤 ▾'], ['stake', '👤 shows they’re with 👤 🎭'], ['stake', '👤 raises a side with 📦'], ['tension', '👤 delays the answer 🎭'], ['tension', '⚡ the clock rings']] };
+  $('#pal').innerHTML = `<div class="legend">${Object.values(CAT).map(([n, c]) => `<i style="--c:${c}">${n}</i>`).join('')}</div>
+    <h4>Goals · wrap</h4>${ex.goal.map(([c, t]) => `<div class="pblk cw" style="--c:${CAT[c][1]}">${t}</div>`).join('')}
+    <h4>Techniques · wrap</h4>${ex.tech.map(([c, t]) => `<div class="pblk cw" style="--c:${CAT[c][1]}">${t}</div>`).join('')}
+    <h4>Actions · stack</h4>${ex.act.map(([c, t]) => `<div class="pblk" style="--c:${CAT[c][1]}">${t}</div>`).join('')}
+    <h4>Values · drag into a socket</h4>
+    ${Object.entries(V.char).map(([id, [n, im]]) => `<span class="val char" draggable="true" data-s="char" data-v="${id}"><img class="av" src="${IMG(im)}" alt="">${n}</span>`).join('')}
+    ${Object.entries(V.event).map(([id, [n]]) => `<span class="val event" draggable="true" data-s="event" data-v="${id}">${esc(n)}</span>`).join('')}
+    ${Object.entries(V.manner).map(([id, [n]]) => `<span class="val manner" draggable="true" data-s="manner" data-v="${id}">${esc(n)}</span>`).join('')}
+    ${Object.entries(V.object).map(([id, [n]]) => `<span class="val object" draggable="true" data-s="object" data-v="${id}">${esc(n)}</span>`).join('')}`; }
+// ---- the stats at the selected block ----
+function stats() { const s = S[sc], all = flat(s.root), acts = all.filter((b) => b.kind === 'act'), b = sel != null ? all[sel] : acts[acts.length - 1];
+  const inside = acts.filter((a) => flat(b).includes(a)), last = b.kind === 'act' ? b : inside[inside.length - 1], upto = acts.slice(0, acts.indexOf(last) + 1), side = {}, press = { A: 0, B: 0 }, att = {}, learn = [];
+  upto.forEach((a) => { const d = a.d || {}, nw = b.kind === 'act' ? a === b : inside.includes(a); for (const [p, x] of Object.entries(d.side || {})) side[p] = x; for (const [k, v] of Object.entries(d.press || {})) press[k] = Math.max(press[k], v);
+    for (const [p, L] of Object.entries(d.att || {})) { att[p] = att[p] || []; L.forEach((t) => att[p].push({ t, nw })); } (d.learn || []).forEach((t) => learn.push({ t, nw })); });
+  const name = (x) => (typeof x === 'string' ? x : x.s ? (V[x.s][x.v] || ['?'])[0] : x.dd[x.v]), title = (k) => k.t.map(name).join(' '), man = b.t.find((x) => x.s === 'manner' && x.v);
+  const av = (p) => `<img class="av" src="${IMG(V.char[p][1])}" title="${V.char[p][0]}" alt="">`;
+  $('#side').innerHTML = `<h4>Stakes</h4><div class="path">${b.path.map((p) => `<div>${esc(title(p))}</div>`).join('')}<div class="big" style="--c:${CAT[b.cat][1]}">${esc(title(b).toUpperCase())}</div></div>
+    ${man ? `<div class="also">+ also: ${esc(V.manner[man.v][1])}</div>` : ''}
+    ${s.sides ? `<div class="sides" style="margin-top:8px">${['A', 'B'].map((k) => `<div class="sd"><b>${k} · ${s.sides[k][0]} ${V.char[s.sides[k][1]][0]}</b>${Object.entries(side).filter(([, x]) => x === k).map(([p]) => av(p)).join('') || '<small style="color:var(--mut)">—</small>'}<div class="bar"><i style="width:${press[k] * 45}%"></i></div></div>`).join('')}</div>` : `<div class="also" style="color:var(--mut)">${esc(s.next)}</div>`}
+    <h4>Attachments</h4>${Object.entries(att).map(([p, L]) => `<div class="att">${av(p)}<div><div class="meter">${[0, 1, 2, 3].map((k) => `<i class="${k < L.length ? 'f' : ''}"></i>`).join('')}</div><small>${L.map((x) => esc(x.t)).join(' · ')}</small></div></div>`).join('') || '<small style="color:var(--mut)">—</small>'}
+    <h4>Audience learned</h4><ul>${learn.map((x) => `<li class="${x.nw ? 'new' : ''}">${esc(x.t)}</li>`).join('')}</ul>`; }
+// ---- interactions ----
+let pop = null; const toast = (t) => { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.k); toast.k = setTimeout(() => { el.style.display = 'none'; }, 1800); };
 document.addEventListener('click', (e) => { if (pop) { pop.remove(); pop = null; }
-  const r = e.target.closest('.ring.on'); if (r) { const b = B[+r.dataset.i], t = r.dataset.ring === 'past' ? b.past : (b.future || (b.local && `${b.local.opens} : se paie plus loin dans la scène, ou après`));
-    pop = document.createElement('div'); pop.className = 'pop'; pop.textContent = (r.dataset.ring === 'past' ? '◐ Passé · ' : '◑ Futur · ') + t; document.body.appendChild(pop);
-    const q = r.getBoundingClientRect(); pop.style.left = Math.min(innerWidth - 320, q.left + 26) + 'px'; pop.style.top = q.top + 'px'; e.stopPropagation(); return; }
-  const k = e.target.closest('.blk'); if (k) side(+k.dataset.i); });
-addEventListener('resize', arcs); side(2); requestAnimationFrame(arcs);
+  const tb = e.target.closest('.tab'); if (tb) { sc = +tb.dataset.sc; sel = null; document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === tb)); return render(); }
+  const r = e.target.closest('.ring'); if (r) { const b = flat(S[sc].root)[+r.dataset.b]; pop = document.createElement('div'); pop.className = 'pop'; pop.textContent = (r.dataset.r === 'past' ? '◐ Before · ' : '◑ After · ') + (r.dataset.r === 'past' ? b.past : b.fut);
+    document.body.appendChild(pop); const q = r.getBoundingClientRect(); pop.style.left = q.right + 6 + 'px'; pop.style.top = q.top - 6 + 'px'; e.stopPropagation(); return; }
+  if (e.target.closest('select')) return; const k = e.target.closest('.blk'); if (k) { sel = +k.dataset.b; render(); } });
+document.addEventListener('change', (e) => { const s = e.target.closest('select'); if (!s) return; flat(S[sc].root)[+s.dataset.b].t[+s.dataset.t].v = s.selectedIndex; stats(); });
+document.addEventListener('dragstart', (e) => { const v = e.target.closest('.val'); if (!v) return; drag = { s: v.dataset.s, v: v.dataset.v }; e.dataTransfer.setData('text/plain', v.dataset.v); });
+document.addEventListener('dragover', (e) => { const k = e.target.closest('.sk'); if (!k || !drag) return; e.preventDefault(); k.classList.add('over'); });
+document.addEventListener('dragleave', (e) => { const k = e.target.closest('.sk'); if (k) k.classList.remove('over'); });
+document.addEventListener('drop', (e) => { const k = e.target.closest('.sk'); if (!k || !drag) return; e.preventDefault(); k.classList.remove('over');
+  if (k.dataset.s !== drag.s) { k.classList.remove('bad'); void k.offsetWidth; k.classList.add('bad'); toast(`✕ ${{ char: 'A character', event: 'An event', manner: 'A manner', object: 'An object' }[drag.s]} can’t go in ${PH[k.dataset.s]}`); drag = null; return; }
+  flat(S[sc].root)[+k.dataset.b].t[+k.dataset.t].v = drag.v; drag = null; render(); });
+palette(); render();
 </script>
 </body>
 </html>

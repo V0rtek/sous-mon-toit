@@ -105,3 +105,21 @@ La pile **est** le journal et le suivi du format « Les piles ». Chaque bloc de
 (le visage, le rythme), ses autres rôles, ce que le public doit apprendre, les boucles. L'auteur écrit 1 à 4 répliques par bloc
 dans la voix de la fiche de la personne ; la mise en scène prend le visage et le rythme du « comment » ; le lecteur la joue. Le
 panneau de stats sert de vérification : le lecteur à froid doit retrouver ce que le panneau dit.
+
+## Version 2 (04/12, après l'image MCreator)
+
+Sa demande (résumée, ses mots) : un rond passé **en haut** du bloc, un rond futur **en bas**, le bloc lié par ce début / cette
+fin ; l'aperçu en anglais ; les personnages = leurs icônes (pas « qui » / « fait ») ; une case où insérer + le texte de la
+technique ; chaque bloc a la couleur de son type, et on ne peut pas mettre un personnage dans « quand » ; un menu déroulant
+seulement pour les variantes propres à une technique ; définir les types ; plusieurs exemples ; **beaucoup moins de texte**.
+Son exemple : *Jaimie tries to do good* — parce que Jaimie a fait du tort à Franck avant ; dans la scène Jaimie le défend (il
+faut quelqu'un qui attaque Franck, et une raison de l'attaquer) ; mais Franck le rejette ; parce qu'on veut s'attacher à Jaimie :
+à la scène suivante, un choix où il pourrait mourir.
+
+Les types (maquette v2) :
+- **But** (enveloppe) ⊃ **Technique** (enveloppe) ⊃ **Action** (pile, s'enchaîne par so / but / suddenly).
+- **Valeurs** qu'on glisse dans une case du bon type : 👤 personnage (son icône) · ⚡ événement · 🎭 manière (fait un 2e travail :
+  « timidement » → montre un trait) · 📦 objet. Mauvais type = refusé.
+- **Menu déroulant** : seulement les variantes d'une technique (rejette *froidement / avec une blague / devant tout le monde*).
+- **Ronds** : passé en haut (ce que le bloc paie ou ce dont il a besoin), futur en bas (ce qu'il ouvre).
+- **Couleur** = catégorie : enjeu·choix rouge, attachement bleu, info·boucles violet, tension·temps orange, événement vert.
