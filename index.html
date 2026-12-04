@@ -38,6 +38,9 @@ body { font-family: var(--ui); color: var(--ink); -webkit-tap-highlight-color: t
 #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 #world > * { position: absolute; }
 #bgimg { left: 0; top: 0; display: block; }
+/* (04/12) a ride (scene.bump): the car and the people in it shake a little on the road, the outside doesn't (in decor px) */
+@keyframes onroad { 0%, 100% { transform: translateY(0); } 16% { transform: translateY(2.5px); } 28% { transform: translateY(-1px); } 50% { transform: translateY(.5px); } 64% { transform: translateY(2px); } 76% { transform: translateY(-.8px); } }
+#world > .onroad { animation: onroad 1.9s linear infinite; }
 .actor { transform-origin: 50% 100%; }   /* a sway ({walk glide}) turns from the waist */
 .actor img { width: 100%; height: 100%; display: block; transition: filter .6s; }
 /* a choice: the light on the one choosing (« Lui seul »): the decor goes dark under the characters (litDim, between the
@@ -2278,7 +2281,7 @@ body.watch #choices button, body.watch .looks button { pointer-events: none; }
 </style>
 
 <div id="stage">
-  <div id="world"><img id="bgimg" alt=""><div id="backdrop"></div><div id="litDim"></div><div id="cast"></div><div id="front"></div></div>
+  <div id="world"><div id="outside"></div><img id="bgimg" alt=""><div id="backdrop"></div><div id="litDim"></div><div id="cast"></div><div id="front"></div></div>
   <div id="shade"></div>
   <div id="texts"></div>
   <div id="far"></div>
@@ -3096,7 +3099,7 @@ const warnShow = () => {
   warnEl.hidden = false;
 };
 if (unlocked()) warnShow();
-const stage = $('#stage'), world = $('#world'), bgImg = $('#bgimg'), backEl = $('#backdrop'), castEl = $('#cast'), frontEl = $('#front'),
+const stage = $('#stage'), world = $('#world'), outsideEl = $('#outside'), bgImg = $('#bgimg'), backEl = $('#backdrop'), castEl = $('#cast'), frontEl = $('#front'),
   bubble = $('#bubble'), tagEl = $('#tag'), textEl = $('#text'), tail = $('#tail'), choicesEl = $('#choices'),
   black = $('#black'), caption = $('#caption'), hint = $('#hint'), textsEl = $('#texts'), slateEl = $('#slate'), farEl = $('#far');
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3541,6 +3544,40 @@ function setScene(id, cast) {
   }
   frontEl.style.zIndex = 5000;
   textsEl.innerHTML = ''; farEl.innerHTML = '';
+  rideOutside(bw);
+}
+// (04/12) a ride: the outside goes by behind the decor (the car's windows are transparent in its picture). sc.outside =
+// strips [{src, y, h, w = its tile's width, speed = decor px a second (< 0: toward the left), front: true = in front of
+// the people (a lamp's light passing over them), blend, opacity}]; sc.bump: the car and the people shake a little.
+// {ride: 0, ms}: the car slows to a stop in ms (the outside stops, the bump too); {ride: 1, ms}: it drives off again.
+// The speed stays across scenes (a cut to the other side of a parked car: still parked), until a scene with no outside
+let ride = 1, rideRuns = [];
+function rideOutside(bw) {
+  outsideEl.innerHTML = ''; rideRuns = [];
+  if (!sc.outside) ride = 1;
+  for (const o of sc.outside || []) {
+    const d = document.createElement('div'), dir = Math.sign(o.speed) || -1;
+    Object.assign(d.style, { position: 'absolute', left: (dir > 0 ? -o.w : 0) + 'px', top: o.y + 'px', width: bw + o.w + 'px', height: o.h + 'px', pointerEvents: 'none',
+      backgroundImage: `url("${o.src}")`, backgroundSize: `${o.w}px ${o.h}px`, backgroundRepeat: 'repeat-x' });
+    if (o.front) Object.assign(d.style, { zIndex: 4000, mixBlendMode: o.blend || 'normal', opacity: o.opacity ?? 1 });
+    (o.front ? castEl : outsideEl).appendChild(d);
+    const a = d.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dir * o.w}px)` }], { duration: o.w / Math.abs(o.speed || 100) * 1000, iterations: Infinity });
+    a.playbackRate = ride; rideRuns.push(a);
+  }
+  onRoad();
+}
+const onRoad = () => { for (const el of [bgImg, backEl, castEl, frontEl]) el.classList.toggle('onroad', !!(sc && sc.bump) && ride > 0.05 && !REDUCED); };
+async function rideTo(to, ms, r) {   // the speed eases to its new value (a car braking, or setting off)
+  const from = ride, t0 = performance.now();
+  if (FAST || !ms) { ride = to; for (const a of rideRuns) a.playbackRate = to; onRoad(); return; }
+  for (;;) {
+    const t = Math.min(1, (performance.now() - t0) / ms);
+    ride = from + (to - from) * (to < from ? 1 - (1 - t) * (1 - t) : t * t);
+    for (const a of rideRuns) a.playbackRate = ride;
+    onRoad();
+    if (t >= 1 || r !== run) return;
+    await sleep(30);
+  }
 }
 
 // ---- camera: a size + who to frame (or a point for wide shots) ----
@@ -5097,6 +5134,7 @@ async function next() {
     else if (s.call !== undefined) startCall(s.call);
     else if (s.cam) { const v = callSide(); setCam(v ? { size: 'one', who: [v] } : { size: s.cam, who: s.who, at: s.at }); drawCall(); }
     else if (s.pan !== undefined) { setCam({ size: 'wide', at: s.pan }, FAST || REDUCED ? 0 : s.ms); await sleep(s.ms); }
+    else if (s.ride !== undefined) { await rideTo(s.ride, s.ms, r); if (r !== run) return; }   // a car stopping ({ride: 0, ms}), setting off ({ride: 1, ms})
     else if (s.enter) for (const [id, pose] of Object.entries(s.enter)) enter(id, pose);
     else if (s.exit) exit(s.exit);
     else if (s.face) setFace(s.face);
@@ -5261,7 +5299,7 @@ function begin(id = state.story) {
   if (!fromDemo && !PLAY_ONLY) bump((st) => { st.s = st.s || {}; const k = sid(id), r = (st.s[k] = st.s[k] || {}); if (storyName(id) !== id) r.n = storyName(id); r.plays = (r.plays || 0) + 1; });
   paused = null; showPause(); takenOver.clear();
   setTimeout(preloadStory, 0);   // (10/11) its pictures, ahead
-  run++; huOff(); state.story = id; state.f = {}; state.picks = []; state.isa = ISA_LOOKS[0].sprite; waiting = null; lookDone = null;
+  run++; huOff(); state.story = id; state.f = {}; state.picks = []; state.isa = ISA_LOOKS[0].sprite; waiting = null; lookDone = null; ride = 1;
   held = []; lastSpeaker = null; waitNote(''); endSplit();
   firstLine = id === 't1' || /^o_/.test(id);   // the "tap to continue" hint: chapter 1's and the onboarding's openings; the 2-player stories have none
   q = STORIES[id].slice(); black.style.transition = 'none'; black.style.opacity = 1;
