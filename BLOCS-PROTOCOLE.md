@@ -28,6 +28,12 @@ le fil doit bouger (❓ ouverte…)  →  choose() : quelle intention, quelle ph
 ## 2. Ce que Justin a décidé (ne pas le lui faire redire)
 
 **La méthode**
+- **Le format d'une technique** (05/12 : « The "how" + lot of examples. Always at every steps… And the how must be clear (if x do y unless z then do a if b and c if d…) » · « "Must ask a question that triggers xyz" here's 10 examples from very different contexts/personalities/secrets each »). Une technique = des **étapes**. Chaque étape :
+  - **doit** : ce qu'elle doit créer (« une question qui crée x »), pas l'effet ressenti ;
+  - **comment** : des règles SI / SINON SI / SINON / SAUF SI / TOUJOURS / JAMAIS ;
+  - **10 exemples**, les mêmes contextes à chaque étape, très différents (personnalité, lien, secret, lieu, activité). Chacun dit la règle qu'il suit. Le plat est montré à côté quand c'est utile, avec la règle qu'il casse.
+
+  On la rédige dans `essais/creer/revue-techniques-data.js`. Justin la revoit dans `essais/creer/revue-techniques.html` (💬 par étape, règle, exemple ; ✓ ~ ✗), puis colle ses notes dans le chat (📋). On itère. Seul ce qu'il valide passe dans `techniques.js` et dans le moteur (`blocs.js`).
 - **Pas de consigne vague** (05/12 : « just vague asf… Quick untoughtful conclusions »). Une consigne qui donne un **effet** (« plus sombre », « comme on parle », « évasif ») sans le **moyen** (ce qui est dans la réplique ou le geste, vérifiable en le lisant) est ce qui rend les techniques mauvaises. Avant d'écrire une technique : sa phrase exacte, citée ; ce que j'en tire est marqué C-lu ou C-inventé (`TECHNIQUES-AUDIT.md`). Ne jamais changer une technique pour une raison de code (le Retard était devenu « évasif » pour éviter un nom).
 - On avance **une technique à la fois, en visuel**. Je propose, je montre (pas juste du texte), il corrige.
 - **Je ne décide pas les techniques à sa place.** Je reformule, je propose des variantes ; le mot final est le sien.
@@ -157,7 +163,8 @@ node -e "const B=require('./blocs.js'),T=require('./essais/creer/blocs-tests.js'
 
 ## 10. Ce qui n'est pas fait (à reprendre)
 
-- **Les questions de l'audit** (`TECHNIQUES-AUDIT.md`, fin) : le regard déplacé, la question neutre = une opinion, d'où vient l'ironie, les moyens des mots (A–D), les cases C-inventé une par une.
+- **La revue** (`essais/creer/revue-techniques.html`) : le Sous-texte est en v1, en attente de ses notes. Ensuite, dans le même format : le retard, le regard, l'inattention, le prétexte, Esquive, le paiement. Une fois validées, elles remplacent les consignes du prompt de `blocs.js` (`toPrompt`) : le comment et les exemples, pas un effet.
+- L'audit (`TECHNIQUES-AUDIT.md`) reste l'historique. Justin : « la direction n'est pas la bonne » ; il jugeait après coup au lieu de dire comment faire.
 - Esquive et le paiement : construits avec des variantes C ; Justin choisit.
 - Ce qui est dans son breakdown et pas dans le moteur : mal à l'aise dans son prétexte (`pretext`, J), les réactions de Q, le débit et le visage qui changent le sens, l'état intérieur qui change.
 - L'éditeur Scratch v5 (palette des 12 actions, trous, lecture en direct par `analyse`, 📋 copier le prompt, ⚡ l'IA, ▶ jouer) : en attente de sa réponse sur l'audit.

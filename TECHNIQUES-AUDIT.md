@@ -1,5 +1,7 @@
 # Comment les techniques sont faites — l'audit (05/12)
 
+> **Après lecture (Justin, 05/12)** : « tu sembles vraiment avoir de la misère à comprendre ce qui cloche. La structure / direction / manière de voir les choses dans ta réponse n'est pas la bonne. » Cet audit juge les techniques après coup ; ce qu'il faut, c'est **comment les faire** : à chaque étape, un comment clair (SI / SINON SI / SAUF SI…) et beaucoup d'exemples. C'est fait dans `essais/creer/revue-techniques.html` (Écrire › 🔬 Revue des techniques). Ce fichier reste comme historique (les erreurs corrigées, la provenance des décisions).
+
 > Justin, 05/12 : « Oh please tell me this is not in : "dit comme on parle, pas une image écrite". I want every infos on how you did the techniques cause that is... just vague asf and that's exactly the reason why techniques may suck. Quick untoughtful conclusions. How clear and logical are u making the techniques. »
 
 Il y était : c'était la règle 2 du prompt de `blocs.js` v5, pas encore poussée. Je l'ai retirée. Ce fichier montre tout ce que contiennent les techniques du moteur des blocs (`blocs.js`). Pour chaque élément, il dit :

@@ -559,3 +559,53 @@ Comment procéder (pour les prochains chats) : **`BLOCS-PROTOCOLE.md`**.
 
   Les deux premières sont corrigées ; la troisième attend sa réponse. On y trouve aussi le cas de la ville, décomposé, et 5 questions.
 - **Pas fait, en attente de sa réponse** : l'éditeur Scratch v5 (palette des 12 actions, trous, lecture en direct, 📋 copier le prompt, ⚡ l'IA, ▶ jouer). Le bouton copier transmettrait les consignes floues que l'audit montre.
+
+## Sa réponse à l'audit (05/12, gardée telle quelle)
+
+> Darker then the question doesnt really mean anything. The "how" + lot of examples.
+> And btw
+>
+> Jai lu TECHNIQUES AUDIT. Et tu semble vraiment avoir de la misère a comprendre ce qui cloche. La structure/direction / maniere
+> de voir les choses dans ta reponse en tant que tel n'est pas la bonne. "Must ask a question that triggers xyz" here's 10
+> examples from very different contexts/personalities/secrets each.
+> Pour evaluer techniques jmerai avoir meilleur moyen (visuel concrets des differentes variantes?). Puis sur chacun des steps de
+> la technique je peux clic et mettre un comment specifique puis a fin moyen de iterer avec claude (bouton copy pour wue je
+> mett3 dabs le chat?)
+>
+> The "how" + lot of examples. Always at every steps I think is key.
+> And the how must be clear (if x do y unless z then do a if b and c if d... Example ofc its not always like that but u get it)
+>
+> 2. Irrelevant. A question that creates x
+> 5. We're gonna see
+
+## Ce que j'en ai fait (05/12) : la revue des techniques
+
+- **Ce qui clochait dans l'audit** : il jugeait les techniques après coup (des critères pour dire qu'une réplique est plate). Ce que Justin demande est l'inverse : **comment la faire**, étape par étape, avec des règles claires (SI / SINON SI / SAUF SI / TOUJOURS) et **beaucoup d'exemples à chaque étape**, dans des contextes très différents.
+- **Le Sous-texte réécrit dans ce format** (`essais/creer/revue-techniques-data.js`, tout en C, à commenter) :
+  1. la question (ce qu'elle doit créer) ;
+  2. ce que P ressent pour Q, en un verbe, jamais dit ;
+  3. la réponse : ce verbe, posé sur le sujet de la question ;
+  4. la deuxième ligne ;
+  5. ce que fait Q.
+
+  Chaque étape a ses règles, et un exemple pour chacun des **10 mêmes contextes** :
+  - Stranger's Pawn ;
+  - Ray → Justin ;
+  - Melissa → James ;
+  - une ado timide et la copine de son père ;
+  - une infirmière et le chauffard qui a tué son fils ;
+  - un employé arrogant et le patron qui le renvoie ;
+  - deux amis dans une voiture (amour) ;
+  - une veuve et l'associé qui a volé ;
+  - un flic infiltré au billard ;
+  - deux sœurs, un départ.
+
+  Chaque exemple dit quelle règle il suit. À l'étape 3, le plat (ce qu'on évite) est montré à côté, avec la règle qu'il casse. « Plus sombre que la question » est retiré.
+- **La page** `essais/creer/revue-techniques.html`, ouverte par Écrire › 🔬 Revue des techniques. Deux vues :
+  - par étape : le comment et les 10 exemples ;
+  - par scène : un contexte d'un bout à l'autre.
+
+  Chaque exemple est une case avec les personnages et les bulles. Il peut commenter chaque étape, chaque règle et chaque exemple (💬), et donner un verdict (✓ ~ ✗). **📋 Copier mes notes pour Claude** donne un texte avec le texte exact commenté, à coller dans le chat. Les notes restent dans son navigateur.
+- **Ses réponses** :
+  - Q2 : « A question that creates x » → l'étape 1 est écrite comme ça (« Doit : créer un sujet… »).
+  - Q5 : « We're gonna see ».
