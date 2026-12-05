@@ -156,6 +156,68 @@ table.refs th { color: var(--mut); font-weight: 600; font-size: 12px; }
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 9; display: grid; place-items: center; padding: 16px; }
 .modal > div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; width: min(760px, 100%); max-height: 90vh; display: flex; flex-direction: column; gap: 8px; }
 .modal textarea { width: 100%; min-height: 50vh; background: #0c0e12; color: var(--tx); border: 1px solid var(--line); border-radius: 8px; font: 13px/1.4 ui-monospace, Menlo, monospace; padding: 8px; }
+/* ---- 🧩 en blocs (05/12) : les techniques comme Scratch, des trous typés, la chaîne avec ses pistes */
+.lead2 { font-size: 15px; margin: 4px 0 8px; } .lead2 b { color: var(--acc); }
+.ansq { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin: 8px 0; font-size: 14px; }
+.ansq > b { display: block; color: var(--acc); font-size: 13px; margin-bottom: 2px; }
+.cat { display: flex; gap: 6px; flex-wrap: wrap; }
+.mem { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; background: var(--card2); font-size: 13px; min-width: 0; flex: 1 1 210px; }
+.mem.fait { border-color: var(--acc); background: rgba(255,122,107,.08); }
+.mem b { display: block; font-size: 14px; } .mem .sn { font-size: 12px; }
+.twocol { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 12px; }
+.tcard { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tcard > h4 { margin: 0; font-size: 17px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.part { border-radius: 10px; padding: 7px 9px; font-size: 13px; }
+.part > .ph2 { font: 800 11px -apple-system, sans-serif; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 3px; display: flex; gap: 6px; align-items: center; }
+.part.hat { background: #3a3110; border: 1px solid #6b5a12; border-radius: 16px 16px 8px 8px; } .part.hat .ph2 { color: #ffd60a; }
+.part.req { background: #10263a; border: 1px solid #1f4a6b; } .part.req .ph2 { color: #64d2ff; }
+.part.eff { background: #2a1240; border: 1px solid #4d2470; } .part.eff .ph2 { color: #d0a5ff; }
+.part.exe { background: #151a22; border: 1px solid var(--line); } .part.exe .ph2 { color: var(--tx); }
+.qrow { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: start; padding: 2px 0; }
+.qrow .k2 { font: 700 11px ui-monospace, Menlo, monospace; color: var(--mut); padding-top: 2px; white-space: nowrap; }
+.stack { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.bk { border-radius: 7px; padding: 5px 8px; color: #0b0d11; font-size: 13px; line-height: 1.3; position: relative; min-width: 0; }
+.bk > b { font-weight: 800; }
+.bk .an { font: 600 11px ui-monospace, Menlo, monospace; opacity: .7; }
+.bk.def { border-radius: 12px 12px 6px 6px; background: #c58af0; }
+.cat-pretexte { background: #a9bccd; } .cat-declencheur { background: #6fdc96; } .cat-soustexte { background: #ff9b8e; } .cat-sortie { background: #cfaef5; } .cat-fermeture { background: #e8c977; }
+.bk.colle::before { content: ''; position: absolute; left: 14px; top: -4px; width: 14px; height: 4px; background: inherit; border-radius: 2px 2px 0 0; }
+.alt { font-size: 12px; margin-top: 2px; }
+.slot { display: inline-flex; gap: 3px; align-items: center; background: rgba(255,255,255,.82); color: #111; border-radius: 999px; padding: 0 7px; font-size: 12px; margin: 2px 3px 0 0; border: 1px solid rgba(0,0,0,.18); max-width: 100%; }
+.slot.t-info { border-color: #b38f00; } .slot.t-boucle { border-color: #c0392b; } .slot.t-motif { border-color: #8e44ad; } .slot.t-pont { border-color: #16a085; }
+.dk .slot { background: #262b36; color: var(--tx); border-color: #3a4150; }
+.efr { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; font-size: 13px; padding: 3px 0; border-bottom: 1px dashed #232833; }
+.efr:last-child { border-bottom: 0; }
+.okb { font-weight: 800; font-size: 12px; border-radius: 5px; padding: 0 6px; height: fit-content; white-space: nowrap; }
+.okb.y { background: rgba(48,209,88,.16); color: var(--j); } .okb.n { background: rgba(255,69,58,.15); color: #ff6b61; } .okb.m { background: rgba(255,214,10,.13); color: var(--c); }
+.conds { margin: 2px 0 0; padding: 0 0 0 16px; font-size: 12px; color: #cfd3dc; }
+.sgrid { border-collapse: collapse; font-size: 12px; min-width: 640px; width: 100%; }
+.sgrid th, .sgrid td { border: 1px solid var(--line); padding: 4px 5px; vertical-align: top; text-align: left; }
+.sgrid th { color: var(--mut); font-weight: 600; }
+.sgrid td.c-contraste { background: rgba(48,209,88,.13); } .sgrid td.c-accord { background: rgba(255,214,10,.10); } .sgrid td.c-non { color: #6c7383; }
+.sgrid td b { display: block; font-size: 11px; }
+.jrow { display: grid; grid-template-columns: auto 1fr; gap: 6px; font-size: 13px; padding: 3px 0; }
+.chainw { overflow-x: auto; }
+.chain { display: grid; min-width: 320px; }
+.crow { display: grid; align-items: stretch; }
+.cb { padding: 2px 6px 2px 0; min-width: 0; }
+.lane { position: relative; min-height: 26px; }
+.lane .ln { position: absolute; left: 50%; width: 3px; transform: translateX(-50%); background: var(--lc); }
+.lane .ln.t { top: 0; height: 50%; } .lane .ln.b { top: 50%; height: 50%; }
+.lane .ln.d { width: 2px; background: repeating-linear-gradient(to bottom, var(--lc) 0 4px, transparent 4px 8px); }
+.lane .dot { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 15px; height: 15px; border-radius: 50%; background: var(--lc); border: 2px solid var(--bg); display: grid; place-items: center; font-size: 9px; z-index: 1; }
+.lane .dot.q { width: 20px; height: 20px; font-size: 12px; background: var(--bg); border: 2px solid var(--lc); }
+.lhead { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; color: var(--lc); font-weight: 700; justify-self: center; padding: 4px 0; max-height: 118px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tagt { display: inline-block; font-size: 11px; border-radius: 4px; padding: 0 5px; margin: 2px 3px 0 0; color: #000; font-weight: 600; }
+.cline { font-size: 13px; color: #111; margin-top: 2px; } .cline .sil { color: #5c4300; font: 700 12px ui-monospace, Menlo, monospace; } .cline em { color: #222; } .bk .hw { color: #3a3f48; }
+.bk .by { background: rgba(0,0,0,.72); } .bk .by-C { color: #ffd60a; } .bk .by-J { color: #4be27a; } .bk .by-C-lu { color: #8fc4ff; }
+.wh2 { font: 700 11px -apple-system, sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+.endrow { font-size: 12px; color: var(--mut); padding: 4px 0; }
+table.hist { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 760px; }
+table.hist th, table.hist td { text-align: left; vertical-align: top; padding: 5px; border-bottom: 1px solid var(--line); }
+table.hist th { color: var(--mut); font-weight: 600; }
+.kv { font: 11px ui-monospace, Menlo, monospace; color: #b9c0cc; }
+.tres { font-size: 13px; } .tres .t { padding: 2px 0; }
 @media (max-width: 600px) {
   main { padding: 10px; }
   .grid, .scene { grid-template-columns: 1fr; }
@@ -169,6 +231,8 @@ table.refs th { color: var(--mut); font-weight: 600; font-size: 12px; }
   .foot .lg, .foot #count { display: none; }
   .qsec, .step { padding: 12px 10px; }
   table.refs { font-size: 12px; min-width: 520px; }
+  .twocol { grid-template-columns: 1fr; }
+  .mem { flex-basis: 100%; }
 }
 </style>
 </head>
@@ -177,32 +241,35 @@ table.refs th { color: var(--mut); font-weight: 600; font-size: 12px; }
 <main id="app"></main>
 <div class="foot"><button class="btn big" id="copy" type="button">📋 Copier mes notes pour Claude</button><button class="btn" id="see" type="button">👁<span class="lg"> Voir le texte</span></button><span class="sn" id="count"></span><span style="flex:1"></span><button class="btn" id="clear" type="button">🗑<span class="lg"> Tout effacer</span></button></div>
 <script src="revue-techniques-data.js?v=20261205230000"></script>
+<script src="../../soustexte.js?v=20261206010000"></script>
+<script src="soustexte-cas.js?v=20261206010000"></script>
+<script src="soustexte-tests.js?v=20261206010000"></script>
 <script>
 'use strict';
 const R = window.REVUE, $ = (s, e = document) => e.querySelector(s), esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const KEY = 'smt-revue-notes', VKEY = 'smt-revue-view-v11';
+const KEY = 'smt-revue-notes', VKEY = 'smt-revue-view-v12';
 let N = {}; try { N = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { N = {}; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(N)); } catch (e) {} count(); };
-let view = 'questions', tech = 'soustexte', ctxSel = 'sp', showSub = false;
-try { const v = JSON.parse(localStorage.getItem(VKEY) || '{}'); if (v.view) view = v.view; if (v.ctx) ctxSel = v.ctx; if (v.sub) showSub = true; } catch (e) {}
-const keep = () => { try { localStorage.setItem(VKEY, JSON.stringify({ view, ctx: ctxSel, sub: showSub })); } catch (e) {} };
+let view = 'blocs', tech = 'soustexte', ctxSel = 'sp', showSub = false, caseSel = 'A', actSel = 'echecs';
+try { const v = JSON.parse(localStorage.getItem(VKEY) || '{}'); if (v.view) view = v.view; if (v.ctx) ctxSel = v.ctx; if (v.sub) showSub = true; if (v.cas) caseSel = v.cas; if (v.act) actSel = v.act; } catch (e) {}
+const keep = () => { try { localStorage.setItem(VKEY, JSON.stringify({ view, ctx: ctxSel, sub: showSub, cas: caseSel, act: actSel })); } catch (e) {} };
 const T = () => R.TECHS[tech], CT = (id) => R.CTX.find((c) => c.id === id);
 const img = (pid, pose) => { const g = R.G[pid]; const p = (pose && g.poses && g.poses[pose]) || g.img; return `../../chars/${p}.webp`; };
 const sec = (ms) => (ms / 1000).toFixed(1).replace('.', ',');
 
 // ---- un commentaire (et un verdict) sur n'importe quoi : une étape, une règle, un exemple, une voie, un nom…
-function tools(key, verdict) {
+function tools(key, verdict, label) {
   const n = N[key] || {};
-  return `<div class="tools" data-key="${esc(key)}">${verdict ? ['ok', 'mid', 'no'].map((v) => `<button class="v${n.v === v ? ' on' : ''}" data-v="${v}" type="button" title="${{ ok: 'ça marche', mid: 'oui, mais', no: 'non' }[v]}">${{ ok: '✓', mid: '~', no: '✗' }[v]}</button>`).join('') : ''}<button class="cm${n.c ? ' has' : ''}" type="button">💬${n.c ? ' 1' : ''}</button></div>${n.c ? `<div class="ctext">${esc(n.c)}</div>` : ''}`;
+  return `<div class="tools" data-key="${esc(key)}"${label ? ` data-l="${esc(label)}"` : ''}>${verdict ? ['ok', 'mid', 'no'].map((v) => `<button class="v${n.v === v ? ' on' : ''}" data-v="${v}" type="button" title="${{ ok: 'ça marche', mid: 'oui, mais', no: 'non' }[v]}">${{ ok: '✓', mid: '~', no: '✗' }[v]}</button>`).join('') : ''}<button class="cm${n.c ? ' has' : ''}" type="button">💬${n.c ? ' 1' : ''}</button></div>${n.c ? `<div class="ctext">${esc(n.c)}</div>` : ''}`;
 }
 document.addEventListener('click', (e) => {
   const t = e.target.closest('.tools'); if (!t) return;
   const key = t.dataset.key, vb = e.target.closest('.v'), cb = e.target.closest('.cm');
-  if (vb) { N[key] = N[key] || {}; N[key].v = N[key].v === vb.dataset.v ? '' : vb.dataset.v; tidy(key); save(); render(); }
+  if (vb) { N[key] = N[key] || {}; if (t.dataset.l) N[key].l = t.dataset.l; N[key].v = N[key].v === vb.dataset.v ? '' : vb.dataset.v; tidy(key); save(); render(); }
   if (cb) {
     const next = t.nextElementSibling; if (next && next.classList.contains('cbox')) { next.remove(); return; }
     const ta = document.createElement('textarea'); ta.className = 'cbox'; ta.placeholder = 'Ton commentaire (ce qui cloche, ce que tu ferais, oui si…)'; ta.value = (N[key] && N[key].c) || '';
-    ta.oninput = () => { N[key] = N[key] || {}; N[key].c = ta.value; tidy(key); save(); const b = t.querySelector('.cm'); b.classList.toggle('has', !!ta.value.trim()); b.textContent = ta.value.trim() ? '💬 1' : '💬'; };
+    ta.oninput = () => { N[key] = N[key] || {}; if (t.dataset.l) N[key].l = t.dataset.l; N[key].c = ta.value; tidy(key); save(); const b = t.querySelector('.cm'); b.classList.toggle('has', !!ta.value.trim()); b.textContent = ta.value.trim() ? '💬 1' : '💬'; };
     // on ferme sur place (redessiner la page ici volerait le clic suivant)
     ta.onblur = () => { const v = (ta.value || '').trim(); ta.remove(); if (v) { const d = document.createElement('div'); d.className = 'ctext'; d.textContent = v; t.after(d); } };
     const old = t.nextElementSibling && t.nextElementSibling.classList.contains('ctext') ? t.nextElementSibling : null; if (old) old.remove();
@@ -389,26 +456,201 @@ function questionsHtml() {
     <div class="quote">« suggestions de chatgpt (reste critique) »</div>${gpt}</section>`;
 }
 
+// ================================================================== 🧩 EN BLOCS (sa réponse du 05/12) : tout sort de soustexte.js
+const ST = window.SOUSTEXTE, SC = window.SOUSTEXTE_CAS;
+const TCOL = { pretexte: '#9fb4c8', ensaittrop: '#ffd60a', nepasrepondre: '#ff7a6b' };
+const BCOL = { source: '#64d2ff', secret: '#ff9f0a', issue: '#bf5af2' };
+const tn = (t) => (ST.TECHS[t] ? ST.TECHS[t].n : t);
+const byb = (b) => `<span class="by by-${b === 'D' || b === 'C' ? 'C' : b}">${esc(b)}</span>`;
+const bk = (k) => `${tech}/blocs/${k}`;
+function slotPill(type, txt) {
+  const ty = String(type).split('|')[0], T = ST.TYPES[ty] || { ic: { ms: '⏱', regard: '👁' }[ty] || '·', n: type };
+  return `<span class="slot t-${esc(ty)}" title="${esc(T.n)}">${T.ic} ${esc(txt || type)}</span>`;
+}
+function slotFor(k, v, W) { // un trou rempli, dans la chaîne
+  const I = W.info(v);
+  if (k === 'info') return slotPill('info', I ? I.v : v);
+  if (k === 'pont') return slotPill('pont', ST.PONTS[v].n);
+  if (k === 'ref') return slotPill('reputation', v);
+  if (k === 'motif') return slotPill('motif', 'fuir : ' + ST.MOTIFS[v].n);
+  if (k === 'comportement') return slotPill('comportement', v);
+  if (k === 'sur') return v === 'source' ? slotPill('boucle', 'sur la source') : slotPill('info', I ? I.v : v);
+  if (k === 'duree') return slotPill('ms', sec(v) + ' s');
+  if (k === 'regard') return slotPill('regard', v);
+  if (k === 'replique') return slotPill('replique', 'touche : ' + v);
+  return '';
+}
+// une technique : « définir … » puis ses blocs, chacun avec ses trous typés
+function blocDef(x, i) {
+  const alts = x.bloc === 'declencheur' ? ['comportement', 'replique'] : x.bloc === 'sortie' ? Object.values(ST.SORTIES) : [x.bloc];
+  const one = (b) => { const B = ST.BLOCS[b];
+    return `<div class="bk cat-${B.cat}${x.colle ? ' colle' : ''}"><b>${esc(B.n)}</b> ${byb(B.by)} <span class="an">${esc(B.actions.join(' + '))}</span><div>${Object.entries(B.slots).map(([s, t]) => slotPill(t, s)).join('')}</div>${B.donne ? `<div class="alt">→ ${esc(B.donne)}</div>` : ''}</div>`; };
+  return `<div class="alt" style="margin-top:5px">${i + 1}. ${esc(x.t)}${x.requis ? ' · <b>requis : peut venir d’une autre technique</b>' : ''}${x.colle ? ' · collé au précédent' : ''}${alts.length > 1 ? ' · un de ces blocs :' : ''}</div>${alts.map(one).join('')}`;
+}
+function techCard(id) {
+  const T = ST.TECHS[id], row = (lab, html, key, label) => `<div class="qrow"><span class="k2">${esc(lab)}</span><div>${html}</div>${tools(bk(`${id}/${key}`), true, `${T.n} › ${label}`)}</div>`;
+  const quand = [...T.quand.histoire.map((q) => ['histoire', q]), ...T.quand.perso.map((q) => ['perso · ' + q.cote, q])].map(([lab, q], i) => row(lab, `${esc(q.t)} ${byb(q.by)}`, `quand/${i}`, `Quand (${lab}) : ${q.t}`)).join('');
+  const req = T.requiert.map((q, i) => row(q.k, `${esc(q.t)} ${byb(q.by)}${q.note ? `<span class="note">${esc(q.note)}</span>` : ''}`, `req/${i}`, `Requiert : ${q.t}`)).join('');
+  const eff = T.effets.map((e, i) => row(e.k, `<b>${esc(e.t)}</b> ${byb(e.by)}<span class="note">si : ${esc(e.si)}</span>`, `eff/${e.k}`, `Effet ${e.k} : ${e.t} — si : ${e.si}`)).join('');
+  const regles = T.regles.map((r) => `<div class="rule"><span class="rid">${esc(r.id)}</span><div><span class="k k-${r.k.replace(' ', '-')}">${esc(r.k)}</span>${r.c ? `<span class="cond">${esc(r.c)}</span> → ` : ''}<span class="act">${esc(r.d)}</span> ${byb(r.by)}</div>${tools(bk(`${id}/${r.id}`), false, `${T.n} › règle ${r.id} · ${r.k}${r.c ? ' ' + r.c + ' →' : ''} ${r.d}`)}</div>`).join('');
+  return `<div class="tcard"><h4><span style="color:${TCOL[id]}">■</span>${esc(T.n)} <span class="by by-${T.nom}">nom ${T.nom}</span><span class="sn">ok: false</span></h4><div class="note">${esc(T.from)}</div>
+    <div class="part hat"><div class="ph2">🚩 Utiliser quand</div>${quand}</div>
+    <div class="part req"><div class="ph2">🔗 Requiert</div>${req}</div>
+    <div class="part eff"><div class="ph2">✨ Effets · calculés à chaque scène, pas écrits</div>${eff}</div>
+    <div class="part exe"><div class="ph2">🧩 Exécution = une suite de blocs</div><div class="stack"><div class="bk def"><b>définir ${esc(T.n)}</b></div>${T.suite.map(blocDef).join('')}</div>
+      <div class="sn" style="margin-top:8px">Le comment, en règles</div><div class="rules">${regles}</div></div>
+    <div><span class="sn">La technique entière</span>${tools(bk(`${id}/general`), true, `${T.n} (la technique entière)`)}</div></div>`;
+}
+// la règle de spécificité : chaque métier × chaque comportement de l'activité
+function specHtml() {
+  const g = ST.grille([actSel])[0], roles = Object.keys(ST.ROLES);
+  const repTxt = (r) => Object.entries(ST.ROLES[r].rep).map(([t, v]) => ST.TRAITS[t][v > 0 ? 0 : 1]).join(', ') || 'aucune réputation';
+  const tabs = Object.keys(ST.ACTIVITES).filter((a) => Object.keys(ST.ACTIVITES[a].comportements).length).map((a) => `<button class="btn${a === actSel ? ' on' : ''}" data-act2="${a}" type="button">${esc(ST.ACTIVITES[a].n)}</button>`).join('');
+  const rows = g.rows.map((r) => { const C = ST.ACTIVITES[actSel].comportements[r.c], tr = C.trait ? ST.TRAITS[C.trait[0]][C.trait[1] > 0 ? 0 : 1] : 'aucun trait';
+    return `<tr><th>« ${esc(r.dit)} »<br><span class="kv">= ${esc(tr)}</span></th>${r.cells.map((c) => `<td class="c-${c.ok ? c.kind : 'non'}" title="${esc(c.why)}">${c.ok ? `<b>${c.kind === 'contraste' ? '✓ contre sa réputation' : '~ comme sa réputation'}</b>« ${esc(c.line)} »` : `✗ <span class="kv">${esc(c.line || '')}</span>`}</td>`).join('')}</tr>`; }).join('');
+  return `<div class="bar2">${tabs}</div><div class="tbw"><table class="sgrid"><thead><tr><th>Ce qu’on vient de voir Q faire</th>${roles.map((r) => `<th>${esc(ST.ROLES[r].nu)}<br><span class="kv">${esc(repTxt(r))}</span></th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+// une scène construite : les pistes à côté de la chaîne (● un bloc de la technique · tirets : en pause · ❓ une boucle)
+function laneCells(r, W, d, lanes, loops) {
+  const seg = (nodes, i) => { const a = Math.max(...nodes.filter((x) => x <= i), -1), b = Math.min(...nodes.filter((x) => x > i), 1e9); return a >= 0 && b < 1e9 ? (b === a + 1 ? 's' : 'd') : ''; };
+  return (i) => lanes.map((t) => { const nodes = [...new Set(r.uses[t].map((u) => u[0]))].sort((x, y) => x - y), top = i > 0 ? seg(nodes, i - 1) : '', bot = seg(nodes, i), on = nodes.includes(i);
+    return `<div class="lane" style="--lc:${TCOL[t]}">${top ? `<i class="ln t ${top}"></i>` : ''}${bot ? `<i class="ln b ${bot}"></i>` : ''}${on ? `<span class="dot"></span>` : ''}</div>`; }).join('')
+    + loops.map((b) => { const o = b.ouverte.scene === d.id ? b.ouverte.at : -1, sg = b.signes.filter((x) => x.scene === d.id).map((x) => x.at), c = BCOL[b.kind];
+      const top = o < 0 || i > o, bot = o < 0 || i >= o, ic = i === o ? ST.BOUCLES[b.kind].ic : sg.includes(i) ? '●' : '';
+      return `<div class="lane" style="--lc:${c}">${top ? '<i class="ln t s"></i>' : ''}${bot ? '<i class="ln b s"></i>' : ''}${ic ? `<span class="dot${i === o ? ' q' : ''}">${i === o ? ic : ''}</span>` : ''}</div>`; }).join('');
+}
+function chainHtml(r, W, d) {
+  const lanes = ['pretexte', 'ensaittrop', 'nepasrepondre'].filter((t) => r.uses[t]);
+  const loops = W.boucles.filter((b) => b.ouverte.scene === d.id || b.signes.some((x) => x.scene === d.id));
+  const cols = `minmax(0,1fr) repeat(${lanes.length + loops.length}, 30px)`, cell = laneCells(r, W, d, lanes, loops);
+  const head = `<div class="crow" style="grid-template-columns:${cols}"><div class="cb sn">La chaîne (les blocs, dans l’ordre)</div>${lanes.map((t) => `<div class="lhead" style="--lc:${TCOL[t]}">${esc(tn(t))}</div>`).join('')}${loops.map((b) => `<div class="lhead" style="--lc:${BCOL[b.kind]}" title="${esc(b.q)}">${ST.BOUCLES[b.kind].ic} ${esc(b.q)}</div>`).join('')}</div>`;
+  const rows = r.steps.map((s, i) => { const B = ST.BLOCS[s.bloc], line = s.n ? `<em>${esc(s.n)}</em>` : s.sil ? `<span class="sil">… ${sec(s.sil)} s de silence</span>` : `« ${esc(s.line)} »`;
+    const how = [s.how, s.face].filter(Boolean).join(' · '), slots = Object.entries(s.slots || {}).map(([k, v]) => slotFor(k, v, W)).join('');
+    return `<div class="crow" style="grid-template-columns:${cols}"><div class="cb"><div class="bk cat-${B.cat}"><b>${esc(B.n)}</b> <span class="an">${esc(s.a)}</span> · <span class="wh2">${esc(W.nom(s.who))}</span><div class="cline">${line}${how ? ` <span class="hw">${esc(how)}</span>` : ''}</div>${slots ? `<div>${slots}</div>` : ''}</div>${s.tags.map(([t, k]) => `<span class="tagt" style="background:${TCOL[t]}">${esc(tn(t))} · ${esc(k)}</span>`).join('')}</div>${cell(i)}</div>`; }).join('');
+  const ends = loops.map((b) => `<div>${ST.BOUCLES[b.kind].ic} <b style="color:${BCOL[b.kind]}">${esc(b.q)}</b> — ${b.ouverte.scene === d.id ? `ouverte ici par ${esc(tn(b.ouverte.tech))}` : 'ouverte avant'}${b.signes.filter((x) => x.scene === d.id).length ? `, relancée par ${b.signes.filter((x) => x.scene === d.id).map((x) => esc(tn(x.tech))).join(', ')}` : ''} → ${b.prevue ? `fermeture prévue : ${esc(b.prevue)}` : 'reste ouverte (personne ne la ferme encore)'}</div>`).join('');
+  return `<div class="chainw"><div class="chain">${head}${rows}</div></div><div class="endrow">${ends}</div>`;
+}
+const POSE = { froid: 'cold', 'menace (calme)': 'smirk', sourire: 'smirk', doute: 'think', 'soupçonneux': 'think', 'gêné': 'down', triste: 'down', peur: 'scared' };
+function beatsOf(r, d) {
+  return r.steps.map((s) => { if (s.n) return { n: s.n }; const w = s.who === d.P ? 'P' : 'Q', g = R.G[s.who] || {}, ps = g.poses || {};
+    let pose = ps[POSE[s.face]] ? POSE[s.face] : POSE[s.face] === 'smirk' && ps.smile ? 'smile' : POSE[s.face] === 'down' && ps.think ? 'think' : '';
+    if (!pose && s.line && ps.talk) pose = 'talk';
+    return { w, t: s.line, sil: s.sil, how: s.how, face: s.face, look: s.look, pose }; });
+}
+function effHtml(r) {
+  return Object.entries(r.effets).map(([t, es]) => `<div class="part eff" style="margin-top:8px"><div class="ph2"><span style="color:${TCOL[t]}">■</span> ${esc(tn(t))} · les effets dans cette scène</div>${es.map((e) => `<div class="efr"><span class="okb ${e.ok ? 'y' : 'n'}">${e.ok ? '✓' : '✗'} ${esc(e.k)}</span><div>${esc(e.why)}${e.conds ? `<ul class="conds">${e.conds.map((c) => `<li>${c[0] ? '✓' : '✗'} ${esc(c[1])}</li>`).join('')}</ul>` : ''}</div></div>`).join('')}</div>`).join('');
+}
+function mondeHtml(W0, d) {
+  const per = W0.persos.filter((p) => p.id === d.P || p.id === d.Q).map((p) => `<div><b>👤 ${esc(p.n)}</b> <span class="sn">${esc(p.perso || '')}${p.role ? ' · ' + esc(p.role) : ''}</span> ${(p.motifs || []).map((m) => slotPill('motif', `${ST.MOTIFS[m.m].cote} : ${ST.MOTIFS[m.m].n}${m.parce ? ' (parce que ' + m.parce + ')' : ''}`)).join('')}</div>`).join('');
+  const inf = W0.infos.map((i) => `<div>${slotPill('info', i.v)} <span class="sn">sorte : ${esc(i.sorte)} · le public : ${i.public ? 'le sait (' + esc(i.public) + ')' : 'ne le sait pas'}</span></div>`).join('');
+  const ev = W0.events.map((e) => `<div>${slotPill('evenement', `${W0.nom(e.qui)} ${e.fait}`)} <span class="sn">pourquoi : ${esc(ST.MOTIFS[e.pourquoi.m].n)}${e.pourquoi.parce ? ', ' + esc(e.pourquoi.parce) : ''} · trace : ${esc(e.trace || '—')} · le public : ${e.public ? 'l’a vu (' + esc(e.public) + ')' : 'ne l’a pas vu'}</span></div>`).join('') || '<div class="sn">📅 aucun événement : le monde ne dit pas comment il sait</div>';
+  return `<details class="ansq"><summary><b style="display:inline">Le monde avant la scène</b> (personnes, infos, événements)</summary><div class="dk" style="margin-top:6px;display:grid;gap:4px">${per}${inf}${ev}</div></details>`;
+}
+function histTable(W) {
+  const rows = W.hist.map((h) => `<tr><td>${h.n}</td><td>${esc(h.scene)}</td><td><b>${esc(h.tech === 'fermeture' ? '🔒 fermeture' : tn(h.tech))}</b></td><td>${esc(W.nom(h.P))} → ${esc(W.nom(h.Q))}</td><td>${h.at.length ? 'blocs ' + h.at.join(', ') : '—'}</td><td class="kv">${esc(Object.entries(h.slots).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join('+') : v}`).join(' · '))}</td><td>${esc((h.lignes || []).join(' / ') || h.ligne)}</td><td>${esc((h.boucles || []).join(', '))}</td></tr>`).join('');
+  return `<div class="tbw"><table class="hist"><thead><tr><th>#</th><th>Scène</th><th>Technique</th><th>Qui</th><th>Où</th><th>Les trous, exactement</th><th>Ce qui a été dit et fait</th><th>Boucles</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function bouclesTable(W) {
+  return `<div class="tbw"><table class="hist"><thead><tr><th></th><th>La question que le public garde</th><th>Ouverte</th><th>Relancée</th><th>Fermée</th><th>Ce qui peut la fermer</th></tr></thead><tbody>${W.boucles.map((b) => `<tr><td style="color:${BCOL[b.kind]}">${ST.BOUCLES[b.kind].ic} ${esc(b.id)}</td><td><b>${esc(b.q)}</b><br><span class="kv">${esc(ST.BOUCLES[b.kind].n)} · se ferme par ${esc(ST.BOUCLES[b.kind].ferme)}</span></td><td>${esc(b.ouverte.scene)} · ${esc(tn(b.ouverte.tech))}</td><td>${b.signes.map((x) => `${esc(x.scene)} · ${esc(tn(x.tech))}`).join('<br>') || '—'}</td><td>${b.fermee ? `${esc(b.fermee.scene)} · ${esc(ST.FERMETURES[b.fermee.par].n)}<br><span class="kv">${esc(b.fermee.why)}</span>` : b.prevue ? `prévue : ${esc(b.prevue)}` : '<span style="color:#ff6b61">pas encore prévue</span>'}</td><td class="kv">${esc(ST.BOUCLES[b.kind].fermetures.map((f) => ST.FERMETURES[f].n).join(' · '))}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function caseHtml() {
+  const c = SC.CAS.find((x) => x.id === caseSel) || SC.CAS[0], d = c.d, W0 = ST.monde(c.monde), W = ST.monde(c.monde), r = ST.scene(W, d);
+  const chips = SC.CAS.map((x) => `<button class="btn${x.id === c.id ? ' on' : ''}" data-cas="${x.id}" type="button">${esc(x.id)} · ${esc(x.n.split(' · ')[1] || x.n)}</button>`).join('');
+  const intents = d.intentions.map((it) => slotPill(it.boucle ? 'boucle' : 'info', `${it.k}${it.boucle ? ' ' + ST.BOUCLES[it.boucle].ic + ' ' + ST.BOUCLES[it.boucle].n : ''} : ${W0.info(it.info) ? W0.info(it.info).v : it.info}${it.pour ? ' (fermée en ' + it.pour + ')' : ''}`)).join('');
+  const journal = r.journal.map((j) => `<div class="jrow"><span class="okb ${j.ok ? 'y' : 'n'}">${j.ok ? '✓' : '✗'} ${esc(tn(j.tech))}</span><div>${esc(j.t)}</div></div>`).join('');
+  let h = `<div class="bar2">${chips}</div><div class="ansq"><b>${esc(c.n)}</b>${esc(c.voir)}</div>${mondeHtml(W0, d)}
+    <div class="dk" style="margin:6px 0"><span class="sn">La demande (les intentions de la scène, rien d’autre) :</span><br>${intents}${d.comportement ? ' ' + slotPill('comportement', 'Q, dans l’activité : ' + d.comportement) : ''}${d.replique ? ' ' + slotPill('replique', d.replique.t) : ''}</div>
+    <div class="part req"><div class="ph2">🧭 Le journal du choix (pourquoi chaque technique est prise, ou pas)</div>${journal}</div>`;
+  if (!r.ok) return h + `<div class="ansq" style="border-color:#ff453a"><b>Refusée</b>${esc(r.refus)}</div>${tools(bk(`cas/${c.id}`), true, `Cas ${c.id} · ${c.n} (refusé)`)}`;
+  const cc = { P: d.P, Q: d.Q, bg: d.bg, bgp: d.bgp };
+  h += `<div class="twocol" style="margin-top:10px"><div>${chainHtml(r, W, d)}</div><div>${clip(beatsOf(r, d), cc, { labels: false })}${effHtml(r)}</div></div>`;
+  const wr = r.ecrit.map((id) => { const e = W.evt(id); return `<div class="ansq"><b>📅 Écrit par le moteur (D)</b>${esc(W.nom(e.qui))} ${esc(e.fait)} · trahirait : ${esc(e.revele.map((x) => W.info(x).v).join(', ') || '—')} · trace : ${esc(e.trace || '—')}<div class="note">${esc(e.note)}</div></div>`; }).join('');
+  return h + wr + `<div class="sn" style="margin-top:8px">Ce que le monde garde de cette scène (l’historique exact) :</div>${histTable({ ...W, hist: W.hist })}${tools(bk(`cas/${c.id}`), true, `Cas ${c.id} · ${c.n} : ${r.steps.map((s) => s.line || (s.sil ? '… ' + sec(s.sil) + ' s' : s.n)).join(' / ')}`)}`;
+}
+// le monde, scène après scène : deux fois la même chose, puis la boucle se ferme, puis on réessaie
+function suiteHtml() {
+  const W = ST.monde(SC.PARC), D = SC.D, out = [];
+  const a = ST.scene(W, D.parc); out.push(['sc2', '✓ construite', `Il en sait trop + Ne pas répondre (${a.steps.length} blocs)`]);
+  const b = ST.scene(W, { ...D.parc, id: 'sc2b' }); out.push(['sc2b', b.ok ? '✓' : '✗ refusée', b.ok ? '' : b.refus]);
+  const src = W.boucles.find((x) => x.kind === 'source'), f = ST.fermer(W, src.id, D.revele); out.push(['sc3', f.ok ? '🔒 fermée' : '✗', f.ok ? `${src.q} → ${f.par.n} : ${f.par.why} (les autres : ${f.opts.filter((o) => o !== f.par).map((o) => `${o.n} ${o.ok ? '✓' : '✗ ' + o.why}`).join(' · ')})` : f.why]);
+  const c = ST.scene(W, { ...D.parc, id: 'sc4', comportement: 'auto' }); out.push(['sc4', c.ok ? '✓' : '✗ refusée', c.ok ? '' : c.journal.map((j) => j.t).join(' · ')]);
+  return `<div style="display:grid;gap:4px;margin:6px 0">${out.map(([s, k, t]) => `<div class="jrow"><span class="okb ${/✓|🔒/.test(k) ? 'y' : 'n'}">${esc(s)} ${esc(k)}</span><div>${esc(t)}</div></div>`).join('')}</div>
+    <div class="sn" style="margin-top:8px">❓ Les boucles (ce que le public garde, qui l’a ouvert, relancé, fermé) :</div>${bouclesTable(W)}
+    <div class="sn" style="margin-top:8px">📜 L’historique exact :</div>${histTable(W)}
+    <div class="sn" style="margin-top:8px">Les règles que l’historique fait tenir (C) :</div><div class="rules">${Object.entries(ST.HIST).map(([id, x]) => `<div class="rule"><span class="rid">${id}</span><div><span class="act">${esc(x.t)}</span> ${byb(x.by)}${x.from ? `<span class="note">${esc(x.from)}</span>` : ''}</div>${tools(bk(`hist/${id}`), true, `Historique ${id} : ${x.t}`)}</div>`).join('')}</div>`;
+}
+function blocsHtml() {
+  const K = ST.CATEGORIE, IB = ST.BLOCS.infoBizarre, tres = (window.SOUSTEXTE_TESTS ? SOUSTEXTE_TESTS.run() : []);
+  const mem = K.membres.map((m) => `<div class="mem${m.fait ? ' fait' : ''}"><b>${esc(m.n)} <span class="by by-${m.nom}">nom ${m.nom}</span></b><span class="sn">${m.fait ? '🧩 construite ici' : 'posée (la voie jouée dans « Tes questions »)'} · ${esc(m.ex)}</span>${tools(bk(`cat/${m.id}`), true, `Catégorie Sous-texte › ${m.n} (${m.fait ? 'construite' : 'posée'})`)}</div>`).join('');
+  const qs = [
+    ['Le critère d’attachement', 'Tu as écrit « seulement si x critère est vrai ». Je propose 3 conditions, toutes : (1) il cache par honte ou pour protéger quelqu’un ; (2) le public sait ce qu’il cache ; (3) on voit l’effort (il commence et s’arrête, ou il baisse les yeux). Le mari n’y a pas droit (stratégie : on le craint), Théo oui. Juste, trop strict, ou autre chose ?'],
+    ['Les motifs', 'Tes mots : honte, « ne pas dire la vérité à 100 % » ; maladresse, arrogance, semer le doute à cause de [x]. J’ai ajouté protéger quelqu’un, stratégie, peur (cacher) et tester, « au fond il veut que ça se sache » (fuir). On les garde ?'],
+    ['Les réputations', 'Le pont « contre sa réputation » demande de savoir ce qu’on dit de chaque métier (pharmacien = prudent, précis). C’est toi qui les donnes, ou le moteur les propose et tu valides ? Et « comme sa réputation » (« Vous comptez vite. Comme à la pharmacie ? ») : à garder, ou seulement le contraste ?'],
+  ].map(([n, t], i) => `<div class="ansq"><b>${i + 1}. ${esc(n)}</b>${esc(t)}${tools(bk(`q/${i}`), false, `Question ${i + 1} (${n})`)}</div>`).join('');
+  return `
+  <section class="qsec"><h3>Ce que tu as demandé, et ce que j’en ai fait</h3>
+    <div class="quote">« all of those shouldnt just be fking floating text but it should be connected to a system. The open loop opens x type of information. Like its fucking code or scratch. Logical. »</div>
+    <div class="lead2">Tout ce qui suit sort de <b>soustexte.js</b> : des types (info, événement, boucle, motif, réputation), des blocs typés, deux techniques en suites de blocs, et un moteur qui choisit par les intentions de la scène. Rien n’est écrit à la main sur cette page.</div>
+    <div class="ansq"><b>« Qu’est-ce qui est arrivé aux techniques qui s’entrecroisent, sur plusieurs blocs, parfois en pause ? »</b>Elles sont toujours dans le moteur de l’Agenda (blocs.js lit la chaîne en pistes). Dans la revue, je les avais sorties de la chaîne pour les écrire une par une : on ne les voyait plus se croiser. Ici, elles y sont remises. Dans le parc (plus bas, cas A), la question de J est un bloc de deux techniques : Il en sait trop la pose, Ne pas répondre la prend. « Jouez. » est aussi un bloc de deux techniques. Le prétexte se met en pause (les tirets) pendant tout le reste.</div>
+    <div class="ansq"><b>« Shouldn’t the technique just be a suite of blocs ? »</b>Oui. Sa définition est une suite de blocs (comme « définir » dans Scratch). Posée dans une scène, ses blocs tombent sur la chaîne, collés ou en pause. Les pistes à côté de la chaîne ne sont plus qu’une vue : où ses blocs sont tombés.</div>
+    <div class="ansq"><b>« How is the system going to connect that to the story ? »</b>Le bloc [information bizarrement connue] ne s’emboîte que si le monde dit comment P le sait. C’est un 📅 événement : qui a fait quoi, pourquoi, quelle trace, si le public l’a vu. S’il manque, le moteur écrit le moins engageant (D) et le dit. Le bloc ouvre des boucles typées : 🔎 la source (se ferme par un événement), ❓ ce que l’événement trahit (se ferme par une info). L’historique les suit jusqu’à ce qu’une scène les ferme (une trace, un autre le dit, il l’avoue…).</div>
+    <div class="sn">${tres.length ? `Tests du moteur : ${tres.filter((t) => t.ok).length}/${tres.length} ✓ (node essais/creer/soustexte-tests.js)` : ''}</div>
+    <details class="tres"><summary class="sn">voir les tests</summary>${tres.map((t) => `<div class="t">${t.ok ? '✓' : '✗'} ${esc(t.n)}</div>`).join('')}</details></section>
+
+  <section class="qsec"><h3><span class="num">1</span>La catégorie Sous-texte</h3>
+    <div class="quote">« Sous-texte est une catégorie avec plusieurs techniques. »</div>
+    <div class="lead2">Les 10 voies deviennent 10 techniques. Les noms sont à toi (C = je propose). Deux sont construites dans ton format.</div><div class="cat">${mem}</div></section>
+
+  <section class="qsec"><h3><span class="num">2</span>Les deux techniques, en blocs</h3>
+    <div class="quote">« Utiliser quand (story wise / character wise) · Requiert · Effet · Exécution »</div>
+    <div class="lead2">Ta structure, telle quelle (J). Les trous sont typés : un trou ℹ️ n’accepte qu’une info du monde, un trou 💭 qu’un motif. Les effets sont <b>calculés</b> à chaque scène (✓ ou ✗, avec la raison), pas écrits.</div>
+    <div class="twocol">${techCard('nepasrepondre')}${techCard('ensaittrop')}</div></section>
+
+  <section class="qsec"><h3><span class="num">3</span>Le bloc [information bizarrement connue de l’autre] et la spécificité</h3>
+    <div class="quote">« l’information doit être liée au contexte… Si les pharmaciens ne sont pas réputés pour bien jouer aux dés (s’ils jouent aux dés) alors ça fait du sens. Sinon, non. THIS IS THE KIND OF THING I MEAN BY SPECIFICITY »</div>
+    <div class="stack" style="max-width:640px"><div class="bk cat-soustexte"><b>${esc(IB.n)}</b> ${byb(IB.by)} <span class="an">${esc(IB.actions.join(' + '))}</span><div>${Object.entries(IB.slots).map(([s, t]) => slotPill(t, s)).join('')}</div>
+      <div class="alt"><b>Il faut :</b> ${IB.faut.map(esc).join(' · ')}</div><div class="alt"><b>→</b> ${esc(IB.donne)}</div></div></div>
+    <div class="lead2" style="margin-top:10px">Le trou 🌉 <b>pont</b> = pourquoi l’info sort maintenant. Il se remplit selon la sorte de l’info. Si c’est qui il est (son métier) : ce qu’on vient de voir Q faire, contre (ou comme) ce qu’on dit des gens de son métier. Si c’est une habitude, un lien, un passé : Q dit une chose vague, P donne le détail exact (« Dix ans. »). Sinon, le bloc ne s’emboîte pas, et le moteur dit ce qui marcherait.</div>
+    ${specHtml()}<div class="sn" style="margin-top:4px">Les réputations et les comportements sont des propositions (C). Survole une case ✗ pour la raison.</div>${tools(bk('spec'), true, 'La règle de spécificité (le pont) et la grille')}</section>
+
+  <section class="qsec"><h3><span class="num">4</span>Des scènes construites par le moteur, à partir des intentions</h3>
+    <div class="quote">« on choisit les trucs selon les intentions de scène (reveal x info (from an open loop from y scene), tease x, open x loop for future y) »</div>
+    <div class="lead2">On donne au moteur un monde et les intentions de la scène. Il choisit les techniques, va chercher ce qu’elles requièrent (au besoin chez une autre) et construit la chaîne. Les mots sortent des types : le pont, la sorte de l’info, l’activité. À droite, la même chaîne jouée.</div>
+    ${caseHtml()}</section>
+
+  <section class="qsec"><h3><span class="num">5</span>L’historique exact, et les boucles jusqu’à leur fermeture</h3>
+    <div class="quote">« et oui garde l’historique de exactement ce qui a été utilisé »</div>
+    <div class="lead2">Le parc, dans le même monde : la scène 2, la même scène encore, la scène 3 qui doit révéler la source, puis un nouvel essai.</div>${suiteHtml()}</section>
+
+  <section class="qsec"><h3><span class="num">6</span>Ce que je ne peux pas décider à ta place</h3>${qs}</section>`;
+}
+
 function render() {
   if (PLAY) stop(false); CLIPS = [];
   const t = T(), y = scrollY;
   $('#techs').innerHTML = Object.values(R.TECHS).map((x) => `<button class="btn${x.id === tech ? ' on' : ''}" type="button">${esc(x.n.split(' :')[0])}</button>`).join(' ') + ' ' + R.AVENIR.map((n) => `<button class="btn" disabled type="button" title="à venir, dans ce format">${esc(n)}</button>`).join(' ');
   $('#ver').textContent = R.version;
-  const V = { questions: 'Tes questions (05/12)', etape: 'Par étape (le comment + 10 exemples joués)', scene: 'Par scène (une scène jouée d’un bout à l’autre)' };
-  $('#app').innerHTML = `<div class="intro"><h2>${esc(t.n)} <span class="by by-${t.by}">${t.by} · à commenter</span></h2>
+  const V = { blocs: '🧩 En blocs (ta réponse du 05/12)', questions: 'Tes questions (05/12)', etape: 'Par étape (le comment + 10 exemples joués)', scene: 'Par scène (une scène jouée d’un bout à l’autre)' };
+  const intro = view === 'blocs' ? `<div class="intro"><h2>Sous-texte : une catégorie, des techniques en blocs <span class="by by-C">C · à commenter</span></h2>
+      <div>Tes réponses du 05/12 appliquées : des types et des blocs reliés au monde, plus du texte flottant. Les vues d’avant (l’étape 1 à 5, les 10 voies jouées) sont dans les autres onglets.</div>
+      <div style="margin-top:10px"><span class="sn">Note générale</span>${tools(`${tech}/blocs/general`, false, 'En blocs : note générale')}</div></div>`
+    : `<div class="intro"><h2>${esc(t.n)} <span class="by by-${t.by}">${t.by} · à commenter</span></h2>
       <div>${esc(t.but)}</div><div class="src">${esc(t.from)}</div><div class="out">${esc(t.retire)}</div>
-      <div style="margin-top:10px"><span class="sn">Note générale</span>${tools(`${tech}/general`)}</div></div>
+      <div style="margin-top:10px"><span class="sn">Note générale</span>${tools(`${tech}/general`)}</div></div>`;
+  $('#app').innerHTML = `${intro}
     <div class="bar2">${Object.entries(V).map(([k, n]) => `<button class="btn${view === k ? ' on' : ''}" data-view="${k}" type="button">${esc(n)}</button>`).join('')}
       <label class="toggle"><input type="checkbox" id="sub"${showSub ? ' checked' : ''}> montrer ce que le public entend</label></div>
     <div class="lg2"><span><i style="background:#3d7fd6"></i>P parle</span><span><i style="background:#9a5cc9"></i>Q parle</span><span><i style="background:repeating-linear-gradient(45deg,#59606c 0 3px,#2c3038 3px 6px)"></i>silence</span><span><i style="background:#5a606d"></i>narration</span><span><i style="background:#c9a970"></i>gros plan</span><span>· sur le perso : <b style="color:var(--acc)">le visage</b> + ce qu’il fait</span><span>· les chiffres sur la barre = les étapes</span></div>
     <div class="sn" style="margin:6px 0 12px">✓ ça marche · ~ oui, mais · ✗ non · 💬 ton commentaire. Tout reste dans ce navigateur ; le bouton du bas le copie pour le chat.</div>
-    ${view === 'etape' ? t.etapes.map(stepHtml).join('') : view === 'scene' ? sceneHtml() : questionsHtml()}`;
+    ${view === 'blocs' ? blocsHtml() : view === 'etape' ? t.etapes.map(stepHtml).join('') : view === 'scene' ? sceneHtml() : questionsHtml()}`;
   count(); scrollTo(0, y);
 }
 document.addEventListener('change', (e) => { if (e.target.id === 'sub') { showSub = e.target.checked; keep(); render(); } });
 document.addEventListener('click', (e) => {
   const v = e.target.closest('[data-view]'); if (v) { view = v.dataset.view; keep(); render(); return; }
   const c = e.target.closest('[data-ctx]'); if (c) { ctxSel = c.dataset.ctx; keep(); render(); return; }
+  const cs = e.target.closest('[data-cas]'); if (cs) { caseSel = cs.dataset.cas; keep(); render(); return; }
+  const a2 = e.target.closest('[data-act2]'); if (a2) { actSel = a2.dataset.act2; keep(); render(); return; }
   const r = e.target.closest('[data-rule]'); if (r) { const id = r.dataset.rule;
     if (view !== 'etape') { view = 'etape'; keep(); render(); }
     const el = document.getElementById('rule-' + id); if (el) { document.querySelectorAll('.rule.hl').forEach((x) => x.classList.remove('hl')); el.classList.add('hl'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
@@ -432,6 +674,8 @@ function notesText() {
   for (const r of R.REFS.regles) { const n = N[`${tech}/ref/${r.id}`]; if (n) q.push(`• Règle réf. ${r.id} · ${r.k}${r.c ? ' ' + r.c + ' →' : ''} ${r.d}`, ...fmt(n, '  ')); }
   for (const x of R.GPT) { const n = N[`${tech}/gpt/${x.id}`]; if (n) q.push(`• ChatGPT « ${x.n} » (moi : ${x.ok === true ? 'je garde' : x.ok === 'mid' ? 'en partie' : 'non'} — ${x.d})`, ...fmt(n, '  ')); }
   if (q.length) L.push('TES QUESTIONS DU 05/12', ...q, '');
+  const bl = Object.keys(N).filter((k) => k.startsWith(`${tech}/blocs/`)).sort().map((k) => [`• ${N[k].l || k}`, ...fmt(N[k], '  ')]).flat();
+  if (bl.length) L.push('EN BLOCS (soustexte.js, 05/12)', ...bl, '');
   t.etapes.forEach((st, i) => {
     const out = [], sn = N[`${tech}/${st.id}`];
     if (sn) out.push(`• L’étape entière (doit : ${st.doit})`, ...fmt(sn, '  '));

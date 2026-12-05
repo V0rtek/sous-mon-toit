@@ -682,3 +682,42 @@ Dans `essais/creer/revue-techniques.html` et `-data.js`, tout en C sauf ce qui v
      - « Q n'a pas besoin d'être inconscient » (si Q entend, c'est une confrontation).
 - **Les règles 1a à 1d** portent sa note (« Non, c'est pas comme ça… »). Elles sont à refaire une fois qu'il aura répondu sur le nom et la voie.
 - **Honnête.** Les sprites ont peu de visages : le mari « inquiet » garde la pose d'écoute, et c'est l'étiquette qui le dit. Les visages générés ne sont pas faits.
+
+## Sa réponse sur « Tes questions » (05/12, gardée telle quelle)
+
+> section "Tes questions" Ok dans 1 ce sont tous des excellents exemple. Et pt des techniques differentes. Pour 2, jaime les techniques différentes. Sous-texte est une catégorie avec plusieurs techniques. Par exemple : "Ne pas répondre" (et ces attributs qui ne sont pas juste du texte mais des trucs qui sintegre dans le systeme. qui seront réutilisé entre scenes) Utiliser quand: * Story wise : On veux Tease x information / ouvrir x open loop a cause que y * Character wise : Le personnage a une raison d'avoir honte ou de ne pas dire la vérité a 100%. * Character wise : Le personnage a une raison de leak cette information aussi (maladresse / arrogance / a besoin de semé le doute a cause de [x]) Requiert (a créer??): - Qu'on lui pose une question sur (pt maintenant le systeme va essayer de trouver moyen d'intégré cette question (peut etre meme provient elle d'une autre techniqu )) Effet : * Peux être utiliser pour de l'exposition * Open loop / Tease d'un potentiel secret ou genre tease [info] * Attachement au personnage par conflit intérieur? mais seulement si x critere est vrai * Augmenter la tension de la scène (engagingness) Execution : * how its done literally (the examples, ) and all of those shouldnt just be fking floating text but it should be connected to a system. The open loop opens x type of information. Like its fucking code or scratch. Logical. j'imagine qu'on choisis les trucs selon les intentions de scène (reveal x info (from an open loop from y scene that happened before?), tease x, open x loop for future y coming next scene) you rely too much on text and not on certain type. I like these blocs [information bizarrement connue de l'autre]. Cause then these blocs or the things they do can easily be reused / linked to other techniques. Exemple de spécificité a mettre dans les techniques (et pkoi je te demande des variantes), dans { Le mari « Vous jouez bien, pour un pharmacien. » en jouant · neutre / J … 1,2 s de silence il s’arrête · doute / J « Je vous ai dit que j’étais pharmacien ? » soupçonneux / Le mari « Vous en avez la tête. » sourire · sourire } l'information doit être lié au contexte, en plus spécifique, l'[information bizarrement connue de l'autre] doit être révélé pour une raison qui corrèle avec []. Si les pharmaciens ne sont pas réputé pour bien joué aux dés (si ils joue au dés) alors ça fais du sens. Sinon, non. ^ THIS IS THE KIND OF THING I MEAN BY SPECIFICITY AND WHERE AI GOES WRONG OFTEN. most techniques miss that right now. et je pense a ça mais le fait que le perso qui dit l'information bizarrement connue connaisse cette info peux etre connu de l'audience dans certain contexte (révélé par x moyen avant) ou non. I'm also really asking myself how the system is going to connect that to the story generation system. Like he knows that info because he did x before, why did he do it, how this loop is going to be closed? Like putting this opens an unclosed loop. qu'est ce qui est arrivé aux techniques qui s'entrecroise et qui sont sur multiple blocs (parfois sous pause?) and like shouldnt the kind of technique that u putted in columns next to action blocs juste be like a suite of blocs [] et oui garde l'historique de exactement ce qui a été utilisé
+
+## Ce que j'en ai fait (05/12) : le Sous-texte en types et en blocs (`soustexte.js`)
+
+Un moteur à part, qui reprend les 12 actions de `blocs.js` (chaque bloc typé pose des actions génériques). Tout en C sauf sa structure et ses mots (J). Page : Écrire › 🔬 Revue des techniques › **🧩 En blocs** (la vue par défaut).
+
+- **Une catégorie.** Les 10 voies sont 10 techniques de la catégorie Sous-texte. Deux sont construites : **Ne pas répondre** (son nom, J) et **Il en sait trop** (la voie « le détail », nom C). Les 8 autres sont posées, avec un nom C.
+- **Sa structure, telle quelle** : Utiliser quand (histoire / personnage : cacher, fuir) · Requiert · Effets · Exécution. L'exécution est une **suite de blocs** (« définir … » comme Scratch). Chaque bloc a des **trous typés** : 👤 personne, ℹ️ info, 📅 événement, ❓ boucle, 💭 motif, 🎲 comportement, 🏷️ réputation, 💬 réplique, 🌉 pont.
+- **Les effets sont calculés** à chaque scène, avec la raison de chaque ✓ ou ✗ ; ils ne sont pas écrits. Pour l'attachement, je propose 3 conditions, toutes : il cache par honte ou pour protéger · le public sait ce qu'il cache · l'effort se voit. Le mari n'y a pas droit (stratégie : on le craint, effet « menace ») ; Théo oui.
+- **Le bloc [information bizarrement connue de l'autre]** (son nom, J) ne s'emboîte qu'avec un **pont** : pourquoi l'info sort maintenant. Le pont se choisit par la **sorte** de l'info :
+  - qui il est (son métier) → ce qu'on vient de voir Q faire va contre sa réputation (« Vous prenez des risques, pour un pharmacien. ») ou comme elle (plus faible) ;
+  - une habitude, un lien, un passé → l'écho : Q dit une chose vague, P donne le détail exact (« Dix ans. »).
+  « Vous jouez bien, pour un pharmacien » est refusé (aucun trait réputé), et le moteur dit ce qui marcherait. Une grille montre chaque métier × chaque comportement. Les réputations sont C.
+- **Comment P le sait** est un 📅 événement du monde : qui, quoi, pourquoi (un motif), la trace, ce qu'il trahirait, si le public l'a vu. S'il manque, le moteur écrit le moins engageant (D) et le dit.
+- **Les boucles sont typées** :
+  - 🔎 la source (« Comment le mari sait-il que J est pharmacien ? ») se ferme par un événement ;
+  - ❓ le secret se ferme par une info ;
+  - ⏳ l'issue sert quand le public sait déjà.
+  Chacune garde qui l'a ouverte, qui l'a relancée et qui la ferme. Les fermetures possibles : une trace, un autre le dit, l'aveu (pas avant la confrontation), le montrer (à décider).
+- **Choisi par les intentions de scène** (les siennes) : ouvrir, teaser, révéler. Le moteur cherche ce qu'une technique requiert chez une autre : la question que Ne pas répondre requiert vient d'Il en sait trop (Q remarque). Sinon, il ajoute une question banale de la sorte de l'info. Le journal dit pourquoi chaque technique est prise ou pas.
+- **Les techniques s'entrecroisent à nouveau** : la question de J et « Jouez. » sont chacune un bloc de deux techniques. Le prétexte se met en pause (tirets). Les pistes ne sont plus qu'une vue de où les blocs sont tombés.
+- **L'historique exact** : la scène, la technique, les blocs, chaque trou rempli (l'info, l'événement, le pont, la réputation, le comportement, les motifs), les mots, les boucles. Il porte quatre règles :
+  - h1 : pas deux scènes de suite ;
+  - h2 : une info déjà dite à Q ne se redit pas ;
+  - h3 : ne pas répondre deux fois sur la même chose (Q comprend) ;
+  - h4 : une réputation sert une fois.
+- **Six cas joués**, construits par le moteur depuis un monde et des intentions :
+  - A : le parc ;
+  - B : le parc, le public a vu le mari suivre J ;
+  - C : Théo, la honte ;
+  - D : Ray, la maladresse ;
+  - X : le refus du pharmacien ;
+  - E : la source écrite par le moteur.
+  Plus une suite dans le même monde : la scène, la même scène refusée, la boucle fermée par une trace, un nouvel essai refusé.
+- Tests : `node essais/creer/soustexte-tests.js` (12/12).
+- **Ses 3 questions** (sur la page) : le critère d'attachement · les motifs ajoutés · qui donne les réputations (et garder « comme sa réputation » ?).

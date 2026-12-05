@@ -24,6 +24,7 @@ le fil doit bouger (❓ ouverte…)  →  choose() : quelle intention, quelle ph
 | `essais/creer/blocs-v4.html` | La page (Écrire › 🧩 Blocs de scène). **Elle n'écrit rien à la main** : tout sort de `blocs.js` et des tests. |
 | `essais/creer/blocs/` | La scène de bout en bout : la demande, le prompt, les mots, la pièce, les captures. |
 | `BLOCS-SCENE.md` | L'historique : ses demandes et critiques mot pour mot, les versions. |
+| `soustexte.js` | **La catégorie Sous-texte en types et en blocs** (05/12) : TYPES, SORTES d'info, BOUCLES, MOTIFS, ROLES / ACTIVITES / PONTS (la spécificité), BLOCS typés, CATEGORIE, TECHS (Ne pas répondre, Il en sait trop), HIST ; `monde`, `pont`, `grille`, `scene`, `fermer`. Navigateur (`window.SOUSTEXTE`) et node. Cas : `essais/creer/soustexte-cas.js` · tests : `node essais/creer/soustexte-tests.js` · page : Écrire › 🔬 Revue des techniques › 🧩 En blocs. |
 
 ## 2. Ce que Justin a décidé (ne pas le lui faire redire)
 
@@ -42,6 +43,13 @@ le fil doit bouger (❓ ouverte…)  →  choose() : quelle intention, quelle ph
   Tout ce que je propose porte `by: 'C'` ou `ok: false` ; ce qui vient de lui porte `by: 'J'`. Seul ce qu'il valide passe à `ok: true`.
 - **Ne pas partir d'une scène donnée** pour la découper en blocs (« stop creating from given stories, forcing stuff in »).
   On part de la technique, pensée logiquement pour la plupart des histoires et des lieux ; une scène est un *test*.
+
+- **Une technique est un objet du système, pas du texte** (05/12 : « all of those shouldnt just be fking floating text but it should be connected to a system… Like its fucking code or scratch. Logical » · « you rely too much on text and not on certain type »). Sa structure (J) : **Utiliser quand** (histoire : l'intention de scène ; personnage : une raison de cacher, une raison de laisser fuir) · **Requiert** (ce qu'il faut sur la chaîne ; le système le cherche chez une autre technique, sinon l'ajoute) · **Effets** (exposition, boucle, attachement seulement si un critère tient, tension : **calculés** à chaque scène, pas écrits) · **Exécution** = **une suite de blocs** (« shouldnt the kind of technique… juste be like a suite of blocs »). Les trous sont **typés** (personne, info, événement, boucle, motif, comportement, réputation, réplique, pont) et se remplissent depuis le monde.
+- **Les catégories** (05/12 : « Sous-texte est une catégorie avec plusieurs techniques »). Les 10 voies du sous-texte sont 10 techniques.
+- **La spécificité** (05/12, son exemple du pharmacien : « l'[information bizarrement connue de l'autre] doit être révélée pour une raison qui corrèle avec []… THIS IS THE KIND OF THING I MEAN BY SPECIFICITY AND WHERE AI GOES WRONG OFTEN. most techniques miss that right now »). Une info ne sort que par un **pont** vérifiable : ce qui vient d'arriver corrèle avec elle (une réputation, une phrase de Q que P complète). Sinon le bloc ne s'emboîte pas, et le moteur dit ce qui marcherait. À chercher dans chaque technique.
+- **Ce qu'un bloc implique dans l'histoire est écrit dans le monde** (05/12 : « he knows that info because he did x before, why did he do it, how this loop is going to be closed? »). Comment il le sait = un événement (qui, quoi, pourquoi, la trace, si le public l'a vu). Ce que ça ouvre = une boucle typée qui demande une sorte d'info et dit ce qui la fermera. Le public peut savoir ou non comment il le sait : ça change les effets (curiosité ou ironie).
+- **On choisit par les intentions de scène** (05/12 : « reveal x info (from an open loop from y scene), tease x, open x loop for future y »).
+- **L'historique exact** (05/12 : « garde l'historique de exactement ce qui a été utilisé ») : chaque usage, avec chaque trou rempli ; des règles contre le spam (`HIST`, C).
 
 **Les actions**
 - 12 actions **génériques**, typées, sans mots : Arrive, Part, Rejoint · Questionne, Répond, Dit, Demande · Regarde, Se tait, Touche · Fait · Événement.
@@ -164,6 +172,18 @@ node -e "const B=require('./blocs.js'),T=require('./essais/creer/blocs-tests.js'
 - Ne pas mettre de plans ou de caméra dans la chaîne.
 
 ## 10. Ce qui n'est pas fait (à reprendre)
+
+- **Le Sous-texte en blocs** (`soustexte.js`, 05/12) : deux techniques construites (Ne pas répondre, Il en sait trop), 8 posées. Tout est C, sauf sa structure et ses mots. Ses 3 questions attendent sa réponse :
+  - le critère d'attachement ;
+  - les motifs que j'ai ajoutés ;
+  - qui donne les réputations, et garder « comme sa réputation » ?
+  À faire ensuite :
+  - les 8 autres techniques dans ce format ;
+  - la question qui rapporte (« Maman dit que… »), qui rendrait Ne pas répondre expositive ;
+  - la confrontation (h3 y mène) ;
+  - relier `soustexte.js` au monde de `blocs.js` (MONDE) et aux fils (`fils.js` : les boucles sont des fils `q`) ;
+  - les mots par l'IA : aujourd'hui, les répliques sortent des types, pas d'une IA.
+  Pour ajouter une technique : sa source mot pour mot ; sa structure (quand, requiert, effets calculés, suite de blocs) ; ses trous typés ; son pont, s'il fait sortir une info ; ce qu'elle écrit dans le monde (événements, boucles) ; ses règles d'historique ; des cas dans `soustexte-cas.js` et des tests.
 
 - **La revue** (`essais/creer/revue-techniques.html`) : le Sous-texte est en v1.1 (05/12). Les exemples sont joués en minivids. La vue « Tes questions » répond à ses questions : les 10 voies du sous-texte, le nom, l'approche précisée, la référence du monde avec son historique, la revue de ChatGPT. Il faut sa réponse sur le nom et la voie avant de refaire l'étape 1 (1a à 1d portent son « Non »). Ensuite, dans le même format : le retard, le regard, l'inattention, le prétexte, Esquive, le paiement. Une fois validées, elles remplacent les consignes du prompt de `blocs.js` (`toPrompt`) : le comment et les exemples, pas un effet.
 - L'audit (`TECHNIQUES-AUDIT.md`) reste l'historique. Justin : « la direction n'est pas la bonne » ; il jugeait après coup au lieu de dire comment faire.
