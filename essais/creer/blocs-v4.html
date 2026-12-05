@@ -106,8 +106,8 @@ pre.pr{white-space:pre-wrap;background:#202329;border-radius:8px;padding:9px 11p
 <body>
 <header><b>🧩 Blocs de scène · v4</b><nav id="tabs"></nav><span class="grow"></span><a href="blocs-maquette.html">v3 (l’ancienne)</a></header>
 <main id="main"></main>
-<script src="../../blocs.js?v=20261205120000"></script>
-<script src="blocs-tests.js?v=20261205120000"></script>
+<script src="../../blocs.js?v=20261205180000"></script>
+<script src="blocs-tests.js?v=20261205180000"></script>
 <script>
 const B = window.BLOCS, TT = window.BLOCS_TESTS;
 const IMG = (id) => `../../chars/${id}/listen.webp`;
@@ -116,14 +116,14 @@ const TYC = { move: ['Bouger', 'var(--move)', '🚶'], speak: ['Parler', 'var(--
 const TC = (k) => (k === 'agenda' ? 'var(--agenda)' : B.TECHS[k].c), TN = (k) => (k === 'agenda' ? 'Agenda' : B.TECHS[k].n);
 const MV = { open: ['❓', 'ouverte'], seed: ['🌱', 'semé'], clue: ['🔎', 'indice'], glimpse: ['👁️', 'on entrevoit'], approach: ['⏳', 'ça approche'], raise: ['📈', 'pèse plus'], remind: ['🔔', 'rappel'], answer: ['💡', 'réponse'], want: ['🎯', 'veut'], pay: ['🎁', 'payé'], echo: ['🔄', 'tout revient'] };
 const mv = (m) => (MV[m] ? `${MV[m][0]} ${MV[m][1]}` : esc(m));
-const PIECE = 'essais/creer/blocs/ray-temoin.json', SHOT = { 'sp-regard': '07', 'sp-retard': '10', 'sp-soustexte': '14', 'sp-inattention': '18' };
+const PIECE = 'essais/creer/blocs/ray-temoin.json', SHOT = { 'sp-regard': '07', 'sp-retard': '10', 'sp-soustexte': '14', 'sp-inattention': '19' };
 let E2E = null; Promise.all(['blocs/ray-temoin-prompt.txt', 'blocs/ray-temoin-mots.json', 'blocs/ray-temoin.json'].map((u) => fetch(u, { cache: 'no-store' }).then((r) => (u.endsWith('.txt') ? r.text() : r.json())).catch(() => null)))
   .then(([prompt, mots, piece]) => { E2E = { prompt, mots, piece }; render(); });
 const playUrl = (at) => `../../index.html?piece=${PIECE}${at ? '&at=' + at : ''}`;
 const execAt = (id) => { const k = E2E && E2E.piece ? E2E.piece.beats.findIndex((b) => b.ex === id) : -1; return k > 0 ? k - 1 : 0; };
 
 let RES = null; const results = () => RES || (RES = TT.run()), resOf = (id) => results().find((t) => t.id === id);
-const CTX = ['base', 'calme', 'sait', 'remarque', 'chose', 'chose-mel', 'quai', 'subtil', 'ensaittrop', 'refus'];
+const CTX = ['base', 'calme', 'confiant', 'chope', 'voiture', 'connaissances', 'proches', 'trahison', 'sait', 'chose', 'chose-mel', 'quai', 'subtil', 'ensaittrop', 'refus'];
 let tab = 'agenda', ck = 'base';
 const TABS = [['agenda', 'Agenda'], ['techs', 'Les techniques'], ['monde', 'Le monde'], ['e2e', 'De bout en bout'], ['tests', 'Tests'], ['acts', 'Les 12 actions'], ['lieux', 'Les lieux']];
 
@@ -168,7 +168,7 @@ function chainHtml(r) {
 function reqHtml(q) {
   const row = (k, v) => (v ? `<b>${k}</b><div>${v}</div>` : '');
   return `<div class="card"><b>La demande</b> <span class="sn">(ce que le système reçoit : rien d’autre)</span><div class="req" style="margin-top:6px">
-    ${row('lieu', esc(B.LIEUX[q.lieu] ? B.LIEUX[q.lieu].n : q.lieu))}${row('P', `${esc(q.P.n)}${q.P.humeur ? ' · ' + esc(q.P.humeur) : ''}`)}${row('Q', esc(q.Q.n))}
+    ${row('lieu', esc(B.LIEUX[q.lieu] ? B.LIEUX[q.lieu].n : q.lieu))}${row('P', `${esc(q.P.n)}${q.P.perso || q.P.humeur ? ' · ' + esc(q.P.perso || q.P.humeur) : ''}`)}${row('Q', esc(q.Q.n))}
     ${row('cible', esc(!q.cible || q.cible === 'Q' ? q.Q.n : q.cible))}${row('veut 🔒', esc(q.secret && q.secret.veut) || '<span class="sn">rien</span>')}${row('sait sur Q', esc(q.secret && q.secret.surQ))}
     ${row('le fil', `${esc(q.fil.q || q.fil.id)} · ${mv(q.fil.move)}${q.fil.paie ? ' · paie : ' + esc(q.fil.paie) : ' · <span class="no">pas de paiement</span>'}`)}
     ${row('le public', esc(q.public))}${row('remarque', q.remarque ? 'oui' : '')}${row('signes', q.signes ? esc(q.signes) : 'auto')}${row('avec', (q.avec || []).map((k) => esc(B.TECHS[k].n)).join(', '))}
@@ -181,11 +181,11 @@ function refusHtml(r, title) {
 const CHK = [['possible', 'toutes les actions sont possibles (vérifiées une à une sur l’état)'], ['pretexteAvant', 'le prétexte vient avant les signes'], ['nombre', '2 à 4 signes'], ['ecartes', 'jamais deux signes de suite'], ['but', 'le but est atteint par une action qu’on peut montrer'], ['contraintes', 'les contraintes tiennent']];
 function sceneHtml(t) {
   const r = t.r, q = r.req;
-  if (t.id === 'refus') return `<div class="sn" style="margin-bottom:8px">${esc(t.d)}</div>${[['Pas de paiement', r.noPay], ['Rien de caché', r.noSecret], ['La scène de la révélation', r.reveal], ['Le fil veut qu’on voie', r.want]].map(([n, x]) => refusHtml(x, n)).join('')}`;
+  if (t.id === 'refus') return `<div class="sn" style="margin-bottom:8px">${esc(t.d)}</div>${[['Pas de paiement', r.noPay], ['Rien de caché', r.noSecret], ['Le fil veut qu’on voie', r.want], ['Pas ce mouvement (echo)', r.echo]].map(([n, x]) => refusHtml(x, n)).join('')}`;
   if (!r.ok) return `<div class="sn" style="margin-bottom:8px">${esc(t.d)}</div><div class="two"><div>${reqHtml(q)}</div><div>${refusHtml(r)}</div></div>`;
   const L = B.LIEUX[r.lieu], hab = [...r.read, ...r.wrote].find((f) => f.s === q.P.id && f.k === 'habite');
   const ppl = `<div class="card"><b>P</b> ${person(r.cast.P)}<div><span class="sn">vient de</span> ${esc(hab ? hab.v : '?')} <span class="src ${hab ? hab.src : ''}">${hab ? hab.src : ''}</span> → par ${esc(L.entrees[r.via].n)}</div>
-      <div><span class="sn">veut</span> 🔒 ${esc(q.secret.veut)} ${q.public === 'sait' ? '<span class="y">(le public le sait)</span>' : '<span class="sn">(caché du public)</span>'}</div>${q.secret.surQ ? `<div><span class="sn">sait</span> ${esc(q.secret.surQ)}</div>` : ''}${q.P.humeur ? `<div><span class="sn">humeur</span> ${esc(q.P.humeur)}</div>` : ''}</div>
+      <div><span class="sn">veut</span> 🔒 ${esc(q.secret.veut)} ${q.public === 'sait' ? '<span class="y">(le public le sait)</span>' : '<span class="sn">(caché du public)</span>'}</div>${q.secret.surQ ? `<div><span class="sn">sait</span> ${esc(q.secret.surQ)}</div>` : ''}${q.P.perso || q.P.humeur ? `<div><span class="sn">personnalité</span> ${esc(q.P.perso || q.P.humeur)}</div>` : ''}</div>
     <div class="card"><b>Q</b> ${person(r.cast.Q)}<div><span class="sn">au début</span> ${esc(L.spots[r.spot].n)} (un client : rien de plus n’est supposé)</div><div><span class="sn">ne sait pas</span> ce que ${esc(r.cast.P.n)} veut</div>
       <div><span class="sn">prétexte</span> ${esc(L.acts[r.pre].n)}</div></div>`;
   const sum = `<div class="sum">
@@ -253,7 +253,7 @@ function e2eHtml() {
   <div class="card"><b>Les mots</b> <span class="y">${esc(w.by || '')}</span><div class="lines" style="margin-top:6px"><div><span class="n">·</span><i>${esc(w.open || '')}</i></div>${Object.entries(w.lines || {}).map(([n, l]) => `<div><span class="n">${n}</span>${l.bubbles ? l.bubbles.map((b) => '« ' + esc(b) + ' »').join(' / ') : '<i>' + esc(l.narr || '') + '</i>'} <span class="sn">${esc(l.face || '')}</span></div>`).join('')}</div></div>
   <div class="card"><b>La pièce</b> <span class="sn">(ray-temoin.json, faite par toPiece : sans IA)</span><div>${E2E.piece ? E2E.piece.beats.length : '?'} temps sur le décor du lecteur (la table, la porte à droite). Les exécutions gardées y mettent le timing (hold) et les visages.</div><a class="play" href="${playUrl(0)}" target="_blank" rel="noopener">▶ jouer dans le vrai lecteur</a></div>
   <div class="card"><b>Jouée</b> <span class="sn">(captures du vrai lecteur ; les visages restent la pose de base : pas de planches générées)</span>
-    <div class="shots">${[['01', 'Le gobelet (le prétexte existe avant)'], ['02', 'Il arrive par la porte (le monde)'], ['07', 'S1 le regard : il s’assoit sans le quitter des yeux'], ['10', 'S2 le retard : « Euh… »'], ['14', 'S3 le sous-texte, tout de suite'], ['15', 'Justin, un temps, sans réponse'], ['17', 'Son tour (le gobelet)'], ['18', 'S4 l’inattention : il ne joue pas']].map(([k, c]) => `<figure><img src="blocs/shots/beat-${k}.jpg" alt="" loading="lazy"><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div></div>
+    <div class="shots">${[['01', 'Le gobelet (le prétexte existe avant)'], ['02', 'Il arrive par la porte (le monde)'], ['07', 'S1 le regard : il s’assoit sans le quitter des yeux'], ['10', 'S2 le retard : « Euh… »'], ['14', 'S3 le sous-texte, tout de suite (« Un petit bled. »)'], ['16', 'Justin, un temps, sans réponse'], ['18', 'Son tour (le gobelet)'], ['19', 'S4 l’inattention : il ne joue pas']].map(([k, c]) => `<figure><img src="blocs/shots/beat-${k}.jpg" alt="" loading="lazy"><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div></div>
   </div>`;
 }
 

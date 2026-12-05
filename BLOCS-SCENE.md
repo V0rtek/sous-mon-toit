@@ -513,3 +513,49 @@ Comment procéder (pour les prochains chats) : **`BLOCS-PROTOCOLE.md`**.
 - **De bout en bout** : fil → demande → chaîne → prompt → mots (écrits par moi à partir du prompt seul : pas de clé ici) → pièce
   → jouée dans le vrai lecteur (`index.html?piece=essais/creer/blocs/ray-temoin.json`). `mise.js` sait maintenant tenir un
   temps (`hold`) : c'est le timing des **exécutions gardées**, avec un aperçu lié (▶ ouvre le lecteur juste avant).
+
+## Sa réponse (05/12, gardée telle quelle)
+
+> 1. Yes, et des variantes selon personnalité (si plus confiant, pas de euh), en concret quel moyen pour que ça fonctionne autant
+> dans une voiture que dans un cas où ils sont pas etranger, et si ça dependait du secret (Strangers Pawn = le gars arrogant vois
+> une fille, cest la femme de l'autre (marié))
+> 2. Ça marche ig, si lautre lui offre une chope, quils font du small talk et que lautre ne la bois pas
+> 3.
+> 4. Fais les 2.
+>
+> Puis implemente dans notre system de blocs scratch quon avait fait (quitte a le changer dramatiquement). Avec les 12 actions.
+> ask questions if needed
+>
+> Une maniere de copié le prompt pour creer du truc procedural de scene la scene avec dialogue (AI).
+
+> btw "d'une ville d'où on n'oublie pas les visages" remplace ça stp, par qqchose de plus conversationel
+
+> Oh please tell me this is not in : "dit comme on parle, pas une image écrite". I want every infos on how you did the techniques
+> cause that is... just vague asf and that's exactly the reason why techniques may suck. Quick untoughtful conclusions. How clear
+> and logical are u making the techniques.
+
+## La v5 (05/12) : le moteur lit la chaîne, et l'audit
+
+- **Le moteur est en deux pièces qui doivent être d'accord.** `build` choisit les actions ; `analyse` **lit** n'importe quelle
+  chaîne (faite par le moteur ou à la main) et y reconnaît les techniques comme des motifs : ce qui attend qui, à qui c'est le
+  tour, la chope offerte encore pleine, ce que P sait. Un test vérifie que le lecteur voit ce que le moteur visait.
+- **Les contextes sont des fiches, pas du code** :
+  - la personnalité (`PERSOS`) : confiant → pas de « euh » (J) ;
+  - le lien (`LIENS`) : étrangers, se sont vus, connaissances, proches. Ça change le prétexte, la question neutre et le regard. Après une scène, le moteur écrit « se sont vus » ;
+  - le secret (`SECRETS`) : une trahison passe par l'absente ;
+  - le lieu : la voiture est une fiche de plus.
+- **La chope de Justin** : Q offre, P dit oui, small talk, la chope reste pleine. C'est la forme « trace » d'Inattention (J).
+- **Les 2** :
+  - Esquive : 4 variantes ;
+  - le paiement : 3 variantes. Il lit les signes plantés et la réplique gardée dans le monde, écrit « Justin sait » et ferme le fil ; ensuite, Agenda refuse.
+
+  Tout est C.
+- **21 tests**, 21/21.
+- **La réplique** « D'une ville où on n'oublie pas les visages » est remplacée par « Un petit bled. » / « Tout le monde s'y connaît. ». La scène est rejouée et les captures refaites.
+- **Sa critique** : la règle vague du prompt est retirée. **`TECHNIQUES-AUDIT.md`** liste chaque décision, d'où elle vient (J, C-lu ou C-inventé), ce que le moteur vérifie, ce que l'IA reçoit mot pour mot, et ce qui est flou ou faux. Trois erreurs contre son breakdown y sont listées :
+  - la citation « Uhh… 34 » inventée ;
+  - le Retard rendu « évasif » ;
+  - l'ironie réservée aux confiants.
+
+  Les deux premières sont corrigées ; la troisième attend sa réponse. On y trouve aussi le cas de la ville, décomposé, et 5 questions.
+- **Pas fait, en attente de sa réponse** : l'éditeur Scratch v5 (palette des 12 actions, trous, lecture en direct, 📋 copier le prompt, ⚡ l'IA, ▶ jouer). Le bouton copier transmettrait les consignes floues que l'audit montre.

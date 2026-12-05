@@ -5,7 +5,7 @@
  "P": {
   "id": "h_ray",
   "n": "Ray",
-  "humeur": "anxieux"
+  "perso": "anxieux"
  },
  "Q": {
   "id": "justin",
@@ -14,7 +14,8 @@
  "cible": "Q",
  "secret": {
   "veut": "retrouver l’homme qui a témoigné contre son frère",
-  "surQ": "Justin a témoigné contre son frère, il y a dix ans"
+  "surQ": "Justin a témoigné contre son frère, il y a dix ans",
+  "kind": "vengeance"
  },
  "fil": {
   "id": "f-temoin",

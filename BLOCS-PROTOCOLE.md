@@ -1,4 +1,4 @@
-# Blocs de scène : comment on procède (05/12)
+# Blocs de scène : comment on procède (05/12, v5)
 
 À lire **avant** de toucher aux blocs de scène, d'ajouter une technique (courte ou longue), une intention ou un lieu.
 Ce fichier existe pour que Justin n'ait pas à tout redire à chaque chat. L'historique complet (ses messages mot pour mot,
@@ -10,13 +10,16 @@ Une couche entre l'intrigue (les fils, `fils.js`) et ce qu'on voit (le lecteur, 
 physiquement dans une scène**, construite par le système à partir de données, comme Scratch.
 
 ```
-le fil doit bouger (❓ ouverte…)  →  choose() : quelle intention ?  →  build() : la chaîne + les pistes + le journal + les faits
-   →  toPrompt() : l'IA écrit les mots  →  toPiece() : la pièce  →  le vrai lecteur (index.html?piece=…)
+le fil doit bouger (❓ ouverte…)  →  choose() : quelle intention, quelle phase (planter, rappeler, payer) ?
+   →  build() : la chaîne + le journal + les faits  →  analyse() : LIT la chaîne, reconnaît les techniques (les pistes)
+   →  toPrompt() : l'IA écrit les mots  →  remember() : le monde garde la réplique plantée  →  toPiece() : la pièce  →  le lecteur
 ```
+`analyse()` lit aussi une chaîne faite à la main : les techniques sont des motifs sur la chaîne, pas des étiquettes posées sur les blocs.
 
 | Fichier | Rôle |
 |---|---|
-| `blocs.js` | Le constructeur : MONDE, LIEUX, ACTS, TECHS, INTENTIONS, EXEC, `choose`, `build`, `toPrompt`, `toPiece`. Navigateur (`window.BLOCS`) et node. |
+| `blocs.js` | Le moteur : MONDE, LIEUX, LIENS, PERSOS, SECRETS, SOUS, ACTS, TECHS, ESQUIVES, PAIES, INTENTIONS, EXEC, `analyse`, `choose`, `build`, `toPrompt`, `toPiece`, `remember`. Navigateur (`window.BLOCS`) et node. |
+| `TECHNIQUES-AUDIT.md` | **Chaque décision des techniques** : d'où elle vient (J, C-lu, C-inventé), ce que le moteur vérifie, ce que l'IA reçoit mot pour mot, ce qui est flou ou faux. Le tenir à jour. |
 | `essais/creer/blocs-tests.js` | Les tests (des demandes dans d'autres contextes + ce qu'on attend). `node essais/creer/blocs-tests.js` |
 | `essais/creer/blocs-v4.html` | La page (Écrire › 🧩 Blocs de scène). **Elle n'écrit rien à la main** : tout sort de `blocs.js` et des tests. |
 | `essais/creer/blocs/` | La scène de bout en bout : la demande, le prompt, les mots, la pièce, les captures. |
@@ -25,6 +28,7 @@ le fil doit bouger (❓ ouverte…)  →  choose() : quelle intention ?  →  bu
 ## 2. Ce que Justin a décidé (ne pas le lui faire redire)
 
 **La méthode**
+- **Pas de consigne vague** (05/12 : « just vague asf… Quick untoughtful conclusions »). Une consigne qui donne un **effet** (« plus sombre », « comme on parle », « évasif ») sans le **moyen** (ce qui est dans la réplique ou le geste, vérifiable en le lisant) est ce qui rend les techniques mauvaises. Avant d'écrire une technique : sa phrase exacte, citée ; ce que j'en tire est marqué C-lu ou C-inventé (`TECHNIQUES-AUDIT.md`). Ne jamais changer une technique pour une raison de code (le Retard était devenu « évasif » pour éviter un nom).
 - On avance **une technique à la fois, en visuel**. Je propose, je montre (pas juste du texte), il corrige.
 - **Je ne décide pas les techniques à sa place.** Je reformule, je propose des variantes ; le mot final est le sien.
   Tout ce que je propose porte `by: 'C'` ou `ok: false` ; ce qui vient de lui porte `by: 'J'`. Seul ce qu'il valide passe à `ok: true`.
@@ -72,11 +76,13 @@ le fil doit bouger (❓ ouverte…)  →  choose() : quelle intention ?  →  bu
 ## 3. Les formats
 
 **Un fait** (`MONDE`, `world()`) : `{ s, k, v, src, note, scene }`. `src` : `J` Justin l'a dit · `R` une demande l'a apporté · `D` déduit par le constructeur et écrit. `put()` garde l'ancien fait, marqué `old`.
-Clés aujourd'hui : `habite` (`étage` / `ailleurs`), `soupçonne`, `planté` (les signes plantés d'un fil, pour le rappel et le paiement).
+Clés aujourd'hui : `habite` (`étage` / `ailleurs`), `lien` (s = les deux ids triés, `a|b` : étrangers, se sont vus, connaissances, proches), `soupçonne`, `planté` (les signes plantés d'un fil), `réplique` (la ligne du sous-texte, pour qu'elle revienne au paiement), `sait`, `fermé` (le fil est payé : Agenda refuse ensuite).
 
-**Un lieu** (`LIEUX`) : `entrees {k: {n, vers}}` · `spots {k: {n, acts}}` · `acts {k: {n, turns, trace, installe, joue, rejoindre, accord, simple, prend, sans, insert}}` · `neutre` (une question neutre) · `choses` · `ordinaire {chose: [clé, valeur]}` (une chose normale à regarder pour qui a ce fait) · `idle` (pistes de silence) · `events` · `stage` (comment il se pose sur le décor du lecteur ; `null` = pas de décor).
+**Un lieu** (`LIEUX`) : `entrees {k: {n, vers}}` · `spots {k: {n, acts}}` · `acts {k: {n, suivi: 'tour'|'trace'|'consigne'|null, installe, joue, offre, boit, trace, demande, consigne, rejoindre, accord, simple, sans, insert}}` · `neutre` (une question neutre ; sinon celle du lien) · `choses` · `ordinaire {chose: [clé, valeur]}` (une chose normale à regarder pour qui a ce fait) · `idle` (pistes de silence) · `events` · `stage` (comment il se pose sur le décor du lecteur ; `null` = pas de décor).
 
-**Une action** (`ACTS`) : `{ n, ty, sig, needs, after, auto?, note?, check(s, x, L), apply(s, x, L) }`.
+**Une action** (`ACTS`) : `{ n, ty, trous, sig, needs, after, auto?, note?, check(s, x, L), apply(s, x, L, i) }`. Les trous (ce qu'on remplit) : `sujet` (`SUJETS` : pretexte, simple, neutre, consigne, connait, libre) · `ton` (`TONS` : oui, non, vrai, evasif, acote, surQ, demi) · `fait` (`FAITS` : pretexte, surQ, relie, secret, echo, libre) · `quoi` (`QUOI` : offre, deposer, rester, partir, libre) · `op` (installe, joue, boit). Précisions (`MODS`) : tard, tout de suite, les yeux sur Q/P, sans le regarder, lentement.
+
+**Les contextes** (des fiches, chaque valeur avec `by` J ou C) : `PERSOS` (retard, regard, forme du sous-texte, esquive par défaut, ligne pour le prompt) · `LIENS` (prétexte demande/dit, question neutre, ce que « en savoir trop » veut dire, le regard : les yeux ou éviter) · `SECRETS` (vengeance, trahison, butin : la forme du sous-texte) · `SOUS` (sombre, ironie, tiers) · `ESQUIVES` (pretexte, demi, renvoi, part) · `PAIES` (cote, dit, acte).
 
 **Une technique** (`TECHS`) : `{ n, c, ok, from, porte, faut, formes?, by: { intention: { by: 'J'|'C', aim, mods, aud, audSait } }, todo? }`.
 
@@ -86,14 +92,15 @@ Clés aujourd'hui : `habite` (`étage` / `ailleurs`), `soupçonne`, `planté` (l
 
 **Une demande** (ce que `build` reçoit, rien d'autre) :
 ```js
-{ id, titre, lieu, P: {id, n, humeur}, Q: {id, n}, cible: 'Q' | 'une chose du lieu',
-  secret: { veut, surQ }, fil: { id, kind, q, move, paie }, public: 'ne sait pas' | 'sait',
-  remarque, signes: 'auto' | 'subtil' | 2..4, avec: ['ensaittrop'], fin: 'part' | 'reste',
-  vient, raison, faits: [...], contraintes: [{ k: 'ignore', t }] }
+{ id, titre, lieu, P: {id, n, perso}, Q: {id, n}, lien, cible: 'Q' | 'une chose du lieu',
+  secret: { veut, surQ, kind }, fil: { id, kind, q, move, paie }, public: 'ne sait pas' | 'sait',
+  remarque, esquive, paie: { variante, fait, secret }, activite, signes: 'auto' | 'subtil' | 2..4, avec: ['ensaittrop'],
+  fin: 'part' | 'reste', vient, raison, faits: [...], contraintes: [{ k: 'ignore', t }] }
 ```
 
-**Le résultat** : `{ ok, refus?, choice, steps, lanes, signs, goal, eng, check, journal, read, wrote, planted, via, pre, spot }`.
-Une étape : `{ a, who: 'P'|'Q', to, what, mods: [[texte, technique]], hit: { piste: [marque, libellé] }, tech, aud, why, via }`.
+**Le résultat** : `{ ok, refus?, choice, phase, steps, lanes, signs, goal, eng, check (+ coherent), journal, read, wrote, planted, via, pre, spot, lien, sousForme, noticed, asked, esquive, coherent, ctx }`.
+Une étape : `{ a, who: 'P'|'Q', to, sujet, ton, fait, quoi, act, op, form, what, mods: [[texte, technique]], vise (ce que le constructeur visait), hit: { piste: [marque, libellé] }, tech (ce que le lecteur a reconnu), esq, rep, aud, why, via, bad }`.
+`analyse(steps, ctx)` prend des étapes avec `mods: ['texte']` et `ctx = { lieu, cast: {P, Q}, secret, public, fil, lien, cible, phase, startQ }`.
 Marques : `●` la technique s'en sert · `○` ce qu'il lui faut · `■` ce qui l'arrête.
 
 ## 4. Ajouter une technique (courte)
@@ -111,7 +118,7 @@ Marques : `●` la technique s'en sert · `○` ce qu'il lui faut · `■` ce qu
 ## 5. Ajouter une technique longue
 
 - Écrire ses **phases** : planter (cette scène) → rappel (souvent un seul signe, déjà planté) → paiement (ça sort ; ce qui a été planté reprend son sens). Deux phases, ou plus, si la technique le veut.
-- **Le monde la retient** : à la fin de `build`, écrire ce qui a été planté (`{ s: fil.id, k: 'planté', v }`). Le rappel le lit (`fil.move: 'remind'` → `phase: 'rappel'`) ; le paiement aussi (aujourd'hui, `choose` refuse Agenda dans la scène de la révélation et dit quoi faire : c'est la prochaine chose à construire).
+- **Le monde la retient** : à la fin de `build`, écrire ce qui a été planté (`{ s: fil.id, k: 'planté', v }`) ; `remember(r, mots, W)` garde la réplique du sous-texte. Le rappel le lit (`fil.move: 'remind'` → `phase: 'rappel'`) ; le paiement aussi (`answer` / `pay` → `phase: 'paie'` : variantes `PAIES`, la réplique revient mot pour mot, le monde écrit `sait` et `fermé`, et `choose` refuse ensuite).
 - Le **but** de chaque phase est un mouvement du fil : planter = `open` / `seed` / `glimpse` / `clue` ; rappel = `remind` ; paiement = `answer` / `pay` / `echo`.
 - Ses règles de paiement viennent de la carte (`techniques.js › later.must`) : chaque signe planté doit encore tenir une fois qu'on sait ; ne pas expliquer les signes ; si ça paie dans un autre épisode, rappeler une fois avant.
 - Tester sur **plusieurs scènes dans le même monde** (le test « D'une scène à l'autre »).
@@ -130,6 +137,7 @@ Une fiche simple (sa réponse : « simple, pas trop de trucs pour le moment ») 
 ```bash
 node essais/creer/blocs-tests.js
 ```
+- 21 tests (05/12). Ils prouvent que le moteur fait ce qui est écrit, **pas que c'est juste** : les valeurs C sont à valider (`TECHNIQUES-AUDIT.md`).
 - La page : Écrire › 🧩 Blocs de scène (ou `essais/creer/blocs-v4.html`). Onglets : Agenda (l'intention + chaque contexte construit) · Les techniques · Le monde · De bout en bout · Tests · Les 12 actions · Les lieux.
 - Refaire la scène de bout en bout (`essais/creer/blocs/`) :
 ```bash
@@ -149,8 +157,10 @@ node -e "const B=require('./blocs.js'),T=require('./essais/creer/blocs-tests.js'
 
 ## 10. Ce qui n'est pas fait (à reprendre)
 
-- Esquive (ce que fait P quand on le remarque) est à définir par Justin.
-- Le paiement d'Agenda (la scène où ça sort) : `choose` le refuse et dit quoi faire ; le construire est la suite logique de la technique longue.
+- **Les questions de l'audit** (`TECHNIQUES-AUDIT.md`, fin) : le regard déplacé, la question neutre = une opinion, d'où vient l'ironie, les moyens des mots (A–D), les cases C-inventé une par une.
+- Esquive et le paiement : construits avec des variantes C ; Justin choisit.
+- Ce qui est dans son breakdown et pas dans le moteur : mal à l'aise dans son prétexte (`pretext`, J), les réactions de Q, le débit et le visage qui changent le sens, l'état intérieur qui change.
+- L'éditeur Scratch v5 (palette des 12 actions, trous, lecture en direct par `analyse`, 📋 copier le prompt, ⚡ l'IA, ▶ jouer) : en attente de sa réponse sur l'audit.
 - Une deuxième intention construite (Chagrin ?) pour voir ce qui se partage dans `build`.
 - Le monde n'est pas encore relié à `orch.js` (la vérité de l'intrigue) ni enregistré entre deux sessions de jeu : aujourd'hui, `MONDE` (le canon) est dans `blocs.js`, et les tests travaillent sur une copie.
 - Les mots par l'IA (une clé) ; les visages générés (les captures montrent la pose de base).

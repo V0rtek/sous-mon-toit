@@ -3,17 +3,69 @@
  "title": "Le gobelet",
  "open": "La taverne, tard. Une table, des dés.",
  "lines": {
-  "1": { "narr": "Justin secoue le gobelet. Personne en face.", "face": "neutral" },
-  "2": { "narr": "La porte. Un homme, le col relevé.", "face": "worried" },
-  "3": { "bubbles": ["Je peux ?"], "face": "neutral" },
-  "4": { "bubbles": ["Installez-vous."], "face": "smile" },
-  "5": { "narr": "Il s’assoit sans le quitter des yeux.", "face": "serious" },
-  "6": { "bubbles": ["Vous jouez souvent ?"], "face": "smile" },
-  "7": { "bubbles": ["Euh…", "Avant.", "Ça fait longtemps."], "face": "doubt" },
-  "8": { "bubbles": ["Vous êtes d’où ?"], "face": "neutral" },
-  "9": { "bubbles": ["D’une ville où on n’oublie pas les visages."], "face": "cold" },
-  "10": { "narr": "Justin lance. Un quatre, un deux.", "face": "neutral" },
-  "11": { "narr": "Son tour. Il ne touche pas au gobelet.", "face": "serious" },
-  "12": { "narr": "Il se lève. Il n’a pas joué.", "face": "serious" }
- }
+  "1": {
+   "narr": "Justin secoue le gobelet. Personne en face.",
+   "face": "neutral"
+  },
+  "2": {
+   "narr": "La porte. Un homme, le col relevé.",
+   "face": "worried"
+  },
+  "3": {
+   "bubbles": [
+    "Je peux ?"
+   ],
+   "face": "neutral"
+  },
+  "4": {
+   "bubbles": [
+    "Installez-vous."
+   ],
+   "face": "smile"
+  },
+  "5": {
+   "narr": "Il s’assoit sans le quitter des yeux.",
+   "face": "serious"
+  },
+  "6": {
+   "bubbles": [
+    "Vous jouez souvent ?"
+   ],
+   "face": "smile"
+  },
+  "7": {
+   "bubbles": [
+    "Euh…",
+    "Avant.",
+    "Ça fait longtemps."
+   ],
+   "face": "doubt"
+  },
+  "8": {
+   "bubbles": [
+    "Vous êtes d’où ?"
+   ],
+   "face": "neutral"
+  },
+  "9": {
+   "bubbles": [
+    "Un petit bled.",
+    "Tout le monde s’y connaît."
+   ],
+   "face": "cold"
+  },
+  "10": {
+   "narr": "Justin lance. Un quatre, un deux.",
+   "face": "neutral"
+  },
+  "11": {
+   "narr": "Son tour. Il ne touche pas au gobelet.",
+   "face": "serious"
+  },
+  "12": {
+   "narr": "Il se lève. Il n’a pas joué.",
+   "face": "serious"
+  }
+ },
+ "note": "05/12 : la réplique 9 était « D’une ville où on n’oublie pas les visages. » (écrite, une image). Justin : « remplace ça par qqchose de plus conversationnel ». Remplacée ; elle est dite comme on parle, mais son double sens est faible : voir TECHNIQUES-AUDIT.md (le cas de la ville)."
 }

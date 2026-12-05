@@ -121,15 +121,21 @@
    "who": "h_ray",
    "to": "justin",
    "face": "cold",
-   "text": "D’une ville où on n’oublie pas les visages.",
+   "text": "Un petit bled.",
    "ex": "sp-soustexte"
+  },
+  {
+   "who": "h_ray",
+   "to": "justin",
+   "face": "cold",
+   "text": "Tout le monde s’y connaît."
   },
   {
    "do": "look",
    "who": "justin",
    "at": "h_ray",
-   "face": "doubt",
    "narr": "",
+   "face": "doubt",
    "hold": 2200
   },
   {
