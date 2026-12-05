@@ -609,3 +609,76 @@ Comment procéder (pour les prochains chats) : **`BLOCS-PROTOCOLE.md`**.
 - **Ses réponses** :
   - Q2 : « A question that creates x » → l'étape 1 est écrite comme ça (« Doit : créer un sujet… »).
   - Q5 : « We're gonna see ».
+
+## Sa réponse sur la revue du Sous-texte (05/12, gardée telle quelle)
+
+Pendant qu'il lisait le doc « Sous-texte — la réponse parle de l'autre » :
+
+> je dis ça mais attend avant de repondre , repond pas tt suite :
+>
+> "SI ce que P sait passe par un lieu (là où ça s'est passé, là où Q vit) → Q demande sur ce lieu : ce que P en pense, depuis quand il y est. J"
+> Non, c'est pas comme ça que dois voir ça, la technique haut niveau :
+>
+> * Faire une question qui permet x et y (grosse liste d'exemples adaptés a multiple situation). Idéalement prendre x de ref déja existante de l'histoire (world?) + attach to it when/how/who its been used so the engine doesnt spam it
+
+Puis il a collé une revue de ChatGPT, avec ses remarques dedans (« les --/* sont utilisé pour te montrer quand je parle »). Ses mots à lui :
+
+> -- jai demandé a chatgpt de review ton truc:
+>
+> --- *pour les exemples de ce bloc, ils sont bon mais rappel qu'ils doive etre outputted de manière humaine (silence / reflexion/switch mid sentence, "well...") et c'est la meme pour tout (souviens toi de ce quon avait dans v3 (says x <shyly> <fast and with eye contact>))
+>
+> --- suggestions de chatgpt (reste critique) :
+>
+> ------------ Ma critique de ce output de chatgpt :
+> le sous-texte devrait toujours passer par une question? Il ya a différente manière de passer du sous texte (donne moi exemples), cette technique devrait vraiment s'appeler sous texte ou qqchose de plus spécifique? (meme si le nom est laid, doit etre un nom accurate, suggere)
+>
+> j'aime bien ton "
+> La différence est fondamentale :
+> - Mauvaise approche : Si l'information passe par un lieu, poser une question sur le lieu.
+> - Bonne approche : Trouver un sujet de conversation naturellement accessible qui permet à P d'exprimer indirectement quelque chose sur Q, sans que Q comprenne le deuxième sens." mais reste que la bonne approche reste un tout petit peu trop vague
+>
+> Dans la technique monte literralement des minivids des output (avec over le perso, son state "sans regarder" / "sourire ironique"; avec les silence / timing; avec le dialogue naturel)
+
+La revue de ChatGPT elle-même, en bref :
+- le lieu n'est qu'une possibilité ;
+- des réservoirs d'ancrage (monde, personnages, passé, situation, futur…) ;
+- 16 familles de questions (opinion, durée, habitude…) ;
+- 5 critères pour choisir (naturalité, double potentiel, pertinence, discrétion, originalité) ;
+- l'étape 2 en quatre (ressent, sait, veut communiquer au public, veut provoquer chez Q) ;
+- Q n'a pas besoin d'être inconscient de tout ;
+- séparer la technique de l'orchestrateur.
+
+Il a jugé ses exemples bons, à condition qu'ils soient joués de manière humaine. Ses suggestions, il les a marquées « reste critique ».
+
+## Ce que j'en ai fait (05/12) : la revue v1.1, jouée
+
+Dans `essais/creer/revue-techniques.html` et `-data.js`, tout en C sauf ce qui vient de lui :
+
+- **Les minivids.** Chaque exemple est joué : le décor, la caméra qui coupe sur celui qui parle ou se tait, la bulle, le silence et sa durée, et sur le perso, son visage et ce qu'il fait (« sans hésiter · les yeux sur J »). Le regard se voit : quand il regarde ailleurs, il se détourne. Une barre montre le timing (P, Q, silence, narration, gros plan, les numéros d'étape). On peut cliquer sur la barre ou sur une ligne du texte. Une case à cocher montre ce que le public entend.
+- **Une source par scène.** Chaque scène est écrite une fois, temps par temps (`JEU`, avec le numéro d'étape). Les étapes montrent leurs temps, et « toute la scène » joue le reste. Le plat de l'étape 3 est joué pareil, avec la ligne plate.
+- **Joué humain.** Stranger's Pawn suit son breakdown temps par temps : un silence les yeux sur J, « Uh… », il regarde l'échiquier, « I move here about… », il cherche, puis la vraie réponse. Les autres scènes ont :
+  - des reprises (« Ça va… ça va cicatriser », « On rentre direct ou… / … on fait un détour ? ») ;
+  - des « euh » chez les anxieux seulement ;
+  - aucune hésitation chez Marc (arrogant) ;
+  - la ligne du sous-texte nette (3f).
+- **Tes questions (05/12)**, la nouvelle vue par défaut :
+  1. **Pas toujours une question.** Dix voies, jouées dans la même situation (le mari sait, pour J et sa femme) : la situation seule, la réponse (la nôtre), la question qui sait, le prétexte, l'activité qui dit la suite, un autre à sa place, un geste ou un objet, ne pas répondre, les mots contre le ton, le détail qu'il ne devrait pas savoir. Chacune dit :
+     - ce qui porte le sens ;
+     - si le public doit déjà savoir ;
+     - si Q tique ;
+     - quand ça rate ;
+     - sa source. Plusieurs viennent de ses notes (Write Good Dialogue § 5 : le pneu crevé, Whiplash, le chauffe-eau, la passe 3, le 2 + 2).
+  2. **Le nom.** « Sous-texte » est la famille ; la nôtre est une voie. Six noms proposés. Ma lecture : « Le sujet à la place de l'autre », rangé en « Sous-texte › par la réponse ».
+  3. **La bonne approche, précisée.** Ce qui est vague dans la phrase de ChatGPT, puis quatre formulations :
+     - le geste + 3 conditions ;
+     - en x et y ;
+     - le test des deux lectures ;
+     - en une phrase.
+  4. **Sa référence du monde, avec son historique**, rendue concrète sur Stranger's Pawn : quelle référence a servi, quand, par qui, comment, et ce que le moteur peut encore en faire. Quatre règles proposées. L'historique vit sur la référence, pas dans la technique.
+  5. **ChatGPT, revu de façon critique.** Je garde : le lieu n'est qu'une possibilité, les réservoirs, les familles de questions, séparer la technique et l'orchestrateur. En partie : l'étape 2 en quatre (« ce que P veut communiquer au public » est le travail de l'auteur, pas celui de P). Je ne garde pas :
+     - les 5 critères : des effets, pas des moyens ;
+     - « plusieurs candidats puis évaluer » ;
+     - deux de ses quatre exemples (« Je ne fais plus cette erreur. » est une déclaration ; « Pour certains, oui. » fait tiquer Q) ;
+     - « Q n'a pas besoin d'être inconscient » (si Q entend, c'est une confrontation).
+- **Les règles 1a à 1d** portent sa note (« Non, c'est pas comme ça… »). Elles sont à refaire une fois qu'il aura répondu sur le nom et la voie.
+- **Honnête.** Les sprites ont peu de visages : le mari « inquiet » garde la pose d'écoute, et c'est l'étiquette qui le dit. Les visages générés ne sont pas faits.

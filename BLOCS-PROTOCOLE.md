@@ -33,6 +33,8 @@ le fil doit bouger (❓ ouverte…)  →  choose() : quelle intention, quelle ph
   - **comment** : des règles SI / SINON SI / SINON / SAUF SI / TOUJOURS / JAMAIS ;
   - **10 exemples**, les mêmes contextes à chaque étape, très différents (personnalité, lien, secret, lieu, activité). Chacun dit la règle qu'il suit. Le plat est montré à côté quand c'est utile, avec la règle qu'il casse.
 
+  - **Joué** (05/12 : « ils doivent être outputted de manière humaine (silence / réflexion / switch mid sentence, "well...") et c'est la même pour tout » · « monte littéralement des minivids des outputs (avec over le perso son state…; avec les silences / timing; avec le dialogue naturel) »). Chaque exemple est une scène jouée, temps par temps (`JEU` : qui, la bulle, le silence et sa durée, comment c'est fait, le visage de la liste du lecteur, le regard). Le naturel dépend de la personne : un anxieux dit « euh », un arrogant n'hésite pas. La page la joue en minivid.
+
   On la rédige dans `essais/creer/revue-techniques-data.js`. Justin la revoit dans `essais/creer/revue-techniques.html` (💬 par étape, règle, exemple ; ✓ ~ ✗), puis colle ses notes dans le chat (📋). On itère. Seul ce qu'il valide passe dans `techniques.js` et dans le moteur (`blocs.js`).
 - **Pas de consigne vague** (05/12 : « just vague asf… Quick untoughtful conclusions »). Une consigne qui donne un **effet** (« plus sombre », « comme on parle », « évasif ») sans le **moyen** (ce qui est dans la réplique ou le geste, vérifiable en le lisant) est ce qui rend les techniques mauvaises. Avant d'écrire une technique : sa phrase exacte, citée ; ce que j'en tire est marqué C-lu ou C-inventé (`TECHNIQUES-AUDIT.md`). Ne jamais changer une technique pour une raison de code (le Retard était devenu « évasif » pour éviter un nom).
 - On avance **une technique à la fois, en visuel**. Je propose, je montre (pas juste du texte), il corrige.
@@ -163,7 +165,7 @@ node -e "const B=require('./blocs.js'),T=require('./essais/creer/blocs-tests.js'
 
 ## 10. Ce qui n'est pas fait (à reprendre)
 
-- **La revue** (`essais/creer/revue-techniques.html`) : le Sous-texte est en v1, en attente de ses notes. Ensuite, dans le même format : le retard, le regard, l'inattention, le prétexte, Esquive, le paiement. Une fois validées, elles remplacent les consignes du prompt de `blocs.js` (`toPrompt`) : le comment et les exemples, pas un effet.
+- **La revue** (`essais/creer/revue-techniques.html`) : le Sous-texte est en v1.1 (05/12). Les exemples sont joués en minivids. La vue « Tes questions » répond à ses questions : les 10 voies du sous-texte, le nom, l'approche précisée, la référence du monde avec son historique, la revue de ChatGPT. Il faut sa réponse sur le nom et la voie avant de refaire l'étape 1 (1a à 1d portent son « Non »). Ensuite, dans le même format : le retard, le regard, l'inattention, le prétexte, Esquive, le paiement. Une fois validées, elles remplacent les consignes du prompt de `blocs.js` (`toPrompt`) : le comment et les exemples, pas un effet.
 - L'audit (`TECHNIQUES-AUDIT.md`) reste l'historique. Justin : « la direction n'est pas la bonne » ; il jugeait après coup au lieu de dire comment faire.
 - Esquive et le paiement : construits avec des variantes C ; Justin choisit.
 - Ce qui est dans son breakdown et pas dans le moteur : mal à l'aise dans son prétexte (`pretext`, J), les réactions de Q, le débit et le visage qui changent le sens, l'état intérieur qui change.
