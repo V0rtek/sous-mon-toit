@@ -504,6 +504,16 @@ Object.assign(TECH, {
       { id: 'tooKnowing', n: 'He knows something he shouldn’t (a name, a habit)', by: 'C', aud: 'he knows him: since when?' },
     ],
     screen: 'Sitting is a move; “looks at him the whole time” = in every shot of him he faces the other; slow = the shot holds before he sits. “Uh…” is a bubble.',
+    // a long technique (05/12, « techniques are not only single time and then done »): planted here, it pays when the agenda comes out
+    later: {
+      how: 'The agenda comes out: said, or shown by an act. The audience replays the tells (the stare, the pretext, the late answers) and each one now reads as part of the plan.',
+      steps: [
+        { who: '—', does: 'The truth arrives from the side first: the other says a name, shows an object, mentions a place, without knowing.', aud: 'wait… is it him?' },
+        { who: 'him', does: 'One gesture or one line confirms it. No explanation.', how: 'the same stillness as before', aud: 'it was him all along' },
+        { who: '—', does: '(optional) One tell comes back: the same words, or the same image (the board he never played).', aud: 'the old beat gets its meaning' },
+      ],
+      must: ['Every tell still makes sense once we know (none that the truth contradicts).', 'Don’t explain the tells: the audience does the math, that’s the pleasure.', 'If it pays in another episode: remind once before (one tell, not all of them).'],
+    },
     ex: [['A stranger sits down to play.', '« May I? » / He sits slowly, looking at J the whole time. / « I used to. » / « It’s been a while. »'], ['Ruby comes to play.', '« May I? » / She takes Melissa’s chair. She looks only at him. (Les piles)']],
     subs: ['spInattention', 'spSubtext'],
     leads: [['spSubtext', 'IF he holds a truth about the other: let one answer aim at him']],
@@ -530,6 +540,15 @@ Object.assign(TECH, {
       { id: 'warning', n: 'A warning dressed as advice', by: 'C', aud: 'a threat the target can’t answer without admitting' },
     ],
     screen: 'Two bubbles; the face changes between them (cold → threat (calm)); he faces the target. No hesitation = no held shot before the bubble (the hesitant answers before had one).',
+    later: {
+      how: 'The truth about the target comes out. The old line is heard again and now means the other thing (“my wife loves it here” = I know about you and my wife). It can pay later in the same scene (Ruby: “The till counts itself. Go.” → “I won’t keep it alone.”) or in another episode.',
+      steps: [
+        { who: 'the target', does: 'Says the fact that unlocks it, without knowing (“Her name is Sophia.” / “She’s married.”).', aud: 'oh no: it’s his wife' },
+        { who: 'him', does: 'Doesn’t react big. The same face as on the first line.', how: 'the ironic smile again, or nothing', aud: 'he knew the whole time' },
+        { who: '—', does: '(optional) The first line comes back as an echo: the same bubble, or a close-up of his face when he said it.', aud: '“I grow tired of it” = tired of you' },
+      ],
+      must: ['On first hearing the line works literally (it’s just a dark answer).', 'The reveal gives one fact; it doesn’t explain the line again.', 'If the audience may have forgotten the line (another episode): echo it.'],
+    },
     ex: [['« I know about you and my wife. »', '« I grow tired of it sometimes. » / « But my wife loves it here. » (ironic smile)'], ['« I think you’re lying. »', '« Amare counted everything too. » / (she looks at his stacks) / « Especially when he lied. » (Les piles)']],
     subs: [],
     leads: [['twist', 'IF the truth comes out later: the line is heard again']],
@@ -554,6 +573,14 @@ Object.assign(TECH, {
       { id: 'badMove', n: 'Plays a bad move without noticing', by: 'C', aud: 'too troubled to think (only if the audience can read the game)' },
     ],
     screen: 'A held shot on him + a narration (“His turn. He doesn’t play.”); the board or the cup in close-up (an insert).',
+    later: {
+      how: 'We learn what was on his mind. The turn he didn’t play turns from distraction into a sign: he was never there for the game.',
+      steps: [
+        { who: '—', does: 'The truth arrives (his agenda).', aud: 'that’s why he didn’t play' },
+        { who: 'him', does: '(optional) At that moment, the activity comes back in frame: he finally plays, or pushes the piece away.', how: 'the board in close-up again (an insert)', aud: 'the game was never the game' },
+      ],
+      must: ['The activity comes back in frame at the reveal, or the link is lost.'],
+    },
     ex: [['He’s distracted.', 'His turn. He doesn’t play. He looks at J.'], ['Ruby isn’t really playing.', 'Two sixes, a three. Her turn. She doesn’t throw. She looks at his hands. (Les piles)']],
     subs: [],
     leads: [],

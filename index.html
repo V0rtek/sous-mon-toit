@@ -3038,7 +3038,7 @@ body.watch #choices button, body.watch .looks button { pointer-events: none; }
 <script src="onbstories.js?v=20261028143259"></script>
 <script src="episodes.js?v=20261028143259"></script>
 <script src="test.js?v=20261102220000"></script>
-<script src="techniques.js?v=20261205010000"></script>
+<script src="techniques.js?v=20261205030000"></script>
 <script src="ep1.js?v=20261030030000"></script>
 <script src="plan.js?v=20261123120000"></script>
 <script src="fils.js?v=20261118200000"></script>
@@ -5985,6 +5985,7 @@ function techOpen() {
     + (t.why ? `<h3>Ce que le public en retire</h3>${tList(t.why)}` : '') + (t.when ? `<h3>Quand</h3>${tList(t.when)}` : '') + (t.whenNot ? `<h3>Quand pas</h3>${tList(t.whenNot)}` : '')
     + (t.steps ? `<h3>La recette, temps par temps</h3><ol class="tSteps">${t.steps.map(tStep).join('')}</ol>` : '')
     + (t.vars ? `<h3>Variantes</h3>${t.vars.map((v) => `<div class="tVar"><b>${esc(v.n)}</b><i class="tBy ${v.by}">${v.by === 'J' ? 'toi' : 'proposée'}</i>${v.how ? `<p>${esc(v.how)}</p>` : ''}<p class="tAud">→ ${esc(v.aud)}</p>${v.note ? `<p class="tNote">${esc(v.note)}</p>` : ''}${v.steps ? `<ol class="tSteps">${v.steps.map(tStep).join('')}</ol>` : ''}</div>`).join('')}` : '')
+    + (t.later ? `<h3>Plus tard : elle n'est pas finie quand on la joue</h3><p>${esc(t.later.how)}</p>${t.later.steps ? `<ol class="tSteps">${t.later.steps.map(tStep).join('')}</ol>` : ''}${t.later.must ? `<h4>Pour que ça paie</h4>${tList(t.later.must)}` : ''}` : '')
     + (t.screen ? `<h3>À l'écran</h3><p>${esc(t.screen)}</p>` : '')
     + `<h3>Exemples</h3>${t.ex.length ? t.ex.map(([a, b]) => `<div class="tEx"><p>${esc(a)}</p><p>${esc(b)}</p></div>`).join('') : todo}`
     + '<h3>Liens</h3>'

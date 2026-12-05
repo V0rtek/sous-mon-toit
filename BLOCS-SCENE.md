@@ -190,7 +190,7 @@ Ce qui suivait les personnes avant : dans « Les piles », un tableau écrit à 
 vraiment, ressent ; ce que le public comprend ; la technique). Le moteur suit qui sait quoi (persos et public), les boucles, la
 fiche de scène ; rien ne suit l'émotion ni l'agenda temps par temps. La v2 avait tout perdu.
 
-## Plan v3 (proposé, en attente de Justin)
+## Plan v3 (proposé le 04/12 ; ses réponses plus bas)
 1. Les objectifs ne contiennent plus rien : en haut de la scène, « ce que l'intrigue donne » (❤ attaché à 👤 + pourquoi ; ⚑ ce qui
    doit arriver ; ◐ ce qui est payé ; ◑ ce qui s'ouvre ; ⚖ choix pour 👤 avec **A et B en cases**).
 2. La barre de droite : chaque objectif atteint ou non, et à quel point engageant (★ dit · ★★ montré · ★★★ le public le
@@ -204,3 +204,72 @@ fiche de scène ; rien ne suit l'émotion ni l'agenda temps par temps. La v2 ava
 6. Les prérequis s'emboîtent (defends seulement sous une attaque) ; glisser depuis la palette, mauvais endroit = refusé.
 7. Des lignes : ouvrir → payer dans la scène ; vers le passé (haut) et le futur (bas) hors de la scène, jusqu'à des étiquettes.
 8. Trois scènes : Jaimie, le bateau de l'aube, **Stranger's Pawn refait en blocs** (ses noms de techniques, ses mots).
+
+## Ses réponses au plan v3 (05/12, gardées telles quelles)
+
+> ^ and in database AND make sur u understand it right AND know in what specific context to use it (the intentions) AND ALLOW
+> VARIANTS (dropdown? dropdown can maybe change structures of techniques?). Like make em good pls. And make it so they can be
+> precisely replicated.
+>
+> For your Plan v3 points:
+> there's these linking lines buidling stakes cost for choices and events happening later on (like the final uncertain
+> output/pick of the scene) and often things that happen has multiple stake on em. Example 1 : "Melissa asks Justin to come:
+> 'The boat leaves at dawn.' / 'Come.', an engaging story would show the cost of leaving before (some1 wants him to stay /
+> strong bond) through techniques , example 2 with Jaimie which may die in next episode : by creating attachement to him ur
+> creating stakes on this future thing happening.
+> A scene is about "choice" or "uncertain output".
+>
+> ur 2 questions :
+> 1. no, ignore it
+> 2. how engaging is about the curiosity created (open loops or "what will happen" from uncertain outcome), the payoffs given,
+> the attachement created, tension, ...maybe other stuff im forgetting, maybe merging some?... the character evolutions shown,
+> the emotions idk . Actually for now dont rate it just count the amount of technique for engagingness done.
+
+Puis, pendant la construction :
+
+> btw as u can see techniques are not only single time and then done, especially with stranger pawn that is linked to a
+> subtext we understand after. Long term techniques?
+
+## Version 3 (05/12) — Écrire › 🧩 Blocs de scène
+
+- **Une scène tourne autour d'un choix ou d'une issue incertaine** (le bloc ⚖ « 👤 choisit · A … · B … » avec A et B en cases,
+  ou ❓ « est-ce que 👤 … ? », ou un choix à venir sur une étiquette d'après). En haut : ce que l'intrigue donne (❤ ⚑ ⇄ 👁 ❓,
+  rien n'est emballé dedans) ; les étiquettes d'avant / d'après la scène.
+- **Les lignes d'enjeu** (ambre = côté A, rouge = côté B) : d'un temps vers le choix ou vers un événement plus tard ; un temps
+  peut en porter plusieurs. Le bateau montre le coût de partir *avant* que Melissa demande (Ruby sert son verre sans qu'il
+  demande, « And every night after. ») ; Jaimie : chaque temps qui nous attache tire une ligne vers « la scène suivante, il peut
+  mourir ».
+- **Les boucles** (violet pointillé) : une question → sa réponse, dans la scène ou hors d'elle.
+- **Les techniques de Stranger's Pawn** sont dans la base (Infos › Techniques ; 🟡 ma lecture, à valider), avec : la citation
+  de ton breakdown, les intentions, quand / quand pas, la recette temps par temps (qui · fait quoi · comment · ce que le public
+  comprend), les variantes (*toi* ou *proposée*). Dans les blocs, le menu de variante **change la structure** (Réaction : déni /
+  mauvais perdant / retardée / masquée ; Tries to do good : défend / prend la faute / paie).
+- **Les prérequis s'emboîtent** : « defends » seulement sous une attaque (⚔), une réponse sous une question (?). Mauvais endroit
+  = refusé avec la raison (rien n'est listé ni bloqué ailleurs).
+- **La barre de droite, au temps choisi** : le choix (qui est de quel côté, les enjeux de chaque côté), ta liste Write a Scene
+  (want, object, presented, sides, power, raise, made), les objectifs atteints (avec les numéros), **l'engagement = un compte**
+  de techniques faites par type (curiosité, payoff, attachement, tension, évolution, émotion ; une boucle payée = un payoff ; pas
+  de note), pour chacun : ce qu'il veut (🔒 = le public ne le sait pas), ce qu'il ressent, ce qu'il sait, le trait montré ; le
+  public : ce qu'il a appris, ce qu'il se demande. **Suivi** = le tableau de « Les piles », reconstruit depuis les blocs.
+- Le type d'engagement de tes anciennes techniques (Show care → attachement…) est **ma supposition** (marqué dans la fiche).
+
+## Les techniques longues (05/12)
+
+Une technique n'est pas finie quand on la joue : elle est **plantée** ici et **paie** plus tard, dans la scène ou dans une autre.
+« But my wife loves it here » n'est qu'une réponse sombre ; elle paie quand on apprend que J voit Sophia, sa femme : la phrase
+se réentend.
+
+- **Dans la base** : un champ `later` (comment elle paie, la recette du paiement, ce qu'il faut pour que ça paie) sur les trois
+  qui plantent : Agenda, Sous-texte, Inattention. Affiché dans la fiche (« Plus tard : elle n'est pas finie quand on la joue »).
+  🟡 ma lecture.
+- **Dans les blocs** : `conts` dans la scène = une technique plantée (`f` : la technique, un temps, ou une étiquette d'avant) →
+  où elle paie (`to` : un temps, ou une étiquette d'après). Ligne dorée pointillée depuis le pied de la technique (« ⟶ pas
+  finie : paie à #8 » / « paie après cette scène ») ; ◆ doré là où elle paie.
+  - Pawn : Agenda, Sous-texte, Inattention → « J voit Sophia, la femme de Dude 2 ».
+  - Bateau : Sous-texte « The till counts itself. Go. » → paie à #8 « I won't keep it alone. » ; le tic de Justin, planté dans
+    « Les piles » (avant), paie à #10 (un motif est une technique longue).
+  - Jaimie : Tries to do good échoue ce soir → paie le jour où Franck apprend ce qu'il a tenté (mon exemple).
+- **Barre de droite** : « Techniques longues » = celles plantées jusqu'ici, et leur état (en cours / paie à #n / payée ✓). Une
+  technique longue qui paie dans la scène compte comme un payoff.
+- Pas encore : une technique qui se rappelle entre le plant et le paiement (un rappel), et le suivi d'un épisode à l'autre
+  (la bible, étape 6).
