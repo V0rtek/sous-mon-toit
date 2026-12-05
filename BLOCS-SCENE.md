@@ -273,3 +273,125 @@ se réentend.
   technique longue qui paie dans la scène compte comme un payoff.
 - Pas encore : une technique qui se rappelle entre le plant et le paiement (un rappel), et le suivi d'un épisode à l'autre
   (la bible, étape 6).
+
+## Sa critique de la v3 (05/12, gardée telle quelle)
+
+Quatre captures de la v3 : img 1 = « Melissa comes down the stairs with her bag / She has her bag. / without looking at him » ;
+img 2 = « Ruby counts *a dry glass* — twice · Open loop / … / Twenty coins short. / slowly » (il avait changé l'objet dans le
+trou) ; img 3 = « The shot holds on Jaimie · Empathy engagingness / His hands stay empty. Nobody thanks him. » ; img 4 = l'objectif
+« ⇄ Franck and Jaimie stay broken ».
+
+> what in the actual bullshit. Im severly disapointed. You are not being purely logical...
+>
+> For interactions with the physical environment, I should have the blocks of the actual environement (the bar has an entry
+> from top floor (stairs) and from outside). Pick what is possible from this scene (at the bar, if barman = wipe glass). And fr
+> stop forcing already made events into blocs structures/how they r made. Opposite pls. Good blocs from techniques. Not from
+> appliaction of those techniques.
+>
+> AND WHAT IM TALKING ABOUT HERE IN THIS MSG IS THE CONCEPTS OF HOW SEE THINGS SO U SHOULD ALSO MAKE OTHER YOUR OWN CONCLUSIONS
+> in consequence.
+>
+> something like img 2 is weird. Like for lot of stuff uve generated if I change what is in the holes it doesnt make any sense
+>
+> something like : img 1
+> should be something like Arrive. And the ai will know from the environment where to make it arrive from OR maybe it should
+> know the entrances already
+>
+> Ok for "Showing that someone may have an agenda" lets say it is a multi blocks technique. And in this technique I want to add
+> a block (an ACTION) that starts another technique? U gotta understand techniques are intertwined. So the way u made em dont
+> work I think. Maybe separate more the concept of techniques and actions. Like a technique can only be that 3 actions with
+> those criterias happen (spaced/spreaded during the scene). maybe complex causal chains (if x do y but if z do a unless b)
+> could help here? idk
+>
+> Lets clarify the responsabilities and goal of this procedural scratch like system, what do u think should be in and out?
+> Cause I think it should only be the chain of actions / what happens in the scene. Physically not the details with some
+> exceptions
+>
+> img 3 : action c'est de garder un silence (fait par un personnage) pas d'avoir un shot (ce nest pas notre responsabilité)
+>
+> also some techniques serves both attachment and curiosity? Arent the blocs multipurpose and if they r why are they one
+> colored.
+>
+> stop creating from given stories, forcing stuff in and think high level this technique is logical and fits most stories /
+> environments. Think about from a logical point for each.
+>
+> img 4 is not a scene goal, more a constraint. What would be is rise the tension between x conflict. BECAUSE YES WE HAVE
+> SUBPLOTS AND WE KEEP TRACK OF EM
+>
+> Tell me how u interpret what ive said. And what u would do in consequence + examples. Lets define what would be a good
+> output. Make some rules (not the kind that arent tought off or shortcuts; sometime it may be shits like [if x do y but if z do
+> a unless b] or complex shits like that). And lets do it together, you suggest cue, try to orient and I correct
+
+## Ma lecture et ce que je propose (05/12, à corriger par Justin ; pas de code avant)
+
+Le fond : j'ai transcrit des scènes déjà écrites en blocs à trous, au lieu de blocs génériques qui tiennent pour n'importe
+quel contenu.
+
+**Ce que je comprends**
+1. Le décor fournit les actions possibles : ses entrées (taverne : escalier = l'étage, porte = dehors), ses objets et ce qu'on
+   en fait, les gestes du rôle (barman → essuyer un verre).
+2. Un bloc garde son sens quel que soit ce qu'on met dans ses trous.
+3. Arriver = « Arrive » ; d'où, ça se déduit (où était la personne) ou le lieu le sait.
+4. Une technique n'est pas une boîte : c'est un motif (ces actions, avec ces critères, espacées dans la scène). Les techniques
+   s'entrecroisent : une action compte pour deux techniques, ou en lance une autre.
+5. Le système ne fait que la chaîne de ce qui arrive (qui fait quoi, physiquement), pas les détails, sauf exceptions.
+6. Garder le silence est une action d'un personnage ; un plan, c'est le lecteur.
+7. Un bloc sert souvent plusieurs buts : une couleur ment.
+8. Chaque technique doit être logique et tenir dans la plupart des histoires et des lieux.
+9. Un objectif = faire bouger un fil suivi (`fils.js` : veut, obstacle, pèse plus, ouverte, indice…) ; « restent brouillés » =
+   une contrainte.
+
+**Mes conclusions**
+- Trois choses séparées : les **actions** (vocabulaire petit, générique, typé, avec conditions et effets), les **techniques**
+  (des motifs sur la chaîne : quelles actions, ordre, écart, si / sauf si, effet sur le public), le **décor + l'état** (qui est
+  où, qui sait quoi, ce qui est possible ici).
+- Une action a des conditions et des effets, pas des mots : Répondre exige une question en attente ; Défendre B exige que
+  quelqu'un d'autre attaque B ; Partir exige d'être là, après il n'est plus là.
+- Les répliques sortent des blocs : le bloc dit l'acte (accuse B de X), l'IA écrit les mots après.
+- Ce que l'écran sait montrer borne le vocabulaire (porter un objet n'y est pas : « descend avec son sac » n'est pas jouable).
+- Technique longue = setup → rappel → paiement (`REFERENCE-THEORIE-RECIT.md` § 6) : un motif dont les actions sont écartées,
+  parfois sur plusieurs scènes.
+- Couleur d'un bloc = le type d'action (parler, bouger, objet, silence, événement). Les buts = des pastilles. À l'écran : la
+  chaîne au milieu, chaque technique = une piste à côté avec un point sur chaque action qu'elle utilise.
+
+**Dedans / dehors**
+- Dedans : qui fait quoi dans l'ordre ; les liens donc / mais ; ce que chacun apprend, ce qui change ; les fils touchés et les
+  contraintes ; les techniques (pistes).
+- Dehors : les mots (l'IA) ; plans, caméra, timing (lecteur, `mise.js`) ; les visages sauf si une technique en a besoin ; d'où
+  on arrive (déduit) ; la description du lieu.
+- Exception : un détail entre seulement s'il est une information (le public ou un perso en déduit quelque chose) ou si une
+  technique l'exige (Sous-texte exige « sans hésitation » : c'est le signe).
+
+**Un bon output** : pour une demande (fils à bouger, contraintes, décor, qui est là et son état), 8 à 20 actions telles que :
+chacune est possible (décor, état, écran) ; chaque objectif est atteint par une action qu'on peut pointer ; aucune contrainte
+cassée ; chaque action a une cause (l'action d'avant ou ce que veut celui qui la fait) ; la scène tourne autour d'un choix ou
+d'une issue incertaine avec un enjeu de chaque côté ; chaque action sert un objectif ou une technique ; état A → état B ; test
+des trous (d'autres personnes / objets du même type → toujours du sens) ; lisible sans les mots.
+
+**Exemples**
+```
+Arrive(P)
+  si P était à l'étage → par l'escalier ; sinon → par la porte
+  sauf si P se cache → l'entrée de service (si le lieu en a une)
+  après : P est là
+```
+```
+Agenda (un motif, pas une boîte)
+exige : P veut quelque chose de Q, caché du public (🔒), et ça sortira plus tard
+P donne une raison innocente d'être là
+puis 2 à 4 signes, jamais deux de suite, parmi :
+  · P regarde Q au lieu de l'activité            ← c'est aussi « Inattention »
+  · P répond tard ou à côté à une question simple
+  · P ne fait pas ce que sa raison demande
+si P sait une vérité sur Q → un signe peut être une réponse sur Q   ← lance « Sous-texte »
+mais si Q remarque → les signes s'arrêtent, P doit esquiver (une autre technique)
+sauf si l'objectif est de révéler → le dernier signe juste avant la révélation
+effet : curiosité (que veut-il ?) + tension
+```
+Objectif ❌ « Franck et Jaimie restent brouillés » → ✅ 📈 le fil « la dette » (Franck ↔ Jaimie) pèse plus ; contrainte : ce fil
+ne se ferme pas ici.
+
+**Questions posées** : (1) le vocabulaire d'actions : ~30 (l'écran + les actes de parole) ou ~12 et on ajoute quand une
+technique en a besoin ? (2) le décor : une fiche de lieu (entrées, objets, gestes de rôle), proposée par moi ou faite ensemble ?
+(3) les règles : une technique à la fois (je propose le motif, il corrige), en commençant par Agenda, ou d'abord les actions de
+base (Arrive, Partir, Se taire, Répondre) ?
