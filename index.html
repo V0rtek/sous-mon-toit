@@ -999,6 +999,15 @@ html.locked #peekBtn { display: none; }
 .tEx { display: flex; flex-direction: column; gap: .8em; margin-bottom: 1.4em; padding: 1.5em 1.7em; border-radius: 1.6em; background: #141416; }
 .tEx p:first-child { color: #86868b; text-decoration: line-through; text-decoration-color: #ff453a; }
 .tEx p:last-child::before { content: '→ '; color: #30d158; font-weight: 700; }
+/* the Stranger's Pawn cards (05/12): his words, the intentions, when / when not, the recipe, the variants (his or proposed) */
+#techBody .tCheck { margin-top: 1em; padding: .7em 1em; border-radius: 1em; background: #3a2f05; color: #ffd60a; font-size: 1.9em; }
+#techBody .tQuote { margin: 0; padding: 1em 1.3em; border-left: .4em solid var(--c); background: #141416; border-radius: 0 1.2em 1.2em 0; font-size: 2em; line-height: 1.45; color: #f5f5f7; font-style: italic; }
+#techBody .tQuote small { display: block; margin-top: .5em; font-style: normal; color: #86868b; font-size: .8em; }
+#techBody .tList, #techBody .tSteps { margin: 0; padding-left: 1.4em; font-size: 2.1em; line-height: 1.45; color: #d1d1d6; } #techBody .tList li, #techBody .tSteps li { margin: .35em 0; }
+#techBody .tSteps b { color: #f5f5f7; } #techBody .tSteps i { color: #86868b; } #techBody .tAud { display: block; color: #30d158; }
+#techBody .tVar { margin-bottom: 1.2em; padding: 1.2em 1.5em; border-radius: 1.4em; background: #141416; } #techBody .tVar > b { font-size: 2.15em; color: #f5f5f7; }
+#techBody .tVar p { font-size: 1.95em; } #techBody .tVar p.tAud { color: #30d158; } #techBody .tVar .tNote { color: #86868b; font-style: italic; } #techBody .tVar .tSteps { font-size: 1.95em; margin-top: .4em; }
+#techBody .tBy { font-style: normal; font-size: 1.6em; padding: .1em .6em; border-radius: 999px; margin-left: .4em; vertical-align: .15em; background: #30d158; color: #000; } #techBody .tBy.C { background: #3a3a3c; color: #ffd60a; }
 .tLeads { display: flex; flex-direction: column; gap: 1em; align-items: flex-start; }
 .tLeads small { display: block; margin-top: .3em; font-size: .8em; color: #ff9f0a; }
 /* Plan de scène (plan.js): a 2D canvas under a fixed bar: boxes in columns (time goes down, same time / later to the
@@ -3029,7 +3038,7 @@ body.watch #choices button, body.watch .looks button { pointer-events: none; }
 <script src="onbstories.js?v=20261028143259"></script>
 <script src="episodes.js?v=20261028143259"></script>
 <script src="test.js?v=20261102220000"></script>
-<script src="techniques.js?v=20261204010000"></script>
+<script src="techniques.js?v=20261205010000"></script>
 <script src="ep1.js?v=20261030030000"></script>
 <script src="plan.js?v=20261123120000"></script>
 <script src="fils.js?v=20261118200000"></script>
@@ -5962,13 +5971,21 @@ const techStage = (id) => TECH_STAGES.find((st) => st.techs.includes(id));
 // 🧭 plot (what happens, Créer and Acte) · 🎬 scene (how a moment plays, Plan de scène) · both (the plot places it, the scene does it)
 const LVL_ICON = { plot: '🧭', scene: '🎬', both: '🧭🎬' }, LVL_NAME = { plot: 'Plot : ce qui arrive (Créer, Acte)', scene: 'Scène : comment un moment se joue (Plan de scène)', both: 'Plot et scène : le plot le place, la scène le fait' };
 const techChip = (id, c) => `<button type="button" data-t="${id}" data-lvl="${TECH_LVL[id]}"${c ? ` style="--c:${c}"` : ''}><i class="tL">${LVL_ICON[TECH_LVL[id]]}</i>${esc(TECH[id].name)}</button>`;
+const tList = (a) => `<ul class="tList">${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+const tStep = (x) => `<li><b>${esc(x.who)}</b> ${esc(x.does)}${x.how ? ` <i>(${esc(x.how)})</i>` : ''}${x.aud ? `<span class="tAud">→ ${esc(x.aud)}</span>` : ''}</li>`;
 function techOpen() {
   const id = techPath[techPath.length - 1], t = TECH[id], st = techStage(id);
   $('#techPath').innerHTML = techPath.map((p, i) => `${i ? '<span>›</span>' : ''}<button type="button" data-i="${i}">${esc(TECH[p].name)}</button>`).join('');
   const todo = '<p class="todo">À compléter.</p>';
   $('#techBody').style.setProperty('--c', st ? st.c : '#86868b');
   $('#techBody').innerHTML = (st ? `<span class="kick">${st.n} · ${esc(st.name)}</span>` : '') + `<h2>${esc(t.name)}</h2><p class="tLvlLine">${LVL_ICON[TECH_LVL[id]]} ${esc(LVL_NAME[TECH_LVL[id]])}</p>`
+    + (t.ok === false ? '<p class="tCheck">🟡 Ma lecture (Claude), à valider : ✓ / ✗ / oui, mais…</p>' : '')
+    + (t.src ? `<h3>D'où ça vient</h3><blockquote class="tQuote">${esc(t.src.quote)}<small>Ton breakdown · ${esc(t.src.from)}</small></blockquote>` : '')
     + `<h3>Comment l'appliquer</h3>${t.how ? `<p>${esc(t.how)}</p>` : todo}`
+    + (t.why ? `<h3>Ce que le public en retire</h3>${tList(t.why)}` : '') + (t.when ? `<h3>Quand</h3>${tList(t.when)}` : '') + (t.whenNot ? `<h3>Quand pas</h3>${tList(t.whenNot)}` : '')
+    + (t.steps ? `<h3>La recette, temps par temps</h3><ol class="tSteps">${t.steps.map(tStep).join('')}</ol>` : '')
+    + (t.vars ? `<h3>Variantes</h3>${t.vars.map((v) => `<div class="tVar"><b>${esc(v.n)}</b><i class="tBy ${v.by}">${v.by === 'J' ? 'toi' : 'proposée'}</i>${v.how ? `<p>${esc(v.how)}</p>` : ''}<p class="tAud">→ ${esc(v.aud)}</p>${v.note ? `<p class="tNote">${esc(v.note)}</p>` : ''}${v.steps ? `<ol class="tSteps">${v.steps.map(tStep).join('')}</ol>` : ''}</div>`).join('')}` : '')
+    + (t.screen ? `<h3>À l'écran</h3><p>${esc(t.screen)}</p>` : '')
     + `<h3>Exemples</h3>${t.ex.length ? t.ex.map(([a, b]) => `<div class="tEx"><p>${esc(a)}</p><p>${esc(b)}</p></div>`).join('') : todo}`
     + '<h3>Liens</h3>'
     + `<h4>Sous-techniques</h4>${t.subs.length ? `<div class="tChips">${t.subs.map((s) => techChip(s)).join('')}</div>` : todo}`
@@ -5992,7 +6009,7 @@ function techTable() {
     + `<div class="tdbBar"><button type="button" data-cp="1">📋 Copier mes choix${n ? ` (${n})` : ''}</button><span class="tdbMsg"></span></div>`
     + `<div><table class="tdb"><thead><tr><th>Technique</th><th>Étape</th><th>Niveau</th>${TECH_COLS.map((c) => `<th>${esc(c.n)}</th>`).join('')}<th>Ex.</th><th>Sous-techniques</th><th>Mène à</th></tr></thead><tbody>`
     + order.map((id) => { const t = TECH[id], st = stOf(id);
-      return `<tr><td><button type="button" class="tdbT" data-t="${id}">${esc(t.name)}</button></td><td>${st ? `<i class="tdbS" style="--c:${st.c}">${st.n}</i>` : ''}</td><td>${LVL_ICON[TECH_LVL[id]] || ''}</td>${TECH_COLS.map((c) => cell(id, c)).join('')}`
+      return `<tr><td><button type="button" class="tdbT" data-t="${id}">${esc(t.name)}</button>${t.src ? `<br><small>${esc(t.src.from)}${t.ok === false ? ' · 🟡 à valider' : ''}</small>` : ''}</td><td>${st ? `<i class="tdbS" style="--c:${st.c}">${st.n}</i>` : ''}</td><td>${LVL_ICON[TECH_LVL[id]] || ''}</td>${TECH_COLS.map((c) => cell(id, c)).join('')}`
         + `<td>${(t.ex || []).length || ''}</td><td>${(t.subs || []).filter((x) => TECH[x]).map((x) => esc(TECH[x].name)).join(', ')}</td><td>${(t.leads || []).filter(([x]) => TECH[x]).map(([x, w]) => `${esc(TECH[x].name)} <small>${esc(w)}</small>`).join('<br>')}</td></tr>`; }).join('')
     + '</tbody></table></div>';
 }
