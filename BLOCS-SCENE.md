@@ -395,3 +395,81 @@ ne se ferme pas ici.
 technique en a besoin ? (2) le décor : une fiche de lieu (entrées, objets, gestes de rôle), proposée par moi ou faite ensemble ?
 (3) les règles : une technique à la fois (je propose le motif, il corrige), en commençant par Agenda, ou d'abord les actions de
 base (Arrive, Partir, Se taire, Répondre) ?
+
+## Ses corrections de ma lecture (05/12, gardées telles quelles)
+
+> ta compréhension (section "Ce que je comprends") :
+>
+> 1. Oui plutot. Pas les objets. Ce que fais selon l'environnement. A une table = peux boire chope. Interactions directes = les
+>    actions SI elles ont un meaning / contribue au flow. Sinon bloc de long silence vide (idk maybe il est triste) utiliser dans
+>    un cas où il est accoudé au bar devient automatiquement qqchose en lien du genre il regarde sa chope de maniere vide
+>    (décision du AI ou décision du systeme jsp. Maybe le system peux just add une petite texte subtile sur le systeme qui dit
+>    que cest possible dans le cas et le Ai decide lui meme).
+> 2. yes
+> 3. Yes. Et ça doit faire du sens (pkoi elle serait en haut, agenda? elle habite la? pas besoin d'aller trop deep mais ça doit
+>    faire du sens). ET aussi j'imagine qu'on garde la gestion de l'espace de chaque perso la aussi (rejoint x table)
+> 4. yes
+> 5. yes. Définir plus clairement?
+> 6. Yes y va avoir un layer qui va transformer notre truc procedural en histoire visible.
+> 7. yes... donc tu fais quoi?
+> 8. YES. Keep that rule.
+> 9. yes je pense
+>
+> tes conclusions sont toutes bonne sauf :
+> "Une technique longue suit setup → rappel → paiement (ta référence, § 6). C'est un motif dont les actions sont espacées,
+> parfois sur plusieurs scènes." : pas toujours mais par defaut oui (ça peux etre 2 aussi. Ça peux etre plus).
+>
+> tu dis dehors :
+> * les plans, la caméra, le timing (le lecteur, `mise.js`) ;
+> * les visages, sauf si une technique en a besoin ;
+> * d'où on arrive (c'est déduit).
+>
+> mais dit toi que pour l'exemple que tu ma donné pour "Strangers pawn" quand tu fais bien certain moments (timing) jaimerai
+> quil soit saved et reproduis donc parfois liés des éxécutions concrets de cette technique en **exemple**. Quand tu dis "d'où
+> on arrive" je suis pas trop sur ce que tu veux dire? Le before?
+>
+> je ne comprend pas cet exemple :
+> * Exigé par une technique : le Sous-texte exige « sans hésitation », parce que c'est le signe.
+>
+> pour cet exemple : "Une information : le sac, ça veut dire qu'elle part." comment tu ferai? Tu créerai une pose sheet du
+> perso avec le bag? Comment ça apparait dans notre truc procedural ce genre de truc? Dans l'etat du perso jimagine?
+>
+> Ok je capte ta technique agenda. Qu'est ce qui est arbitraire et peux changer tho? L'ordre des choses peux changer, certain
+> truc peuve se passer de manière un peux différente. Btw concretement en actions comment ça se traduit? Tu utilise catégorie
+> d'actions? Btw tu pourrai link c memes action a autre technique qui s'entremele? Tu pourrai me faire un exemple (qui respecte
+> ce dont lon as parlé ofc)
+>
+> pr img 4 tu as capté
+>
+> Ta section "Pour orienter" :
+> 1. b
+> 2. yea, simple, pas trop de trucs pr le moment
+> 3. On peux commencer par agenda. Déja est ce que agenda c'est le plus spécifique qu'on peux avoir? Variantes? On itère mais tu
+>    me les montre en visuels aussi pas juste en texte
+
+## Version 4 (05/12) — Écrire › 🧩 Blocs de scène (`essais/creer/blocs-v4.html` ; la v3 reste dans `blocs-maquette.html`)
+
+Trois onglets, tout 🟡 ma proposition :
+- **Agenda : la technique**. À gauche la technique : assemblage de signes (S1 le regard, S2 le retard, S3 le prétexte ne tient
+  pas = Inattention, S4 la réponse visée = Sous-texte, S5 il en sait trop, proposé) ; fixe / variable ; chaque signe = une
+  condition sur une action de base ; les règles si / sauf si ; une exécution gardée (S1 de Stranger's Pawn). À droite la chaîne :
+  des actions génériques, la couleur = le type d'action, les pastilles = ce qu'elle sert ; les techniques en **pistes** (●
+  utilise, ○ exige, ■ arrête) ; une action peut être sur trois pistes. Cinq variantes qui changent la chaîne (le public ne sait
+  pas / le public sait / Q remarque / la cible est une chose / subtil) et deux distributions (Ray → Justin : arrive par la
+  porte ; Melissa → James : par l'escalier, elle loue une chambre en haut) = le test des trous.
+- **Les 12 actions** : Arrive, Part, Rejoint · Questionne, Répond, Dit, Demande · Regarde, Se tait, Touche · Fait · Événement.
+  Chacune : ce qu'elle exige, ce qu'elle change, ce qui est déduit. Les précisions (tard, tout de suite, les yeux sur 👤,
+  lentement) seulement quand une technique les exige.
+- **La taverne** : la fiche de lieu (entrées, où on peut être, ce qu'on y fait, pistes pour un silence soufflées à l'IA,
+  événements).
+
+Ses questions, mes réponses :
+- « D'où on arrive » = l'entrée (porte ou escalier), déduite de là où la personne était avant la scène (sa fiche) : le bloc dit
+  seulement « Arrive ».
+- « Sans hésitation » : d'habitude, comment une réplique est dite appartient au calque visuel. Dans Sous-texte, le signe EST ce
+  changement : P hésitait avant (« Uh… 26, 27 years »), puis répond tout de suite, les yeux sur Q. Si le calque visuel le joue
+  avec une hésitation, la technique disparaît. Donc la technique écrit « tout de suite » sur l'action (et Agenda fournit le
+  retard d'avant : les deux s'entremêlent).
+- Le sac : dans l'état de la personne (« part ; un sac fait, visible »). Le calque visuel choisit comment le montrer : une pose
+  avec le sac si la fiche en a une (`place.js` pose déjà un objet sur une pose), sinon un gros plan sur le sac à ses pieds.
+- Technique longue : par défaut setup → rappel → paiement ; ça peut être 2 temps, ou plus (corrigé).

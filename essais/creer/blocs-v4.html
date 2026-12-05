@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blocs de scène v4</title>
+<!-- v4 (05/12, après « stop creating from given stories »). Trois choses séparées :
+     · les ACTIONS : 12, génériques, typées ; chacune a ce qu'elle exige et ce qu'elle change, pas de mots ;
+     · les TECHNIQUES : des motifs posés sur la chaîne (quelles actions, dans quel ordre, avec quel écart, si / sauf si),
+       affichés en pistes à côté : une même action peut servir plusieurs techniques ;
+     · le LIEU et l'ÉTAT : ce qu'on peut faire ici, d'où on arrive, qui sait quoi.
+     La couleur d'un bloc = son type d'action ; ce qu'il sert = des pastilles. Le test des trous : une autre distribution, la
+     même chaîne a encore du sens. Maquette, pas branchée au moteur. -->
+<style>
+:root{--bg:#1b1d22;--pane:#23262d;--card:#2b2e35;--line:#363a43;--mut:#8b8f98;--txt:#eef0f3;
+  --move:#3d9a57;--speak:#3b78c4;--body:#a06cd5;--place:#d9822b;--event:#8a8f98;
+  --agenda:#f0b429;--inatt:#c58af0;--sub:#ff7a6b;--esquive:#7c8594}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:0;background:var(--bg);z-index:5}
+header b{font-size:16px;margin-right:6px}.grow{flex:1}
+.tab{font:inherit;border:0;border-radius:999px;padding:5px 13px;background:var(--pane);color:var(--txt);cursor:pointer}.tab.on{background:#eef0f3;color:#111}
+header a{color:var(--mut);font-size:12px}
+main{padding:14px 16px 60px}
+h2{margin:0 0 4px;font-size:19px}h3{margin:16px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.y{color:#ffd60a}.sn{color:var(--mut);font-size:12px}
+ul{margin:0;padding-left:17px}li{margin:3px 0}
+.card{background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+/* agenda: left = the technique, right = the chain */
+.ag{display:grid;grid-template-columns:380px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:1050px){.ag{grid-template-columns:1fr}}
+.def{position:sticky;top:58px;max-height:calc(100vh - 70px);overflow:auto;padding-right:4px}
+@media (max-width:1050px){.def{position:static;max-height:none}}
+.sig{display:grid;grid-template-columns:34px 1fr;gap:6px;margin:6px 0;font-size:13px}.sig b{color:var(--agenda)}
+.ty{display:inline-block;border-radius:5px;padding:0 6px;font-size:12px;font-weight:700;color:#fff;background:var(--c)}
+pre.rules{white-space:pre-wrap;background:#202329;border-radius:8px;padding:9px 11px;font:12.5px/1.55 ui-monospace,Menlo,monospace;margin:0;color:#d9dce2}
+pre.rules .k{color:#ffd60a;font-weight:700}
+.tree{font-size:13px}.tree i{font-style:normal;color:var(--mut)}
+/* controls */
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}.ctl .lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-right:4px}
+.btn{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:var(--pane);color:var(--txt);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn.on{background:#eef0f3;color:#111;border-color:#eef0f3}
+.av{width:22px;height:22px;border-radius:50%;object-fit:cover;object-position:50% 10%;background:#ddd;flex:none}
+.who{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#1b1d22;border-radius:999px;padding:1px 9px 1px 2px;font-size:13px;font-weight:600}
+.ppl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}@media (max-width:640px){.ppl{grid-template-columns:1fr}}
+.ppl .card{margin:0;font-size:12.5px}.ppl .card div{margin-top:4px}
+/* the chain + lanes */
+.chain{display:grid;grid-template-columns:28px minmax(260px,1fr) repeat(var(--n),96px);column-gap:0;align-items:stretch}
+@media (max-width:640px){main{padding:10px 10px 50px}.chain{grid-template-columns:18px minmax(0,1fr) repeat(var(--n),46px)}.lc .d span{max-width:44px;font-size:9px}.lh{font-size:10px;padding:0 1px 6px}.lh small{display:none}.eng{display:none}}
+.lh{padding:0 4px 8px;text-align:center;font-size:12px;font-weight:800;color:var(--c);align-self:end}
+.lh small{display:block;font-weight:400;color:var(--mut);font-size:10.5px;line-height:1.3}
+.lh.off{opacity:.45}
+.num{font-size:11px;font-weight:800;color:var(--mut);padding-top:12px;text-align:right;padding-right:6px}
+.blk{margin:4px 0;background:#262a31;border-left:6px solid var(--c);border-radius:7px;padding:7px 10px 8px;position:relative}
+.blk .r1{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.blk .an{font-weight:800;color:var(--c);font-size:14px}
+.blk .wh{font-size:13px;color:#e6e8ec}
+.blk .auto{font-size:12px;color:var(--mut);font-style:italic;margin-top:3px}
+.mod{font-size:11.5px;font-weight:700;border:1.5px solid var(--c);color:var(--c);border-radius:999px;padding:0 7px;background:rgba(0,0,0,.25)}
+.mod small{font-weight:400;color:var(--mut)}
+.aud{font-size:12px;color:#cfd3da;margin-top:4px}.aud:before{content:"👁 le public : ";color:var(--mut)}
+.eng{margin-left:auto;display:flex;gap:4px;padding-left:6px}.eng i{font-style:normal;font-size:10.5px;background:#3a3e47;border-radius:999px;padding:0 7px;color:#e6e8ec}
+.blk.stub{border-left-style:dashed;background:transparent;border:1.5px dashed #555b66;border-left:6px dashed #555b66}
+.lc{position:relative;display:flex;align-items:center;justify-content:center}
+.lc .ln{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--c);opacity:.55}
+.lc .ln.top{top:50%}.lc .ln.bot{bottom:50%}.lc .ln.dot{background:none;border-left:3px dotted var(--c);opacity:.8}
+.lc .d{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.lc .d i{width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid var(--bg)}
+.lc .d i.pre{background:var(--bg);border:2.5px solid var(--c)}.lc .d i.stop{border-radius:2px;background:var(--c)}
+.lc .d span{font-size:10.5px;line-height:1.25;color:#e6e8ec;background:var(--bg);padding:1px 3px;border-radius:4px;max-width:92px}
+.sum{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}.sum .card{margin:0;flex:1 1 220px;font-size:12.5px;border-top:3px solid var(--c)}
+.sum .card b{color:var(--c)}
+/* actions */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.act{background:var(--card);border-radius:10px;padding:10px 12px;border-top:5px solid var(--c);font-size:13px}
+.act h4{margin:0 0 4px;font-size:15px;color:var(--c)}.act .k{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+/* the tavern */
+.tav{display:grid;grid-template-columns:minmax(0,620px) minmax(0,1fr);gap:16px;align-items:start}@media (max-width:1000px){.tav{grid-template-columns:1fr}}
+svg.plan{width:100%;height:auto;background:#22252b;border-radius:10px}
+svg.plan text{fill:#e6e8ec;font-size:13px;font-family:inherit}svg.plan .m{fill:#8b8f98;font-size:11px}
+</style>
+</head>
+<body>
+<header><b>🧩 Blocs de scène · v4</b><nav id="tabs"></nav><span class="grow"></span><a href="blocs-maquette.html">v3 (l’ancienne)</a></header>
+<main id="main"></main>
+<script>
+const IMG = (id) => `../../chars/${id}/listen.webp`;
+const $ = (q) => document.querySelector(q), esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---- the 12 actions: what each one needs, what it changes. No words: the AI writes them later ----
+const TY = { move: ['Bouger', 'var(--move)', '🚶'], speak: ['Parler', 'var(--speak)', '💬'], body: ['Corps', 'var(--body)', '👁'], place: ['Lieu', 'var(--place)', '🍺'], event: ['Événement', 'var(--event)', '⚡'] };
+const ACTS = {
+  arrive: { n: 'Arrive', ty: 'move', sig: '👤', needs: '👤 n’est pas là ; une raison d’arriver (sa fiche, ce qu’il veut)', after: '👤 est là, à l’entrée', auto: 'Par où : déduit de là où il était (à l’étage → l’escalier ; dehors → la porte).' },
+  part: { n: 'Part', ty: 'move', sig: '👤', needs: '👤 est là ; une raison de partir', after: '👤 n’est plus là ; il est là où il va', auto: 'Par où : déduit de là où il va (sa chambre → l’escalier ; dehors → la porte).' },
+  rejoint: { n: 'Rejoint', ty: 'move', sig: '👤 → 👤, ou un endroit du lieu (le comptoir, une table)', needs: '👤 est là', after: '👤 est à côté' },
+  questionne: { n: 'Questionne', ty: 'speak', sig: '👤 → 👤 · sur quoi', needs: 'les deux sont là', after: 'une question attend l’autre' },
+  repond: { n: 'Répond', ty: 'speak', sig: '👤 · vrai / esquive / ment — ou oui / non à une demande', needs: 'une question ou une demande attend 👤', after: 'plus rien n’attend ; l’autre croit ce qui a été dit' },
+  dit: { n: 'Dit', ty: 'speak', sig: '👤 → 👤 · un fait', needs: '👤 sait (ou croit) ce fait', after: 'l’autre le sait (le croit) ; le public aussi', note: 'Accuser, avouer, révéler = Dit, avec un fait différent.' },
+  demande: { n: 'Demande', ty: 'speak', sig: '👤 → 👤 · de faire quoi (rester, venir, partir, servir…)', needs: 'les deux sont là', after: 'une demande attend l’autre' },
+  regarde: { n: 'Regarde', ty: 'body', sig: '👤 → 👤 ou une chose du lieu', needs: 'les deux sont là', after: 'le public le voit ; l’autre peut le remarquer', note: 'Seulement un regard qui se remarque.' },
+  setait: { n: 'Se tait', ty: 'body', sig: '👤', needs: '—', after: 'Si quelque chose attend 👤 (une question, son tour) : il ne le fait pas ; ça reste ouvert et ça pèse. Sinon : un moment d’humeur ; le lieu souffle à l’IA comment le montrer (fixer sa chope).' },
+  touche: { n: 'Touche', ty: 'body', sig: '👤 → 👤 · poignée de main, main sur l’épaule, saisit le col', needs: '👤 est à côté de l’autre', after: '—' },
+  fait: { n: 'Fait', ty: 'place', sig: '👤 · une activité que le lieu offre là où il est', needs: 'le lieu l’offre ici (voir La taverne)', after: 'l’activité avance (le tour passe, le verre est servi)' },
+  evenement: { n: 'Événement', ty: 'event', sig: 'ce que le lieu peut produire', needs: 'le lieu l’offre (voir La taverne)', after: 'tout le monde le voit, l’entend' },
+};
+const MODS = ['tard', 'tout de suite', 'les yeux sur 👤', 'sans le regarder', 'lentement'];
+
+// ---- the techniques drawn as lanes ----
+const TECH = {
+  agenda: { n: 'Agenda', c: 'var(--agenda)', eng: ['curiosité', 'tension'] },
+  inatt: { n: 'Inattention', c: 'var(--inatt)', eng: ['curiosité'] },
+  sub: { n: 'Sous-texte', c: 'var(--sub)', eng: ['tension', 'curiosité'] },
+  esquive: { n: 'Esquive', c: 'var(--esquive)', eng: ['tension'], todo: 1 },
+};
+
+// ---- who fills the holes (the swap test) ----
+const CAST = {
+  A: { P: { id: 'h_ray', n: 'Ray', from: 'dehors', why: 'il n’habite pas ici' }, Q: { id: 'justin', n: 'Justin', job: 'il travaille ici' } },
+  B: { P: { id: 'melissa', n: 'Melissa', from: 'l’étage', why: 'elle loue une chambre en haut' }, Q: { id: 'james', n: 'James', job: 'il travaille ici' } },
+};
+
+// ---- the chain, per variant. A step: a (action), who / to ('P', 'Q' or a thing), what, mods [[text, technique, why]],
+// hit {technique: [mark, label]} (● the technique uses it · ○ what it needs · ■ it stops it), aud (what the audience gets) ----
+const pretextGame = [
+  { a: 'fait', who: 'Q', what: 'installe une partie de dés, table 2', hit: { inatt: ['○', 'une activité à tours'] } },
+  { a: 'arrive', who: 'P' },
+  { a: 'questionne', who: 'P', to: 'Q', what: 's’il peut jouer', hit: { agenda: ['●', 'le prétexte'] } },
+  { a: 'repond', who: 'Q', what: 'oui' },
+];
+const V = {
+  base: { n: 'Le public ne sait pas', d: 'Par défaut : le public ne sait pas ce que P veut. Il se pose la question.',
+    steps: [...pretextGame,
+      { a: 'rejoint', who: 'P', to: 'Q', what: 'à sa table', mods: [['les yeux sur Q', 'agenda', 'S1']], hit: { agenda: ['●', 'S1 le regard'] }, aud: 'pourquoi il le regarde comme ça ?' },
+      { a: 'questionne', who: 'Q', to: 'P', what: 's’il joue souvent' },
+      { a: 'repond', who: 'P', what: 'esquive', mods: [['tard', 'agenda', 'S2']], hit: { agenda: ['●', 'S2 le retard'], sub: ['○', 'le contraste : il hésite'] }, aud: 'il n’est pas venu pour jouer ?' },
+      { a: 'questionne', who: 'Q', to: 'P', what: 'une question neutre (le coin lui plaît ?)', hit: { sub: ['●', 'la question neutre'] } },
+      { a: 'repond', who: 'P', what: 'sur le sujet, mais c’est sur Q', mods: [['tout de suite', 'sub', 'tranche avec #7'], ['les yeux sur Q', 'sub', '']], hit: { agenda: ['●', 'S4 la réponse visée'], sub: ['●', 'la réponse visée'] }, aud: 'pourquoi si sombre ? c’est sur lui ?' },
+      { a: 'fait', who: 'Q', what: 'joue son tour', hit: { inatt: ['○', 'le tour passe à P'] } },
+      { a: 'setait', who: 'P', what: 'c’est son tour : il ne joue pas', mods: [['les yeux sur Q', 'inatt', '']], hit: { agenda: ['●', 'S3 le prétexte ne tient pas'], inatt: ['●', 'il ne joue pas'] }, aud: 'est-il vraiment là pour le jeu ?' },
+    ],
+    after: { t: 'Plus tard : ce que P veut sort', hit: { agenda: ['●', 'paie'], sub: ['●', 'la réponse se réentend'] } },
+    lanes: ['agenda', 'inatt', 'sub'] },
+  knows: { n: 'Le public sait', d: 'Le public a appris avant ce que P veut. Mêmes actions, autre effet : il attend que Q comprenne (ironie).',
+    before: { t: 'Avant : le public a appris ce que P veut (une scène plus tôt)' },
+    eng: { agenda: ['tension (ironie)'], sub: ['tension (ironie)'], inatt: ['tension'] },
+    aud: { 5: 'Q ne sait pas ce qu’il lui veut', 7: 'il ment ; on sait pourquoi', 9: 'Q n’entend pas ce qu’on entend', 11: 'quand Q va-t-il comprendre ?' },
+    from: 'base' },
+  notice: { n: 'Q remarque', d: 'Q remarque le regard. Règle : les signes s’arrêtent, P doit esquiver. La suite change de forme.',
+    steps: [...pretextGame,
+      { a: 'rejoint', who: 'P', to: 'Q', what: 'à sa table', mods: [['les yeux sur Q', 'agenda', 'S1']], hit: { agenda: ['●', 'S1 le regard'] }, aud: 'pourquoi il le regarde comme ça ?' },
+      { a: 'questionne', who: 'Q', to: 'P', what: 's’il joue souvent' },
+      { a: 'repond', who: 'P', what: 'esquive', mods: [['tard', 'agenda', 'S2']], hit: { agenda: ['●', 'S2 le retard'] }, aud: 'il n’est pas venu pour jouer ?' },
+      { a: 'questionne', who: 'Q', to: 'P', what: 's’ils se connaissent', hit: { agenda: ['■', 'Q remarque : les signes s’arrêtent'] }, aud: 'Q l’a remarqué' },
+      { a: 'repond', who: 'P', what: 'esquive', mods: [['tout de suite', 'esquive', '']], hit: { esquive: ['●', 'il esquive'] }, aud: 'il cache quelque chose' },
+      { a: 'fait', who: 'Q', what: 'joue son tour' },
+      { a: 'fait', who: 'P', what: 'joue son tour, cette fois', hit: { esquive: ['●', 'il refait semblant'] }, aud: 'il fait semblant maintenant' },
+    ],
+    after: { t: 'Plus tard : ce que P veut sort', hit: { agenda: ['●', 'paie'] } },
+    lanes: ['agenda', 'esquive', 'inatt', 'sub'],
+    off: { inatt: 'pas ici : Q a remarqué', sub: 'pas ici : Q a remarqué' } },
+  thing: { n: 'La cible est une chose', d: 'P veut quelque chose du lieu (la caisse), pas de Q. Le prétexte vient du comptoir : boire.',
+    steps: [
+      { a: 'fait', who: 'Q', what: 'essuie un verre, derrière le comptoir' },
+      { a: 'arrive', who: 'P' },
+      { a: 'demande', who: 'P', to: 'Q', what: 'une chope', hit: { agenda: ['●', 'le prétexte'] } },
+      { a: 'fait', who: 'Q', what: 'sert P' },
+      { a: 'regarde', who: 'P', to: 'la caisse', what: '', mods: [['lentement', 'agenda', 'S1']], hit: { agenda: ['●', 'S1 le regard (sur la chose)'] }, aud: 'qu’est-ce qu’il regarde ?' },
+      { a: 'questionne', who: 'Q', to: 'P', what: 's’il est de passage' },
+      { a: 'repond', who: 'P', what: 'esquive', mods: [['tard', 'agenda', 'S2']], hit: { agenda: ['●', 'S2 le retard'] }, aud: 'il cache pourquoi il est là' },
+      { a: 'fait', who: 'Q', what: 'essuie un verre' },
+      { a: 'setait', who: 'P', what: 'sa chope reste pleine', hit: { agenda: ['●', 'S3 le prétexte ne tient pas'] }, aud: 'il n’est pas là pour boire' },
+    ],
+    after: { t: 'Plus tard : ce que P veut sort', hit: { agenda: ['●', 'paie'] } },
+    lanes: ['agenda', 'inatt', 'sub'],
+    off: { inatt: 'pas ici : boire n’a pas de tours', sub: 'pas ici : P ne sait rien sur Q' } },
+  subtle: { n: 'Subtil (2 signes)', d: 'Seulement deux signes, écartés. Le public se demande à peine : la question monte plus tard.',
+    steps: [...pretextGame,
+      { a: 'rejoint', who: 'P', to: 'Q', what: 'à sa table', mods: [['les yeux sur Q', 'agenda', 'S1']], hit: { agenda: ['●', 'S1 le regard'] }, aud: 'il le regarde un peu trop' },
+      { a: 'questionne', who: 'Q', to: 'P', what: 's’il joue souvent' },
+      { a: 'repond', who: 'P', what: 'vrai' },
+      { a: 'questionne', who: 'Q', to: 'P', what: 'une question neutre (le coin lui plaît ?)' },
+      { a: 'repond', who: 'P', what: 'vrai' },
+      { a: 'fait', who: 'Q', what: 'joue son tour', hit: { inatt: ['○', 'le tour passe à P'] } },
+      { a: 'setait', who: 'P', what: 'c’est son tour : il ne joue pas', mods: [['les yeux sur Q', 'inatt', '']], hit: { agenda: ['●', 'S3 le prétexte ne tient pas'], inatt: ['●', 'il ne joue pas'] }, aud: 'il est ailleurs ?' },
+    ],
+    after: { t: 'Plus tard : ce que P veut sort', hit: { agenda: ['●', 'paie'] } },
+    lanes: ['agenda', 'inatt', 'sub'],
+    off: { sub: 'pas utilisé : on reste à 2 signes' } },
+};
+const variant = (k) => { const v = V[k]; if (!v.from) return v; const b = V[v.from];
+  return { ...b, ...v, steps: b.steps.map((s, i) => (v.aud && v.aud[i + 1] ? { ...s, aud: v.aud[i + 1] } : s)) }; };
+
+let tab = 'agenda', vk = 'base', ck = 'A';
+const TABS = [['agenda', 'Agenda : la technique'], ['acts', 'Les 12 actions'], ['tav', 'La taverne']];
+
+const person = (r, c) => { const p = c[r]; return `<span class="who"><img class="av" src="${IMG(p.id)}" alt="">${esc(p.n)}</span>`; };
+const fill = (s, c) => esc(s).replace(/\bQ\b/g, c.Q.n).replace(/\bP\b/g, c.P.n);
+
+function blockHtml(s, i, c, v) {
+  const A = ACTS[s.a], col = TY[A.ty][1], to = s.to ? (s.to === 'P' || s.to === 'Q' ? person(s.to, c) : `<span class="wh">${esc(s.to)}</span>`) : '';
+  const auto = s.a === 'arrive' ? `par ${c.P.from === 'dehors' ? 'la porte' : 'l’escalier'} : ${c.P.why} (déduit, pas écrit)` : '';
+  const engs = [...new Set(Object.entries(s.hit || {}).filter(([, h]) => h[0] === '●').flatMap(([t]) => ((v.eng || {})[t] || TECH[t].eng)))];
+  return `<div class="blk" style="--c:${col}">
+    <div class="r1"><span class="an">${TY[A.ty][2]} ${A.n}</span>${person(s.who, c)}${to ? '<span class="sn">→</span>' + to : ''}${s.what ? `<span class="wh">${fill(s.what, c)}</span>` : ''}
+    ${(s.mods || []).map(([m, t, w]) => `<span class="mod" style="--c:${TECH[t].c}">${fill(m, c)} <small>← ${TECH[t].n}${w ? ' · ' + esc(w) : ''}</small></span>`).join('')}${engs.length ? `<span class="eng">${engs.map((e) => `<i>${esc(e)}</i>`).join('')}</span>` : ''}</div>
+    ${auto ? `<div class="auto">${esc(auto)}</div>` : ''}${s.aud ? `<div class="aud">${fill(s.aud, c)}</div>` : ''}</div>`;
+}
+function laneCell(t, rows, i, v, kind) {
+  // the lane's line runs from its first to its last mark; a mark = a dot and its label
+  const marks = rows.map((r) => (r.hit || {})[t]), idx = marks.map((m, k) => (m ? k : -1)).filter((k) => k >= 0);
+  const off = (v.off || {})[t]; if (off || !idx.length) return `<div class="lc" style="--c:${TECH[t].c}"></div>`;
+  const first = idx[0], last = idx[idx.length - 1], m = marks[i], isAfter = kind === 'after';
+  let ln = '';
+  if (i > first && i < last) ln = '<span class="ln"></span>';
+  else if (i === first && i < last) ln = '<span class="ln top"></span>';
+  else if (i === last && i > first) ln = `<span class="ln bot${isAfter ? ' dot' : ''}"></span>`;
+  const dot = m ? `<span class="d"><i class="${m[0] === '○' ? 'pre' : m[0] === '■' ? 'stop' : ''}"></i><span>${esc(m[1])}</span></span>` : '';
+  return `<div class="lc" style="--c:${TECH[t].c}">${ln}${dot}</div>`;
+}
+function agendaHtml() {
+  const v = variant(vk), c = CAST[ck], L = v.lanes;
+  const rows = [...(v.before ? [{ before: 1, ...v.before }] : []), ...v.steps, ...(v.after ? [{ after: 1, ...v.after }] : [])];
+  let n = 0, chain = `<div class="chain" style="--n:${L.length}"><div></div><div class="lh" style="text-align:left;color:var(--mut)">La chaîne : ce qui arrive</div>`;
+  chain += L.map((t) => `<div class="lh${(v.off || {})[t] ? ' off' : ''}" style="--c:${TECH[t].c}">${TECH[t].n}<small>${(v.off || {})[t] ? esc(v.off[t]) : ((v.eng || {})[t] || TECH[t].eng).join(' · ')}${TECH[t].todo ? '<br>(à définir)' : ''}</small></div>`).join('');
+  rows.forEach((r, i) => {
+    const kind = r.before ? 'before' : r.after ? 'after' : '';
+    const blk = kind ? `<div class="blk stub" style="--c:#555b66"><span class="sn">${kind === 'before' ? '◐' : '◑'}</span> ${fill(r.t, c)}</div>` : blockHtml(r, i, c, v);
+    chain += `<div class="num">${kind ? '' : ++n}</div>${blk}${L.map((t) => laneCell(t, rows, i, v, kind)).join('')}`;
+  });
+  chain += '</div>';
+  // what the pattern found (read from the chain, not a list of errors)
+  const num = (r) => rows.filter((x) => !x.before && !x.after).indexOf(r) + 1;
+  const signs = rows.filter((r) => !r.after && r.hit && r.hit.agenda && /^S\d/.test(r.hit.agenda[1])).map(num);
+  const apart = signs.every((x, k) => !k || x - signs[k - 1] > 1);
+  const sum = `<div class="sum">
+    <div class="card" style="--c:var(--agenda)"><b>Agenda</b> · signes : ${signs.length} (${signs.map((x) => '#' + x).join(' ')}) · ${apart ? 'jamais deux de suite' : 'deux de suite'} · prétexte : #${num(rows.find((r) => r.hit && r.hit.agenda && r.hit.agenda[1] === 'le prétexte'))} · paie plus tard</div>
+    ${L.filter((t) => t !== 'agenda').map((t) => `<div class="card" style="--c:${TECH[t].c}"><b>${TECH[t].n}</b> · ${(v.off || {})[t] ? esc(v.off[t]) : t === 'inatt' ? 'exige une activité à tours (#1) ; partage son action avec Agenda S3' : t === 'sub' ? 'exige que P sache une vérité sur Q ; sa réponse « tout de suite » ne se lit que contre le retard de #7 (le signe S2 d’Agenda)' : 'technique à définir : ce que fait P quand on le remarque'}</div>`).join('')}</div>`;
+  const ppl = `<div class="ppl"><div class="card"><b>P</b> ${person('P', c)}<div><span class="sn">veut</span> 🔒 ${vk === 'thing' ? 'quelque chose dans la caisse' : 'quelque chose de ' + esc(c.Q.n)} ${vk === 'knows' ? '<span class="y">(le public le sait)</span>' : '<span class="sn">(caché du public)</span>'}</div>
+    <div><span class="sn">prétexte</span> ${vk === 'thing' ? 'boire un verre' : 'jouer'} · <span class="sn">avant la scène</span> ${esc(c.P.from)} (${esc(c.P.why)})</div>${vk === 'thing' ? '' : `<div><span class="sn">sait</span> une vérité sur ${esc(c.Q.n)} (ce qui permet S4)</div>`}</div>
+    <div class="card"><b>Q</b> ${person('Q', c)}<div><span class="sn">ne sait pas</span> ce que ${esc(c.P.n)} veut</div><div><span class="sn">avant la scène</span> ${vk === 'thing' ? 'derrière le comptoir' : 'à la table 2'} (${esc(c.Q.job)})</div></div></div>`;
+  const ctl = `<div class="ctl"><span class="lab">Variante</span>${Object.entries(V).map(([k, x]) => `<button class="btn${k === vk ? ' on' : ''}" data-v="${k}">${esc(x.n)}</button>`).join('')}</div>
+    <div class="sn" style="margin:-2px 0 10px">${esc(v.d)}</div>
+    <div class="ctl"><span class="lab">Remplir les trous</span>${Object.entries(CAST).map(([k, x]) => `<button class="btn${k === ck ? ' on' : ''}" data-c="${k}">${k} · <img class="av" src="${IMG(x.P.id)}" alt="">${esc(x.P.n)} / <img class="av" src="${IMG(x.Q.id)}" alt="">${esc(x.Q.n)}</button>`).join('')}<span class="sn">même chaîne, autres personnes : ça doit tenir</span></div>`;
+  return `<div class="ag"><aside class="def">${defHtml()}</aside><section>${ctl}${ppl}${chain}${sum}</section></div>`;
+}
+function defHtml() {
+  const t = (k) => `<span class="ty" style="--c:${TY[ACTS[k].ty][1]}">${ACTS[k].n}</span>`;
+  return `<h2>Montrer que quelqu’un a peut-être un agenda</h2><div class="y" style="font-size:12.5px">🟡 ma proposition, à corriger</div>
+  <h3>Le plus spécifique ?</h3><div class="card tree">Non : <b>Agenda est un assemblage</b>. Ses signes sont les vraies petites techniques ; deux existent déjà.
+    <div style="margin-top:6px">Agenda <i>= un prétexte + 2 à 4 signes + ça sort plus tard</i><br>├ S1 le regard<br>├ S2 le retard<br>├ S3 le prétexte ne tient pas <i>= Inattention</i><br>├ S4 la réponse visée <i>= Sous-texte</i><br>└ S5 il en sait trop <i>(proposé)</i></div></div>
+  <h3>Fixe (sinon ce n’est plus elle)</h3><ul>
+    <li>P veut quelque chose (🔒) ≠ la raison qu’il donne d’être là (le prétexte).</li>
+    <li>Le public voit au moins 2 signes que le prétexte ne colle pas ; aucun n’explique.</li>
+    <li>Ça sort plus tard. Sinon c’est un mystère vide.</li></ul>
+  <h3>Variable (arbitraire)</h3><ul>
+    <li>quels signes, combien (2 à 4), dans quel ordre, quelle action porte chacun ;</li>
+    <li>le prétexte (une activité que le lieu offre : jouer, boire) ;</li>
+    <li>qui sont P et Q ; si Q remarque ; ce que le public sait.</li></ul>
+  <h3>Les signes → les actions</h3>
+  <div class="sig"><b>S1</b><div>${t('regarde')} P → Q pendant le prétexte, ou « les yeux sur Q » sur une autre action de P</div></div>
+  <div class="sig"><b>S2</b><div>${t('repond')} de P à une question simple, « tard » ou en esquive</div></div>
+  <div class="sig"><b>S3</b><div>${t('setait')} quand c’est à P de faire le prétexte (son tour, sa chope)</div></div>
+  <div class="sig"><b>S4</b><div>${t('repond')} « tout de suite », sur le sujet, mais sur Q. Exige : P sait une vérité sur Q</div></div>
+  <div class="sig"><b>S5</b><div>${t('dit')} un fait sur Q qu’il ne devrait pas savoir <span class="y">(proposé)</span></div></div>
+  <h3>Les règles</h3><pre class="rules"><span class="k">exige</span> P veut quelque chose, caché ; un paiement est prévu
+<span class="k">d’abord</span> P donne le prétexte
+<span class="k">puis</span> 2 à 4 signes, <span class="k">jamais</span> deux de suite
+<span class="k">si</span> P sait une vérité sur Q → S4 possible (lance Sous-texte)
+<span class="k">si</span> l’activité a des tours → S3 = Inattention
+<span class="k">mais si</span> Q remarque → les signes s’arrêtent,
+  P esquive (autre technique)
+<span class="k">sauf si</span> la scène doit révéler → le dernier signe
+  juste avant la révélation
+<span class="k">effet</span> le public ne sait pas → curiosité + tension
+      le public sait → tension (ironie)</pre>
+  <h3>Exécutions gardées (ton idée)</h3><div class="card" style="font-size:12.5px"><b style="color:var(--agenda)">S1 · Stranger’s Pawn</b> : il s’assoit lentement, les yeux sur J tout le long ; le plan tient avant qu’il s’asseye.
+    <div class="sn">Quand une exécution est bonne (timing, visage, plans), on la garde sur la technique et la variante. Le calque visuel la rejoue quand ce signe tombe sur la même action (ici : Rejoint).</div></div>`;
+}
+function actsHtml() {
+  return `<h2>Les 12 actions</h2><div class="sn">Génériques : elles gardent leur sens quel que soit ce qu’on met dans les trous. Chacune : ce qu’elle exige, ce qu’elle change. Pas de mots. La couleur = le type. 🟡 ma proposition (ta réponse : peu d’actions, on en ajoute quand une technique en a besoin).</div>
+  <div class="legend">${Object.values(TY).map(([n, col, ic]) => `<span class="ty" style="--c:${col}">${ic} ${n}</span>`).join('')}</div>
+  <div class="grid">${Object.values(ACTS).map((a) => `<div class="act" style="--c:${TY[a.ty][1]}"><h4>${TY[a.ty][2]} ${a.n}</h4><div>${esc(a.sig)}</div>
+    <div class="k">exige</div><div>${esc(a.needs)}</div><div class="k">après</div><div>${esc(a.after)}</div>${a.auto ? `<div class="k">déduit</div><div>${esc(a.auto)}</div>` : ''}${a.note ? `<div class="sn" style="margin-top:5px">${esc(a.note)}</div>` : ''}</div>`).join('')}</div>
+  <h3>Les précisions (seulement quand une technique les exige)</h3><div class="card">${MODS.map((m) => `<span class="mod" style="--c:#cfd3da;margin-right:6px">${esc(m)}</span>`).join('')}
+    <div class="sn" style="margin-top:6px">D’habitude, comment c’est joué appartient au calque visuel. Une précision entre dans la chaîne quand une technique en dépend : Sous-texte a besoin que la réponse vienne « tout de suite », parce que le signe, c’est le contraste avec l’hésitation d’avant.</div></div>`;
+}
+function tavHtml() {
+  const stairs = [0, 1, 2, 3, 4, 5].map((k) => `<line x1="${470 + k * 14}" y1="22" x2="${470 + k * 14}" y2="78" stroke="#8b8f98" stroke-width="2"/>`).join('');
+  const table = (x, y, n) => `<circle cx="${x}" cy="${y}" r="30" fill="#5a4330" stroke="#8a6a4a" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle">${n}</text>`;
+  return `<h2>La taverne</h2><div class="sn">Une fiche de lieu, simple : par où on entre, où on peut être, ce qu’on y fait. 🟡 ma proposition.</div>
+  <div class="tav" style="margin-top:10px"><div><svg class="plan" viewBox="0 0 620 380" role="img" aria-label="Plan de la taverne">
+    <rect x="20" y="16" width="580" height="340" rx="6" fill="none" stroke="#6b7180" stroke-width="3"/>
+    <rect x="455" y="16" width="100" height="70" fill="#2c3038" stroke="#6b7180"/>${stairs}<text x="505" y="104" text-anchor="middle">Escalier</text><text class="m" x="505" y="120" text-anchor="middle">↔ l’étage (les chambres)</text>
+    <rect x="70" y="350" width="90" height="12" fill="#22252b"/><text x="115" y="342" text-anchor="middle">Porte</text><text class="m" x="115" y="374" text-anchor="middle">↔ dehors (la rue)</text>
+    <rect x="520" y="150" width="40" height="190" rx="4" fill="#6b4a2c" stroke="#9a7048" stroke-width="2"/><text x="540" y="140" text-anchor="middle">Comptoir</text>
+    <text class="m" x="585" y="250" text-anchor="middle" transform="rotate(90 585 250)">derrière : qui travaille ici</text><text class="m" x="490" y="250" text-anchor="middle" transform="rotate(-90 490 250)">devant : les clients</text>
+    ${table(130, 110, 'Table 1')}${table(290, 170, 'Table 2')}${table(170, 260, 'Table 3')}
+  </svg></div>
+  <div>
+    <h3>Entrées</h3><div class="card"><b>Porte</b> ↔ dehors · <b>Escalier</b> ↔ l’étage. Arrive / Part choisit l’entrée d’après d’où vient (où va) la personne. <span class="y">Il faut que ça ait du sens</span> : à l’étage parce qu’elle y habite ou y loue une chambre ; dehors parce qu’elle n’habite pas ici. Ça vient de sa fiche, pas de la scène.</div>
+    <h3>Où on peut être (Rejoint)</h3><div class="card">Devant le comptoir · derrière le comptoir · une des 3 tables · près de la porte · au pied de l’escalier. Chacun a sa place à chaque instant.</div>
+    <h3>Ce qu’on y fait (Fait)</h3><div class="card"><b>Table</b> : boire, manger, jouer (dés, cartes) · <b>devant le comptoir</b> : boire, s’accouder · <b>derrière</b> (qui travaille ici) : servir, essuyer un verre, compter la caisse.</div>
+    <h3>Pistes pour un silence (soufflées à l’IA)</h3><div class="card">Au comptoir : fixer sa chope, la faire tourner · à une table : jouer avec une pièce · derrière : essuyer un verre déjà sec. Le système dit que c’est possible ici ; l’IA choisit.</div>
+    <h3>Événements</h3><div class="card">La porte qui s’ouvre (le froid entre) · un verre qui casse · la cloche de la fermeture.</div>
+  </div></div>`;
+}
+function render() {
+  $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="tab${k === tab ? ' on' : ''}" data-t="${k}">${l}</button>`).join(' ');
+  $('#main').innerHTML = tab === 'agenda' ? agendaHtml() : tab === 'acts' ? actsHtml() : tavHtml();
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-t],[data-v],[data-c]'); if (!b) return;
+  if (b.dataset.t) tab = b.dataset.t; if (b.dataset.v) vk = b.dataset.v; if (b.dataset.c) ck = b.dataset.c; render(); });
+render();
+</script>
+</body>
+</html>
