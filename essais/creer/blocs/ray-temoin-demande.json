@@ -1,0 +1,34 @@
+{
+ "id": "ray-temoin",
+ "titre": "Le témoin",
+ "lieu": "taverne",
+ "P": {
+  "id": "h_ray",
+  "n": "Ray",
+  "humeur": "anxieux"
+ },
+ "Q": {
+  "id": "justin",
+  "n": "Justin"
+ },
+ "cible": "Q",
+ "secret": {
+  "veut": "retrouver l’homme qui a témoigné contre son frère",
+  "surQ": "Justin a témoigné contre son frère, il y a dix ans"
+ },
+ "fil": {
+  "id": "f-temoin",
+  "kind": "q",
+  "q": "Que veut Ray ?",
+  "move": "open",
+  "paie": "ép. 2 : Ray dit le nom de son frère"
+ },
+ "public": "ne sait pas",
+ "fin": "part",
+ "contraintes": [
+  {
+   "k": "ignore",
+   "t": "Justin ne sait pas ce que Ray veut"
+  }
+ ]
+}

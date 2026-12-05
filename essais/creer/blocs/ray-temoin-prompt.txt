@@ -1,0 +1,33 @@
+You write the WORDS of one short scene of a visual story, in French. The scene is already decided, action by action: you only give each action its words. Reply with the JSON only.
+
+PLACE: La taverne. If someone is silent, the place offers: à une table: joue avec une pièce, fixe sa chope · au comptoir: fixe sa chope, la fait tourner (pick one if it helps, or nothing).
+PEOPLE:
+- Ray (anxieux). What he really wants (SECRET: never said, never hinted in words beyond the actions below): retrouver l’homme qui a témoigné contre son frère. What he knows about Justin (never said): Justin a témoigné contre son frère, il y a dix ans.
+- Justin. He knows nothing of this.
+THE AUDIENCE DOES NOT KNOW what Ray wants: it must start wondering, and never get the answer here.
+
+THE ACTIONS (in this order, nothing added, nothing removed):
+1. Justin DOES: installe une partie de dés, à une table
+2. Ray ARRIVES by la porte
+3. Ray ASKS Justin: s’il peut jouer
+4. Justin ANSWERS (oui)
+5. Ray JOINS Justin (à sa table) — his eyes on Justin; SLOWLY → the audience must feel: « pourquoi il le regarde comme ça ? » (never say it)
+6. Justin ASKS Ray: s’il joue souvent
+7. Ray ANSWERS (évasif) — LATE: he hesitates, his mind elsewhere (a held beat, then a short answer; “Euh…” is allowed) → the audience must feel: « il n’est pas venu pour ça ? » (never say it)
+8. Justin ASKS Ray: d’où il vient (une question neutre)
+9. Ray ANSWERS (sur le sujet, mais c’est sur Justin) — RIGHT AWAY: no hesitation at all, it contrasts with before; his eyes on Justin → the audience must feel: « pourquoi si sombre ? c’est sur lui ? » (never say it)
+10. Justin DOES: joue son tour
+11. Ray IS SILENT: c’est son tour : il ne joue pas — his eyes on Justin → the audience must feel: « est-il vraiment là pour ça ? » (never say it)
+12. Ray LEAVES by la porte (sans avoir joué)
+
+RULES
+1. A spoken action (ASKS, ANSWERS, TELLS) = one line, cut into 1 to 3 short bubbles (« Okay. » / « I come out. »). Never many words at once.
+2. A body action (JOINS, LOOKS, IS SILENT, DOES, ARRIVES, LEAVES) = a narration of 60 characters at most, present tense, only what a picture does not already show. Often nothing.
+3. The pretext is innocent and short. The signs are never explained: nobody says « tu me fixes », nobody says why.
+4. An answer « on the topic but about him » stays literally on the topic of the question (heard alone, it is just a dark answer), and it is aimed at the one who asked.
+5. A face for each action, from: neutral, smile, amused, serious, cold, doubt, suspicious, worried, hurt, surprised, threat.
+
+FORMAT
+{"title": "...", "open": "one narration for the first picture (place, time), 60 characters at most",
+ "lines": {"1": {"narr": "...", "face": "..."}, "3": {"bubbles": ["...", "..."], "face": "..."}, ...}}
+Keys = the action numbers. Every spoken action needs "bubbles".

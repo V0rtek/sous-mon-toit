@@ -1,0 +1,167 @@
+{
+ "title": "Le gobelet",
+ "cast": [
+  {
+   "id": "justin",
+   "name": "Justin",
+   "sprite": "justin",
+   "player": true
+  },
+  {
+   "id": "h_ray",
+   "name": "Ray",
+   "sprite": "h_ray"
+  }
+ ],
+ "start": {
+  "justin": "s2"
+ },
+ "empty": [],
+ "inserts": [
+  {
+   "id": "gobelet",
+   "prop": "gobelet",
+   "desc": "Un gobelet de dés renversé sur une table de taverne en bois ; trois dés."
+  }
+ ],
+ "beats": [
+  {
+   "shot": "salle",
+   "narr": "La taverne, tard. Une table, des dés."
+  },
+  {
+   "insert": "gobelet",
+   "narr": "Justin secoue le gobelet. Personne en face."
+  },
+  {
+   "do": "enter",
+   "who": "h_ray",
+   "to": [
+    "d1"
+   ],
+   "from": "r",
+   "face": "worried",
+   "narr": "La porte. Un homme, le col relevé."
+  },
+  {
+   "who": "h_ray",
+   "to": "justin",
+   "face": "neutral",
+   "text": "Je peux ?"
+  },
+  {
+   "who": "justin",
+   "to": "h_ray",
+   "face": "smile",
+   "text": "Installez-vous."
+  },
+  {
+   "do": "move",
+   "who": "h_ray",
+   "to": [
+    "s3"
+   ],
+   "face": "serious",
+   "narr": "",
+   "ex": "sp-regard"
+  },
+  {
+   "do": "sit",
+   "who": "h_ray",
+   "hold": 1800,
+   "face": "serious"
+  },
+  {
+   "do": "look",
+   "who": "h_ray",
+   "at": "justin",
+   "face": "serious",
+   "narr": "Il s’assoit sans le quitter des yeux.",
+   "hold": 2800
+  },
+  {
+   "who": "justin",
+   "to": "h_ray",
+   "face": "smile",
+   "text": "Vous jouez souvent ?"
+  },
+  {
+   "do": "look",
+   "who": "h_ray",
+   "face": "doubt",
+   "narr": "",
+   "hold": 2000,
+   "ex": "sp-retard"
+  },
+  {
+   "who": "h_ray",
+   "to": "justin",
+   "face": "doubt",
+   "text": "Euh…"
+  },
+  {
+   "who": "h_ray",
+   "to": "justin",
+   "face": "doubt",
+   "text": "Avant."
+  },
+  {
+   "who": "h_ray",
+   "to": "justin",
+   "face": "doubt",
+   "text": "Ça fait longtemps."
+  },
+  {
+   "who": "justin",
+   "to": "h_ray",
+   "face": "neutral",
+   "text": "Vous êtes d’où ?"
+  },
+  {
+   "who": "h_ray",
+   "to": "justin",
+   "face": "cold",
+   "text": "D’une ville où on n’oublie pas les visages.",
+   "ex": "sp-soustexte"
+  },
+  {
+   "do": "look",
+   "who": "justin",
+   "at": "h_ray",
+   "face": "doubt",
+   "narr": "",
+   "hold": 2200
+  },
+  {
+   "do": "look",
+   "who": "justin",
+   "face": "neutral",
+   "narr": "Justin lance. Un quatre, un deux."
+  },
+  {
+   "insert": "gobelet",
+   "narr": "",
+   "hold": 1800,
+   "ex": "sp-inattention"
+  },
+  {
+   "do": "look",
+   "who": "h_ray",
+   "at": "justin",
+   "face": "serious",
+   "narr": "Son tour. Il ne touche pas au gobelet.",
+   "hold": 3200
+  },
+  {
+   "do": "look",
+   "who": "h_ray",
+   "face": "serious",
+   "narr": "Il se lève. Il n’a pas joué."
+  },
+  {
+   "do": "exit",
+   "who": "h_ray",
+   "face": "serious"
+  }
+ ]
+}

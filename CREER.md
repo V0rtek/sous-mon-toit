@@ -115,6 +115,8 @@ Créer › **🎥 Mettre en scène un épisode écrit** (`MISE.open()`).
 - **Déposer** : une feuille est coupée par `IMPORT.cells` ; tout est gardé sur l'appareil (IndexedDB `smt-mise`) et, avec le jeton GitHub, dans `mise/up/` + `mise/up/index.json` pour tous les appareils. Clés : `sp:<sprite>:<cu|mid>:<visage>:<geste|_>`, `duo:<a>|<b>:<id>`, `pl:<plan>`, `in:<insert>`.
 - **📐 Placer** : un décor déposé n'a pas sa table au même endroit : on glisse les persos, le bord de la table, la taille (`S.marks`).
 - **📖 L'exemple** (`MISE_DATA.EX`) : l'épisode 1 de Justin, « Une place vide, une chope encore pleine », mis en scène à la main. C'est la référence de ce que le prompt doit donner.
+- **`hold` (05/12)** : un temps peut dire combien de millisecondes il reste au moins à l'écran en lecture auto (`{"do":"look", …, "hold": 2800}`, max 9 s). C'est le timing d'une **exécution gardée** des Blocs de scène (`blocs.js › EXEC`) : le regard qui tient, le silence avant « Euh… ». Sans `hold`, rien ne change.
+- **`index.html?piece=<chemin>.json&at=n` (05/12)** : joue une pièce du dépôt dans le vrai lecteur, à partir du temps n (les aperçus des exécutions gardées). Un chemin relatif du dépôt seulement.
 
 Pas fait / à revoir avec Justin :
 - **Aucune sortie d'IA lue pour le prompt de mise en scène** (pas de clé ici) : la comparer à `EX`.

@@ -126,7 +126,7 @@ window.MISE = (() => {
     const lineOf = (b) => {
       if (!b || typeof b !== 'object') return null;
       if (Array.isArray(b.choice)) { const opts = b.choice.map((o) => o && o.t && { t: String(o.t), narr: o.narr ? String(o.narr) : '', then: (Array.isArray(o.then) ? o.then : []).map(lineOf).filter(Boolean) }).filter(Boolean); return opts.length > 1 ? { choice: opts.slice(0, 3) } : null; }
-      const o = { face: faceOf(b.face), gest: GEST_IDS.includes(low(b.gest)) ? low(b.gest) : null, narr: b.narr ? String(b.narr) : '', shot: ['salle', 'wide', 'two', 'cu'].includes(low(b.shot)) ? low(b.shot) : null, far: !!b.far, from: b.from === 'l' || b.from === 'r' ? b.from : null, cam: b.cam };
+      const o = { face: faceOf(b.face), gest: GEST_IDS.includes(low(b.gest)) ? low(b.gest) : null, narr: b.narr ? String(b.narr) : '', shot: ['salle', 'wide', 'two', 'cu'].includes(low(b.shot)) ? low(b.shot) : null, far: !!b.far, from: b.from === 'l' || b.from === 'r' ? b.from : null, cam: b.cam, hold: Math.min(9000, Math.max(0, +b.hold || 0)) };   // hold (05/12): the least time the beat stays in autoplay (a saved execution's timing)
       o.react = Object.fromEntries(Object.entries(b.react || {}).map(([k, f]) => [who(k), faceOf(f)]).filter(([k, f]) => k && f));
       if (b.insert) return { ...o, insert: low(b.insert) };
       if (b.duo) { const ids = [].concat(b.who || []).map(who).filter(Boolean); return ids.length === 2 && ids[0] !== ids[1] ? { ...o, duo: low(b.duo), ids, act: String(b.act || b.narr || '') } : o.narr ? o : null; }
@@ -431,10 +431,10 @@ window.MISE = (() => {
       if (!quick && moved) await wait(fx.in.length ? 700 : 380);
       if (!alive) return;
       chunks = cutText(b.text || b.narr); ci = 0; busy = false;
-      if (chunks.length) { say(b, chunks[0]); auto(); } else if (!quick) { await wait(moved ? 150 : 500); if (alive && i === n) next(); }
+      if (chunks.length) { say(b, chunks[0]); auto(); } else if (!quick) { await wait(Math.max(moved ? 150 : 500, b.hold || 0)); if (alive && i === n) next(); }
     }
     // lecture automatique : chaque bulle reste le temps de se lire, puis la suivante. Un clic met en pause / reprend.
-    function auto() { clearTimeout(timer); if (opt.tune || !alive || paused || busy) return; const t = chunks[ci] || ''; timer = setTimeout(next, Math.max(1700, 900 + t.length * 55)); }
+    function auto() { clearTimeout(timer); if (opt.tune || !alive || paused || busy) return; const t = chunks[ci] || '', h = ci === chunks.length - 1 && beats[i] ? beats[i].hold || 0 : 0; timer = setTimeout(next, Math.max(1700, 900 + t.length * 55, h)); }
     function pause(on) { paused = on === undefined ? !paused : on; clearTimeout(timer); ind.style.display = paused ? 'block' : 'none'; if (!paused) auto(); }
     function next() {
       clearTimeout(timer);

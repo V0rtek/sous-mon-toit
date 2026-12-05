@@ -1,0 +1,157 @@
+# Blocs de scène : comment on procède (05/12)
+
+À lire **avant** de toucher aux blocs de scène, d'ajouter une technique (courte ou longue), une intention ou un lieu.
+Ce fichier existe pour que Justin n'ait pas à tout redire à chaque chat. L'historique complet (ses messages mot pour mot,
+mes lectures, ses corrections) est dans `BLOCS-SCENE.md` ; ici, il n'y a que ce qui a été décidé et comment travailler.
+
+## 1. Ce qu'on construit
+
+Une couche entre l'intrigue (les fils, `fils.js`) et ce qu'on voit (le lecteur, `mise.js`) : **la chaîne de ce qui arrive
+physiquement dans une scène**, construite par le système à partir de données, comme Scratch.
+
+```
+le fil doit bouger (❓ ouverte…)  →  choose() : quelle intention ?  →  build() : la chaîne + les pistes + le journal + les faits
+   →  toPrompt() : l'IA écrit les mots  →  toPiece() : la pièce  →  le vrai lecteur (index.html?piece=…)
+```
+
+| Fichier | Rôle |
+|---|---|
+| `blocs.js` | Le constructeur : MONDE, LIEUX, ACTS, TECHS, INTENTIONS, EXEC, `choose`, `build`, `toPrompt`, `toPiece`. Navigateur (`window.BLOCS`) et node. |
+| `essais/creer/blocs-tests.js` | Les tests (des demandes dans d'autres contextes + ce qu'on attend). `node essais/creer/blocs-tests.js` |
+| `essais/creer/blocs-v4.html` | La page (Écrire › 🧩 Blocs de scène). **Elle n'écrit rien à la main** : tout sort de `blocs.js` et des tests. |
+| `essais/creer/blocs/` | La scène de bout en bout : la demande, le prompt, les mots, la pièce, les captures. |
+| `BLOCS-SCENE.md` | L'historique : ses demandes et critiques mot pour mot, les versions. |
+
+## 2. Ce que Justin a décidé (ne pas le lui faire redire)
+
+**La méthode**
+- On avance **une technique à la fois, en visuel**. Je propose, je montre (pas juste du texte), il corrige.
+- **Je ne décide pas les techniques à sa place.** Je reformule, je propose des variantes ; le mot final est le sien.
+  Tout ce que je propose porte `by: 'C'` ou `ok: false` ; ce qui vient de lui porte `by: 'J'`. Seul ce qu'il valide passe à `ok: true`.
+- **Ne pas partir d'une scène donnée** pour la découper en blocs (« stop creating from given stories, forcing stuff in »).
+  On part de la technique, pensée logiquement pour la plupart des histoires et des lieux ; une scène est un *test*.
+
+**Les actions**
+- 12 actions **génériques**, typées, sans mots : Arrive, Part, Rejoint · Questionne, Répond, Dit, Demande · Regarde, Se tait, Touche · Fait · Événement.
+  On en ajoute quand une technique en a besoin, pas avant (sa réponse : « 1 b »).
+- Le **test des trous** : on change qui ou quoi remplit un trou, la chaîne doit encore avoir du sens. « Melissa descend l'escalier avec son sac » = **Arrive** ; par où, c'est déduit.
+- **Le lieu fournit les actions possibles** (au comptoir : boire ; derrière : essuyer un verre). Une action n'entre que si elle a un sens dans le flux.
+- **Un silence est une action d'un personnage** (Se tait). S'il n'attend rien, le lieu souffle à l'IA comment le montrer (fixer sa chope) ; l'IA choisit.
+- **Les plans, la caméra, le timing, les visages ne sont pas la chaîne** : c'est le calque visuel (`toPiece`, `mise.js`).
+  Exception : une précision (« tard », « tout de suite », « les yeux sur 👤 », « lentement ») entre dans la chaîne seulement quand une technique en dépend.
+- **On garde la gestion de l'espace** : chacun a sa place à chaque instant (Rejoint la table).
+- Un bloc sert plusieurs buts : **sa couleur = son type d'action** ; ce qu'il sert = des pastilles et des pistes.
+
+**Les techniques**
+- Une technique est **un motif sur la chaîne** (quelles actions, dans quel ordre, avec quel écart, si / sauf si), pas une boîte autour de blocs.
+  Elle s'affiche **en piste** à côté de la chaîne ; une même action peut être sur plusieurs pistes.
+- **Les techniques s'entremêlent** : une action d'une technique peut en lancer une autre.
+- Des **règles logiques** (« if x do y but if z do a unless b »), pas des raccourcis. Garder celles qui valent pour la plupart des histoires.
+- **Une technique ne dépend pas d'une intention** : Inattention et Sous-texte arrivent pour plein de raisons (cacher un agenda, un chagrin, un amour…). Elles sont autonomes, et **leurs réglages changent avec l'intention** (`TECHS[k].by[intention]` : sur qui elles visent, ce que le public lit).
+- **Une intention regroupe des techniques** (son idée, 05/12 : « Agenda peux etre une intention/categorie/type »). Agenda est la première construite.
+- **Techniques longues** : plantée ici, payée plus tard. Par défaut setup → rappel → paiement, **mais ça peut être 2 étapes, ou plus**.
+- **Les exécutions gardées** : quand un moment est bien fait (timing, visage), on le garde sur la technique + l'intention + l'action qui le porte, et le calque visuel le rejoue. Avec un **aperçu lié** (▶ qui ouvre le vrai lecteur au bon temps). C'est lui qui dit si c'est bien fait.
+
+**Les buts**
+- Le but d'une scène = **faire bouger un fil** (un sous-intrigue suivi : `fils.js › MV` : ❓ ouverte, 🌱 semé, 🔎 indice, ⏳ ça approche…). « Rester brouillés » n'est pas un but, c'est une **contrainte** (ce qui ne doit pas bouger).
+
+**La source de vérité**
+- Un fait qui doit tenir d'une scène à l'autre (« Melissa loue une chambre en haut ») est **connu du système** (`MONDE`) avec sa provenance.
+- **Ne pas inventer de faits qui créent des incohérences plus tard.** Quand un fait manque, prendre la valeur qui engage le moins, et **l'écrire** (provenance `D`) pour que la scène suivante la garde.
+- Une entrée doit avoir du sens : à l'étage parce qu'elle y loue une chambre ; dehors parce qu'il n'habite pas ici.
+
+**Une bonne sortie** (les tests le vérifient ; ce n'est pas un filtre sur l'IA, voir CLAUDE.md « Génération »)
+1. Chaque action est possible (vérifiée sur l'état : `ACTS[a].check`).
+2. Le but est atteint par une action qu'on peut montrer du doigt (`r.goal.at`).
+3. Aucune contrainte n'est cassée.
+4. Chaque action a une cause (le journal dit pourquoi).
+5. Chaque action sert un but ou une technique.
+6. La scène passe d'un état A à un état B (`REFERENCE-THEORIE-RECIT.md` § 4).
+7. Elle se lit sans les mots.
+
+## 3. Les formats
+
+**Un fait** (`MONDE`, `world()`) : `{ s, k, v, src, note, scene }`. `src` : `J` Justin l'a dit · `R` une demande l'a apporté · `D` déduit par le constructeur et écrit. `put()` garde l'ancien fait, marqué `old`.
+Clés aujourd'hui : `habite` (`étage` / `ailleurs`), `soupçonne`, `planté` (les signes plantés d'un fil, pour le rappel et le paiement).
+
+**Un lieu** (`LIEUX`) : `entrees {k: {n, vers}}` · `spots {k: {n, acts}}` · `acts {k: {n, turns, trace, installe, joue, rejoindre, accord, simple, prend, sans, insert}}` · `neutre` (une question neutre) · `choses` · `ordinaire {chose: [clé, valeur]}` (une chose normale à regarder pour qui a ce fait) · `idle` (pistes de silence) · `events` · `stage` (comment il se pose sur le décor du lecteur ; `null` = pas de décor).
+
+**Une action** (`ACTS`) : `{ n, ty, sig, needs, after, auto?, note?, check(s, x, L), apply(s, x, L) }`.
+
+**Une technique** (`TECHS`) : `{ n, c, ok, from, porte, faut, formes?, by: { intention: { by: 'J'|'C', aim, mods, aud, audSait } }, todo? }`.
+
+**Une intention** (`INTENTIONS`) : `{ n, long, ok, from, aim, but: {fil, moves, rappel, paie}, quandPas, entrees, signes, regles, later }`.
+
+**Une exécution gardée** (`EXEC`) : `{ id, tech, intent, on (l'action), ok, from, what, beats: {move|sit|look|pre|say|after|insert: {face, hold}} }`.
+
+**Une demande** (ce que `build` reçoit, rien d'autre) :
+```js
+{ id, titre, lieu, P: {id, n, humeur}, Q: {id, n}, cible: 'Q' | 'une chose du lieu',
+  secret: { veut, surQ }, fil: { id, kind, q, move, paie }, public: 'ne sait pas' | 'sait',
+  remarque, signes: 'auto' | 'subtil' | 2..4, avec: ['ensaittrop'], fin: 'part' | 'reste',
+  vient, raison, faits: [...], contraintes: [{ k: 'ignore', t }] }
+```
+
+**Le résultat** : `{ ok, refus?, choice, steps, lanes, signs, goal, eng, check, journal, read, wrote, planted, via, pre, spot }`.
+Une étape : `{ a, who: 'P'|'Q', to, what, mods: [[texte, technique]], hit: { piste: [marque, libellé] }, tech, aud, why, via }`.
+Marques : `●` la technique s'en sert · `○` ce qu'il lui faut · `■` ce qui l'arrête.
+
+## 4. Ajouter une technique (courte)
+
+1. **Sa source** : son breakdown, mot pour mot, dans `ATELIER-TECHNIQUES.md` ou `BLOCS-SCENE.md`. Rien sans source ; ce que je propose est `C`.
+2. **Ce qu'elle porte** : sur quelle action générique, avec quelle précision. Si aucune action ne convient, proposer d'en ajouter une (et dire pourquoi).
+3. **Ce qu'il lui faut** : dans l'état (une question attend, c'est son tour), dans le monde (un fait), dans le lieu (une activité à tours).
+4. **Ses réglages par intention** (`by`) : au moins celle qu'on construit ; les autres posées en `C` si elles sont évidentes.
+5. **Ses règles** (si / sauf si) et sa place dans l'ordre de `build` (pourquoi là).
+6. **Les tests**, au moins : le cas de base · une autre humeur · un autre lieu · d'autres personnes · le public sait · un refus (quand pas) · deux scènes de suite dans le même monde. Plus ce que la technique change en propre.
+7. **La page** la montre d'elle-même (les pistes viennent de `r.lanes`) ; vérifier sur téléphone (390 px, pas de débordement).
+8. **De bout en bout** : prompt → mots → pièce → le vrai lecteur. Proposer une exécution gardée avec son aperçu.
+9. **Demander à Justin** : variantes, ce qui reste à décider. Mettre à jour `BLOCS-SCENE.md` (ses réponses mot pour mot) et ce fichier.
+
+## 5. Ajouter une technique longue
+
+- Écrire ses **phases** : planter (cette scène) → rappel (souvent un seul signe, déjà planté) → paiement (ça sort ; ce qui a été planté reprend son sens). Deux phases, ou plus, si la technique le veut.
+- **Le monde la retient** : à la fin de `build`, écrire ce qui a été planté (`{ s: fil.id, k: 'planté', v }`). Le rappel le lit (`fil.move: 'remind'` → `phase: 'rappel'`) ; le paiement aussi (aujourd'hui, `choose` refuse Agenda dans la scène de la révélation et dit quoi faire : c'est la prochaine chose à construire).
+- Le **but** de chaque phase est un mouvement du fil : planter = `open` / `seed` / `glimpse` / `clue` ; rappel = `remind` ; paiement = `answer` / `pay` / `echo`.
+- Ses règles de paiement viennent de la carte (`techniques.js › later.must`) : chaque signe planté doit encore tenir une fois qu'on sait ; ne pas expliquer les signes ; si ça paie dans un autre épisode, rappeler une fois avant.
+- Tester sur **plusieurs scènes dans le même monde** (le test « D'une scène à l'autre »).
+
+## 6. Ajouter une intention
+
+Une intention = un but de public (Agenda : « que veut-il vraiment ? »). Écrire `aim`, à partir de quels mouvements de fil (`but.moves`), quand pas, ses entrées, **les techniques qu'elle prend** (des techniques existantes, avec leur réglage `by[intention]`), ses règles, sa phase plus tard. Puis un `build` pour elle (aujourd'hui `build` = Agenda ; la deuxième intention construite dira ce qui se partage).
+Posées, pas construites : Chagrin, Amour caché, Inquiétude, Menace (`todo: true`).
+
+## 7. Ajouter un lieu
+
+Une fiche simple (sa réponse : « simple, pas trop de trucs pour le moment ») : entrées et vers où, endroits, activités (à tours ? une trace ?), choses, pistes de silence, événements, et `stage` si le lecteur a ce décor (sinon `null` : la chaîne et les mots, oui ; la pièce, non). Le lecteur n'a aujourd'hui que la taverne : la table `s1`–`s4`, `d1`, l'aparté `a1`/`a2`, la porte à droite ; l'escalier entre par la gauche ; le comptoir devient l'aparté.
+
+## 8. Tester, voir, jouer
+
+```bash
+node essais/creer/blocs-tests.js
+```
+- La page : Écrire › 🧩 Blocs de scène (ou `essais/creer/blocs-v4.html`). Onglets : Agenda (l'intention + chaque contexte construit) · Les techniques · Le monde · De bout en bout · Tests · Les 12 actions · Les lieux.
+- Refaire la scène de bout en bout (`essais/creer/blocs/`) :
+```bash
+node -e "const B=require('./blocs.js'),T=require('./essais/creer/blocs-tests.js'),fs=require('fs');const r=B.build(T.base,B.world());fs.writeFileSync('essais/creer/blocs/ray-temoin-prompt.txt',B.toPrompt(r));const w=JSON.parse(fs.readFileSync('essais/creer/blocs/ray-temoin-mots.json','utf8'));fs.writeFileSync('essais/creer/blocs/ray-temoin.json',JSON.stringify(B.toPiece(r,w),null,1))"
+```
+- Jouer : `index.html?piece=essais/creer/blocs/ray-temoin.json` (`&at=n` pour commencer au temps n).
+- **Honnête** : il n'y a pas de clé d'IA dans le conteneur. Les mots (`ray-temoin-mots.json`) ont été écrits par Claude à partir du prompt seul, et c'est écrit dedans. Avec une clé : remplacer ce fichier par la réponse de l'IA.
+
+## 9. Ne pas faire
+
+- Ne pas découper une scène existante en blocs (on construit les techniques, une scène sert de test).
+- Ne pas inventer de fait sans l'écrire dans le monde, ni contredire un fait sans raison.
+- Ne pas décider à la place de Justin : variantes, `C`, `ok: false`.
+- Pas de validateur qui bloque ou liste les erreurs de l'IA (CLAUDE.md) : les vérifications de `build` sont celles du constructeur et des tests ; un problème dans ce que l'IA écrit se règle dans le prompt.
+- Pas de longues répliques : 1 à 3 bulles courtes.
+- Ne pas mettre de plans ou de caméra dans la chaîne.
+
+## 10. Ce qui n'est pas fait (à reprendre)
+
+- Esquive (ce que fait P quand on le remarque) est à définir par Justin.
+- Le paiement d'Agenda (la scène où ça sort) : `choose` le refuse et dit quoi faire ; le construire est la suite logique de la technique longue.
+- Une deuxième intention construite (Chagrin ?) pour voir ce qui se partage dans `build`.
+- Le monde n'est pas encore relié à `orch.js` (la vérité de l'intrigue) ni enregistré entre deux sessions de jeu : aujourd'hui, `MONDE` (le canon) est dans `blocs.js`, et les tests travaillent sur une copie.
+- Les mots par l'IA (une clé) ; les visages générés (les captures montrent la pose de base).
+- Le décor du quai dans le lecteur.

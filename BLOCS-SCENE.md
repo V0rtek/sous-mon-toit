@@ -473,3 +473,43 @@ Ses questions, mes réponses :
 - Le sac : dans l'état de la personne (« part ; un sac fait, visible »). Le calque visuel choisit comment le montrer : une pose
   avec le sac si la fiche en a une (`place.js` pose déjà un objet sur une pose), sinon un gros plan sur le sac à ses pieds.
 - Technique longue : par défaut setup → rappel → paiement ; ça peut être 2 temps, ou plus (corrigé).
+
+## Sa réponse sur la v4 (05/12, gardée telle quelle)
+
+> pour "Distribution B : Melissa loue une chambre en haut, elle arrive par l'escalier." sure, ça doit etre connu du systeme et
+> etre consistent sur les prochaines scenes, n'invente pas des faits qui créer des inconsistences long terme (prochaine fois que
+> revient a la scene), source de vérités (on as deja ça je crois? pas sur). Agenda est bien. Prouve moi que systeme comprend ce
+> que fait / doisi faire hors de ce chat tho. Tu sais exactement dans quel cas l'utilisé? A partir de quel but? Input? Comment
+> le construire? Plusieurs tests / variantes / comment l'utilser dans d'autre contexte (different mood / secrets / environnement
+> / personnages / contexte)? Tester voir si ça s'integre dans le systeme. End to end. Et aussi make sure que les prochains chats
+> ne vont pas se tromper et comprendre TOUT ce qu'on c'est dit sur comment proceder pour pas avoir a redire. Et pouvoir créer
+> d'autre techniques long terme (btw je pense que je vais essayer dans un autre chat soon den créer) Inattention et sous-texte
+> peuve arriver pour plein de raison differente que pour cacher un agenda. Pt que puisquils peuve arriver pour differente
+> intentions ça fait que les settings/les techniques change un peu selon. Donc ce sont des techniques a part. Pt que Agenda peux
+> etre une intention/categorie/type plus? Qui regroupe des techniques. Pour les éxécutions gardées tu peux mettre des previews
+> linked.
+> 2. Explique moi les variantes en gros ce qui change entre chaque
+
+## La v4 construite par le système (05/12)
+
+Ce qui était dessiné à la main est maintenant **fait par le système** (`blocs.js`), et la page ne montre plus que ce qu'il produit.
+Comment procéder (pour les prochains chats) : **`BLOCS-PROTOCOLE.md`**.
+
+- **La source de vérité** (`MONDE`) : on n'avait que les noms (`story.js`) et la vérité de l'intrigue (`orch.js`), rien sur où
+  vivent les gens. Maintenant : des faits avec leur provenance (J Justin · R une demande · D déduit et écrit). « Melissa loue une
+  chambre en haut » = J. Ray : rien → déduit « ailleurs » (le moins engageant), écrit, gardé à la scène suivante. Une demande qui
+  le contredit sans raison est ignorée ; avec une raison, le fait change et l'ancien reste, barré.
+- **Agenda = une intention** (ton idée) qui prend cinq techniques autonomes : le regard, le retard, l'inattention, le sous-texte,
+  il en sait trop (+ Esquive, à définir). Chaque technique a des réglages **par intention** (Inattention dans un agenda vise la
+  cible ; dans un chagrin, le vide). Chagrin, Amour caché, Inquiétude, Menace sont posées, pas construites.
+- **Quand** (`choose`) : à partir du mouvement du fil. Le public ne sait pas : ❓ ouverte, 🌱 semé, 🔎 indice, 👁️ on entrevoit ;
+  le public sait : 📈 pèse plus, ⏳ ça approche ; 🔔 rappel = un seul signe déjà planté. Refusé (et dit quoi faire) : rien de caché,
+  pas de paiement, la scène de la révélation, un fil qui veut qu'on voie, une cible ordinaire (Melissa et l'escalier).
+- **Construire** (`build`) : le prétexte que le lieu offre d'abord, puis 2 à 4 signes jamais collés, dans un ordre logique
+  (le regard en s'asseyant, le retard à la première question, le sous-texte après, l'inattention en dernier), chaque action
+  vérifiée sur un état simulé, un journal de chaque choix, les faits lus et écrits.
+- **13 tests** dans d'autres contextes (humeur, secret, lieu, personnes, public, remarque, cible chose, refus, quatre scènes de
+  suite, une technique sous deux intentions, à partir de quel but) : 13/13, dans node et dans la page.
+- **De bout en bout** : fil → demande → chaîne → prompt → mots (écrits par moi à partir du prompt seul : pas de clé ici) → pièce
+  → jouée dans le vrai lecteur (`index.html?piece=essais/creer/blocs/ray-temoin.json`). `mise.js` sait maintenant tenir un
+  temps (`hold`) : c'est le timing des **exécutions gardées**, avec un aperçu lié (▶ ouvre le lecteur juste avant).
