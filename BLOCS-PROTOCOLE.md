@@ -24,8 +24,10 @@ le fil doit bouger (❓ ouverte…)  →  choose() : quelle intention, quelle ph
 | `essais/creer/blocs-v4.html` | La page (Écrire › 🧩 Blocs de scène). **Elle n'écrit rien à la main** : tout sort de `blocs.js` et des tests. |
 | `essais/creer/blocs/` | La scène de bout en bout : la demande, le prompt, les mots, la pièce, les captures. |
 | `BLOCS-SCENE.md` | L'historique : ses demandes et critiques mot pour mot, les versions. |
-| **`noyau.js`** | **Le noyau, first principles (06/12) : c'est là qu'on construit maintenant.** TYPES, BLOCS (génériques, trous typés, `pre` + `fait`), CONDS (conditions réutilisables, positionnelles), REGLES (R1 à R8, les effets calculés), TECHS (les 2 techniques comme motifs), OBJECTIFS, LIEUX, REPLIQUES, MANIERES ; `jouer(seed, scenes)` (des scènes liées), `essaiTrou` (un dépôt passe-t-il, et que casse-t-il plus loin ?), `construire`, `isoler` (la technique seule, en texte), `prompt`, `essais` + PIEGES (le banc). Navigateur (`window.NOYAU`) et node. Cas : `essais/creer/noyau-cas.js` (le parc en 4 scènes, la taverne, la voiture) · tests : `node essais/creer/noyau-tests.js` (21). |
+| **`noyau.js`** | **Le noyau, first principles (06/12) : c'est là qu'on construit maintenant.** TYPES, BLOCS (génériques, trous typés, `pre` + `fait`), CONDS (conditions réutilisables, positionnelles), REGLES (R1 à R8, les effets calculés), TECHS (les 2 techniques comme motifs), OBJECTIFS, LIEUX, REPLIQUES, MANIERES ; `jouer(seed, scenes)` (des scènes liées), `essaiTrou` (un dépôt passe-t-il, et que casse-t-il plus loin ?), `construire`, `isoler` (la technique seule, en texte), `prompt`, `essais` + PIEGES (le banc). Navigateur (`window.NOYAU`) et node. Cas : `essais/creer/noyau-cas.js` (le parc en 4 scènes, la taverne, la voiture) · tests : `node essais/creer/noyau-tests.js` (31). **v2 (06/12)** : le catalogue vient du monde (`seed.lieux / activites / roles / traits / repliques`), réputations pondérées (★★ = ce qu'on dit d'abord) et `net` des gestes → le lien faible est refusé ; FORMES (5 motifs × contre / comme) ; EMOTIONS ; TONS ; R9 les témoins, R10 la réponse volée ; Un autre répond (C) ; les détenus ; 42 situations (`SIT`, `GROUPES`) pour le banc. |
 | `essais/creer/blocs-v5.html` | **L'éditeur** (Écrire › 🧩 Blocs de scène) : glisser-déposer, trous typés, refus en direct, lieux, personnes / infos / événements / phrases ajoutés à la main, objectifs, scènes liées, minivid, état, boucles · 📄 les techniques seules + le gabarit · 🧪 le banc d'essai · ❓ le pont, les conditions. Tout sort de `noyau.js`. |
+| `essais/creer/minivid.js` | **La minivid partagée** (06/12) : `MINIVID.clip(rs, sc, W, look)` + `MINIVID.html(clip, id, { onEnd })`. Jusqu'à 4 personnes, les camps à gauche / à droite, les silences qui se voient, le visage et la manière écrits sur la personne ; une pose manquante = son texte en jaune. Servie à l'éditeur, au banc, au pilote. |
+| **`essais/creer/pilote.html` + `pilote.js`** | **🎬 Le pilote** (06/12, Écrire › 🎬 Le pilote) : idée → clé (`smt-key`) → Haiku 5.5 en 2 appels (l'histoire + le monde en données ; les 2 premières scènes en blocs) → visages (prompts de référence et de planche, ⬆ planche découpée, IndexedDB `smt-pilote`) et décors → ▶ jouer (scène 1, 2, la suite en diapos) ou 🧩 l'éditeur (`blocs-v5.html?h=pilote-<id>`). L'histoire : `localStorage['smt-pilote']` ; ce qu'on change dans l'éditeur : `smt-blocs-v5`. Exemple (écrit par Claude, pas le système) : `pilote-exemple.js` · tests : `node essais/creer/pilote-tests.js` (12). |
 | `soustexte.js` | **La catégorie Sous-texte en types et en blocs** (05/12) : TYPES, SORTES d'info, BOUCLES, MOTIFS, ROLES / ACTIVITES / PONTS (la spécificité), BLOCS typés, CATEGORIE, TECHS (Ne pas répondre, Il en sait trop), HIST ; `monde`, `pont`, `grille`, `scene`, `fermer`. Navigateur (`window.SOUSTEXTE`) et node. Cas : `essais/creer/soustexte-cas.js` · tests : `node essais/creer/soustexte-tests.js` · page : Écrire › 🔬 Revue des techniques › 🧩 En blocs. |
 
 ## 2. Ce que Justin a décidé (ne pas le lui faire redire)
@@ -165,12 +167,15 @@ Une fiche simple (sa réponse : « simple, pas trop de trucs pour le moment ») 
 node essais/creer/noyau-tests.js
 ```
 ```bash
+node essais/creer/pilote-tests.js
+```
+```bash
 node essais/creer/soustexte-tests.js
 ```
 ```bash
 node essais/creer/blocs-tests.js
 ```
-- Le noyau : 21 tests (06/12), aussi dans l'éditeur (colonne de droite, en bas).
+- Le noyau : 31 tests (06/12), aussi dans l'éditeur (colonne de droite, en bas). Le pilote : 12 tests (sans appel à Claude : la lecture des réponses, la conversion en blocs, le jeu).
 - `blocs.js` (v4) :
   21 tests (05/12). Ils prouvent que le moteur fait ce qui est écrit, **pas que c'est juste** : les valeurs C sont à valider (`TECHNIQUES-AUDIT.md`).
 - La page de la v4 : `essais/creer/blocs-v4.html` (lien « v4 » en haut de l'éditeur). Onglets : Agenda (l'intention + chaque contexte construit) · Les techniques · Le monde · De bout en bout · Tests · Les 12 actions · Les lieux.
@@ -192,8 +197,11 @@ node -e "const B=require('./blocs.js'),T=require('./essais/creer/blocs-tests.js'
 
 ## 10. Ce qui n'est pas fait (à reprendre)
 
+- **Le pilote (06/12)** n'a jamais appelé Haiku pour de vrai (pas de clé ici) : le premier essai de Justin dira si les prompts tiennent. Ce qui sort mal se règle dans `SYS1` / `SYS2` / `prompt1` / `prompt2`, jamais par un renvoi à l'IA ni un plus gros modèle. Il écrit en français (le noyau aussi). Pas encore : générer les images (la clé ChatGPT `smt-oai` de `forge.js`), les diapos jouées, les scènes 3+ en blocs.
+- **Ses questions du 06/12** (fin de `BLOCS-SCENE.md`) : A/B/C (je recommande B), les blocs candidats, quoi ramener de la v3 d'abord, français ou anglais, Haiku 5.5 partout ?
+
 - **Le noyau (06/12)** attend ses réponses :
-  - le gabarit (A, B ou C) ; garder Rôles et Ne pas ?
+  - le gabarit (A, B ou C : maintenant montrés côte à côte dans 📄) ; garder Rôles et Ne pas ?
   - les 3 conditions d'attachement (R5) ;
   - un dépôt qui casse un bloc plus loin : refuser, ou avertir (aujourd'hui) ?
   Puis :

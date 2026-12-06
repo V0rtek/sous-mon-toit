@@ -2366,6 +2366,7 @@ body.watch #choices button, body.watch .looks button { pointer-events: none; }
       <button type="button" id="techBtn"><span class="art" style="--g:#8a2b4f"><img src="chars/brooke/thinking.webp" alt=""></span><b>Techniques</b></button>
       <button type="button" id="planBtn"><span class="art" style="--g:#a3561a"><img src="chars/cam/thinking.webp" alt=""></span><b>Plan de scène</b></button>
       <button type="button" id="actBtn"><span class="art" style="--g:#2f6b4f"><img src="chars/james/thinking.webp" alt=""></span><b>Acte</b></button>
+      <button type="button" id="piloteBtn"><span class="art" style="--g:#c99a1a"><img src="chars/julian/smirk.webp" alt=""></span><b>🎬 Le pilote</b></button>
       <button type="button" id="blocsBtn"><span class="art" style="--g:#3b78c4"><img src="chars/leo/listen.webp" alt=""></span><b>🧩 Blocs de scène</b></button>
       <button type="button" id="revueBtn"><span class="art" style="--g:#b8432f"><img src="chars/h_marcus/listen.webp" alt=""></span><b>🔬 Revue des techniques</b></button>
       <button type="button" id="archBtn"><span class="art" style="--g:#c8473f"><img src="chars/kai/listen.webp" alt=""></span><b>Choice game architecture</b></button>
@@ -6038,7 +6039,8 @@ function wFull(title, inner) {
   let el = document.getElementById('wFull'); if (!el) { el = document.createElement('div'); el.id = 'wFull'; document.body.appendChild(el);
     el.onclick = (e) => { if (e.target.closest('[data-x]')) { el.hidden = true; el.innerHTML = ''; } }; }
   el.innerHTML = `<header><button type="button" data-x="1">‹ Écrire</button><h2>${title}</h2></header>${inner}`; el.hidden = false; }
-$('#blocsBtn').onclick = (e) => { e.stopPropagation(); wFull('🧩 Blocs de scène', '<iframe src="essais/creer/blocs-v5.html?v=20261206" title="Blocs de scène"></iframe>'); };
+$('#piloteBtn').onclick = (e) => { e.stopPropagation(); wFull('🎬 Le pilote', '<iframe src="essais/creer/pilote.html?v=20261206b" title="Le pilote"></iframe>'); };
+$('#blocsBtn').onclick = (e) => { e.stopPropagation(); wFull('🧩 Blocs de scène', '<iframe src="essais/creer/blocs-v5.html?v=20261206b" title="Blocs de scène"></iframe>'); };
 $('#revueBtn').onclick = (e) => { e.stopPropagation(); wFull('🔬 Revue des techniques', '<iframe src="essais/creer/revue-techniques.html?v=20261206" title="Revue des techniques"></iframe>'); };
 $('#archBtn').onclick = (e) => { e.stopPropagation(); wFull('Choice game architecture', '<div class="wImg"><img src="essais/creer/choice-game-architecture.png" alt="Player choices split in procedural manner"></div>'); };
 // from Créer's ⓘ: a technique's card, and ‹ goes back to Créer

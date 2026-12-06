@@ -681,8 +681,8 @@
         if (bl.b === 'laisseVoir') S.tiques.push(`${x.a}|${x.qui}|${x.info}`);
         jeu = jeu.map((j) => humeurJ(S, j));
         if (x.ton) jeu = tonJ(jeu, x.ton);
-        if (bl.t) { const k = jeu.findIndex((j) => j.t != null); if (k >= 0) jeu[k] = { ...jeu[k], t: bl.t, by: 'J' }; else if (jeu[0] && jeu[0].n) jeu[0] = { ...jeu[0], n: bl.t, by: 'J' }; else if (jeu[0] && jeu[0].ins) jeu[0] = { ...jeu[0], ins: bl.t, by: 'J' }; }
-        if (bl.j) jeu[0] = { ...jeu[0], ...bl.j, by: 'J' };   // le jeu écrit à la main (visage, manière, silence)
+        if (bl.t) { const by = bl.by || 'J', k = jeu.findIndex((j) => j.t != null); if (k >= 0) jeu[k] = { ...jeu[k], t: bl.t, by }; else if (jeu[0] && jeu[0].n) jeu[0] = { ...jeu[0], n: bl.t, by }; else if (jeu[0] && jeu[0].ins) jeu[0] = { ...jeu[0], ins: bl.t, by }; }
+        if (bl.j) jeu[0] = { ...jeu[0], ...bl.j, by: bl.by || 'J' };   // le jeu écrit à la main (visage, manière, silence)
         const effets = regles(S0, S, W, bl.b, x, ctx);
         steps.push({ ...base, ok: true, pre, jeu, effets, extra: ctx.extra, maniere: ctx.maniere, S: snap(S, W) });
       });

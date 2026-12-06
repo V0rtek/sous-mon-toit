@@ -783,3 +783,52 @@ Un moteur à part, qui reprend les 12 actions de `blocs.js` (chaque bloc typé p
   - garder Rôles et Ne pas ?
   - les 3 conditions d'attachement (R5) ;
   - quand un dépôt casse un bloc plus loin : refuser, ou seulement avertir (aujourd'hui : avertir) ?
+
+---
+
+## Son message (06/12, après le noyau v1), mot pour mot
+
+> Le banc d'essai test dans different settings/moments (scifi, in a climax, no games like chess or dices, angry? Different emotions? In a fight? Between 2 groups? 3 persons? Different patterns and personality?, lot of variants types u see, contexts (one in prison, one outside) aussi dans bcoup differentes variantes de la technique elle meme + des merges avec dautre techniques). Et donne des outputs du genre les minivids. Les activités faite peuve etre manger ensemble autour dune table, combattre, conduire, plein de differentes choses pas juste les dés / échecs btw. Also de la v3 complexe, suggere moi tu ajouterai quoi back (les tones? "Shyly", ways to do stuff). La gabarit - Les blocs (action générique) : j'imagine que on va créer des blocs supplémentaires Dans la section "Trois façons de remplir le gabarit (à toi de choisir)" : ABC comprend pas les choix. Comment sont utilisés "Les conditions" / "Les règles du public". Fais attention au liens faible : "Vous savez vous arrêter" comme "comptable". Btw dont keep always keep it simplistic think bout more stuff u could do : "I see your good at math. perks to be an accountant I presume." Ok so I want prompt to story. Then to scenes (the 2 first scenes and the rest as slideshow) lets make it. Simple asf screen that shows me (we may already have a baseline for it) 1. Screen to put a prompt 2. If no claude key ask for one 3. It generates (U_) 4. Ask me for the necessary pose sheets ig (ref imgs + prompts) (I can put em or not, for missing poses ull just put a text over the character telling what he does). 5. I can check the 2 scenes view like Blocs de scène -> "L'éditeur" format OR just play it 6. Alternate Tell me if anything is missing on my part in order for this to work? If not make it.
+
+Avec une capture de l'en-tête de la v5 : des flèches sur « 📄 Les techniques, seules », « 🧪 Banc d'essai », « ❓ Le pont, les conditions », marquées « pas encore checké ».
+
+## Ce que j'en ai fait (06/12) : noyau v2, banc en situations, techniques expliquées, le pilote
+
+- **Le noyau v2** (`noyau.js`) :
+  - **le catalogue vient du monde** : lieux, activités et leurs gestes, métiers, traits, phrases. Le catalogue par défaut a de nouvelles activités : cartes, repas, combat, conduite, réparation, le quart, le parloir. Un monde (une histoire générée) apporte les siens : la station spatiale, la forge, le moine…
+  - **le lien faible est refusé**. Les réputations sont pondérées : ★★ = ce qu'on dit d'abord du métier, ★ = on le dit aussi. Un geste a un `net` : 2 s'il montre clairement le trait, 1 s'il est ambigu. Le lien tient seulement s'il est fort des deux côtés. « Vous savez vous arrêter », pour un comptable, est refusé avec les deux raisons : on peut aussi lire « il est fatigué » ; « prudent » n'est pas ce qu'on dit d'abord des comptables. Le noyau propose ce qui marcherait à la place ;
+  - **5 formes de réplique selon le motif de fuir**, contre ou comme la réputation. La sienne est là : « Vous comptez vite. L'avantage d'être comptable, j'imagine. » (arrogance, comme, C-lu) ;
+  - **les émotions** (🌡️) changent les silences, le visage et la voix : en colère ×0,6, triste ×1,4, épuisé ×1,5. **Les tons** (🎭) viennent de la v3 : « timidement » (son « Shyly »), sèchement, à voix basse…
+  - **les témoins** (R9) apprennent ce qu'ils entendent, sauf à voix basse. **La réponse volée** (R10) : un autre répond à sa place, une 3e technique (C) ;
+  - **les détenus** ne partent pas : la scène coupe sur leur silence ;
+  - « comment vous savez ? » demande d'abord que Q sache que P sait (`saitQue`).
+- **Le banc d'essai v2** : 42 situations par groupe, chacune jouée en minivid. Les groupes : ailleurs (sci-fi, prison, voiture, repas, combat), moments (climax…), émotions, plusieurs (3 personnes, 2 groupes), variantes de chaque technique, fusions, pièges. Le mode hasard est gardé. Pour chaque cas, on copie le prompt (la technique seule + la scène) pour tester hors du chat. `essais/creer/minivid.js` = le lecteur partagé : jusqu'à 4 personnes ; une pose manquante = son texte, en jaune, sur la personne.
+- **📄 Les techniques, seules**, ses questions :
+  - **comment servent les conditions et les règles** : une démo en direct sur un vrai bloc (le parc, scène 2, « le mari laisse voir »). On voit les conditions testées une à une sur l'état, ce que le bloc joue, ce qu'il change dans l'état, les règles du public qui lisent ce changement, puis la technique au-dessus. 6 boutons changent une chose : J défend, J joue bien, sans le coup, il laisse voir le secret, le mari sans raison… ;
+  - **A, B, C** : la même technique (Ne pas répondre) écrite trois fois côte à côte, avec ce que ça change pour le système. Ma recommandation : **B pour toutes**, C seulement quand une variante change ce que le public en tire ;
+  - **les blocs** : oui, on en crée. Comment on en fait un, ceux arrivés depuis la v1, 7 candidats (C) avec ce qu'il manque au noyau pour chacun ;
+  - **la v3, ce que je ramènerais** : tons et émotions (faits), le suivi temps par temps des Piles (en premier), le choix A/B, l'objectif de la personne, l'engagement, payer les techniques longues.
+- **❓ La grille du pont** : 5 activités × 12 métiers, avec la force du lien (✓ contre, ✓ comme, ~ faible, ✗).
+- **🎬 Le pilote** (`essais/creer/pilote.html` + `pilote.js`, Écrire › 🎬 Le pilote). Les étapes :
+  1. l'idée ;
+  2. la clé, si elle manque (`smt-key`, la même partout) ;
+  3. Claude écrit, en continu. Haiku 5.5 (`claude-haiku-5-5`) : sa règle « Haiku, rien de plus gros ». Deux appels :
+     - l'histoire : le conflit philosophique, les personnes (veut, cache, motifs), le monde en données, 6 à 8 scènes ;
+     - les 2 premières scènes, en blocs du noyau.
+  4. les visages et les décors, facultatifs :
+     - pour chaque personne, les 6 poses que les 2 scènes demandent (★ = utilisée) ;
+     - 📋 le prompt de l'image de référence, 📋 le prompt de la planche (le format de `forge.js` : vert, 3 × 2) ;
+     - ⬆ la planche, découpée ici (le vert enlevé), ou une pose seule ; ou un visage du jeu ;
+     - les décors : 📋 le prompt, ⬆ l'image. Sans image : une silhouette, et ce qu'il fait écrit en jaune sur lui.
+  5. voir : ▶ Jouer (la scène 1, puis la 2, puis la suite en diapos) ou 🧩 L'éditeur (blocs-v5, avec son histoire et ses images) ;
+  6. on passe de l'un à l'autre ; ce qu'il change dans l'éditeur se joue en revenant à ▶.
+  Les ✗ du noyau sont une vue : rien n'est renvoyé à l'IA. Un problème se règle dans le prompt (`SYS1`, `SYS2`, `prompt1`, `prompt2`).
+- **📄 L'exemple** (« Trente ans », `pilote-exemple.js`) : écrit par Claude (Opus) dans le chat, **pas par le système**, à la forme exacte des réponses de Haiku. Il sert aux tests et à voir le chemin sans clé.
+- **Honnête** : il n'y a pas de clé ici, donc **aucun vrai appel à Haiku n'a été fait**. Le chemin est testé avec des réponses simulées (le même flux continu que l'API) : idée → clé → 2 appels → visages → jouer → éditeur, sur ordinateur et au téléphone.
+- Tests : noyau 31/31, pilote 12/12, sous-texte 12/12, blocs 21/21.
+- **Ses questions** :
+  - A, B ou C (je recommande B) ;
+  - les blocs candidats à faire d'abord ;
+  - quoi ramener de la v3 en premier (je dirais le suivi temps par temps) ;
+  - le pilote écrit en français (le noyau écrit en français) : ou en anglais ?
+  - Haiku 5.5 pour le pilote (le reste du jeu est encore sur Haiku 4.5) : on passe tout à 5.5 ?

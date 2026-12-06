@@ -115,7 +115,7 @@ body.picking.pnew .dz.hov,.dz.hov{background:rgba(62,207,122,.35)}
 .conds{margin:4px 0 0;padding:0;list-style:none}
 .conds li{margin:2px 0}
 .by{font-size:10px;font-weight:800;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
-.by-J{background:#3ecf7a;color:#06210f}.by-C{background:#5a606d;color:#fff}.by-C-lu{background:#8a6fd1;color:#fff}.by-D{background:#c58a2b;color:#fff}
+.by-J{background:#3ecf7a;color:#06210f}.by-IA{background:#5ab0ff;color:#04192c}.by-C{background:#5a606d;color:#fff}.by-C-lu{background:#8a6fd1;color:#fff}.by-D{background:#c58a2b;color:#fff}
 table.t{border-collapse:collapse;font-size:12px;width:100%}
 table.t th,table.t td{border-bottom:1px solid var(--line);padding:3px 4px;text-align:left;vertical-align:top}
 table.t th{color:var(--mut);font-weight:600}
@@ -167,11 +167,13 @@ table.tcond td{font-size:12.5px}table.tcond tr.no td{background:#3b1a17;color:#f
 </header>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
-<script src="../../soustexte.js?v=20261206120000"></script>
-<script src="../../noyau.js?v=20261206120000"></script>
-<script src="noyau-cas.js?v=20261206120000"></script>
-<script src="noyau-tests.js?v=20261206120000"></script>
-<script src="minivid.js?v=20261206120000"></script>
+<script src="../../soustexte.js?v=20261206150000"></script>
+<script src="../../noyau.js?v=20261206150000"></script>
+<script src="noyau-cas.js?v=20261206150000"></script>
+<script src="noyau-tests.js?v=20261206150000"></script>
+<script src="minivid.js?v=20261206150000"></script>
+<script src="../../chars.js"></script>
+<script src="pilote.js?v=20261206150000"></script>
 <script>
 'use strict';
 const N = window.NOYAU, C = window.NOYAU_CAS, ST = window.SOUSTEXTE;
@@ -183,7 +185,12 @@ const byb = (b) => (b ? `<span class="by by-${b}">${b}</span>` : '');
 const KEY = 'smt-blocs-v5';
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* rien */ } } };
 const SAVED = store.get() || {};
-let hid = SAVED.hid && C.HISTOIRES.some((h) => h.id === SAVED.hid) ? SAVED.hid : 'parc', view = SAVED.view || 'ed';
+// 🎬 le pilote (06/12) : l'histoire que Claude a écrite à partir de son idée (pilote.html) s'ouvre ici comme les autres
+const PIL = (() => { try { const p = JSON.parse(localStorage.getItem('smt-pilote') || 'null'); return p && p.id && p.rec && p.rec.scenes && p.rec.scenes.length ? p : null; } catch (e) { return null; } })();
+if (PIL) C.HISTOIRES.push({ id: `pilote-${PIL.id}`, n: `🎬 Le pilote · ${PIL.rec.bible.titre}`, monde: PIL.rec.seed, scenes: PIL.rec.scenes, voir: PIL.exemple ? 'L’exemple du pilote (écrit par Claude dans le chat).' : 'Écrit par Haiku à partir de ton idée (le pilote).' });
+const QH = new URLSearchParams(location.search).get('h');
+const PIM = {};   // ses images (IndexedDB, mises là par pilote.html)
+let hid = QH && C.HISTOIRES.some((h) => h.id === QH) ? QH : SAVED.hid && C.HISTOIRES.some((h) => h.id === SAVED.hid) ? SAVED.hid : 'parc', view = QH ? 'ed' : SAVED.view || 'ed';
 let H = null, cur = 0, sel = -1, R = null, pick = null, editAt = -1, banc = { n: 12, graine: 1, filtre: '', g: SAVED.bg || 'ailleurs' };
 const TESTS = window.NOYAU_TESTS ? NOYAU_TESTS.run() : [];
 const TECHC = { ensaittrop: '#ffd60a', nepasrepondre: '#ff7a6b', unautre: '#7ad7a0', pretexte: '#9fb4c8' };
@@ -200,9 +207,14 @@ const W = () => R.W;
 const nom = (id) => (id === 'public' ? '🎥 le public' : W().nom(id));
 const visage = (id) => { const p = H.monde.persos.find((x) => x.id === id); if (p && p.visage) return { img: p.visage }; return C.G[id] || { img: 'dan/stand' }; };
 const poseKey = (g, pose) => { const ps = (g && g.poses) || {}; return !pose ? '' : ps[pose] ? pose : pose === 'smirk' && ps.smile ? 'smile' : pose === 'down' && ps.think ? 'think' : ''; };
-const img = (id, pose) => { const g = visage(id), k = poseKey(g, pose); return `../../chars/${(k && g.poses[k]) || g.img}.webp`; };
+const isPil = () => !!PIL && hid === `pilote-${PIL.id}`;
+function pilImg(id, pose) { pose = pose || ''; if (PIM[`${id}|${pose}`]) return PIM[`${id}|${pose}`]; const s = PIL.sprites && PIL.sprites[id];
+  if (s && window.SPRITES && window.PILOTE) { const sp = PILOTE.spritePose(SPRITES, s, pose) || PILOTE.spritePose(SPRITES, s, ''); if (sp) return `../../chars/${s}/${sp}.webp`; } return PIM[`${id}|`] || null; }
+const pilHas = (id, pose) => !!PIM[`${id}|${pose}`] || !!(PIL.sprites && PIL.sprites[id] && window.PILOTE && PILOTE.spritePose(SPRITES, PIL.sprites[id], pose));
+const img = (id, pose) => { if (isPil()) return pilImg(id, pose); const g = visage(id), k = poseKey(g, pose); return `../../chars/${(k && g.poses[k]) || g.img}.webp`; };
 // ce que la minivid voit : les images du dépôt, les fonds du lieu
-const LOOK = { img: (id, pose) => img(id, pose), has: (id, pose) => !!poseKey(visage(id), pose), nom: (id) => nom(id), bg: (L) => ({ url: L.bg ? `../../bg/${L.bg}` : null, pos: L.bgp, filter: L.bgf, grad: L.grad }) };
+const LOOK = { img: (id, pose) => img(id, pose), has: (id, pose) => (isPil() ? pilHas(id, pose) : !!poseKey(visage(id), pose)), nom: (id) => nom(id),
+  bg: (L) => { const k = isPil() && Object.keys(W().lieux).find((x) => W().lieux[x] === L); if (k && PIM[`lieu|${k}`]) return { url: PIM[`lieu|${k}`], filter: 'brightness(.6)' }; return { url: L.bg ? `../../bg/${L.bg}` : null, pos: L.bgp, filter: L.bgf, grad: L.grad }; } };
 function clipHtml(rs, sc) { return MINIVID.html(MINIVID.clip(rs, sc, W(), LOOK), 'ed'); }
 const valLabel = (t, v) => {
   if (v == null || v === '') return '';
@@ -218,7 +230,7 @@ const valLabel = (t, v) => {
   return v;
 };
 const typeOfVal = (t, v) => (t === 'perso' && v === 'public' ? 'public' : t);
-const valIcon = (t, v) => (t === 'perso' || t === 'temoin' ? (v === 'public' ? '<span class="ic">🎥</span>' : `<img src="${img(v)}" alt="" onerror="this.style.visibility='hidden'">`) : `<span class="ic">${(N.TYPES[t] || {}).ic || ''}</span>`);
+const valIcon = (t, v) => (t === 'perso' || t === 'temoin' ? (v === 'public' ? '<span class="ic">🎥</span>' : img(v) ? `<img src="${img(v)}" alt="" onerror="this.style.visibility='hidden'">` : '<span class="ic">👤</span>') : `<span class="ic">${(N.TYPES[t] || {}).ic || ''}</span>`);
 
 // ================================================================== LES VUES
 const VIEWS = { ed: '🎬 L’éditeur', tech: '📄 Les techniques, seules', banc: '🧪 Banc d’essai', aide: '❓ Le pont, les conditions' };
@@ -288,7 +300,7 @@ function sceneHtml(sc, rs) {
   const tabs = H.scenes.map((s, k) => { const r = R.scenes[k], ok = r.objectifs.filter((o) => o.ok).length, bad = r.steps.filter((x) => !x.ok).length;
     return `<button class="btn${k === cur ? ' on' : ''}" data-sc="${k}" type="button">${k + 1} · ${esc(s.n)} <small>${r.objectifs.length ? `🎯${ok}/${r.objectifs.length}` : ''}${bad ? ` ✗${bad}` : ''}</small></button>`; }).join('');
   const lieux = Object.entries(W().lieux).map(([k, L]) => `<option value="${k}"${k === sc.lieu ? ' selected' : ''}>${esc(L.n)}</option>`).join('');
-  const la = (sc.la || []).map((p) => `<span class="chip"><img src="${img(p)}" alt="" style="width:16px;height:16px;border-radius:50%;object-fit:cover;object-position:top" onerror="this.style.visibility='hidden'">${esc(nom(p))}<button data-unla="${p}" type="button" aria-label="retirer">✕</button></span>`).join('');
+  const la = (sc.la || []).map((p) => `<span class="chip">${img(p) ? `<img src="${img(p)}" alt="" style="width:16px;height:16px;border-radius:50%;object-fit:cover;object-position:top" onerror="this.style.visibility='hidden'">` : '👤'}${esc(nom(p))}<button data-unla="${p}" type="button" aria-label="retirer">✕</button></span>`).join('');
   // les objectifs (le chapeau) et ce que la scène reçoit des scènes d'avant
   const objs = rs.objectifs.map((o, k) => `<div class="obj" style="--c:${o.ok ? 'var(--ok)' : 'var(--bad)'}"><span class="okb ${o.ok ? 'y' : 'n'}">${o.ok ? '✓' : '✗'}</span><div><span class="k">🎯 ${esc(o.t)}</span>${byb(N.OBJECTIFS[o.k].by)}${!o.ok && o.par.length ? `<div class="sn">par : ${o.par.map((t) => esc(N.TECHS[t].n)).join(' ou ')} (voir ses conditions à droite)</div>` : !o.ok && o.k === 'montrer' ? '<div class="sn">par : 🎥 « voit » (une info qui se voit)</div>' : !o.ok && o.k === 'reveler' ? '<div class="sn">par : 🎥 « voit » l’événement (sa trace)</div>' : ''}</div><button data-unobj="${k}" type="button" aria-label="retirer">✕</button></div>`).join('');
   const infosOpt = H.monde.infos.map((i) => `<option value="${i.id}">${esc(i.v)}</option>`).join('');
@@ -737,6 +749,7 @@ function formOk(k) {
 }
 
 rerun(); render();
+if (PIL && window.PILOTE) PILOTE.IMG.all(`${PIL.id}|`).then((m) => { Object.assign(PIM, m); if (isPil()) render(); }).catch(() => { /* pas d'IndexedDB ici */ });
 addEventListener('resize', () => document.documentElement.style.setProperty('--hh', `${$('header').offsetHeight}px`));
 </script>
 </body>
