@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocs de scène</title>
+<!-- 🧩 Blocs de scène v5 (06/12) : l'éditeur. Justin : « a really simple Blocs de scène where u can actually make scenes (like in
+     scratch, I drag the stuff, look at v3) … Jimagine que doit avoir constraints pour que technique fasse du sens ? »
+     On glisse des blocs génériques (noyau.js) et des valeurs (personnes, infos, événements, gestes, phrases) dans des trous typés.
+     Un trou refuse ce qui ne tient pas, et dit pourquoi (les conditions du noyau). Les techniques sont reconnues sur la chaîne ;
+     leurs effets sont ce que les règles du public produisent. Les scènes sont liées : ce qu'une scène ouvre, la suivante le reçoit.
+     Glisser (ordinateur) ou toucher puis toucher (téléphone). Tout est C sauf ce qui est marqué J. -->
+<style>
+:root{--bg:#17191e;--pane:#20232a;--pane2:#272a32;--line:#33363e;--mut:#8b8f98;--txt:#eef0f3;--acc:#ffd60a;--ok:#3ecf7a;--bad:#ff5a4e;--src:#5ab0ff;--sec:#c58af0;--iss:#ffb020}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--pane)}
+header b.t{font-size:16px;margin-right:4px}
+.grow{flex:1}
+.btn{border:0;border-radius:999px;padding:5px 12px;background:var(--pane2);color:var(--txt);cursor:pointer;font-size:13px;white-space:nowrap}
+.btn.on{background:#eef0f3;color:#111}.btn.y{background:var(--acc);color:#111;font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.sn{color:var(--mut);font-size:12px}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr) 380px;height:calc(100vh - var(--hh,48px))}
+.pal,.side,.main{overflow:auto;padding:8px 12px 60px}
+.pal{background:var(--pane);border-right:1px solid var(--line)}.side{background:var(--pane);border-left:1px solid var(--line)}
+h4{margin:14px 0 6px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:700}
+h4 small{text-transform:none;letter-spacing:0;font-weight:400}
+/* la palette */
+.pact{background:var(--c);color:#111;border-radius:6px;padding:5px 8px;margin:4px 0;cursor:grab;font-size:12.5px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);user-select:none}
+.pact .ph{font-style:normal;background:rgba(255,255,255,.55);border-radius:4px;padding:0 3px;margin:0 1px}
+.pact.dark{color:#fff}.pact.dark .ph{background:rgba(0,0,0,.25)}
+.vals{display:flex;flex-wrap:wrap;gap:4px}
+.val{display:inline-flex;align-items:center;gap:4px;background:#30343d;border:1px solid #444955;border-radius:999px;padding:2px 9px 2px 4px;font-size:12px;cursor:grab;user-select:none;max-width:100%}
+.val img{width:20px;height:20px;border-radius:50%;object-fit:cover;object-position:top;background:#555}
+.val .ic{width:20px;text-align:center}
+.val span.tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.val.picked,.pact.picked{outline:2px solid #fff;outline-offset:2px}
+.add{border:1px dashed #555;background:none;border-radius:999px;padding:1px 9px;font-size:12px;color:var(--mut);cursor:pointer}
+/* les scènes */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.tabs .btn small{opacity:.7}
+.hat{background:#3b6fb5;border-radius:16px 16px 6px 6px;padding:8px 12px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);max-width:720px}
+.hat input.scn{background:rgba(0,0,0,.2);border:0;border-radius:6px;padding:2px 7px;color:#fff;font-weight:700;min-width:0;flex:1 1 180px}
+.hat select{background:rgba(0,0,0,.22);border:0;border-radius:6px;padding:2px 6px;color:#fff}
+.lazone{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:28px;border:1.5px dashed rgba(255,255,255,.35);border-radius:8px;padding:3px 6px;font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.25);border-radius:999px;padding:1px 8px;font-size:12px}
+.chip button{background:none;border:0;cursor:pointer;padding:0 0 0 2px;opacity:.7}
+.objs{margin:6px 0 0;max-width:720px;display:flex;flex-direction:column;gap:4px}
+.obj{display:flex;gap:6px;align-items:flex-start;background:#1f2b3d;border-left:4px solid var(--c);border-radius:6px;padding:4px 8px;font-size:12.5px}
+.obj .k{font-weight:800}
+.obj button{margin-left:auto;background:none;border:0;cursor:pointer;color:var(--mut)}
+.objadd{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px}
+.objadd select{background:var(--pane2);border:1px solid var(--line);border-radius:6px;padding:2px 4px;max-width:220px}
+.recu{max-width:720px;margin:8px 0 4px;font-size:12.5px;background:#1d2026;border:1px dashed #4a4f5a;border-radius:8px;padding:5px 9px}
+.recu b{color:#ccc}
+/* la pile */
+.stack{margin-top:10px;max-width:760px}
+.row{display:grid;grid-template-columns:var(--lw,0px) minmax(0,1fr);align-items:stretch}
+.lanes{display:flex}
+.lc{width:16px;position:relative;flex:none}
+.lc .ln{position:absolute;left:7px;top:0;bottom:0;width:3px;background:var(--c)}
+.lc .ln.d{background:repeating-linear-gradient(var(--c) 0 4px,transparent 4px 8px)}
+.lc .ln.t{top:50%}.lc .ln.b{bottom:50%}
+.lc .dot{position:absolute;left:3px;top:calc(50% - 5px);width:11px;height:11px;border-radius:50%;background:var(--c);border:2px solid var(--bg)}
+.lc.pres .ln{opacity:.45}.lc.pres .dot{background:var(--bg);border-color:var(--c)}
+.lhead{display:flex;align-items:flex-end}
+.lhead .lc{height:auto}
+.lhead .lab{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10.5px;font-weight:700;color:var(--c);white-space:nowrap;max-height:130px;overflow:hidden;text-overflow:ellipsis;padding:2px 0;width:16px}
+.blk{position:relative;background:var(--c);color:#111;border-radius:7px;padding:6px 64px 7px 30px;margin:2px 0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);cursor:pointer;min-height:34px}
+.blk.dark{color:#fff}
+.blk.bad{background:repeating-linear-gradient(135deg,var(--c) 0 10px,#c9c9c9 10px 20px);outline:2px solid var(--bad)}
+.blk.sel{outline:2px solid #fff;outline-offset:2px}
+.blk .num{position:absolute;left:8px;top:7px;font-size:11px;font-weight:800;opacity:.75}
+.blk .tools{position:absolute;right:4px;top:4px;display:flex;gap:1px}
+.blk .tools button{background:rgba(0,0,0,.18);border:0;border-radius:4px;width:20px;height:20px;cursor:pointer;font-size:11px;padding:0;color:inherit}
+.r1{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px}
+.sk{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:1px 8px;font-size:12.5px;background:#fff;color:#111;border:1.5px solid transparent;max-width:100%}
+.sk.vide{background:rgba(255,255,255,.35);border:1.5px dashed rgba(0,0,0,.45);color:#222}
+.blk.dark .sk.vide{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.5);color:#fff}
+.sk img{width:16px;height:16px;border-radius:50%;object-fit:cover;object-position:top}
+.sk .x{display:none;cursor:pointer;opacity:.6;margin-left:2px}
+.sk:hover .x{display:inline}
+body.picking .sk.peut{box-shadow:0 0 0 3px var(--ok)} body.picking .sk.non{box-shadow:0 0 0 3px var(--bad);opacity:.85}
+body.picking .lazone.peut{border-color:var(--ok);background:rgba(62,207,122,.12)}
+.jeu{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.bub{background:#fff;color:#111;border-radius:10px;padding:1px 8px;font-size:12.5px}
+.bub.j{box-shadow:0 0 0 2px #fff,0 0 0 3px #3a7}
+.nar{font-style:italic;font-size:12.5px}
+.silj{font:700 11px ui-monospace,Menlo,monospace;background:rgba(0,0,0,.28);color:#fff;border-radius:999px;padding:1px 7px}
+.how{font-size:11px;opacity:.8}
+.why{margin-top:5px;background:#fff;color:#a0170f;border-radius:6px;padding:3px 7px;font-size:12px;font-weight:600}
+.effs{margin-top:4px;display:flex;flex-direction:column;gap:2px}
+.ef{font-size:11.5px;background:rgba(0,0,0,.24);color:#fff;border-radius:5px;padding:1px 6px;align-self:flex-start}
+.ef b{font-family:ui-monospace,Menlo,monospace}
+.ef.ouvre{background:#14532d}.ef.relance{background:#6b4f00}.ef.ferme{background:#334155}
+.dz{height:14px;border-radius:5px;margin-left:var(--lw,0px)}
+body.picking.pnew .dz{background:repeating-linear-gradient(90deg,var(--ok) 0 8px,transparent 8px 14px) center/100% 3px no-repeat}
+body.picking.pnew .dz.hov,.dz.hov{background:rgba(62,207,122,.35)}
+.fin{margin-top:8px;max-width:760px;background:#1d2026;border-radius:8px;padding:6px 10px;font-size:12.5px}
+.edit{background:#111317;border:1px solid #444;border-radius:8px;padding:6px;margin:2px 0 6px var(--lw,0px);display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+.edit input,.edit select{background:var(--pane2);border:1px solid #444;border-radius:6px;padding:3px 6px}
+.edit input.tx{flex:1 1 220px}
+/* le panneau de droite */
+.card{background:var(--pane2);border-radius:10px;padding:8px 10px;margin:8px 0}
+.card h5{margin:0 0 5px;font-size:13px}
+.kv{font-size:12px;color:#cfd2d8}.kv div{margin:2px 0}
+.kv i{font-style:normal;color:var(--mut)}
+.new{background:rgba(62,207,122,.18);border-radius:4px;padding:0 3px}
+.tech{border-left:4px solid var(--c);background:var(--pane2);border-radius:8px;padding:7px 9px;margin:8px 0;font-size:12.5px}
+.tech .hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.okb{font-size:10.5px;font-weight:800;border-radius:4px;padding:0 5px}
+.okb.y{background:var(--ok);color:#06210f}.okb.n{background:var(--bad);color:#fff}.okb.p{background:#666;color:#fff}
+.conds{margin:4px 0 0;padding:0;list-style:none}
+.conds li{margin:2px 0}
+.by{font-size:10px;font-weight:800;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.by-J{background:#3ecf7a;color:#06210f}.by-C{background:#5a606d;color:#fff}.by-C-lu{background:#8a6fd1;color:#fff}.by-D{background:#c58a2b;color:#fff}
+table.t{border-collapse:collapse;font-size:12px;width:100%}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:3px 4px;text-align:left;vertical-align:top}
+table.t th{color:var(--mut);font-weight:600}
+.tbw{overflow:auto}
+.meter{display:inline-flex;gap:2px;vertical-align:middle}.meter i{width:9px;height:9px;border-radius:2px;background:#3a3d45}.meter i.on{background:var(--bad)}
+/* la minivid */
+.mv{display:flex;flex-direction:column;gap:5px}
+.stage{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:10px;background:#1a1d24;cursor:pointer;user-select:none;container-type:inline-size}
+.stage .bgi{position:absolute;inset:-2%;background-size:cover;background-position:center;filter:brightness(.5) saturate(.85)}
+.world{position:absolute;inset:0;transition:transform .25s}
+.world.shot-P{transform:translateX(12%) scale(1.5);transform-origin:18% 12%}.world.shot-Q{transform:translateX(-12%) scale(1.5);transform-origin:82% 12%}
+.spr{position:absolute;bottom:0;height:84%;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.spr.P{left:9%}.spr.Q{right:9%}.spr.flip{transform:scaleX(-1)}.spr.dim{filter:brightness(.6) drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.b2{position:absolute;top:6%;max-width:56%;padding:5px 10px;border-radius:14px;background:#fff;color:#111;font-size:clamp(12px,4.4cqi,20px);line-height:1.25;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.b2 small{display:block;font:700 clamp(9px,2.6cqi,12px)/1.2 -apple-system,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.b2.P{left:24%}.b2.Q{right:24%}.b2.P small{color:#2f6fb3}.b2.Q small{color:#8a3fb8}
+.chipj{position:absolute;top:46%;max-width:76%;z-index:4;background:rgba(8,10,14,.72);color:#fff;border-radius:7px;padding:3px 7px;font-size:clamp(10px,3.3cqi,15px);border:1px solid rgba(255,255,255,.16)}
+.chipj i{font-style:normal;background:var(--acc);color:#000;font-weight:800;border-radius:4px;padding:0 4px;margin-right:4px}
+.chipj.P{left:3%}.chipj.Q{right:3%}
+.silb{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.72);color:#fff;border-radius:999px;padding:2px 10px;font:700 clamp(10px,3.2cqi,14px) ui-monospace,Menlo,monospace;white-space:nowrap;overflow:hidden}
+.silb u{position:absolute;left:0;bottom:0;height:3px;background:var(--acc);width:0;text-decoration:none}.silb u.go{animation:fill linear forwards}
+@keyframes fill{to{width:100%}}
+.nar2{position:absolute;left:6%;right:6%;bottom:6%;z-index:4;text-align:center;font-style:italic;font-size:clamp(11px,3.6cqi,17px);color:#f0f0f0;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:6px}
+.insc{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:8%;background:radial-gradient(#3a3026,#0b0a09);color:#f5e6c8;font-style:italic;font-size:clamp(13px,5cqi,24px)}
+.insc small{display:block;font:800 clamp(9px,2.6cqi,12px) -apple-system,sans-serif;letter-spacing:.12em;color:#c9a970;font-style:normal;margin-bottom:4px}
+.playo{position:absolute;right:8px;bottom:8px;z-index:7}
+.playo span{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);color:#000;display:grid;place-items:center;font-size:16px;padding-left:3px}
+.mv.playing .playo{display:none}
+.tl{display:flex;height:10px;gap:1px;border-radius:3px;overflow:hidden;cursor:pointer}
+.tl i{display:block;height:100%;min-width:2px}
+.tl i.P{background:#3d7fd6}.tl i.Q{background:#9a5cc9}.tl i.n{background:#5a606d}.tl i.ins{background:#c9a970}
+.tl i.sil{background:repeating-linear-gradient(45deg,#59606c 0 3px,#2c3038 3px 6px)}
+.tl i.now{outline:2px solid #fff;outline-offset:-2px}
+.mvbar{display:flex;gap:6px;align-items:center}
+/* les autres vues */
+.doc{max-width:980px;margin:0 auto;padding:14px 16px 80px}
+.doc h2{margin:6px 0 4px;font-size:19px}.doc h3{margin:22px 0 6px;font-size:16px}
+.doc p{margin:6px 0}
+.quote{border-left:3px solid var(--acc);padding:3px 10px;color:#e9e4c8;font-style:italic;margin:8px 0;font-size:13px}
+pre.iso{white-space:pre-wrap;background:#101216;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:12.5px/1.45 ui-monospace,Menlo,monospace;max-height:520px;overflow:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gab{display:grid;gap:6px}
+.gab .f{background:var(--pane2);border-radius:8px;padding:7px 10px;border-left:4px solid var(--c)}
+.gab .f b{display:block}
+.var{background:var(--pane2);border-radius:10px;padding:8px 11px;margin:6px 0;border:1px solid var(--line)}
+.case{background:var(--pane2);border-radius:10px;padding:8px 10px;margin:6px 0;border-left:4px solid var(--c)}
+.case .hd{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.case .btn{background:#363a44}.doc .tbw{max-width:100%}.doc{overflow-wrap:anywhere}
+.case .lines{font-size:12.5px;margin-top:5px;color:#d9dbe0}
+.bul{margin:4px 0;padding-left:18px}.bul li{margin:3px 0}
+.grid{border-collapse:collapse;font-size:12px}.grid td,.grid th{border:1px solid var(--line);padding:3px 6px;text-align:center}
+.grid td.y{background:#173b26}.grid td.n{background:#3b1a17;color:#d8a6a0}.grid td.l{text-align:left}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#2b2f37;color:#fff;border-radius:12px;padding:8px 14px;font-size:13px;display:none;z-index:50;max-width:min(92vw,640px);box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.toast.bad{background:#7f1d1d}.toast.warn{background:#6b4f00}.toast.ok{background:#14532d}
+@keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.shake{animation:shake .35s}
+@media (max-width:1100px){.wrap{grid-template-columns:220px minmax(0,1fr)}.side{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}.wrap{height:auto}.pal,.main,.side{overflow:visible}}
+@media (max-width:720px){.wrap{display:block}.pal{border-right:0;border-bottom:1px solid var(--line);max-height:46vh;overflow:auto}.two{grid-template-columns:1fr}.blk{padding-right:8px;padding-top:24px}.blk .tools{top:3px}header{padding:6px 10px}}
+</style>
+</head>
+<body>
+<header>
+  <b class="t">🧩 Blocs de scène <span class="sn">v5 · l’éditeur</span></b>
+  <span id="views"></span>
+  <span class="grow"></span>
+  <span id="hist"></span>
+  <a class="btn" href="blocs-v4.html" title="la v4 (l’Agenda en pistes)">v4</a>
+</header>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script src="../../soustexte.js?v=20261206020000"></script>
+<script src="../../noyau.js?v=20261206020000"></script>
+<script src="noyau-cas.js?v=20261206020000"></script>
+<script src="noyau-tests.js?v=20261206020000"></script>
+<script>
+'use strict';
+const N = window.NOYAU, C = window.NOYAU_CAS, ST = window.SOUSTEXTE;
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const sec = (ms) => (ms / 1000).toFixed(1).replace('.', ',');
+const byb = (b) => (b ? `<span class="by by-${b}">${b}</span>` : '');
+const KEY = 'smt-blocs-v5';
+const store = { get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* rien */ } } };
+const SAVED = store.get() || {};
+let hid = SAVED.hid && C.HISTOIRES.some((h) => h.id === SAVED.hid) ? SAVED.hid : 'parc', view = SAVED.view || 'ed';
+let H = null, cur = 0, sel = -1, R = null, pick = null, editAt = -1, CLIP = null, PLAY = null, banc = { n: 24, graine: 1, filtre: '' };
+const TESTS = window.NOYAU_TESTS ? NOYAU_TESTS.run() : [];
+const TECHC = { ensaittrop: '#ffd60a', nepasrepondre: '#ff7a6b', pretexte: '#9fb4c8' };
+const DARK = { mouv: true };
+
+function base(id) { return C.HISTOIRES.find((h) => h.id === id); }
+function loadH(id) { const s = (SAVED.h || {})[id]; return s ? clone(s) : { monde: clone(base(id).monde), scenes: clone(base(id).scenes) }; }
+function save() { SAVED.hid = hid; SAVED.view = view; SAVED.h = SAVED.h || {}; SAVED.h[hid] = H; store.set(SAVED); }
+function rerun() { R = N.jouer(H.monde, H.scenes); save(); }
+H = loadH(hid); cur = Math.min(SAVED.cur || 0, H.scenes.length - 1);
+
+// ---- les noms et les visages
+const W = () => R.W;
+const nom = (id) => (id === 'public' ? '🎥 le public' : W().nom(id));
+const visage = (id) => { const p = H.monde.persos.find((x) => x.id === id); if (p && p.visage) return { img: p.visage }; return C.G[id] || { img: 'dan/stand' }; };
+const img = (id, pose) => { const g = visage(id); return `../../chars/${(pose && g.poses && g.poses[pose]) || g.img}.webp`; };
+const valLabel = (t, v) => {
+  if (v == null || v === '') return '';
+  if (t === 'perso' || t === 'temoin' || t === 'public') return nom(v);
+  if (t === 'info' || t === 'fait') { const I = W().info(v); if (I) return I.v; const E = W().evt(v); return E ? `${W().nom(E.qui)} ${E.fait}` : v; }
+  if (t === 'evenement') { const E = W().evt(v); return E ? `${W().nom(E.qui)} ${E.fait}` : v; }
+  if (t === 'activite') return N.ACTS[v] ? N.ACTS[v].n : v;
+  if (t === 'geste') { for (const a of Object.values(N.ACTS)) if (a.comportements && a.comportements[v]) return `« ${a.comportements[v].dit} »`; return v; }
+  if (t === 'replique') return `« ${N.rep(W(), v).t} »`;
+  if (t === 'maniere') return N.MANIERES[v] ? N.MANIERES[v].n : v;
+  return v;
+};
+const typeOfVal = (t, v) => (t === 'perso' && v === 'public' ? 'public' : t);
+const valIcon = (t, v) => (t === 'perso' || t === 'temoin' ? (v === 'public' ? '<span class="ic">🎥</span>' : `<img src="${img(v)}" alt="" onerror="this.style.visibility='hidden'">`) : `<span class="ic">${(N.TYPES[t] || {}).ic || ''}</span>`);
+
+// ================================================================== LES VUES
+const VIEWS = { ed: '🎬 L’éditeur', tech: '📄 Les techniques, seules', banc: '🧪 Banc d’essai', aide: '❓ Le pont, les conditions' };
+function render() {
+  if (PLAY) stopPlay(false);
+  $('#views').innerHTML = Object.entries(VIEWS).map(([k, n]) => `<button class="btn${k === view ? ' on' : ''}" data-view="${k}" type="button">${n}</button>`).join(' ');
+  $('#hist').innerHTML = view === 'ed' ? `<select id="hsel" class="btn" aria-label="l’histoire">${C.HISTOIRES.map((h) => `<option value="${h.id}"${h.id === hid ? ' selected' : ''}>${esc(h.n)}</option>`).join('')}</select> <button class="btn" data-reset type="button" title="revenir à l’exemple de départ">↺ l’exemple</button>` : '';
+  const y = scrollY, m = $('.main'), my = m ? m.scrollTop : 0, sd = $('.side'), sy = sd ? sd.scrollTop : 0;
+  document.documentElement.style.setProperty('--hh', `${$('header').offsetHeight}px`);
+  $('#app').innerHTML = view === 'ed' ? editorHtml() : view === 'tech' ? techHtml() : view === 'banc' ? bancHtml() : aideHtml();
+  if (view === 'ed') { const m2 = $('.main'), s2 = $('.side'); if (m2) m2.scrollTop = my; if (s2) s2.scrollTop = sy; }
+  scrollTo(0, y);
+}
+
+// ---------------------------------------------------------------- l'éditeur
+function editorHtml() {
+  const sc = H.scenes[cur], rs = R.scenes[cur];
+  return `<div class="wrap"><aside class="pal">${palHtml(sc)}</aside><main class="main">${sceneHtml(sc, rs)}</main><aside class="side">${sideHtml(sc, rs)}</aside></div>`;
+}
+function palHtml(sc) {
+  const L = N.LIEUX[sc.lieu], acts = L.activites;
+  const blocs = Object.entries(N.CATS).map(([ck, c]) => `<h4>${c.ic} ${esc(c.n)}</h4>${Object.entries(N.BLOCS).filter(([, B]) => B.cat === ck).map(([k, B]) =>
+    `<div class="pact${DARK[ck] ? ' dark' : ''}" draggable="true" data-b="${k}" style="--c:${c.c}" title="${esc(B.pre.map(([cc, ...a]) => N.condLabel(cc, a.filter((z) => z !== '@').map((z) => `[${(B.lab && B.lab[z]) || z}]`))).join(' · ') || 'toujours possible')}">${B.n.replace(/\{(\w+)\}/g, (m, s) => `<i class="ph">${N.TYPES[B.slots[s]].ic}</i>`)}${B.by === 'J' ? ' ' + byb('J') : ''}</div>`).join('')}`).join('');
+  const V = (t, v, label, title) => `<div class="val" draggable="true" data-t="${t}" data-v="${esc(v)}" title="${esc(title || label)}">${valIcon(t, v)}<span class="tx">${esc(label)}</span></div>`;
+  const persos = [...H.monde.persos.map((p) => V('perso', p.id, p.n, `${p.n} · ${p.humeur || ''}${p.role ? ' · ' + p.role : ''} · motifs : ${(p.motifs || []).map((m) => ST.MOTIFS[m.m].n).join(', ') || 'aucun'}`)), V('perso', 'public', '🎥 le public', 'pour « voit » : seul le public voit (la caméra)')].join('');
+  const infos = H.monde.infos.map((i) => V('info', i.id, i.v, `${i.v} · sorte : ${i.sorte} · sur : ${nom(i.sur)}${i.detail ? ' · détail exact : ' + Object.values(i.detail).join(' / ') : ''}`)).join('');
+  const evts = H.monde.events.map((e) => V('evenement', e.id, `${nom(e.qui)} ${e.fait}`, `${nom(e.qui)} ${e.fait} · donne : ${(e.donne || []).map((x) => W().info(x) ? W().info(x).v : x).join(', ')} · trahit : ${(e.revele || []).map((x) => W().info(x) ? W().info(x).v : x).join(', ') || '—'} · trace : ${e.trace || '—'}`)).join('') || '<span class="sn">aucun</span>';
+  const actV = acts.map((a) => V('activite', a, N.ACTS[a].n)).join('');
+  const gestes = acts.flatMap((a) => Object.entries(N.ACTS[a].comportements || {}).map(([g, c]) => V('geste', g, `« ${c.dit} »`, `${c.n.replace('{Q} ', '')} · trait : ${c.trait ? ST.TRAITS[c.trait[0]][c.trait[1] > 0 ? 0 : 1] : 'aucun'}`))).join('') || `<span class="sn">${esc(N.ACTS[acts[0]] ? N.ACTS[acts[0]].n : 'ici')} : aucun geste qui montre un trait</span>`;
+  const reps = Object.entries({ ...N.REPLIQUES, ...(H.monde.repliques || {}) }).map(([k, r]) => V('replique', k, `« ${r.t} »`, `touche : ${r.touche.join(', ') || 'rien'}`)).join('');
+  const man = Object.entries(N.MANIERES).map(([k, m]) => V('maniere', k, m.n, m.t)).join('');
+  return `<div class="sn">Glisse un bloc entre deux blocs, une valeur dans un trou. Au téléphone : touche, puis touche l’endroit.</div>${blocs}
+    <h4>👤 Les personnes <button class="add" data-add="perso" type="button">＋</button></h4><div class="vals">${persos}</div>
+    <h4>ℹ️ Les infos <button class="add" data-add="info" type="button">＋</button></h4><div class="vals">${infos}</div>
+    <h4>📅 Les événements <small>(comment on sait)</small> <button class="add" data-add="evt" type="button">＋</button></h4><div class="vals">${evts}</div>
+    <h4>♟️ Ici : ${esc(L.n)}</h4><div class="vals">${actV}</div>
+    <h4>🎲 Les gestes <small>(ce qu’ils montrent)</small></h4><div class="vals">${gestes}</div>
+    <h4>💬 Les phrases vagues <button class="add" data-add="rep" type="button">＋</button></h4><div class="vals">${reps}</div>
+    <h4>↩️ Esquiver</h4><div class="vals">${man}</div>
+    <div id="form"></div>`;
+}
+// les pistes des techniques à gauche de la pile
+function lanesOf(rs) {
+  const T = rs.techs.filter((t) => t.at.length);
+  return T.map((t) => ({ t, c: TECHC[t.tech], lab: `${t.tech === 'pretexte' ? 'Le prétexte' : N.TECHS[t.tech].n}${t.piste ? '' : t.ok ? ' ✓' : ' · presque'}`, a: Math.min(...t.at), z: Math.max(...t.at), set: new Set(t.at), pres: !t.ok }));
+}
+function laneCells(lanes, i) {
+  return lanes.map((L) => { if (i < L.a || i > L.z) return '<span class="lc"></span>';
+    const on = L.set.has(i), segs = [];
+    if (i > L.a) segs.push(`<span class="ln t${on && L.set.has(i - 1) ? '' : ' d'}" style="top:0;bottom:50%"></span>`);
+    if (i < L.z) segs.push(`<span class="ln b${on && L.set.has(i + 1) ? '' : ' d'}" style="top:50%;bottom:0"></span>`);
+    return `<span class="lc${L.pres ? ' pres' : ''}" style="--c:${L.c}">${segs.join('')}${on ? '<span class="dot"></span>' : ''}</span>`; }).join('');
+}
+function jeuHtml(j) {
+  if (j.ins) return `<span class="nar">🎥 gros plan : ${esc(j.ins)}</span>`;
+  if (j.n) return `<span class="nar">${esc(j.n)}</span>`;
+  const h = [j.face, j.how].filter(Boolean).join(' · ');
+  if (j.sil) return `<span class="silj">… ${sec(j.sil)} s</span>${h ? `<span class="how">${esc(h)}</span>` : ''}`;
+  return `<span class="bub${j.by === 'J' ? ' j' : ''}">« ${esc(j.t)} »</span>${h ? `<span class="how">${esc(h)}</span>` : ''}`;
+}
+function effHtml(e) { return `<span class="ef ${e.mv || ''}" title="${esc(N.REGLES[e.r] ? N.REGLES[e.r].n + ' : ' + N.REGLES[e.r].t : '')}"><b>${esc(e.r)}</b> ${esc(e.t)}</span>`; }
+function sceneHtml(sc, rs) {
+  const tabs = H.scenes.map((s, k) => { const r = R.scenes[k], ok = r.objectifs.filter((o) => o.ok).length, bad = r.steps.filter((x) => !x.ok).length;
+    return `<button class="btn${k === cur ? ' on' : ''}" data-sc="${k}" type="button">${k + 1} · ${esc(s.n)} <small>${r.objectifs.length ? `🎯${ok}/${r.objectifs.length}` : ''}${bad ? ` ✗${bad}` : ''}</small></button>`; }).join('');
+  const lieux = Object.entries(N.LIEUX).map(([k, L]) => `<option value="${k}"${k === sc.lieu ? ' selected' : ''}>${esc(L.n)}</option>`).join('');
+  const la = (sc.la || []).map((p) => `<span class="chip"><img src="${img(p)}" alt="" style="width:16px;height:16px;border-radius:50%;object-fit:cover;object-position:top" onerror="this.style.visibility='hidden'">${esc(nom(p))}<button data-unla="${p}" type="button" aria-label="retirer">✕</button></span>`).join('');
+  // les objectifs (le chapeau) et ce que la scène reçoit des scènes d'avant
+  const objs = rs.objectifs.map((o, k) => `<div class="obj" style="--c:${o.ok ? 'var(--ok)' : 'var(--bad)'}"><span class="okb ${o.ok ? 'y' : 'n'}">${o.ok ? '✓' : '✗'}</span><div><span class="k">🎯 ${esc(o.t)}</span>${byb(N.OBJECTIFS[o.k].by)}${!o.ok && o.par.length ? `<div class="sn">par : ${o.par.map((t) => esc(N.TECHS[t].n)).join(' ou ')} (voir ses conditions à droite)</div>` : !o.ok && o.k === 'montrer' ? '<div class="sn">par : 🎥 « voit » (une info qui se voit)</div>' : !o.ok && o.k === 'reveler' ? '<div class="sn">par : 🎥 « voit » l’événement (sa trace)</div>' : ''}</div><button data-unobj="${k}" type="button" aria-label="retirer">✕</button></div>`).join('');
+  const infosOpt = H.monde.infos.map((i) => `<option value="${i.id}">${esc(i.v)}</option>`).join('');
+  const objAdd = `<div class="objadd"><span class="sn">＋ objectif :</span><select id="ok_k"><option value="ouvrir">ouvrir</option><option value="teaser">teaser</option><option value="reveler">révéler</option><option value="montrer">montrer</option></select><select id="ok_b"><option value="">toute boucle</option><option value="source">🔎 la source (comment il sait)</option><option value="secret">❓ le secret</option><option value="issue">⏳ l’issue</option></select><select id="ok_i">${infosOpt}</select><button class="btn" data-addobj type="button">ajouter</button></div>`;
+  const prev = cur > 0 ? R.scenes[cur - 1].S : null, recu = prev ? prev.boucles.filter((b) => !b.fermee) : [];
+  const recuH = cur > 0 ? `<div class="recu"><b>⬅ Elle reçoit des scènes d’avant :</b> ${recu.length ? recu.map((b) => `${N.KIC[b.kind]} « ${esc(b.q)} » <span class="sn">(${esc(b.id)}, ouverte en ${esc(b.ouverte.scene)})</span>`).join(' · ') : '<span class="sn">aucune boucle ouverte</span>'}${prev.ironie.length ? `<div class="sn">et l’ironie : ${prev.ironie.map(esc).join(' · ')}</div>` : ''}</div>` : '';
+  // la pile
+  const lanes = lanesOf(rs), lw = lanes.length * 16;
+  const head = lanes.length ? `<div class="row" style="--lw:${lw}px"><div class="lanes lhead">${lanes.map((L) => `<span class="lc" style="--c:${L.c}"><span class="lab" title="${esc(L.lab)}">${esc(L.lab)}</span></span>`).join('')}</div><div></div></div>` : '';
+  const rows = rs.steps.map((s, i) => {
+    const bl = sc.blocs[i], B = N.BLOCS[s.b], cat = N.CATS[B.cat];
+    const r1 = B.n.split(/(\{\w+\})/).map((part) => { const m = part.match(/^\{(\w+)\}$/); if (!m) return esc(part); const k = m[1], t = B.slots[k], v = (bl.s || {})[k];
+      return v ? `<span class="sk" data-i="${i}" data-k="${k}" data-t="${t}">${valIcon(t === 'temoin' && v !== 'public' ? 'perso' : t === 'fait' ? (W().evt(v) ? 'evenement' : 'info') : t, v)}${esc(valLabel(t === 'fait' ? 'fait' : t, v))}<span class="x" data-clr="${i}|${k}" title="vider">✕</span></span>`
+        : `<span class="sk vide" data-i="${i}" data-k="${k}" data-t="${t}">${N.TYPES[t].ic} ${esc((B.lab && B.lab[k]) || N.TYPES[t].n)}</span>`; }).join('');
+    const jeu = s.ok ? `<div class="jeu">${s.jeu.map(jeuHtml).join(' ')}</div>` : '';
+    const why = s.ok ? '' : `<div class="why">✗ ${s.fails.map((f) => esc(f.why)).join('<br>✗ ')}</div>`;
+    const effs = s.effets.length ? `<div class="effs">${s.effets.map(effHtml).join('')}</div>` : '';
+    const ed = editAt === i ? editHtml(bl, s) : '';
+    return `<div class="dz" data-at="${i}" style="--lw:${lw}px"></div><div class="row" style="--lw:${lw}px"><div class="lanes">${laneCells(lanes, i)}</div>
+      <div class="blk${DARK[B.cat] ? ' dark' : ''}${s.ok ? '' : ' bad'}${sel === i ? ' sel' : ''}" data-i="${i}" draggable="true" style="--c:${cat.c}"><span class="num">${i + 1}</span>
+        <span class="tools"><button data-up="${i}" type="button" title="monter">↑</button><button data-dn="${i}" type="button" title="descendre">↓</button><button data-ed="${i}" type="button" title="écrire la réplique ou le jeu à la main">✎</button><button data-del="${i}" type="button" title="enlever">✕</button></span>
+        <div class="r1">${r1}</div>${jeu}${why}${effs}</div></div>${ed}`; }).join('');
+  const end = rs.steps.length;
+  const fin = `<div class="dz" data-at="${end}" style="--lw:${lw}px"></div>${lanes.some((L) => L.z >= end) ? `<div class="row" style="--lw:${lw}px"><div class="lanes">${laneCells(lanes, end)}</div><div class="sn" style="padding:6px 0">⟂ la scène coupe</div></div>` : ''}
+    <div class="fin"><b>Fin de la scène</b>${rs.fin.effets.length ? `<div class="effs">${rs.fin.effets.map(effHtml).join('')}</div>` : ' <span class="sn">· rien n’attend</span>'}</div>`;
+  return `<div class="tabs">${tabs}<button class="btn" data-newsc type="button">＋ scène</button></div>
+    <div class="hat"><b>🎬 Scène ${cur + 1}</b><input class="scn" id="scn" value="${esc(sc.n)}" aria-label="le nom de la scène">📍<select id="lieu">${lieux}</select><select id="tu"><option value="0">vous</option><option value="1"${sc.tu ? ' selected' : ''}>tu</option></select>
+      ${H.scenes.length > 1 ? '<button class="btn" data-delsc type="button" title="enlever cette scène">🗑</button>' : ''}
+      <div class="lazone" data-la="1"><span class="sn" style="color:#dde">déjà là :</span>${la || '<span class="sn" style="color:#dde">personne (glisse 👤 ici)</span>'}</div></div>
+    <div class="objs">${objs}${objAdd}</div>${recuH}
+    <div class="stack">${head}${rows}${fin}</div>
+    ${rs.steps.length ? '' : '<div class="sn" style="margin-top:8px">La scène est vide : glisse un bloc de la palette ici, entre les pointillés.</div>'}`;
+}
+function editHtml(bl, s) {
+  const j = s.jeu.find((x) => x.t != null) || s.jeu[0] || {};
+  const faces = ['neutre', 'froid', 'sourire', 'doute', 'soupçonneux', 'gêné', 'triste', 'peur'];
+  return `<div class="edit" style="--lw:${lanesOf(R.scenes[cur]).length * 16}px"><span>✎</span><input class="tx" id="ed_t" value="${esc(bl.t || j.t || j.n || j.ins || '')}" placeholder="la réplique (vide = celle du système)">
+    <select id="ed_f"><option value="">visage : du système</option>${faces.map((f) => `<option${bl.j && bl.j.face === f ? ' selected' : ''}>${f}</option>`).join('')}</select>
+    <input id="ed_s" type="number" min="0" step="100" style="width:90px" placeholder="silence ms" value="${bl.j && bl.j.sil ? bl.j.sil : ''}">
+    <input id="ed_h" style="width:150px" placeholder="comment (« il ne bouge plus »)" value="${esc(bl.j && bl.j.how ? bl.j.how : '')}">
+    <button class="btn y" data-edok type="button">OK</button><button class="btn" data-edrz type="button" title="revenir à ce que le système écrit">↺</button><button class="btn" data-edx type="button">fermer</button>
+    <span class="sn" style="flex-basis:100%">Ce que tu écris ici est marqué J et gardé. Le système écrit la réplique à partir des types (le pont, la sorte de l’info, l’activité).</span></div>`;
+}
+// ---------------------------------------------------------------- le panneau de droite
+function sideHtml(sc, rs) {
+  const i = sel >= 0 && sel < rs.steps.length ? sel : rs.steps.length - 1, st = rs.steps[i], S = st ? st.S : null, S0 = i > 0 ? rs.steps[i - 1].S : cur > 0 ? R.scenes[cur - 1].S : null;
+  const isNew = (L0, x) => !L0 || !L0.includes(x);
+  let etat = '<div class="sn">aucun bloc</div>';
+  if (S) {
+    const pres = S.present.map(nom).join(', ') || 'personne';
+    const sait = Object.entries(S.sait).filter(([p]) => S.present.includes(p)).map(([p, L]) => `<div><b>${esc(nom(p))}</b> <i>sait :</i> ${L.map((x) => `<span class="${S0 && isNew(S0.sait[p], x) ? 'new' : ''}">${esc(valLabel('fait', x))}</span>`).join(' · ') || '—'}</div>`).join('');
+    const sq = S.saitQue.map((k) => { const [q, p, x] = k.split('|'); return `<div class="${S0 && isNew(S0.saitQue, k) ? 'new' : ''}">${esc(nom(q))} <i>sait que</i> ${esc(nom(p))} <i>sait :</i> ${esc(valLabel('info', x))}</div>`; }).join('');
+    const dt = S.doute.map((k) => { const [q, p, x] = k.split('|'); return `<div class="${S0 && isNew(S0.doute, k) ? 'new' : ''}">${esc(nom(q))} <i>sent que</i> ${esc(nom(p))} <i>lui cache quelque chose</i></div>`; }).join('');
+    const pub = S.public.map((x) => `<span class="${S0 && isNew(S0.public, x) ? 'new' : ''}">${esc(valLabel('fait', x))}</span>`).join(' · ') || '—';
+    const q = S.question ? `<div>❔ <b>${esc(nom(S.question.de))} → ${esc(nom(S.question.a))}</b> : « ${esc(S.question.t)} » <i>(la vraie réponse trahirait : ${S.question.trahit.map((x) => esc(valLabel('fait', x))).join(' · ') || '—'})</i></div>` : '<div><i>❔ aucune question n’attend</i></div>';
+    etat = `<div class="kv"><div><i>là :</i> ${esc(pres)}${S.act ? ` · <i>activité :</i> ${esc(N.ACTS[S.act.k].n)} (${S.act.avec.map(nom).map(esc).join(', ')})` : ''}</div>${q}${sait}${sq}${dt}
+      <div><i>le public sait :</i> ${pub}</div>${S.ironie.length ? `<div>🎭 <i>ironie :</i> ${S.ironie.map(esc).join(' · ')}</div>` : ''}
+      <div><i>tension :</i> <span class="meter">${[0, 1, 2, 3, 4].map((k) => `<i class="${k < S.tension ? 'on' : ''}"></i>`).join('')}</span> ${S.tension} <span class="sn">(une question qui attend, l’ironie, Q qui tique)</span></div></div>`;
+  }
+  const techs = rs.techs.filter((t) => !t.piste).map((t) => techCard(t, rs)).join('') || '<div class="sn">Aucune technique sur cette chaîne. Il en sait trop : un déclencheur de Q, puis « laisse voir ». Ne pas répondre : une question à P, puis il se tait, esquive ou part.</div>';
+  const B = R.final.boucles, Hs = R.final.hist;
+  const bt = B.length ? `<div class="tbw"><table class="t"><tr><th></th><th>La question que le public garde</th><th>ouverte</th><th>relancée</th><th>fermée</th></tr>${B.map((b) => `<tr><td>${N.KIC[b.kind]} ${esc(b.id)}</td><td>${esc(b.q)}</td><td>${esc(b.ouverte.scene)} · ${esc(b.ouverte.r)}</td><td>${b.signes.map((x) => esc(x.scene + ' · ' + x.r)).join('<br>') || '—'}</td><td>${b.fermee ? esc(`${b.fermee.scene} · ${b.fermee.r}`) : '<b style="color:var(--iss)">ouverte</b>'}</td></tr>`).join('')}</table></div>` : '<div class="sn">aucune</div>';
+  const ht = Hs.length ? `<div class="tbw"><table class="t"><tr><th>#</th><th>scène</th><th>technique</th><th>P → Q</th><th>X</th><th>blocs</th></tr>${Hs.map((h) => `<tr><td>${h.n}</td><td>${esc(h.scene)}</td><td>${esc(N.TECHS[h.tech].n)} ${h.ok ? '✓' : '· presque'}</td><td>${esc(nom(h.P))} → ${esc(nom(h.Q))}</td><td>${esc(valLabel('info', h.X))}</td><td>${h.at.map((a) => a + 1).join(', ')}</td></tr>`).join('')}</table></div>` : '<div class="sn">rien encore</div>';
+  return `<div class="card"><h5>▶ La scène jouée</h5>${clipHtml(rs, sc)}</div>
+    <div class="card"><h5>${st ? `Après le bloc ${i + 1}` : 'L’état'} <span class="sn">(clique un bloc)</span></h5>${etat}</div>
+    <h4>Les techniques de la scène</h4>${techs}
+    <h4>Les boucles de toute l’histoire</h4>${bt}
+    <h4>L’historique exact</h4>${ht}
+    <div class="sn" style="margin-top:10px">${TESTS.length ? `Tests du noyau : ${TESTS.filter((x) => x.ok).length}/${TESTS.length} ✓ · ` : ''}${esc(N.version)}</div>`;
+}
+function techCard(t, rs) {
+  const T = N.TECHS[t.tech], roles = Object.entries(t.roles).map(([k, v]) => `<b>${k}</b> = ${esc(k === 'X' ? valLabel('info', v) : nom(v))}`).join(' · ');
+  const effs = t.at.flatMap((i) => (rs.steps[i] ? rs.steps[i].effets : [])).concat(t.sortie === 'la scène coupe' ? rs.fin.effets : []).filter((e) => T.effets.includes(e.r));
+  const rn = (r) => (r === 'X' ? valLabel('info', t.roles.X) : nom(t.roles[r])), req = (T.requiert || []).map(([c, ...a]) => ({ c, t: N.condLabel(c, a.map(rn)) }));
+  return `<div class="tech" style="--c:${TECHC[t.tech]}"><div class="hd"><b>${esc(T.n)}</b>${byb(T.nom)}<span class="okb ${t.ok ? 'y' : 'p'}">${t.ok ? '✓ reconnue' : 'presque'}</span><span class="sn">blocs ${t.at.map((a) => (a >= rs.steps.length ? '⟂' : a + 1)).join(', ')}</span></div>
+    <div class="sn" style="margin:3px 0">${roles}${t.pont ? ` · 🌉 ${esc(ST.PONTS[t.pont.kind].n)}` : ''}${t.sortie ? ` · sortie : ${esc(t.sortie)}` : ''}</div>
+    <div><i class="sn">Utiliser quand (le personnage) :</i><ul class="conds">${t.conds.map((c) => `<li>${c.ok ? '✓' : '✗'} ${esc(c.n)}${c.t ? ` <span class="sn">— ${esc(c.t)}</span>` : ''}</li>`).join('')}</ul></div>
+    ${req.length ? `<div><i class="sn">Requiert (portées par ses blocs : sans elles, ils ne s’emboîtent pas) :</i><ul class="conds">${req.map((p) => `<li>✓ ${esc(p.t)}</li>`).join('')}</ul></div>` : ''}
+    <div><i class="sn">Effets (calculés par les règles du public) :</i>${effs.length ? `<div class="effs">${effs.map(effHtml).join('')}</div>` : ' <span class="sn">aucun ici</span>'}</div></div>`;
+}
+
+// ---------------------------------------------------------------- la minivid
+const POSE = { froid: 'cold', sourire: 'smirk', doute: 'think', 'soupçonneux': 'think', 'gêné': 'down', triste: 'down', peur: 'scared' };
+const dur = (b) => b.ms || (b.sil ? b.sil : b.ins ? 2600 : b.n ? Math.min(3400, 1500 + 28 * b.n.length) : Math.max(1200, Math.min(4200, 800 + 62 * String(b.t || '').length)));
+function beatsOf(rs, sc) {
+  const out = [], ppl = [];
+  for (const s of rs.steps) if (s.ok) for (const j of s.jeu) { if (j.w && !ppl.includes(j.w)) ppl.push(j.w); }
+  for (const p of sc.la || []) if (!ppl.includes(p)) ppl.push(p);
+  for (const s of rs.steps) if (s.b === 'arrive' && s.ok && !ppl.includes(s.x.qui)) ppl.push(s.x.qui);
+  const P = ppl[0], Q = ppl[1];
+  for (const s of rs.steps) if (s.ok) for (const j of s.jeu) {
+    if (!j.w) { out.push({ n: j.n, ins: j.ins, i: s.i }); continue; }
+    const g = visage(j.w), ps = g.poses || {}; let pose = ps[POSE[j.face]] ? POSE[j.face] : POSE[j.face] === 'smirk' && ps.smile ? 'smile' : POSE[j.face] === 'down' && ps.think ? 'think' : '';
+    if (!pose && j.t && ps.talk) pose = 'talk';
+    out.push({ w: j.w === P ? 'P' : 'Q', who: j.w, t: j.t, sil: j.sil, how: j.how, face: j.face, look: j.look, pose, i: s.i });
+  }
+  return { beats: out, P, Q };
+}
+function clipHtml(rs, sc) {
+  const { beats, P, Q } = beatsOf(rs, sc), L = N.LIEUX[sc.lieu];
+  if (!beats.length) return '<div class="sn">rien à jouer</div>';
+  const st = []; let acc = 0; beats.forEach((b) => { st.push(acc); acc += dur(b); });
+  CLIP = { beats, P, Q, st, total: acc, L };
+  return `<div class="mv" id="mv"><div class="stage" role="button" aria-label="jouer">${frame(0, false)}<div class="playo"><span>▶</span></div></div>
+    <div class="tl">${beats.map((b, k) => `<i class="${b.sil ? 'sil' : b.ins ? 'ins' : b.n ? 'n' : b.w}" data-k="${k}" style="flex:${dur(b)}"></i>`).join('')}</div>
+    <div class="mvbar"><button class="btn" data-play type="button">▶ jouer</button><span class="sn" id="mvt">${sec(acc)} s</span></div></div>`;
+}
+function stateAt(k) { const s = { P: { pose: '', away: false }, Q: { pose: '', away: false } }; for (let j = 0; j <= k; j++) { const b = CLIP.beats[j]; if (!b.w) continue; s[b.w] = { pose: b.pose || '', away: !!b.look }; } for (const w of ['P', 'Q']) if (s[w].pose === 'talk' && CLIP.beats[k].w !== w) s[w].pose = ''; return s; }
+function frame(k, live) {
+  const b = CLIP.beats[k], L = CLIP.L, s = stateAt(k);
+  const bg = L.bg ? `background-image:url('../../bg/${L.bg}');${L.bgp ? `background-position:${L.bgp};` : ''}${L.bgf ? `filter:${L.bgf};` : ''}` : 'background:#20242c';
+  const shot = b.ins ? 'PQ' : b.w || 'PQ';
+  const spr = (w) => { const pid = w === 'P' ? CLIP.P : CLIP.Q; if (!pid) return ''; const h = visage(pid).h || 1, flip = (w === 'Q') !== s[w].away;
+    return `<img class="spr ${w}${flip ? ' flip' : ''}${b.w && b.w !== w ? ' dim' : ''}" style="height:${84 * h}%" src="${img(pid, s[w].pose)}" alt="${esc(nom(pid))}" onerror="this.style.visibility='hidden'">`; };
+  let h = `<div class="bgi" style="${bg}"></div><div class="world shot-${shot}">${spr('P')}${spr('Q')}</div>`;
+  if (b.ins) h += `<div class="insc"><div><small>GROS PLAN</small>${esc(b.ins)}</div></div>`;
+  else if (b.n) h += `<div class="nar2">${esc(b.n)}</div>`;
+  else if (b.t) h += `<div class="b2 ${b.w}"><small>${esc(nom(b.who))}</small>${esc(b.t)}</div>`;
+  if (b.sil) h += `<div class="silb">silence ${sec(b.sil)} s<u class="${live ? 'go' : ''}" style="animation-duration:${b.sil}ms"></u></div>`;
+  if (b.w && (b.how || b.face) && !b.ins) h += `<div class="chipj ${b.w}">${b.face ? `<i>${esc(b.face)}</i>` : ''}${esc(b.how || '')}</div>`;
+  return h;
+}
+function paint(k, live) { const el = $('#mv'); if (!el) return; const stg = $('.stage', el), po = $('.playo', stg); stg.innerHTML = frame(k, live); stg.appendChild(po); $$('.tl i', el).forEach((x) => x.classList.toggle('now', +x.dataset.k === k)); }
+function tick() {
+  if (!PLAY) return; const el = $('#mv'); if (!el) { PLAY = null; return; }
+  const t = performance.now() - PLAY.t0; if (t >= CLIP.total) { stopPlay(true); return; }
+  let k = 0; while (k < CLIP.beats.length - 1 && CLIP.st[k + 1] <= t) k++;
+  if (k !== PLAY.k) { PLAY.k = k; paint(k, true); }
+  $('#mvt').textContent = `${sec(t)} / ${sec(CLIP.total)} s`; PLAY.raf = requestAnimationFrame(tick);
+}
+function startPlay(from) { if (PLAY) stopPlay(false); const el = $('#mv'); if (!el) return; PLAY = { t0: performance.now() - (from || 0), k: -1 }; el.classList.add('playing'); $('[data-play]').textContent = '❚❚ pause'; tick(); }
+function stopPlay(ended) { if (!PLAY) return; cancelAnimationFrame(PLAY.raf); const t = performance.now() - PLAY.t0; PLAY = null; const el = $('#mv'); if (!el) return; el.classList.remove('playing'); $('[data-play]').textContent = ended ? '↺ rejouer' : '▶ reprendre'; el.dataset.at = ended ? '' : String(t); }
+
+// ---------------------------------------------------------------- 📄 les techniques seules + le gabarit
+function techHtml() {
+  const iso = (k) => `<div><h3>${esc(N.TECHS[k].n)} ${byb(N.TECHS[k].nom)} <button class="btn y" data-copy="iso:${k}" type="button">📋 copier la technique seule</button></h3><pre class="iso">${esc(N.isoler(k))}</pre></div>`;
+  const gab = [
+    ['Rôles', 'J ? C', 'les variables de la technique (P, Q, X…) et leur type. Toutes les conditions parlent d’eux. Sans rôles, une règle est du texte flottant.', '#9fb4c8'],
+    ['Utiliser quand', 'J', 'histoire : les objectifs de scène qu’elle sert (ouvrir 🔎, teaser, révéler) · personnage : les conditions de sens (un motif de cacher, de fuir…), prises dans la liste des conditions.', '#3b6fb5'],
+    ['Requiert', 'J', 'les conditions du bloc clé (prises dans la liste : sait, sur, pont, question…). Ce sont celles des blocs : on ne les réécrit pas, on les nomme.', '#3b6fb5'],
+    ['Exécution', 'J', 'les blocs, dans l’ordre, chacun avec ses rôles (qui fait, à qui, sur quoi) ; un bloc clé (d’où le noyau la reconnaît) ; facultatifs ; collés ou en pause.', '#3b6fb5'],
+    ['Effets', 'J', 'les règles du public qu’on attend (R1 à R8). Ce qu’elles font est calculé : la technique n’écrit aucun effet.', '#3b6fb5'],
+    ['Ne pas', 'C', 'les règles de style qui restent (h1, h4). Ce qui est un fait (Q sait déjà) est une condition de l’état, pas une règle d’historique.', '#9fb4c8'],
+  ].map(([n, by, t, c]) => `<div class="f" style="--c:${c}"><b>${esc(n)} ${by === 'J' ? byb('J') : byb('C')}</b>${esc(t)}</div>`).join('');
+  const blocsL = Object.entries(N.BLOCS).map(([k, B]) => `<li><b>${esc(B.n.replace(/\{(\w+)\}/g, (m, s) => `[${N.TYPES[B.slots[s]].ic}]`))}</b> <span class="sn">— ${B.pre.map(([c]) => esc(c)).join(', ') || 'toujours'}</span></li>`).join('');
+  const condsL = Object.entries(N.CONDS).map(([k, c]) => `<li><b>${esc(k)}</b> : ${esc(N.condLabel(k, ['[a]', '[b]', '[c]']))} ${byb(c.by)}${c.from ? ` <span class="sn">(${esc(c.from)})</span>` : ''}</li>`).join('');
+  const reglesL = Object.entries(N.REGLES).map(([k, r]) => `<li><b>${k} · ${esc(r.n)}</b> : ${esc(r.t)}</li>`).join('');
+  return `<div class="doc"><h2>Les deux techniques, seules</h2>
+    <div class="quote">« on va tester extérieurement à ce chat pour voir si ça performe sans contexte de chat, juste avec la technique »</div>
+    <p>Chaque technique sort du noyau en texte : rien d’autre que ses rôles, ses 4 parties et ses règles. Colle-la dans un chat neuf avec une scène (le 🧪 banc d’essai en donne beaucoup).</p>
+    <div class="two">${iso('ensaittrop')}${iso('nepasrepondre')}</div>
+    <h3>📐 Le gabarit pour toutes les techniques futures</h3>
+    <div class="quote">« Je veux faire un baseline pour créer toutes techniques futures. On fait ça ensemble. Isole les. »</div>
+    <p>Une technique ne contient plus de phrases : elle <b>nomme</b> des choses qui existent dans le noyau. Ses 4 parties restent les tiennes (J). J’ajoute deux cases (C), à garder ou non.</p>
+    <div class="gab">${gab}</div>
+    <h3>Ce qu’on peut nommer (le vocabulaire du noyau)</h3>
+    <div class="two"><div><b>Les blocs (actions génériques)</b> <span class="sn">— leurs conditions</span><ul class="bul">${blocsL}</ul></div><div><b>Les règles du public</b><ul class="bul">${reglesL}</ul></div></div>
+    <details><summary><b>Les conditions</b> (${Object.keys(N.CONDS).length})</summary><ul class="bul">${condsL}</ul></details>
+    <h3>Trois façons de remplir le gabarit (à toi de choisir)</h3>
+    <div class="var"><b>A · Le minimum</b> : tes 4 parties, rien d’autre. Les rôles restent implicites (P et Q dans le texte). <span class="sn">Le plus simple ; le noyau doit deviner qui est qui.</span></div>
+    <div class="var"><b>B · Avec les rôles</b> (ce qui est fait ici) : + Rôles (typés) et Ne pas. <span class="sn">Tout ce qu’elle dit est vérifiable ; une IA sans contexte sait de quoi on parle.</span></div>
+    <div class="var"><b>C · Avec des variantes</b> : B + une case Variantes (la même chaîne, des manières différentes : la sortie coupe / renvoie / revient). <span class="sn">Plus riche ; plus long à écrire pour chaque technique.</span></div>
+    <h3>Pour en créer une (la marche à suivre)</h3>
+    <ol class="bul"><li>Tu décris ce que tu vois dans une vraie scène (ton breakdown).</li><li>On cherche ses blocs : ceux du noyau d’abord ; un bloc nouveau seulement s’il manque une action.</li><li>On nomme ses rôles, son bloc clé, ses conditions (prises dans la liste ; une condition nouvelle = un objet nouveau, réutilisable).</li><li>On regarde quelles règles du public elle déclenche (les effets). Si elle n’en déclenche aucune : elle ne sert à rien, ou il manque une règle.</li><li>On la teste au banc d’essai : des cas où elle doit marcher, des pièges où elle ne doit pas.</li></ol></div>`;
+}
+// ---------------------------------------------------------------- 🧪 le banc d'essai
+let BANC = null;
+function bancHtml() {
+  BANC = N.essais(banc.n, banc.graine);
+  const L = BANC.filter((e) => !banc.filtre || e.piege === banc.filtre);
+  const opts = ['', ...Object.keys(N.PIEGES)].map((k) => `<option value="${k}"${k === banc.filtre ? ' selected' : ''}>${k ? esc(N.PIEGES[k].n) : 'tous les cas'}</option>`).join('');
+  const cnt = (t) => BANC.filter((e) => e.attendu[t]).length;
+  const cards = L.map((e) => {
+    const v = e.varie, W2 = N.monde(e.seed), p = W2.perso('p'), q = W2.perso('q'), X = W2.info('x');
+    const lines = e.r.steps.filter((s) => s.ok).flatMap((s) => s.jeu.map((j) => (j.t ? `${W2.nom(j.w)} : « ${j.t} »` : j.sil ? `(${W2.nom(j.w)}, silence ${sec(j.sil)} s${j.how ? ', ' + j.how : ''})` : j.n ? `(${j.n})` : j.ins ? `(gros plan : ${j.ins})` : '')));
+    return `<div class="case" style="--c:${e.piege === 'aucun' ? 'var(--ok)' : 'var(--bad)'}"><div class="hd"><b>${esc(e.id)}</b><span class="okb ${e.piege === 'aucun' ? 'y' : 'n'}">${e.piege === 'aucun' ? 'aucun piège' : 'piège : ' + esc(N.PIEGES[e.piege].n)}</span>
+      <span class="sn">${esc(N.LIEUX[v.lieu].n)} · ${esc(N.ACTS[v.act].n)} · ${esc(p.n)} → ${esc(q.n)} · X : ${esc(X.v)} (${esc(v.sorte)})${v.geste ? ` · geste : « ${esc(N.ACTS[v.act].comportements[v.geste].dit)} »` : ''} · fuir : ${esc(v.fuir || '—')} · cacher : ${esc(v.cache || '—')}</span></div>
+      <div style="margin-top:4px">Le noyau : <span class="okb ${e.attendu.ensaittrop ? 'y' : 'n'}">Il en sait trop ${e.attendu.ensaittrop ? '✓' : '✗'}</span> <span class="okb ${e.attendu.nepasrepondre ? 'y' : 'n'}">Ne pas répondre ${e.attendu.nepasrepondre ? '✓' : '✗'}</span> ${e.why.length ? `<span class="sn">— ${esc(e.why.join(' · '))}</span>` : ''}</div>
+      <div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-copy="p:ensaittrop:${e.id}" type="button">📋 prompt · Il en sait trop</button><button class="btn" data-copy="p:nepasrepondre:${e.id}" type="button">📋 prompt · Ne pas répondre</button></div>
+      <details><summary class="sn">la scène du noyau (pour comparer)</summary><div class="lines">${lines.map(esc).join('<br>')}</div></details></div>`; }).join('');
+  return `<div class="doc"><h2>🧪 Le banc d’essai</h2>
+    <div class="quote">« tu vas me spam des exemples (on va tester extérieurement à ce chat pour voir si ça performe sans contexte de chat, juste avec la technique). Puis raffiner les règles / variantes / cas. »</div>
+    <p>Un cas sur deux : les deux techniques doivent marcher. L’autre : <b>un piège</b>, une seule condition qui manque. Le prompt = la technique seule + la scène + la consigne. Colle-le dans un chat neuf ; compare à la réponse du noyau : l’IA l’a-t-elle utilisée quand il fallait, et refusée pour la bonne raison ?</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0"><select id="b_n" class="btn">${[12, 24, 48, 96].map((n) => `<option${n === banc.n ? ' selected' : ''}>${n}</option>`).join('')}</select><span class="sn">cas · graine</span><input id="b_g" class="btn" type="number" min="1" value="${banc.graine}" style="width:80px"><button class="btn" data-bnew type="button">🎲 d’autres cas</button><select id="b_f" class="btn" style="max-width:100%">${opts}</select>
+      <span class="grow"></span><button class="btn y" data-copy="all:ensaittrop" type="button">📋 tous les prompts · Il en sait trop</button><button class="btn y" data-copy="all:nepasrepondre" type="button">📋 · Ne pas répondre</button><button class="btn" data-copy="rep" type="button">📋 les réponses du noyau</button></div>
+    <div class="sn">${BANC.length} cas · Il en sait trop doit marcher dans ${cnt('ensaittrop')} · Ne pas répondre dans ${cnt('nepasrepondre')} · pièges : ${Object.entries(BANC.reduce((m, e) => ((m[e.piege] = (m[e.piege] || 0) + 1), m), {})).map(([k, n]) => `${esc(k)} ${n}`).join(', ')}</div>
+    ${cards}</div>`;
+}
+function bancPrompt(tech, id) { const e = BANC.find((x) => x.id === id); return N.prompt(tech, e.seed, e.d); }
+function bancRep() { return BANC.map((e) => `${e.id} · ${e.piege === 'aucun' ? 'aucun piège' : 'piège : ' + N.PIEGES[e.piege].n} · Il en sait trop ${e.attendu.ensaittrop ? '✓' : '✗'} · Ne pas répondre ${e.attendu.nepasrepondre ? '✓' : '✗'}${e.why.length ? ' — ' + e.why.join(' · ') : ''}`).join('\n'); }
+
+// ---------------------------------------------------------------- ❓ le pont, les conditions, les objectifs
+function aideHtml() {
+  const g = ST.grille(['echecs', 'des'], Object.keys(ST.ROLES));
+  const grid = g.map((A) => `<div class="tbw"><table class="grid" style="margin:6px 0"><tr><th class="l">${esc(A.n)}</th>${Object.keys(ST.ROLES).map((r) => `<th>${esc(ST.ROLES[r].nu)}</th>`).join('')}</tr>${A.rows.map((row) => `<tr><td class="l">« ${esc(row.dit)} »</td>${row.cells.map((c) => `<td class="${c.ok ? 'y' : 'n'}" title="${esc(c.why)}">${c.ok ? (c.kind === 'contraste' ? '✓ contre' : '✓ comme') : '✗'}</td>`).join('')}</tr>`).join('')}</table></div>`).join('');
+  const lv = N.BLOCS.laisseVoir;
+  return `<div class="doc"><h2>Le pont, en court</h2>
+    <div class="quote">« Fait moi comprendre ce concept de pont mieux ?? En court et exemples courts, bullet list pour techniques autres / hypothétiques »</div>
+    <p><b>Un pont = la raison pour laquelle une chose sort maintenant.</b> Ce qui vient d’arriver (le déclencheur) est relié à ce qui sort (l’info) par un lien vrai dans le monde. Sans lien, la réplique tombe du ciel.</p>
+    <ul class="bul">
+      <li><b>Il en sait trop</b> : il attaque aux échecs → « pour un pharmacien ». Le lien : on dit les pharmaciens prudents.</li>
+      <li><b>Le mensonge qui tombe</b> (hypothétique) : « j’étais chez moi » → « tes chaussures sont mouillées ». Le lien : il pleut dehors.</li>
+      <li><b>La fausse piste</b> (hypothétique) : on trouve un foulard → on soupçonne Ana. Le lien : c’est son foulard.</li>
+      <li><b>Le rappel</b> (hypothétique) : il retourne la pièce, comme à l’épisode 1. Le lien : le même geste, la même personne.</li>
+      <li><b>Le double sens</b> (hypothétique) : « je déteste les tricheurs » pendant la partie. Le lien : il a triché, ailleurs.</li>
+    </ul>
+    <p>Dans le noyau, un pont est une <b>condition</b> : un trou n’accepte une info que si le lien existe. Pas de lien, le bloc ne s’emboîte pas, et il dit ce qui marcherait.</p>
+
+    <h3>Toute info, tout pont, tout déclencheur marchent-ils ? Non.</h3>
+    <div class="quote">« Si non, alors c’est des conditions que dans des blocs similaires doivent être mises et respectées »</div>
+    <p>Le bloc <b>${esc(lv.n.replace(/\{(\w+)\}/g, (m, s) => `[${s === 'qui' ? 'P' : s === 'a' ? 'Q' : 'X'}]`))}</b> porte ses conditions. Elles sont des objets du noyau : tout bloc qui fait passer une info sans la dire les porte aussi.</p>
+    <ul class="bul">${lv.pre.map(([c, ...a]) => `<li>✓ ${esc(N.condLabel(c, a.filter((z) => z !== '@').map((z) => `[${{ qui: 'P', a: 'Q', info: 'X' }[z]}]`)))} ${byb(N.CONDS[c].by)}</li>`).join('')}</ul>
+    <p><b>Quelles infos ?</b> Une info sur Q, que P sait par un événement, que Q ne sait pas qu’il sait, pas un secret (un secret ne passe pas par un détail).<br><b>Quels déclencheurs ?</b> Un geste qui montre un trait (pas « jouer bien »), ou une phrase vague qui touche un temps, un lieu, une personne. Dans les 2 blocs juste avant.<br><b>Quels ponts ?</b> Son métier → contre (ou comme) sa réputation. Une habitude, un lien, un passé → l’écho. Rien d’autre pour l’instant.</p>
+    <p>La grille (métier × geste) : ✓ contre = le pont le plus fort ; ✓ comme = plus faible ; ✗ = ça ne corrèle avec rien. Survole une case pour la raison.</p>${grid}
+    <p>Dans l’éditeur : prends une valeur, les trous où elle tient s’allument en vert, les autres en rouge (survole pour la raison). Un trou refuse ce qui ne tient pas.</p>
+
+    <h3>Ce qui était une règle d’historique est devenu un fait</h3>
+    <ul class="bul"><li><b>h2</b> « une info déjà dite à Q ne se redit pas » → la condition <b>pasSaitQue</b> : Q sait déjà que P le sait (c’est dans l’état).</li><li><b>h3</b> « ne pas répondre deux fois » → la condition <b>pasDoute</b> : Q sent déjà qu’on lui cache ça.</li><li>Restent deux règles de style : h1 (pas deux scènes de suite), h4 (une réputation sert une fois).</li></ul>
+
+    <h3>Les scènes reçoivent-elles des objectifs ?</h3>
+    <div class="quote">« before something creates the episodes or like a baseline for the scenes. Do they give scenes objectives? If not then that mean we should change the story system? »</div>
+    <p>Oui, en partie. Le système d’histoire (orch.js) découpe l’épisode en scènes et donne à chacune une carte : qui veut quoi, contre qui, l’objet, le choix, ce qui change, la question que le public garde en entrant et en sortant, l’ironie, et une technique nommée (« Demande qui révèle »…).</p>
+    <p>Mais c’est du <b>texte</b> (« Justin laissera-t-il Ruby payer ? »), pas des objets. Ici, un objectif est typé : <b>ouvrir 🔎 [info]</b>, <b>teaser [info]</b>, <b>révéler [boucle]</b>, vérifié à la fin de la scène (✓ ou ✗). Pour que le système d’histoire nourrisse les blocs, il faut un pont entre les deux : chaque carte de scène sort ses objectifs typés (sur des infos du monde, avec qui sait quoi). Pas tout changer : changer ce qu’il <b>sort</b>.</p></div>`;
+}
+
+// ================================================================== LES GESTES : glisser, ou toucher puis toucher
+function toast(t, k) { const el = $('#toast'); el.textContent = t; el.className = `toast ${k || ''}`; el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => { el.style.display = 'none'; }, k === 'bad' || k === 'warn' ? 6500 : 3200); }
+function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+function startPick(p) {
+  pick = p; document.body.classList.add('picking'); document.body.classList.toggle('pnew', p.kind !== 'val');
+  if (p.kind !== 'val') return;
+  for (const el of $$('.sk')) { const t = el.dataset.t; el.classList.remove('peut', 'non'); el.removeAttribute('title');
+    if (!N.accepte(t, typeOfVal(p.t, p.v))) continue;
+    const r = N.essaiTrou(H.monde, H.scenes, cur, +el.dataset.i, el.dataset.k, p.v);
+    el.classList.add(r.ok ? 'peut' : 'non'); el.title = r.ok ? (r.casse && r.casse.length ? `tient, mais casse le bloc ${r.casse.map((c) => c.i + 1).join(', ')}` : 'tient') : r.why; }
+  if (p.t === 'perso' && p.v !== 'public') $$('.lazone').forEach((z) => z.classList.add('peut'));
+}
+function endPick() { pick = null; document.body.classList.remove('picking', 'pnew'); $$('.sk').forEach((e) => e.classList.remove('peut', 'non')); $$('.lazone').forEach((z) => z.classList.remove('peut')); $$('.picked').forEach((e) => e.classList.remove('picked')); $$('.dz.hov').forEach((e) => e.classList.remove('hov')); }
+function place(tgt) {
+  const p = pick, sc = H.scenes[cur];
+  if (tgt.classList.contains('lazone')) {
+    if (p.kind !== 'val' || p.t !== 'perso' || p.v === 'public') { shake(tgt); toast('✕ ici, seulement 👤 une personne : qui est déjà là au début de la scène', 'bad'); return; }
+    sc.la = sc.la || []; if (!sc.la.includes(p.v)) sc.la.push(p.v); rerun(); render(); return;
+  }
+  if (tgt.classList.contains('dz')) {
+    const at = +tgt.dataset.at;
+    if (p.kind === 'new') { sc.blocs.splice(at, 0, { b: p.b, s: {} }); sel = at; editAt = -1; rerun(); render(); toast(`Posé. Remplis les trous : glisse une valeur dessus (${Object.values(N.BLOCS[p.b].slots).map((t) => N.TYPES[t].ic).join(' ')}).`, 'ok'); return; }
+    if (p.kind === 'move') { const [b] = sc.blocs.splice(p.i, 1); const to = at > p.i ? at - 1 : at; sc.blocs.splice(to, 0, b); sel = to; editAt = -1; rerun(); render(); afterMove(to); return; }
+    shake(tgt); toast('✕ une valeur va dans un trou (dans un bloc), pas entre deux blocs', 'bad'); return;
+  }
+  if (tgt.classList.contains('sk')) {
+    if (p.kind !== 'val') { shake(tgt); toast('✕ un bloc se pose entre deux blocs, pas dans un trou', 'bad'); return; }
+    const t = tgt.dataset.t, i = +tgt.dataset.i, k = tgt.dataset.k;
+    if (!N.accepte(t, typeOfVal(p.t, p.v))) { shake(tgt); toast(`✕ ce trou attend ${N.TYPES[t].ic} ${N.TYPES[t].n}`, 'bad'); return; }
+    const r = N.essaiTrou(H.monde, H.scenes, cur, i, k, p.v);
+    if (!r.ok) { shake(tgt.closest('.blk')); toast(`✕ refusé : ${r.why}`, 'bad'); return; }
+    sc.blocs[i].s = { ...(sc.blocs[i].s || {}), [k]: p.v }; sel = i; rerun(); render();
+    if (r.casse && r.casse.length) toast(`⚠ posé, mais ça casse le bloc ${r.casse.map((c) => `${c.i + 1} : ${c.why}`).join(' · ')}`, 'warn');
+  }
+}
+function afterMove(to) { const s = R.scenes[cur].steps[to]; if (s && !s.ok) toast(`⚠ à cette place, le bloc ${to + 1} ne tient plus : ${s.fails.map((f) => f.why).join(' · ')}`, 'warn'); }
+
+document.addEventListener('dragstart', (ev) => {
+  const v = ev.target.closest('.val'), a = ev.target.closest('.pact'), b = ev.target.closest('.blk[data-i]');
+  if (v) startPick({ kind: 'val', t: v.dataset.t, v: v.dataset.v }); else if (a) startPick({ kind: 'new', b: a.dataset.b }); else if (b) startPick({ kind: 'move', i: +b.dataset.i }); else return;
+  ev.dataTransfer.effectAllowed = 'copyMove'; try { ev.dataTransfer.setData('text/plain', 'x'); } catch (e) { /* rien */ }
+});
+document.addEventListener('dragend', () => endPick());
+document.addEventListener('dragover', (ev) => { if (!pick) return; const t = ev.target.closest('.sk, .dz, .lazone'); if (t) { ev.preventDefault(); $$('.dz.hov').forEach((e) => e !== t && e.classList.remove('hov')); if (t.classList.contains('dz')) t.classList.add('hov'); } });
+document.addEventListener('drop', (ev) => { if (!pick) return; ev.preventDefault(); const t = ev.target.closest('.sk, .dz, .lazone'); if (t) place(t); endPick(); });
+
+document.addEventListener('click', (e) => {
+  const q = (s) => e.target.closest(s);
+  let x;
+  if ((x = q('[data-view]'))) { view = x.dataset.view; save(); render(); return; }
+  if ((x = q('[data-reset]'))) { if (!confirm('Revenir à l’exemple de départ ? Tes changements dans cette histoire seront perdus.')) return; H = { monde: clone(base(hid).monde), scenes: clone(base(hid).scenes) }; cur = 0; sel = -1; editAt = -1; rerun(); render(); return; }
+  // toucher puis toucher
+  if ((x = q('.val, .pact')) && !q('[data-add]')) { const same = pick && ((x.classList.contains('val') && pick.kind === 'val' && pick.v === x.dataset.v) || (x.classList.contains('pact') && pick.kind === 'new' && pick.b === x.dataset.b)); endPick(); if (same) return;
+    if (x.classList.contains('val')) startPick({ kind: 'val', t: x.dataset.t, v: x.dataset.v }); else startPick({ kind: 'new', b: x.dataset.b }); x.classList.add('picked');
+    toast(pick.kind === 'val' ? 'Touche un trou : vert = ça tient, rouge = non (touche-le pour savoir pourquoi).' : 'Touche l’endroit où le poser (entre deux blocs).'); return; }
+  if (pick && (x = q('.sk, .dz, .lazone'))) { if (x.classList.contains('sk') && x.classList.contains('non') && pick.kind === 'val') { shake(x.closest('.blk')); toast(`✕ refusé : ${x.title}`, 'bad'); return; } place(x); endPick(); return; }
+  if ((x = q('[data-clr]'))) { const [i, k] = x.dataset.clr.split('|'); delete H.scenes[cur].blocs[+i].s[k]; rerun(); render(); return; }
+  if ((x = q('[data-del]'))) { H.scenes[cur].blocs.splice(+x.dataset.del, 1); sel = -1; editAt = -1; rerun(); render(); return; }
+  if ((x = q('[data-up]')) || (x = q('[data-dn]'))) { const i = +(x.dataset.up != null ? x.dataset.up : x.dataset.dn), j = x.dataset.up != null ? i - 1 : i + 1, B = H.scenes[cur].blocs; if (j < 0 || j >= B.length) return; [B[i], B[j]] = [B[j], B[i]]; sel = j; editAt = -1; rerun(); render(); afterMove(j); return; }
+  if ((x = q('[data-ed]'))) { editAt = editAt === +x.dataset.ed ? -1 : +x.dataset.ed; sel = editAt; render(); return; }
+  if (q('[data-edx]')) { editAt = -1; render(); return; }
+  if (q('[data-edrz]')) { const bl = H.scenes[cur].blocs[editAt]; delete bl.t; delete bl.j; editAt = -1; rerun(); render(); return; }
+  if (q('[data-edok]')) { const bl = H.scenes[cur].blocs[editAt], s = R.scenes[cur].steps[editAt], t = $('#ed_t').value.trim(), f = $('#ed_f').value, si = +$('#ed_s').value, hw = $('#ed_h').value.trim();
+    const sys = (s.jeu.find((j) => j.t != null) || s.jeu[0] || {}); if (t && t !== (sys.t || sys.n || sys.ins)) bl.t = t; else if (!t) delete bl.t;
+    const j = {}; if (f) j.face = f; if (si) j.sil = si; if (hw) j.how = hw; if (Object.keys(j).length) bl.j = j; else delete bl.j; editAt = -1; rerun(); render(); return; }
+  if ((x = q('[data-sc]'))) { cur = +x.dataset.sc; sel = -1; editAt = -1; SAVED.cur = cur; save(); render(); return; }
+  if (q('[data-newsc]')) { const last = H.scenes[H.scenes.length - 1]; H.scenes.push({ id: `sc${H.scenes.length + 1}_${Date.now() % 1000}`, n: 'Une nouvelle scène', lieu: last ? last.lieu : 'parc', la: [], objectifs: [], blocs: [] }); cur = H.scenes.length - 1; sel = -1; SAVED.cur = cur; rerun(); render(); return; }
+  if (q('[data-delsc]')) { if (!confirm(`Enlever la scène ${cur + 1} (« ${H.scenes[cur].n} ») ?`)) return; H.scenes.splice(cur, 1); cur = Math.max(0, cur - 1); sel = -1; rerun(); render(); return; }
+  if ((x = q('[data-unla]'))) { const sc = H.scenes[cur]; sc.la = (sc.la || []).filter((p) => p !== x.dataset.unla); rerun(); render(); return; }
+  if ((x = q('[data-unobj]'))) { H.scenes[cur].objectifs.splice(+x.dataset.unobj, 1); rerun(); render(); return; }
+  if (q('[data-addobj]')) { const o = { k: $('#ok_k').value, info: $('#ok_i').value }; const b = $('#ok_b').value; if (b && o.k !== 'montrer' && o.k !== 'teaser') o.boucle = b; (H.scenes[cur].objectifs = H.scenes[cur].objectifs || []).push(o); rerun(); render(); return; }
+  if ((x = q('.blk[data-i]')) && !q('button') && !q('.sk')) { sel = +x.dataset.i; render(); return; }
+  if ((x = q('[data-add]'))) { formOpen(x.dataset.add); return; }
+  if ((x = q('[data-fok]'))) { formOk(x.dataset.fok); return; }
+  if (q('[data-fx]')) { $('#form').innerHTML = ''; return; }
+  if ((x = q('[data-copy]'))) { copyThing(x.dataset.copy, x); return; }
+  if (q('[data-bnew]')) { banc.graine = (+$('#b_g').value || 1) + 1; render(); return; }
+  // la minivid
+  if (q('#mv')) { const seg = q('.tl i'); if (seg) { startPlay(CLIP.st[+seg.dataset.k]); return; } if (q('[data-play]') || q('.stage')) { if (PLAY) { stopPlay(false); return; } const at = $('#mv').dataset.at; startPlay(at ? +at : 0); } return; }
+});
+document.addEventListener('change', (e) => {
+  const t = e.target, sc = H.scenes[cur];
+  if (t.id === 'hsel') { save(); hid = t.value; H = loadH(hid); cur = 0; sel = -1; editAt = -1; rerun(); render(); return; }
+  if (t.id === 'lieu') { sc.lieu = t.value; rerun(); render(); return; }
+  if (t.id === 'tu') { sc.tu = t.value === '1'; rerun(); render(); return; }
+  if (t.id === 'scn') { sc.n = t.value.trim() || sc.n; rerun(); render(); return; }
+  if (t.id === 'b_n') { banc.n = +t.value; render(); return; }
+  if (t.id === 'b_g') { banc.graine = +t.value || 1; render(); return; }
+  if (t.id === 'b_f') { banc.filtre = t.value; render(); return; }
+});
+async function copyThing(k, btn) {
+  let txt = '';
+  if (k.startsWith('iso:')) txt = N.isoler(k.slice(4));
+  else if (k.startsWith('p:')) { const [, tech, id] = k.split(':'); txt = bancPrompt(tech, id); }
+  else if (k.startsWith('all:')) { const tech = k.slice(4); txt = BANC.filter((e) => !banc.filtre || e.piege === banc.filtre).map((e) => `════ CAS ${e.id} ════\n${bancPrompt(tech, e.id)}`).join('\n\n'); }
+  else if (k === 'rep') txt = bancRep();
+  try { await navigator.clipboard.writeText(txt); toast('📋 copié', 'ok'); } catch (err) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('📋 copié', 'ok'); } catch (e2) { toast('copie impossible ici', 'bad'); } ta.remove(); }
+}
+
+// ================================================================== LA PERSONNALISATION : ajouter au monde
+function formOpen(k) {
+  const persos = H.monde.persos.map((p) => `<option value="${p.id}">${esc(p.n)}</option>`).join(''), infos = H.monde.infos.map((i) => `<option value="${i.id}">${esc(i.v)}</option>`).join('');
+  const roles = `<option value="">(pas de métier)</option>${Object.entries(ST.ROLES).map(([r, x]) => `<option value="${r}">${esc(x.nu)}</option>`).join('')}`;
+  const F = {
+    perso: `<b>＋ Une personne</b><input id="f_n" placeholder="le nom"><select id="f_h"><option>détendu</option><option>anxieux</option><option>froid</option></select><select id="f_r">${roles}</select><select id="f_v">${C.VISAGES.map((v) => `<option>${v}</option>`).join('')}</select>
+      <div class="sn">Ses motifs (pourquoi il cache, pourquoi ça fuit) :</div><select id="f_mc"><option value="">cacher : aucun</option>${Object.entries(ST.MOTIFS).filter(([, m]) => m.cote === 'cacher').map(([k2, m]) => `<option value="${k2}">cacher : ${esc(m.n)}</option>`).join('')}</select><select id="f_ms"><option value="">… sur</option>${infos}</select><select id="f_mf"><option value="">fuir : aucun</option>${Object.entries(ST.MOTIFS).filter(([, m]) => m.cote === 'fuir').map(([k2, m]) => `<option value="${k2}">fuir : ${esc(m.n)}</option>`).join('')}</select><input id="f_p" placeholder="parce que…">`,
+    info: `<b>＋ Une info</b><select id="f_s">${persos}</select><select id="f_so">${Object.entries(ST.SORTES).map(([s, x]) => `<option value="${s}">${esc(x.n)}</option>`).join('')}</select><input id="f_v" placeholder="ce qui est vrai (« Léa a été infirmière »)"><select id="f_r">${roles}</select>
+      <div class="sn">Le détail exact (pour l’écho) :</div><select id="f_a"><option value="">aucun</option><option value="temps">un temps</option><option value="lieu">un lieu</option><option value="personne">une personne</option></select><input id="f_d" placeholder="« Dix ans. »"><input id="f_q" placeholder="la question du public (si c’est un secret)"><input id="f_i" placeholder="l’issue (« va-t-il l’apprendre ? »)"><select id="f_t"><option value="">touche : personne</option>${persos}</select>`,
+    evt: `<b>＋ Un événement</b> <span class="sn">(comment quelqu’un sait)</span><select id="f_q">${persos}</select><input id="f_f" placeholder="ce qu’il a fait (« l’a suivi un soir »)"><div class="sn">Ce qu’il lui a appris :</div>${H.monde.infos.map((i) => `<label class="sn"><input type="checkbox" class="f_d" value="${i.id}"> ${esc(i.v)}</label>`).join('<br>')}<div class="sn">Ce qu’il trahit (si on le voit) :</div><select id="f_r"><option value="">rien</option>${infos}</select><input id="f_t" placeholder="la trace qu’il laisse (« sa voiture grise… »)">`,
+    rep: `<b>＋ Une phrase vague</b><input id="f_t" placeholder="« J’ai grandi pas loin. »"><label class="sn"><input type="checkbox" class="f_a" value="temps"> un temps</label> <label class="sn"><input type="checkbox" class="f_a" value="lieu"> un lieu</label> <label class="sn"><input type="checkbox" class="f_a" value="personne"> une personne</label>`,
+  };
+  $('#form').innerHTML = `<div class="edit" style="margin:10px 0;flex-direction:column;align-items:stretch">${F[k]}<div><button class="btn y" data-fok="${k}" type="button">ajouter</button> <button class="btn" data-fx type="button">annuler</button></div></div>`;
+  $('#form').scrollIntoView({ block: 'nearest' });
+}
+function formOk(k) {
+  const v = (id) => ($(`#${id}`) ? $(`#${id}`).value.trim() : ''), M = H.monde, id = (p) => `${p}${Date.now() % 100000}`;
+  if (k === 'perso') { if (!v('f_n')) { toast('il faut un nom', 'bad'); return; } const motifs = []; if (v('f_mc')) motifs.push({ m: v('f_mc'), sur: v('f_ms') || undefined, parce: v('f_p'), by: 'J' }); if (v('f_mf')) motifs.push({ m: v('f_mf'), parce: v('f_p'), by: 'J' });
+    M.persos.push({ id: id('p'), n: v('f_n'), humeur: v('f_h'), role: v('f_r') || undefined, visage: v('f_v'), motifs, by: 'J' }); }
+  if (k === 'info') { if (!v('f_v')) { toast('il faut ce qui est vrai', 'bad'); return; } if (v('f_so') === 'identite' && !v('f_r')) { toast('une info « qui il est » a besoin d’un métier (pour le pont par la réputation)', 'bad'); return; }
+    const I = { id: id('i'), sur: v('f_s'), sorte: v('f_so'), v: v('f_v'), que: `que ${v('f_v')}`, by: 'J' }; if (v('f_r')) I.role = v('f_r'); if (v('f_a') && v('f_d')) I.detail = { [v('f_a')]: v('f_d') }; if (v('f_q')) I.q = v('f_q'); if (v('f_i')) I.issue = v('f_i'); if (v('f_t')) I.touche = v('f_t'); M.infos.push(I); }
+  if (k === 'evt') { if (!v('f_f')) { toast('il faut ce qu’il a fait', 'bad'); return; } M.events.push({ id: id('e'), qui: v('f_q'), fait: v('f_f'), donne: $$('.f_d').filter((x) => x.checked).map((x) => x.value), revele: v('f_r') ? [v('f_r')] : [], trace: v('f_t') || null, by: 'J' }); }
+  if (k === 'rep') { if (!v('f_t')) { toast('il faut la phrase', 'bad'); return; } M.repliques = M.repliques || {}; M.repliques[id('r')] = { t: v('f_t').replace(/^«\s*|\s*»$/g, ''), touche: $$('.f_a').filter((x) => x.checked).map((x) => x.value), by: 'J' }; }
+  rerun(); render(); toast('ajouté au monde (marqué J)', 'ok');
+}
+
+rerun(); render();
+addEventListener('resize', () => document.documentElement.style.setProperty('--hh', `${$('header').offsetHeight}px`));
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-# Blocs de scène : comment on procède (05/12, v5)
+# Blocs de scène : comment on procède (06/12, le noyau)
 
 À lire **avant** de toucher aux blocs de scène, d'ajouter une technique (courte ou longue), une intention ou un lieu.
 Ce fichier existe pour que Justin n'ait pas à tout redire à chaque chat. L'historique complet (ses messages mot pour mot,
@@ -24,9 +24,20 @@ le fil doit bouger (❓ ouverte…)  →  choose() : quelle intention, quelle ph
 | `essais/creer/blocs-v4.html` | La page (Écrire › 🧩 Blocs de scène). **Elle n'écrit rien à la main** : tout sort de `blocs.js` et des tests. |
 | `essais/creer/blocs/` | La scène de bout en bout : la demande, le prompt, les mots, la pièce, les captures. |
 | `BLOCS-SCENE.md` | L'historique : ses demandes et critiques mot pour mot, les versions. |
+| **`noyau.js`** | **Le noyau, first principles (06/12) : c'est là qu'on construit maintenant.** TYPES, BLOCS (génériques, trous typés, `pre` + `fait`), CONDS (conditions réutilisables, positionnelles), REGLES (R1 à R8, les effets calculés), TECHS (les 2 techniques comme motifs), OBJECTIFS, LIEUX, REPLIQUES, MANIERES ; `jouer(seed, scenes)` (des scènes liées), `essaiTrou` (un dépôt passe-t-il, et que casse-t-il plus loin ?), `construire`, `isoler` (la technique seule, en texte), `prompt`, `essais` + PIEGES (le banc). Navigateur (`window.NOYAU`) et node. Cas : `essais/creer/noyau-cas.js` (le parc en 4 scènes, la taverne, la voiture) · tests : `node essais/creer/noyau-tests.js` (21). |
+| `essais/creer/blocs-v5.html` | **L'éditeur** (Écrire › 🧩 Blocs de scène) : glisser-déposer, trous typés, refus en direct, lieux, personnes / infos / événements / phrases ajoutés à la main, objectifs, scènes liées, minivid, état, boucles · 📄 les techniques seules + le gabarit · 🧪 le banc d'essai · ❓ le pont, les conditions. Tout sort de `noyau.js`. |
 | `soustexte.js` | **La catégorie Sous-texte en types et en blocs** (05/12) : TYPES, SORTES d'info, BOUCLES, MOTIFS, ROLES / ACTIVITES / PONTS (la spécificité), BLOCS typés, CATEGORIE, TECHS (Ne pas répondre, Il en sait trop), HIST ; `monde`, `pont`, `grille`, `scene`, `fermer`. Navigateur (`window.SOUSTEXTE`) et node. Cas : `essais/creer/soustexte-cas.js` · tests : `node essais/creer/soustexte-tests.js` · page : Écrire › 🔬 Revue des techniques › 🧩 En blocs. |
 
 ## 2. Ce que Justin a décidé (ne pas le lui faire redire)
+
+**Le noyau (06/12)** : « tu relies encore sur des [mots] plutôt qu'une structure first principles, purement logique comme MCreator ou Scratch. Utiliser quand / Requiert / Effets / Exécution est bien en ce moment » · « Je veux faire un baseline pour créer toutes techniques futures. On fait ça ensemble. Isole les. » · « est-ce que tout infos, ponts et déclencheurs fonctionne ?? Si non, alors c'est des conditions que des blocs similaires doivent mettre et respecter ».
+- **On se concentre sur 2 techniques** : Il en sait trop, Ne pas répondre.
+- **Une technique ne contient pas de phrases** : elle nomme ce qui existe dans le noyau (des blocs, des conditions, des règles du public). Une condition nouvelle = un objet nouveau dans `CONDS`, réutilisable par tout bloc. Un effet nouveau = une règle dans `REGLES`, calculée sur l'état.
+- **Ce qui est un fait de l'état n'est pas une règle d'historique** (h2 → `pasSaitQue`, h3 → `pasDoute`).
+- **Le gabarit** : Rôles (C) · Utiliser quand · Requiert · Exécution · Effets · Ne pas (C). Trois façons de le remplir (A le minimum, B avec les rôles, C + variantes) : **il choisit** (pas encore fait).
+- **Le banc d'essai** : il teste les techniques **hors de ce chat**, avec la technique seule (`isoler` + `contexte` + `CONSIGNE`). Un cas sur deux a un piège (une seule condition manque). On compare à la réponse du noyau, puis on raffine les règles, les variantes et les cas.
+- **Les scènes reçoivent des scènes d'avant** (des boucles, l'ironie) ; chaque scène a des **objectifs typés** (montrer, ouvrir, teaser, révéler, sur une info du monde), vérifiés à la fin.
+
 
 **La méthode**
 - **Le format d'une technique** (05/12 : « The "how" + lot of examples. Always at every steps… And the how must be clear (if x do y unless z then do a if b and c if d…) » · « "Must ask a question that triggers xyz" here's 10 examples from very different contexts/personalities/secrets each »). Une technique = des **étapes**. Chaque étape :
@@ -151,10 +162,18 @@ Une fiche simple (sa réponse : « simple, pas trop de trucs pour le moment ») 
 ## 8. Tester, voir, jouer
 
 ```bash
+node essais/creer/noyau-tests.js
+```
+```bash
+node essais/creer/soustexte-tests.js
+```
+```bash
 node essais/creer/blocs-tests.js
 ```
-- 21 tests (05/12). Ils prouvent que le moteur fait ce qui est écrit, **pas que c'est juste** : les valeurs C sont à valider (`TECHNIQUES-AUDIT.md`).
-- La page : Écrire › 🧩 Blocs de scène (ou `essais/creer/blocs-v4.html`). Onglets : Agenda (l'intention + chaque contexte construit) · Les techniques · Le monde · De bout en bout · Tests · Les 12 actions · Les lieux.
+- Le noyau : 21 tests (06/12), aussi dans l'éditeur (colonne de droite, en bas).
+- `blocs.js` (v4) :
+  21 tests (05/12). Ils prouvent que le moteur fait ce qui est écrit, **pas que c'est juste** : les valeurs C sont à valider (`TECHNIQUES-AUDIT.md`).
+- La page de la v4 : `essais/creer/blocs-v4.html` (lien « v4 » en haut de l'éditeur). Onglets : Agenda (l'intention + chaque contexte construit) · Les techniques · Le monde · De bout en bout · Tests · Les 12 actions · Les lieux.
 - Refaire la scène de bout en bout (`essais/creer/blocs/`) :
 ```bash
 node -e "const B=require('./blocs.js'),T=require('./essais/creer/blocs-tests.js'),fs=require('fs');const r=B.build(T.base,B.world());fs.writeFileSync('essais/creer/blocs/ray-temoin-prompt.txt',B.toPrompt(r));const w=JSON.parse(fs.readFileSync('essais/creer/blocs/ray-temoin-mots.json','utf8'));fs.writeFileSync('essais/creer/blocs/ray-temoin.json',JSON.stringify(B.toPiece(r,w),null,1))"
@@ -173,6 +192,19 @@ node -e "const B=require('./blocs.js'),T=require('./essais/creer/blocs-tests.js'
 
 ## 10. Ce qui n'est pas fait (à reprendre)
 
+- **Le noyau (06/12)** attend ses réponses :
+  - le gabarit (A, B ou C) ; garder Rôles et Ne pas ?
+  - les 3 conditions d'attachement (R5) ;
+  - un dépôt qui casse un bloc plus loin : refuser, ou avertir (aujourd'hui) ?
+  Puis :
+  - le banc : il teste hors du chat, on raffine ;
+  - les autres techniques, dans le gabarit choisi ;
+  - `orch.js` sort des objectifs typés (ouvrir 🔎 sur X, teaser Y, révéler Z) au lieu de cartes en texte ;
+  - relier `noyau.js` à `soustexte.js` et à `blocs.js` (aujourd'hui trois moteurs ; le noyau prend les activités et les réputations de `soustexte.js`) ;
+  - les mots par l'IA (les répliques sortent des types) ;
+  - les visages des personnes ajoutées à la main (un sprite existant).
+  Toutes les valeurs du noyau sont C, sauf les mots de Justin (le nom de Ne pas répondre, sa structure, le pont).
+
 - **Le Sous-texte en blocs** (`soustexte.js`, 05/12) : deux techniques construites (Ne pas répondre, Il en sait trop), 8 posées. Tout est C, sauf sa structure et ses mots. Ses 3 questions attendent sa réponse :
   - le critère d'attachement ;
   - les motifs que j'ai ajoutés ;
@@ -189,7 +221,7 @@ node -e "const B=require('./blocs.js'),T=require('./essais/creer/blocs-tests.js'
 - L'audit (`TECHNIQUES-AUDIT.md`) reste l'historique. Justin : « la direction n'est pas la bonne » ; il jugeait après coup au lieu de dire comment faire.
 - Esquive et le paiement : construits avec des variantes C ; Justin choisit.
 - Ce qui est dans son breakdown et pas dans le moteur : mal à l'aise dans son prétexte (`pretext`, J), les réactions de Q, le débit et le visage qui changent le sens, l'état intérieur qui change.
-- L'éditeur Scratch v5 (palette des 12 actions, trous, lecture en direct par `analyse`, 📋 copier le prompt, ⚡ l'IA, ▶ jouer) : en attente de sa réponse sur l'audit.
+- L'éditeur Scratch v5 : fait sur le noyau (06/12, `blocs-v5.html`). Il reste ⚡ l'IA (pas de clé).
 - Une deuxième intention construite (Chagrin ?) pour voir ce qui se partage dans `build`.
 - Le monde n'est pas encore relié à `orch.js` (la vérité de l'intrigue) ni enregistré entre deux sessions de jeu : aujourd'hui, `MONDE` (le canon) est dans `blocs.js`, et les tests travaillent sur une copie.
 - Les mots par l'IA (une clé) ; les visages générés (les captures montrent la pose de base).
