@@ -20,7 +20,7 @@
     return e.some((x) => x.r === 'R2' && /ironie/.test(x.t)) && !e.some((x) => x.mv === 'ouvre') && s.S.ironie.length === 1; });
   t('h2 est devenue un fait : en scène 4, « J est pharmacien » ne passe plus (J sait déjà que le mari le sait)', () => { const r = N.essaiTrou(C.PARC, C.PARC_SCENES, 3, 6, 'info', 'i_pharma'); return !r.ok && /sait déjà/.test(r.why); });
   t('Le pont : « Vous jouez bien » se pose, mais casse le bloc qui suit (aucun trait), avec ce qui marcherait', () => { const r = N.essaiTrou(C.PARC, C.PARC_SCENES, 1, 4, 'geste', 'gagne');
-    return r.ok && r.casse.length === 1 && /aucun trait/.test(r.casse[0].why) && /ce qui marcherait/.test(r.casse[0].why); });
+    return r.ok && /aucun trait/.test(r.casse[0].why) && /ce qui marcherait/.test(r.casse[0].why) && /ne sait pas que/.test(r.casse[1].why); });
   t('Un secret ne passe pas par un détail', () => { const r = N.essaiTrou(C.PARC, C.PARC_SCENES, 3, 6, 'info', 'i_mari_sait'); return !r.ok && /ne passe pas par un détail/.test(r.why); });
   t('On ne sait pas ce qu’on ne sait pas : Sophia ne peut pas laisser voir que J est pharmacien', () => { const r = N.essaiTrou(C.PARC, C.PARC_SCENES, 1, 5, 'qui', 'sophia'); return !r.ok && /ne sait pas/.test(r.why); });
   t('La voiture : on ne part pas d’une voiture qui roule', () => { const sc = clone(C.HISTOIRES[2].scenes); sc[0].blocs[3] = { b: 'part', s: { qui: 'theo' } }; const s = N.jouer(C.VOITURE, sc).scenes[0].steps[3]; return !s.ok && s.fails[0].c === 'sortir'; });
@@ -46,6 +46,27 @@
     const tech = N.PIEGES[e.piege].tech; return tech === 'les deux' ? !e.attendu.ensaittrop && !e.attendu.nepasrepondre : !e.attendu[tech]; }));
   t('La technique seule, en texte : ses 4 parties (Utiliser quand, Requiert, Exécution, Effets)', () => ['ensaittrop', 'nepasrepondre'].every((k) => { const s = N.isoler(k); return ['UTILISER QUAND', 'REQUIERT', 'EXÉCUTION', 'EFFETS'].every((h) => s.includes(h)); }));
 
+  // ---- v2 (06/12)
+  const sitR = (id) => N.situation(N.SIT.find((x) => x.id === id));
+  t('v2 · Les 42 situations du banc donnent ce qu’on attend (technique ✓/✗, bloc refusé, réplique)', () => N.situations().every((s) => s.ok));
+  t('v2 · Lien faible : « Vous savez vous arrêter », comptable → refusé, avec les deux raisons et ce qui marcherait', () => { const s = sitR('s-p1'), f = s.r.steps.find((x) => x.b === 'laisseVoir');
+    return !f.ok && /lien faible/.test(f.fails[0].why) && /ne montre pas clairement/.test(f.fails[0].why) && /pas ce qu’on dit d’abord/.test(f.fails[0].why) && /ce qui marcherait/.test(f.fails[0].why); });
+  t('v2 · Ton exemple : « Vous comptez vite. L’avantage d’être comptable, j’imagine. » (comme sa réputation, par arrogance)', () => sitR('s-v7').lignes.includes('Vous comptez vite. L’avantage d’être comptable, j’imagine.'));
+  t('v2 · La même info, 5 formes selon le motif de fuir', () => { const W = N.monde({ persos: [{ id: 'p', n: 'P', motifs: [] }], infos: [{ id: 'x', sur: 'q', sorte: 'identite', role: 'comptable' }] });
+    const p = N.pontDe(W, { info: 'x', act: 'des', geste: 'compte', P: 'p' }); return p.ok && p.kind === 'accord' && new Set(p.formes.map((f) => f.line)).size === 5; });
+  t('v2 · Détenu : « il part » est refusé ; la scène coupe sur son silence', () => { const s = sitR('s-p2'), f = s.r.steps.find((x) => x.b === 'part'); return !f.ok && /détenu/.test(f.fails[0].why) && s.res.nepasrepondre; });
+  t('v2 · R9 : le témoin entend et apprend ; à voix basse, il n’entend pas', () => { const a = sitR('s-trois').r.steps.flatMap((x) => x.effets), b = sitR('s-basse').r.steps.flatMap((x) => x.effets);
+    return a.some((e) => e.r === 'R9' && e.touche) && b.some((e) => e.r === 'R9' && /voix basse/.test(e.t)) && !b.some((e) => e.r === 'R9' && /apprend/.test(e.t)); });
+  t('v2 · Un autre répond à sa place : R10, la question tombe, Sam l’apprend', () => { const s = sitR('s-f2'); return s.res.unautre && s.r.steps.some((x) => x.effets.some((e) => e.r === 'R10')) && s.r.S.sait.q.includes('h'); });
+  t('v2 · L’émotion change le jeu : en colère, le silence de la honte raccourcit (1,8 s → 1,1 s) et on ne voit plus l’effort', () => {
+    const sil = (id) => sitR(id).r.steps.find((x) => x.b === 'setait').jeu[0].sil; return sil('s-emo1') === 1800 && sil('s-emo3') === 1100 && sil('s-emo4') === 2500; });
+  t('v2 · On ne demande pas « comment vous savez ? » sur rien (saitQue)', () => { const s = sitR('s-p1'), f = s.r.steps.find((x) => x.b === 'demandeComment'); return !f.ok && f.fails.some((x) => x.c === 'saitQue'); });
+  t('v2 · Un monde apporte son catalogue : un métier, une activité, un lieu inventés', () => {
+    const seed = { lieux: { forge: { n: 'La forge', activites: ['forger'], sortir: true } }, activites: { forger: { n: 'forger', installe: '{Q} attise le feu.', relance: { vous: 'Frappez.', tu: 'Frappe.' }, comportements: { trempe: { dit: 'Vous trempez trop tôt', n: '{Q} trempe la lame encore rouge.', trait: ['patience', -1], net: 2 } } } },
+      roles: { moine: { un: 'un moine', nu: 'moine', lieu: 'au monastère', rep: { patience: 2 } } },
+      persos: [{ id: 'p', n: 'Ada', motifs: [{ m: 'doute' }] }, { id: 'q', n: 'Bo', role: 'moine', motifs: [] }], infos: [{ id: 'x', sur: 'q', sorte: 'identite', role: 'moine', v: 'Bo était moine' }], events: [{ id: 'e', qui: 'p', fait: 'l’a vu au monastère', donne: ['x'] }] };
+    const r = N.jouer(seed, [{ id: 's', lieu: 'forge', la: ['p', 'q'], blocs: [{ b: 'commence', s: { qui: 'q', act: 'forger' } }, { b: 'joue', s: { qui: 'q', geste: 'trempe' } }, { b: 'laisseVoir', s: { qui: 'p', a: 'q', info: 'x' } }] }]);
+    return r.scenes[0].steps.every((x) => x.ok) && r.scenes[0].steps[2].jeu[0].t === 'Vous trempez trop tôt, pour un moine.'; });
   const run = () => T.map(({ n, f }) => { try { return { n, ok: !!f() }; } catch (e) { return { n, ok: false, err: String(e && e.stack || e) }; } });
   const api = { run, T };
   if (typeof module !== 'undefined' && module.exports && require.main === module) { const R = run(); R.forEach((r) => console.log(`${r.ok ? '✓' : '✗'} ${r.n}${r.err ? '\n   ' + r.err : ''}`)); console.log(`${R.filter((r) => r.ok).length}/${R.length}`); process.exitCode = R.every((r) => r.ok) ? 0 : 1; }

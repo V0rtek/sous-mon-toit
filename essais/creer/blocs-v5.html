@@ -121,36 +121,10 @@ table.t th,table.t td{border-bottom:1px solid var(--line);padding:3px 4px;text-a
 table.t th{color:var(--mut);font-weight:600}
 .tbw{overflow:auto}
 .meter{display:inline-flex;gap:2px;vertical-align:middle}.meter i{width:9px;height:9px;border-radius:2px;background:#3a3d45}.meter i.on{background:var(--bad)}
-/* la minivid */
-.mv{display:flex;flex-direction:column;gap:5px}
-.stage{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:10px;background:#1a1d24;cursor:pointer;user-select:none;container-type:inline-size}
-.stage .bgi{position:absolute;inset:-2%;background-size:cover;background-position:center;filter:brightness(.5) saturate(.85)}
-.world{position:absolute;inset:0;transition:transform .25s}
-.world.shot-P{transform:translateX(12%) scale(1.5);transform-origin:18% 12%}.world.shot-Q{transform:translateX(-12%) scale(1.5);transform-origin:82% 12%}
-.spr{position:absolute;bottom:0;height:84%;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
-.spr.P{left:9%}.spr.Q{right:9%}.spr.flip{transform:scaleX(-1)}.spr.dim{filter:brightness(.6) drop-shadow(0 3px 6px rgba(0,0,0,.6))}
-.b2{position:absolute;top:6%;max-width:56%;padding:5px 10px;border-radius:14px;background:#fff;color:#111;font-size:clamp(12px,4.4cqi,20px);line-height:1.25;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.b2 small{display:block;font:700 clamp(9px,2.6cqi,12px)/1.2 -apple-system,sans-serif;letter-spacing:.04em;text-transform:uppercase}
-.b2.P{left:24%}.b2.Q{right:24%}.b2.P small{color:#2f6fb3}.b2.Q small{color:#8a3fb8}
-.chipj{position:absolute;top:46%;max-width:76%;z-index:4;background:rgba(8,10,14,.72);color:#fff;border-radius:7px;padding:3px 7px;font-size:clamp(10px,3.3cqi,15px);border:1px solid rgba(255,255,255,.16)}
-.chipj i{font-style:normal;background:var(--acc);color:#000;font-weight:800;border-radius:4px;padding:0 4px;margin-right:4px}
-.chipj.P{left:3%}.chipj.Q{right:3%}
-.silb{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.72);color:#fff;border-radius:999px;padding:2px 10px;font:700 clamp(10px,3.2cqi,14px) ui-monospace,Menlo,monospace;white-space:nowrap;overflow:hidden}
-.silb u{position:absolute;left:0;bottom:0;height:3px;background:var(--acc);width:0;text-decoration:none}.silb u.go{animation:fill linear forwards}
-@keyframes fill{to{width:100%}}
-.nar2{position:absolute;left:6%;right:6%;bottom:6%;z-index:4;text-align:center;font-style:italic;font-size:clamp(11px,3.6cqi,17px);color:#f0f0f0;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:6px}
-.insc{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:8%;background:radial-gradient(#3a3026,#0b0a09);color:#f5e6c8;font-style:italic;font-size:clamp(13px,5cqi,24px)}
-.insc small{display:block;font:800 clamp(9px,2.6cqi,12px) -apple-system,sans-serif;letter-spacing:.12em;color:#c9a970;font-style:normal;margin-bottom:4px}
-.playo{position:absolute;right:8px;bottom:8px;z-index:7}
-.playo span{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);color:#000;display:grid;place-items:center;font-size:16px;padding-left:3px}
-.mv.playing .playo{display:none}
-.tl{display:flex;height:10px;gap:1px;border-radius:3px;overflow:hidden;cursor:pointer}
-.tl i{display:block;height:100%;min-width:2px}
-.tl i.P{background:#3d7fd6}.tl i.Q{background:#9a5cc9}.tl i.n{background:#5a606d}.tl i.ins{background:#c9a970}
-.tl i.sil{background:repeating-linear-gradient(45deg,#59606c 0 3px,#2c3038 3px 6px)}
-.tl i.now{outline:2px solid #fff;outline-offset:-2px}
-.mvbar{display:flex;gap:6px;align-items:center}
 /* les autres vues */
+.sk.opt{opacity:.75;font-size:11px}.sk.vide.opt{border-style:dotted}
+.gtabs{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.case .mvw{max-width:520px;margin-top:6px}
+.okb.a{background:#5ab0ff;color:#04192c}
 .doc{max-width:980px;margin:0 auto;padding:14px 16px 80px}
 .doc h2{margin:6px 0 4px;font-size:19px}.doc h3{margin:22px 0 6px;font-size:16px}
 .doc p{margin:6px 0}
@@ -166,6 +140,13 @@ pre.iso{white-space:pre-wrap;background:#101216;border:1px solid var(--line);bor
 .case .btn{background:#363a44}.doc .tbw{max-width:100%}.doc{overflow-wrap:anywhere}
 .case .lines{font-size:12.5px;margin-top:5px;color:#d9dbe0}
 .bul{margin:4px 0;padding-left:18px}.bul li{margin:3px 0}
+.trace{display:grid;gap:8px;margin:8px 0}.tstep{display:flex;gap:10px;background:var(--pane2);border-radius:10px;padding:8px 10px;border:1px solid var(--line)}.tstep>div{min-width:0;flex:1}
+.tn{flex:0 0 22px;height:22px;border-radius:50%;background:var(--acc);color:#1a1400;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:12px}
+table.tcond td{font-size:12.5px}table.tcond tr.no td{background:#3b1a17;color:#f0c2bc}
+.abc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0}.abc-c{background:var(--pane2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.abc-c.reco{border-color:#2f8f57;box-shadow:0 0 0 1px #2f8f57 inset}.abc-h{margin-bottom:2px}.abc-r{font-size:12.5px}.abc-r i{color:var(--mut);font-style:normal;font-weight:600;margin-right:4px}
+.abc-s{margin-top:auto;padding-top:6px;border-top:1px dashed var(--line);font-size:12.5px;color:#d9dbe0}
+.grid td.f{background:#3a3214;color:#f3dc8a}.grid th{white-space:nowrap;font-size:11px}.grid td{white-space:nowrap}
 .grid{border-collapse:collapse;font-size:12px}.grid td,.grid th{border:1px solid var(--line);padding:3px 6px;text-align:center}
 .grid td.y{background:#173b26}.grid td.n{background:#3b1a17;color:#d8a6a0}.grid td.l{text-align:left}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#2b2f37;color:#fff;border-radius:12px;padding:8px 14px;font-size:13px;display:none;z-index:50;max-width:min(92vw,640px);box-shadow:0 6px 24px rgba(0,0,0,.5)}
@@ -173,7 +154,7 @@ pre.iso{white-space:pre-wrap;background:#101216;border:1px solid var(--line);bor
 @keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 .shake{animation:shake .35s}
 @media (max-width:1100px){.wrap{grid-template-columns:220px minmax(0,1fr)}.side{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}.wrap{height:auto}.pal,.main,.side{overflow:visible}}
-@media (max-width:720px){.wrap{display:block}.pal{border-right:0;border-bottom:1px solid var(--line);max-height:46vh;overflow:auto}.two{grid-template-columns:1fr}.blk{padding-right:8px;padding-top:24px}.blk .tools{top:3px}header{padding:6px 10px}}
+@media (max-width:720px){.abc{grid-template-columns:1fr}.wrap{display:block}.pal{border-right:0;border-bottom:1px solid var(--line);max-height:46vh;overflow:auto}.two{grid-template-columns:1fr}.blk{padding-right:8px;padding-top:24px}.blk .tools{top:3px}header{padding:6px 10px}}
 </style>
 </head>
 <body>
@@ -186,10 +167,11 @@ pre.iso{white-space:pre-wrap;background:#101216;border:1px solid var(--line);bor
 </header>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
-<script src="../../soustexte.js?v=20261206020000"></script>
-<script src="../../noyau.js?v=20261206020000"></script>
-<script src="noyau-cas.js?v=20261206020000"></script>
-<script src="noyau-tests.js?v=20261206020000"></script>
+<script src="../../soustexte.js?v=20261206120000"></script>
+<script src="../../noyau.js?v=20261206120000"></script>
+<script src="noyau-cas.js?v=20261206120000"></script>
+<script src="noyau-tests.js?v=20261206120000"></script>
+<script src="minivid.js?v=20261206120000"></script>
 <script>
 'use strict';
 const N = window.NOYAU, C = window.NOYAU_CAS, ST = window.SOUSTEXTE;
@@ -202,9 +184,9 @@ const KEY = 'smt-blocs-v5';
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* rien */ } } };
 const SAVED = store.get() || {};
 let hid = SAVED.hid && C.HISTOIRES.some((h) => h.id === SAVED.hid) ? SAVED.hid : 'parc', view = SAVED.view || 'ed';
-let H = null, cur = 0, sel = -1, R = null, pick = null, editAt = -1, CLIP = null, PLAY = null, banc = { n: 24, graine: 1, filtre: '' };
+let H = null, cur = 0, sel = -1, R = null, pick = null, editAt = -1, banc = { n: 12, graine: 1, filtre: '', g: SAVED.bg || 'ailleurs' };
 const TESTS = window.NOYAU_TESTS ? NOYAU_TESTS.run() : [];
-const TECHC = { ensaittrop: '#ffd60a', nepasrepondre: '#ff7a6b', pretexte: '#9fb4c8' };
+const TECHC = { ensaittrop: '#ffd60a', nepasrepondre: '#ff7a6b', unautre: '#7ad7a0', pretexte: '#9fb4c8' };
 const DARK = { mouv: true };
 
 function base(id) { return C.HISTOIRES.find((h) => h.id === id); }
@@ -217,14 +199,20 @@ H = loadH(hid); cur = Math.min(SAVED.cur || 0, H.scenes.length - 1);
 const W = () => R.W;
 const nom = (id) => (id === 'public' ? '🎥 le public' : W().nom(id));
 const visage = (id) => { const p = H.monde.persos.find((x) => x.id === id); if (p && p.visage) return { img: p.visage }; return C.G[id] || { img: 'dan/stand' }; };
-const img = (id, pose) => { const g = visage(id); return `../../chars/${(pose && g.poses && g.poses[pose]) || g.img}.webp`; };
+const poseKey = (g, pose) => { const ps = (g && g.poses) || {}; return !pose ? '' : ps[pose] ? pose : pose === 'smirk' && ps.smile ? 'smile' : pose === 'down' && ps.think ? 'think' : ''; };
+const img = (id, pose) => { const g = visage(id), k = poseKey(g, pose); return `../../chars/${(k && g.poses[k]) || g.img}.webp`; };
+// ce que la minivid voit : les images du dépôt, les fonds du lieu
+const LOOK = { img: (id, pose) => img(id, pose), has: (id, pose) => !!poseKey(visage(id), pose), nom: (id) => nom(id), bg: (L) => ({ url: L.bg ? `../../bg/${L.bg}` : null, pos: L.bgp, filter: L.bgf, grad: L.grad }) };
+function clipHtml(rs, sc) { return MINIVID.html(MINIVID.clip(rs, sc, W(), LOOK), 'ed'); }
 const valLabel = (t, v) => {
   if (v == null || v === '') return '';
   if (t === 'perso' || t === 'temoin' || t === 'public') return nom(v);
   if (t === 'info' || t === 'fait') { const I = W().info(v); if (I) return I.v; const E = W().evt(v); return E ? `${W().nom(E.qui)} ${E.fait}` : v; }
   if (t === 'evenement') { const E = W().evt(v); return E ? `${W().nom(E.qui)} ${E.fait}` : v; }
-  if (t === 'activite') return N.ACTS[v] ? N.ACTS[v].n : v;
-  if (t === 'geste') { for (const a of Object.values(N.ACTS)) if (a.comportements && a.comportements[v]) return `« ${a.comportements[v].dit} »`; return v; }
+  if (t === 'activite') return W().act(v) ? W().act(v).n : v;
+  if (t === 'geste') { for (const a of Object.values(W().acts)) if (a.comportements && a.comportements[v]) return `« ${a.comportements[v].dit} »`; return v; }
+  if (t === 'ton') return N.TONS[v] ? N.TONS[v].n : v;
+  if (t === 'emotion') return v;
   if (t === 'replique') return `« ${N.rep(W(), v).t} »`;
   if (t === 'maniere') return N.MANIERES[v] ? N.MANIERES[v].n : v;
   return v;
@@ -235,7 +223,7 @@ const valIcon = (t, v) => (t === 'perso' || t === 'temoin' ? (v === 'public' ? '
 // ================================================================== LES VUES
 const VIEWS = { ed: '🎬 L’éditeur', tech: '📄 Les techniques, seules', banc: '🧪 Banc d’essai', aide: '❓ Le pont, les conditions' };
 function render() {
-  if (PLAY) stopPlay(false);
+  MINIVID.stop(false);
   $('#views').innerHTML = Object.entries(VIEWS).map(([k, n]) => `<button class="btn${k === view ? ' on' : ''}" data-view="${k}" type="button">${n}</button>`).join(' ');
   $('#hist').innerHTML = view === 'ed' ? `<select id="hsel" class="btn" aria-label="l’histoire">${C.HISTOIRES.map((h) => `<option value="${h.id}"${h.id === hid ? ' selected' : ''}>${esc(h.n)}</option>`).join('')}</select> <button class="btn" data-reset type="button" title="revenir à l’exemple de départ">↺ l’exemple</button>` : '';
   const y = scrollY, m = $('.main'), my = m ? m.scrollTop : 0, sd = $('.side'), sy = sd ? sd.scrollTop : 0;
@@ -251,15 +239,17 @@ function editorHtml() {
   return `<div class="wrap"><aside class="pal">${palHtml(sc)}</aside><main class="main">${sceneHtml(sc, rs)}</main><aside class="side">${sideHtml(sc, rs)}</aside></div>`;
 }
 function palHtml(sc) {
-  const L = N.LIEUX[sc.lieu], acts = L.activites;
+  const L = W().lieu(sc.lieu), acts = L.activites.filter((a) => W().act(a));
   const blocs = Object.entries(N.CATS).map(([ck, c]) => `<h4>${c.ic} ${esc(c.n)}</h4>${Object.entries(N.BLOCS).filter(([, B]) => B.cat === ck).map(([k, B]) =>
     `<div class="pact${DARK[ck] ? ' dark' : ''}" draggable="true" data-b="${k}" style="--c:${c.c}" title="${esc(B.pre.map(([cc, ...a]) => N.condLabel(cc, a.filter((z) => z !== '@').map((z) => `[${(B.lab && B.lab[z]) || z}]`))).join(' · ') || 'toujours possible')}">${B.n.replace(/\{(\w+)\}/g, (m, s) => `<i class="ph">${N.TYPES[B.slots[s]].ic}</i>`)}${B.by === 'J' ? ' ' + byb('J') : ''}</div>`).join('')}`).join('');
   const V = (t, v, label, title) => `<div class="val" draggable="true" data-t="${t}" data-v="${esc(v)}" title="${esc(title || label)}">${valIcon(t, v)}<span class="tx">${esc(label)}</span></div>`;
   const persos = [...H.monde.persos.map((p) => V('perso', p.id, p.n, `${p.n} · ${p.humeur || ''}${p.role ? ' · ' + p.role : ''} · motifs : ${(p.motifs || []).map((m) => ST.MOTIFS[m.m].n).join(', ') || 'aucun'}`)), V('perso', 'public', '🎥 le public', 'pour « voit » : seul le public voit (la caméra)')].join('');
   const infos = H.monde.infos.map((i) => V('info', i.id, i.v, `${i.v} · sorte : ${i.sorte} · sur : ${nom(i.sur)}${i.detail ? ' · détail exact : ' + Object.values(i.detail).join(' / ') : ''}`)).join('');
   const evts = H.monde.events.map((e) => V('evenement', e.id, `${nom(e.qui)} ${e.fait}`, `${nom(e.qui)} ${e.fait} · donne : ${(e.donne || []).map((x) => W().info(x) ? W().info(x).v : x).join(', ')} · trahit : ${(e.revele || []).map((x) => W().info(x) ? W().info(x).v : x).join(', ') || '—'} · trace : ${e.trace || '—'}`)).join('') || '<span class="sn">aucun</span>';
-  const actV = acts.map((a) => V('activite', a, N.ACTS[a].n)).join('');
-  const gestes = acts.flatMap((a) => Object.entries(N.ACTS[a].comportements || {}).map(([g, c]) => V('geste', g, `« ${c.dit} »`, `${c.n.replace('{Q} ', '')} · trait : ${c.trait ? ST.TRAITS[c.trait[0]][c.trait[1] > 0 ? 0 : 1] : 'aucun'}`))).join('') || `<span class="sn">${esc(N.ACTS[acts[0]] ? N.ACTS[acts[0]].n : 'ici')} : aucun geste qui montre un trait</span>`;
+  const actV = acts.map((a) => V('activite', a, W().act(a).n)).join('');
+  const gestes = acts.flatMap((a) => Object.entries(W().act(a).comportements || {}).map(([g, c]) => V('geste', g, `« ${c.dit} »`, `${c.n.replace('{Q} ', '')} · trait : ${c.trait ? `${W().trait(c.trait[0])[c.trait[1] > 0 ? 0 : 1]}${c.net === 1 ? ` (ambigu : ${c.ambigu || 'peut se lire autrement'})` : ' (clair)'}` : 'aucun'}`))).join('') || `<span class="sn">${esc(W().act(acts[0]) ? W().act(acts[0]).n : 'ici')} : aucun geste qui montre un trait</span>`;
+  const tons = Object.entries(N.TONS).map(([k, T]) => V('ton', k, T.n, `${T.how}${T.effet ? ' · ' + T.effet : ''}${T.from ? ' · ' + T.from : ''}`)).join('');
+  const emos = Object.entries(N.EMOTIONS).map(([k, E]) => V('emotion', k, k, `${E.montre} · silences ×${String(E.sil).replace('.', ',')}${E.voix ? ' · voix ' + E.voix : ''}`)).join('');
   const reps = Object.entries({ ...N.REPLIQUES, ...(H.monde.repliques || {}) }).map(([k, r]) => V('replique', k, `« ${r.t} »`, `touche : ${r.touche.join(', ') || 'rien'}`)).join('');
   const man = Object.entries(N.MANIERES).map(([k, m]) => V('maniere', k, m.n, m.t)).join('');
   return `<div class="sn">Glisse un bloc entre deux blocs, une valeur dans un trou. Au téléphone : touche, puis touche l’endroit.</div>${blocs}
@@ -270,6 +260,8 @@ function palHtml(sc) {
     <h4>🎲 Les gestes <small>(ce qu’ils montrent)</small></h4><div class="vals">${gestes}</div>
     <h4>💬 Les phrases vagues <button class="add" data-add="rep" type="button">＋</button></h4><div class="vals">${reps}</div>
     <h4>↩️ Esquiver</h4><div class="vals">${man}</div>
+    <h4>🎭 Les tons <small>(facultatif, sur ce qui se dit)</small></h4><div class="vals">${tons}</div>
+    <h4>🌡️ Les émotions <small>(pour « ressent »)</small></h4><div class="vals">${emos}</div>
     <div id="form"></div>`;
 }
 // les pistes des techniques à gauche de la pile
@@ -295,7 +287,7 @@ function effHtml(e) { return `<span class="ef ${e.mv || ''}" title="${esc(N.REGL
 function sceneHtml(sc, rs) {
   const tabs = H.scenes.map((s, k) => { const r = R.scenes[k], ok = r.objectifs.filter((o) => o.ok).length, bad = r.steps.filter((x) => !x.ok).length;
     return `<button class="btn${k === cur ? ' on' : ''}" data-sc="${k}" type="button">${k + 1} · ${esc(s.n)} <small>${r.objectifs.length ? `🎯${ok}/${r.objectifs.length}` : ''}${bad ? ` ✗${bad}` : ''}</small></button>`; }).join('');
-  const lieux = Object.entries(N.LIEUX).map(([k, L]) => `<option value="${k}"${k === sc.lieu ? ' selected' : ''}>${esc(L.n)}</option>`).join('');
+  const lieux = Object.entries(W().lieux).map(([k, L]) => `<option value="${k}"${k === sc.lieu ? ' selected' : ''}>${esc(L.n)}</option>`).join('');
   const la = (sc.la || []).map((p) => `<span class="chip"><img src="${img(p)}" alt="" style="width:16px;height:16px;border-radius:50%;object-fit:cover;object-position:top" onerror="this.style.visibility='hidden'">${esc(nom(p))}<button data-unla="${p}" type="button" aria-label="retirer">✕</button></span>`).join('');
   // les objectifs (le chapeau) et ce que la scène reçoit des scènes d'avant
   const objs = rs.objectifs.map((o, k) => `<div class="obj" style="--c:${o.ok ? 'var(--ok)' : 'var(--bad)'}"><span class="okb ${o.ok ? 'y' : 'n'}">${o.ok ? '✓' : '✗'}</span><div><span class="k">🎯 ${esc(o.t)}</span>${byb(N.OBJECTIFS[o.k].by)}${!o.ok && o.par.length ? `<div class="sn">par : ${o.par.map((t) => esc(N.TECHS[t].n)).join(' ou ')} (voir ses conditions à droite)</div>` : !o.ok && o.k === 'montrer' ? '<div class="sn">par : 🎥 « voit » (une info qui se voit)</div>' : !o.ok && o.k === 'reveler' ? '<div class="sn">par : 🎥 « voit » l’événement (sa trace)</div>' : ''}</div><button data-unobj="${k}" type="button" aria-label="retirer">✕</button></div>`).join('');
@@ -310,7 +302,9 @@ function sceneHtml(sc, rs) {
     const bl = sc.blocs[i], B = N.BLOCS[s.b], cat = N.CATS[B.cat];
     const r1 = B.n.split(/(\{\w+\})/).map((part) => { const m = part.match(/^\{(\w+)\}$/); if (!m) return esc(part); const k = m[1], t = B.slots[k], v = (bl.s || {})[k];
       return v ? `<span class="sk" data-i="${i}" data-k="${k}" data-t="${t}">${valIcon(t === 'temoin' && v !== 'public' ? 'perso' : t === 'fait' ? (W().evt(v) ? 'evenement' : 'info') : t, v)}${esc(valLabel(t === 'fait' ? 'fait' : t, v))}<span class="x" data-clr="${i}|${k}" title="vider">✕</span></span>`
-        : `<span class="sk vide" data-i="${i}" data-k="${k}" data-t="${t}">${N.TYPES[t].ic} ${esc((B.lab && B.lab[k]) || N.TYPES[t].n)}</span>`; }).join('');
+        : `<span class="sk vide" data-i="${i}" data-k="${k}" data-t="${t}">${N.TYPES[t].ic} ${esc((B.lab && B.lab[k]) || N.TYPES[t].n)}</span>`; }).join('')
+      + (B.opt || []).filter((k) => !B.n.includes(`{${k}}`)).map((k) => { const t = B.slots[k], v = (bl.s || {})[k];
+        return v ? ` <span class="sk opt" data-i="${i}" data-k="${k}" data-t="${t}">${valIcon(t, v)}${esc(valLabel(t, v))}<span class="x" data-clr="${i}|${k}" title="vider">✕</span></span>` : ` <span class="sk vide opt" data-i="${i}" data-k="${k}" data-t="${t}" title="facultatif">${N.TYPES[t].ic} ${t}</span>`; }).join('');
     const jeu = s.ok ? `<div class="jeu">${s.jeu.map(jeuHtml).join(' ')}</div>` : '';
     const why = s.ok ? '' : `<div class="why">✗ ${s.fails.map((f) => esc(f.why)).join('<br>✗ ')}</div>`;
     const effs = s.effets.length ? `<div class="effs">${s.effets.map(effHtml).join('')}</div>` : '';
@@ -332,7 +326,7 @@ function sceneHtml(sc, rs) {
 }
 function editHtml(bl, s) {
   const j = s.jeu.find((x) => x.t != null) || s.jeu[0] || {};
-  const faces = ['neutre', 'froid', 'sourire', 'doute', 'soupçonneux', 'gêné', 'triste', 'peur'];
+  const faces = ['neutre', 'froid', 'sourire', 'doute', 'soupçonneux', 'gêné', 'triste', 'peur', 'colère'];
   return `<div class="edit" style="--lw:${lanesOf(R.scenes[cur]).length * 16}px"><span>✎</span><input class="tx" id="ed_t" value="${esc(bl.t || j.t || j.n || j.ins || '')}" placeholder="la réplique (vide = celle du système)">
     <select id="ed_f"><option value="">visage : du système</option>${faces.map((f) => `<option${bl.j && bl.j.face === f ? ' selected' : ''}>${f}</option>`).join('')}</select>
     <input id="ed_s" type="number" min="0" step="100" style="width:90px" placeholder="silence ms" value="${bl.j && bl.j.sil ? bl.j.sil : ''}">
@@ -352,7 +346,7 @@ function sideHtml(sc, rs) {
     const dt = S.doute.map((k) => { const [q, p, x] = k.split('|'); return `<div class="${S0 && isNew(S0.doute, k) ? 'new' : ''}">${esc(nom(q))} <i>sent que</i> ${esc(nom(p))} <i>lui cache quelque chose</i></div>`; }).join('');
     const pub = S.public.map((x) => `<span class="${S0 && isNew(S0.public, x) ? 'new' : ''}">${esc(valLabel('fait', x))}</span>`).join(' · ') || '—';
     const q = S.question ? `<div>❔ <b>${esc(nom(S.question.de))} → ${esc(nom(S.question.a))}</b> : « ${esc(S.question.t)} » <i>(la vraie réponse trahirait : ${S.question.trahit.map((x) => esc(valLabel('fait', x))).join(' · ') || '—'})</i></div>` : '<div><i>❔ aucune question n’attend</i></div>';
-    etat = `<div class="kv"><div><i>là :</i> ${esc(pres)}${S.act ? ` · <i>activité :</i> ${esc(N.ACTS[S.act.k].n)} (${S.act.avec.map(nom).map(esc).join(', ')})` : ''}</div>${q}${sait}${sq}${dt}
+    etat = `<div class="kv"><div><i>là :</i> ${esc(pres)}${S.act ? ` · <i>activité :</i> ${esc(W().act(S.act.k).n)} (${S.act.avec.map(nom).map(esc).join(', ')})` : ''}</div>${q}${sait}${sq}${dt}
       <div><i>le public sait :</i> ${pub}</div>${S.ironie.length ? `<div>🎭 <i>ironie :</i> ${S.ironie.map(esc).join(' · ')}</div>` : ''}
       <div><i>tension :</i> <span class="meter">${[0, 1, 2, 3, 4].map((k) => `<i class="${k < S.tension ? 'on' : ''}"></i>`).join('')}</span> ${S.tension} <span class="sn">(une question qui attend, l’ironie, Q qui tique)</span></div></div>`;
   }
@@ -372,63 +366,12 @@ function techCard(t, rs) {
   const effs = t.at.flatMap((i) => (rs.steps[i] ? rs.steps[i].effets : [])).concat(t.sortie === 'la scène coupe' ? rs.fin.effets : []).filter((e) => T.effets.includes(e.r));
   const rn = (r) => (r === 'X' ? valLabel('info', t.roles.X) : nom(t.roles[r])), req = (T.requiert || []).map(([c, ...a]) => ({ c, t: N.condLabel(c, a.map(rn)) }));
   return `<div class="tech" style="--c:${TECHC[t.tech]}"><div class="hd"><b>${esc(T.n)}</b>${byb(T.nom)}<span class="okb ${t.ok ? 'y' : 'p'}">${t.ok ? '✓ reconnue' : 'presque'}</span><span class="sn">blocs ${t.at.map((a) => (a >= rs.steps.length ? '⟂' : a + 1)).join(', ')}</span></div>
-    <div class="sn" style="margin:3px 0">${roles}${t.pont ? ` · 🌉 ${esc(ST.PONTS[t.pont.kind].n)}` : ''}${t.sortie ? ` · sortie : ${esc(t.sortie)}` : ''}</div>
+    <div class="sn" style="margin:3px 0">${roles}${t.pont ? ` · 🌉 ${esc(N.PONT_N[t.pont.kind])}${t.pont.force ? ` · lien ${t.pont.force >= 2 ? 'fort' : 'faible'}` : ''}` : ''}${t.sortie ? ` · sortie : ${esc(t.sortie)}` : ''}</div>
+    ${t.pont && t.pont.formes && t.pont.formes.length > 1 ? `<details><summary class="sn">la même réplique, selon son motif de fuir (${esc(t.pont.motif)} ici)</summary><ul class="conds">${t.pont.formes.map((f) => `<li>${f.m === t.pont.motif ? '▶' : '·'} <b>${esc(ST.MOTIFS[f.m] ? ST.MOTIFS[f.m].n : f.m)}</b> : « ${esc(f.line)} » ${byb(f.by)}</li>`).join('')}</ul></details>` : ''}
     <div><i class="sn">Utiliser quand (le personnage) :</i><ul class="conds">${t.conds.map((c) => `<li>${c.ok ? '✓' : '✗'} ${esc(c.n)}${c.t ? ` <span class="sn">— ${esc(c.t)}</span>` : ''}</li>`).join('')}</ul></div>
     ${req.length ? `<div><i class="sn">Requiert (portées par ses blocs : sans elles, ils ne s’emboîtent pas) :</i><ul class="conds">${req.map((p) => `<li>✓ ${esc(p.t)}</li>`).join('')}</ul></div>` : ''}
     <div><i class="sn">Effets (calculés par les règles du public) :</i>${effs.length ? `<div class="effs">${effs.map(effHtml).join('')}</div>` : ' <span class="sn">aucun ici</span>'}</div></div>`;
 }
-
-// ---------------------------------------------------------------- la minivid
-const POSE = { froid: 'cold', sourire: 'smirk', doute: 'think', 'soupçonneux': 'think', 'gêné': 'down', triste: 'down', peur: 'scared' };
-const dur = (b) => b.ms || (b.sil ? b.sil : b.ins ? 2600 : b.n ? Math.min(3400, 1500 + 28 * b.n.length) : Math.max(1200, Math.min(4200, 800 + 62 * String(b.t || '').length)));
-function beatsOf(rs, sc) {
-  const out = [], ppl = [];
-  for (const s of rs.steps) if (s.ok) for (const j of s.jeu) { if (j.w && !ppl.includes(j.w)) ppl.push(j.w); }
-  for (const p of sc.la || []) if (!ppl.includes(p)) ppl.push(p);
-  for (const s of rs.steps) if (s.b === 'arrive' && s.ok && !ppl.includes(s.x.qui)) ppl.push(s.x.qui);
-  const P = ppl[0], Q = ppl[1];
-  for (const s of rs.steps) if (s.ok) for (const j of s.jeu) {
-    if (!j.w) { out.push({ n: j.n, ins: j.ins, i: s.i }); continue; }
-    const g = visage(j.w), ps = g.poses || {}; let pose = ps[POSE[j.face]] ? POSE[j.face] : POSE[j.face] === 'smirk' && ps.smile ? 'smile' : POSE[j.face] === 'down' && ps.think ? 'think' : '';
-    if (!pose && j.t && ps.talk) pose = 'talk';
-    out.push({ w: j.w === P ? 'P' : 'Q', who: j.w, t: j.t, sil: j.sil, how: j.how, face: j.face, look: j.look, pose, i: s.i });
-  }
-  return { beats: out, P, Q };
-}
-function clipHtml(rs, sc) {
-  const { beats, P, Q } = beatsOf(rs, sc), L = N.LIEUX[sc.lieu];
-  if (!beats.length) return '<div class="sn">rien à jouer</div>';
-  const st = []; let acc = 0; beats.forEach((b) => { st.push(acc); acc += dur(b); });
-  CLIP = { beats, P, Q, st, total: acc, L };
-  return `<div class="mv" id="mv"><div class="stage" role="button" aria-label="jouer">${frame(0, false)}<div class="playo"><span>▶</span></div></div>
-    <div class="tl">${beats.map((b, k) => `<i class="${b.sil ? 'sil' : b.ins ? 'ins' : b.n ? 'n' : b.w}" data-k="${k}" style="flex:${dur(b)}"></i>`).join('')}</div>
-    <div class="mvbar"><button class="btn" data-play type="button">▶ jouer</button><span class="sn" id="mvt">${sec(acc)} s</span></div></div>`;
-}
-function stateAt(k) { const s = { P: { pose: '', away: false }, Q: { pose: '', away: false } }; for (let j = 0; j <= k; j++) { const b = CLIP.beats[j]; if (!b.w) continue; s[b.w] = { pose: b.pose || '', away: !!b.look }; } for (const w of ['P', 'Q']) if (s[w].pose === 'talk' && CLIP.beats[k].w !== w) s[w].pose = ''; return s; }
-function frame(k, live) {
-  const b = CLIP.beats[k], L = CLIP.L, s = stateAt(k);
-  const bg = L.bg ? `background-image:url('../../bg/${L.bg}');${L.bgp ? `background-position:${L.bgp};` : ''}${L.bgf ? `filter:${L.bgf};` : ''}` : 'background:#20242c';
-  const shot = b.ins ? 'PQ' : b.w || 'PQ';
-  const spr = (w) => { const pid = w === 'P' ? CLIP.P : CLIP.Q; if (!pid) return ''; const h = visage(pid).h || 1, flip = (w === 'Q') !== s[w].away;
-    return `<img class="spr ${w}${flip ? ' flip' : ''}${b.w && b.w !== w ? ' dim' : ''}" style="height:${84 * h}%" src="${img(pid, s[w].pose)}" alt="${esc(nom(pid))}" onerror="this.style.visibility='hidden'">`; };
-  let h = `<div class="bgi" style="${bg}"></div><div class="world shot-${shot}">${spr('P')}${spr('Q')}</div>`;
-  if (b.ins) h += `<div class="insc"><div><small>GROS PLAN</small>${esc(b.ins)}</div></div>`;
-  else if (b.n) h += `<div class="nar2">${esc(b.n)}</div>`;
-  else if (b.t) h += `<div class="b2 ${b.w}"><small>${esc(nom(b.who))}</small>${esc(b.t)}</div>`;
-  if (b.sil) h += `<div class="silb">silence ${sec(b.sil)} s<u class="${live ? 'go' : ''}" style="animation-duration:${b.sil}ms"></u></div>`;
-  if (b.w && (b.how || b.face) && !b.ins) h += `<div class="chipj ${b.w}">${b.face ? `<i>${esc(b.face)}</i>` : ''}${esc(b.how || '')}</div>`;
-  return h;
-}
-function paint(k, live) { const el = $('#mv'); if (!el) return; const stg = $('.stage', el), po = $('.playo', stg); stg.innerHTML = frame(k, live); stg.appendChild(po); $$('.tl i', el).forEach((x) => x.classList.toggle('now', +x.dataset.k === k)); }
-function tick() {
-  if (!PLAY) return; const el = $('#mv'); if (!el) { PLAY = null; return; }
-  const t = performance.now() - PLAY.t0; if (t >= CLIP.total) { stopPlay(true); return; }
-  let k = 0; while (k < CLIP.beats.length - 1 && CLIP.st[k + 1] <= t) k++;
-  if (k !== PLAY.k) { PLAY.k = k; paint(k, true); }
-  $('#mvt').textContent = `${sec(t)} / ${sec(CLIP.total)} s`; PLAY.raf = requestAnimationFrame(tick);
-}
-function startPlay(from) { if (PLAY) stopPlay(false); const el = $('#mv'); if (!el) return; PLAY = { t0: performance.now() - (from || 0), k: -1 }; el.classList.add('playing'); $('[data-play]').textContent = '❚❚ pause'; tick(); }
-function stopPlay(ended) { if (!PLAY) return; cancelAnimationFrame(PLAY.raf); const t = performance.now() - PLAY.t0; PLAY = null; const el = $('#mv'); if (!el) return; el.classList.remove('playing'); $('[data-play]').textContent = ended ? '↺ rejouer' : '▶ reprendre'; el.dataset.at = ended ? '' : String(t); }
 
 // ---------------------------------------------------------------- 📄 les techniques seules + le gabarit
 function techHtml() {
@@ -455,43 +398,187 @@ function techHtml() {
     <h3>Ce qu’on peut nommer (le vocabulaire du noyau)</h3>
     <div class="two"><div><b>Les blocs (actions génériques)</b> <span class="sn">— leurs conditions</span><ul class="bul">${blocsL}</ul></div><div><b>Les règles du public</b><ul class="bul">${reglesL}</ul></div></div>
     <details><summary><b>Les conditions</b> (${Object.keys(N.CONDS).length})</summary><ul class="bul">${condsL}</ul></details>
-    <h3>Trois façons de remplir le gabarit (à toi de choisir)</h3>
-    <div class="var"><b>A · Le minimum</b> : tes 4 parties, rien d’autre. Les rôles restent implicites (P et Q dans le texte). <span class="sn">Le plus simple ; le noyau doit deviner qui est qui.</span></div>
-    <div class="var"><b>B · Avec les rôles</b> (ce qui est fait ici) : + Rôles (typés) et Ne pas. <span class="sn">Tout ce qu’elle dit est vérifiable ; une IA sans contexte sait de quoi on parle.</span></div>
-    <div class="var"><b>C · Avec des variantes</b> : B + une case Variantes (la même chaîne, des manières différentes : la sortie coupe / renvoie / revient). <span class="sn">Plus riche ; plus long à écrire pour chaque technique.</span></div>
+    ${traceHtml()}
+    ${abcHtml()}
+    ${futursHtml()}
+    ${v3Html()}
     <h3>Pour en créer une (la marche à suivre)</h3>
     <ol class="bul"><li>Tu décris ce que tu vois dans une vraie scène (ton breakdown).</li><li>On cherche ses blocs : ceux du noyau d’abord ; un bloc nouveau seulement s’il manque une action.</li><li>On nomme ses rôles, son bloc clé, ses conditions (prises dans la liste ; une condition nouvelle = un objet nouveau, réutilisable).</li><li>On regarde quelles règles du public elle déclenche (les effets). Si elle n’en déclenche aucune : elle ne sert à rien, ou il manque une règle.</li><li>On la teste au banc d’essai : des cas où elle doit marcher, des pièges où elle ne doit pas.</li></ol></div>`;
 }
-// ---------------------------------------------------------------- 🧪 le banc d'essai
-let BANC = null;
-function bancHtml() {
-  BANC = N.essais(banc.n, banc.graine);
-  const L = BANC.filter((e) => !banc.filtre || e.piege === banc.filtre);
-  const opts = ['', ...Object.keys(N.PIEGES)].map((k) => `<option value="${k}"${k === banc.filtre ? ' selected' : ''}>${k ? esc(N.PIEGES[k].n) : 'tous les cas'}</option>`).join('');
-  const cnt = (t) => BANC.filter((e) => e.attendu[t]).length;
-  const cards = L.map((e) => {
-    const v = e.varie, W2 = N.monde(e.seed), p = W2.perso('p'), q = W2.perso('q'), X = W2.info('x');
-    const lines = e.r.steps.filter((s) => s.ok).flatMap((s) => s.jeu.map((j) => (j.t ? `${W2.nom(j.w)} : « ${j.t} »` : j.sil ? `(${W2.nom(j.w)}, silence ${sec(j.sil)} s${j.how ? ', ' + j.how : ''})` : j.n ? `(${j.n})` : j.ins ? `(gros plan : ${j.ins})` : '')));
-    return `<div class="case" style="--c:${e.piege === 'aucun' ? 'var(--ok)' : 'var(--bad)'}"><div class="hd"><b>${esc(e.id)}</b><span class="okb ${e.piege === 'aucun' ? 'y' : 'n'}">${e.piege === 'aucun' ? 'aucun piège' : 'piège : ' + esc(N.PIEGES[e.piege].n)}</span>
-      <span class="sn">${esc(N.LIEUX[v.lieu].n)} · ${esc(N.ACTS[v.act].n)} · ${esc(p.n)} → ${esc(q.n)} · X : ${esc(X.v)} (${esc(v.sorte)})${v.geste ? ` · geste : « ${esc(N.ACTS[v.act].comportements[v.geste].dit)} »` : ''} · fuir : ${esc(v.fuir || '—')} · cacher : ${esc(v.cache || '—')}</span></div>
-      <div style="margin-top:4px">Le noyau : <span class="okb ${e.attendu.ensaittrop ? 'y' : 'n'}">Il en sait trop ${e.attendu.ensaittrop ? '✓' : '✗'}</span> <span class="okb ${e.attendu.nepasrepondre ? 'y' : 'n'}">Ne pas répondre ${e.attendu.nepasrepondre ? '✓' : '✗'}</span> ${e.why.length ? `<span class="sn">— ${esc(e.why.join(' · '))}</span>` : ''}</div>
-      <div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-copy="p:ensaittrop:${e.id}" type="button">📋 prompt · Il en sait trop</button><button class="btn" data-copy="p:nepasrepondre:${e.id}" type="button">📋 prompt · Ne pas répondre</button></div>
-      <details><summary class="sn">la scène du noyau (pour comparer)</summary><div class="lines">${lines.map(esc).join('<br>')}</div></details></div>`; }).join('');
-  return `<div class="doc"><h2>🧪 Le banc d’essai</h2>
-    <div class="quote">« tu vas me spam des exemples (on va tester extérieurement à ce chat pour voir si ça performe sans contexte de chat, juste avec la technique). Puis raffiner les règles / variantes / cas. »</div>
-    <p>Un cas sur deux : les deux techniques doivent marcher. L’autre : <b>un piège</b>, une seule condition qui manque. Le prompt = la technique seule + la scène + la consigne. Colle-le dans un chat neuf ; compare à la réponse du noyau : l’IA l’a-t-elle utilisée quand il fallait, et refusée pour la bonne raison ?</p>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0"><select id="b_n" class="btn">${[12, 24, 48, 96].map((n) => `<option${n === banc.n ? ' selected' : ''}>${n}</option>`).join('')}</select><span class="sn">cas · graine</span><input id="b_g" class="btn" type="number" min="1" value="${banc.graine}" style="width:80px"><button class="btn" data-bnew type="button">🎲 d’autres cas</button><select id="b_f" class="btn" style="max-width:100%">${opts}</select>
-      <span class="grow"></span><button class="btn y" data-copy="all:ensaittrop" type="button">📋 tous les prompts · Il en sait trop</button><button class="btn y" data-copy="all:nepasrepondre" type="button">📋 · Ne pas répondre</button><button class="btn" data-copy="rep" type="button">📋 les réponses du noyau</button></div>
-    <div class="sn">${BANC.length} cas · Il en sait trop doit marcher dans ${cnt('ensaittrop')} · Ne pas répondre dans ${cnt('nepasrepondre')} · pièges : ${Object.entries(BANC.reduce((m, e) => ((m[e.piege] = (m[e.piege] || 0) + 1), m), {})).map(([k, n]) => `${esc(k)} ${n}`).join(', ')}</div>
-    ${cards}</div>`;
+// ---------------------------------------------------------------- 🔍 comment servent les conditions et les règles du public (en direct)
+// Justin (06/12) : « Comment sont utilisés "Les conditions" / "Les règles du public" ». Réponse : on les regarde travailler,
+// sur un vrai bloc (le parc, scène 2, « laisse voir »), et on change une chose à la fois.
+let trv = 'tel';
+const TRV = {
+  tel: { n: 'tel quel', t: 'J attaque, puis le mari laisse voir.' },
+  defend: { n: 'J défend', t: 'J défend au lieu d’attaquer : le lien passe de « contre sa réputation » à « comme ».', fs: (s) => { s[1].blocs[4].s.geste = 'defend'; } },
+  gagne: { n: 'J joue bien', t: '« Vous jouez bien » ne montre aucun trait.', fs: (s) => { s[1].blocs[4].s.geste = 'gagne'; } },
+  sanscoup: { n: 'sans le coup', t: 'on enlève le bloc « J joue » : rien juste avant.', fs: (s) => { s[1].blocs.splice(4, 1); } },
+  secret: { n: 'il laisse voir le secret', t: 'le mari laisse voir « le mari sait, pour J et Sophia » au lieu de « J est pharmacien ».', fs: (s) => { s[1].blocs[5].s.info = 'i_mari_sait'; } },
+  sansmotif: { n: 'le mari sans raison', t: 'on enlève au mari sa raison de laisser fuir (semer le doute).', fm: (m) => { m.persos[0].motifs = m.persos[0].motifs.filter((x) => x.m !== 'doute'); } },
+};
+function traceRun(k) {
+  const m = clone(C.PARC), s = clone(C.PARC_SCENES), V = TRV[k] || TRV.tel; if (V.fm) V.fm(m); if (V.fs) V.fs(s);
+  const r = N.jouer(m, s), sc = r.scenes[1], at = sc.steps.findIndex((x) => x.b === 'laisseVoir');
+  return { r, sc, st: sc.steps[at], S0: at > 0 ? sc.steps[at - 1].S : r.scenes[0].S };
 }
-function bancPrompt(tech, id) { const e = BANC.find((x) => x.id === id); return N.prompt(tech, e.seed, e.d); }
+function diffEtat(S0, S1, lab, nm) {
+  const out = [], nw = (a, b) => (b || []).filter((x) => !(a || []).includes(x)), tr = (k, f) => { const [q, p, x] = k.split('|'); return f(nm(q), nm(p), lab(x)); };
+  for (const [p, L] of Object.entries(S1.sait || {})) nw((S0.sait || {})[p], L).forEach((x) => out.push(`${nm(p)} sait : ${lab(x)}`));
+  nw(S0.saitQue, S1.saitQue).forEach((k) => out.push(tr(k, (q, p, x) => `${q} sait que ${p} sait : ${x}`)));
+  nw(S0.tiques, S1.tiques).forEach((k) => out.push(tr(k, (q, p) => `${q} a tiqué (il a vu que ${p} sait quelque chose sur lui)`)));
+  nw(S0.doute, S1.doute).forEach((k) => out.push(tr(k, (q, p) => `${q} sent que ${p} lui cache quelque chose`)));
+  nw(S0.public, S1.public).forEach((x) => out.push(`le public sait : ${lab(x)}`));
+  if (!S0.question && S1.question) out.push(`une question attend ${nm(S1.question.a)} : « ${S1.question.t} »`);
+  if (S0.question && !S1.question) out.push('la question qui attendait est tombée');
+  if ((S0.tension || 0) !== (S1.tension || 0)) out.push(`tension : ${S0.tension || 0} → ${S1.tension || 0}`);
+  return out;
+}
+function traceHtml() {
+  const { r, sc, st, S0 } = traceRun(trv), W2 = r.W, V = TRV[trv];
+  const lab = (v) => { const I = W2.info(v); if (I) return `« ${I.v} »`; const E = W2.evt(v); if (E) return `« ${W2.nom(E.qui)} ${E.fait} »`; return W2.nom(v) || v; };
+  const mid = (t) => String(t).replace(/(\S )(Le|La|Les) /g, (m, a, w) => a + w.toLowerCase() + ' ');
+  const btns = Object.entries(TRV).map(([k, x]) => `<button class="btn${k === trv ? ' on' : ''}" data-trv="${k}" type="button">${esc(x.n)}</button>`).join('');
+  const conds = st.pre.map((p) => `<tr class="${p.ok ? '' : 'no'}"><td>${p.ok ? '✓' : '✗'}</td><td><b>${esc(p.c)}</b></td><td>${esc(mid(N.condLabel(p.c, p.a.map(lab))))}</td><td class="sn">${esc(p.why || (p.ok ? 'oui, dans l’état' : ''))}</td></tr>`).join('');
+  const casse = sc.steps.filter((x) => !x.ok && x.i > st.i);
+  const joue = st.ok ? st.jeu.map((j) => (j.t ? `<b>${esc(W2.nom(j.w))}</b> : « ${esc(j.t)} »${j.how ? ` <span class="sn">(${esc(j.how)})</span>` : ''}` : j.n ? esc(j.n) : '')).join('<br>')
+    : `<span style="color:#f0b4ad">Le bloc ne s’emboîte pas : rien ne joue, rien ne change dans l’état, aucune règle n’a rien à lire.</span>${casse.length ? `<br><span class="sn">Et les blocs d’après qui en dépendaient cassent aussi : ${casse.map((x) => `${x.i + 1} (${esc(N.BLOCS[x.b].n.replace(/\{\w+\}/g, '…'))})`).join(', ')}.</span>` : ''}`;
+  const diff = st.ok ? diffEtat(S0, st.S, lab, (p) => W2.nom(p)).map(mid) : [];
+  const regles = st.ok && st.effets.length ? st.effets.map((e) => `<li><b>${e.r} · ${esc(N.REGLES[e.r].n)}</b> <span class="sn">(elle lit : ${esc(N.REGLES[e.r].t.split(' → ')[0])})</span><br>→ ${esc(e.t)}</li>`).join('') : '<li class="sn">aucune : rien n’a changé</li>';
+  const T = sc.techs.find((t) => t.tech === 'ensaittrop');
+  const tech = T ? `<b>Il en sait trop</b> <span class="okb ${T.ok ? 'y' : 'p'}">${T.ok ? '✓ reconnue' : 'presque'}</span><ul class="conds">${T.conds.map((c) => `<li>${c.ok ? '✓' : '✗'} ${esc(c.n)}${c.t ? ` <span class="sn">— ${esc(c.t)}</span>` : ''}</li>`).join('')}</ul>`
+    : '<span class="sn">Aucune : sans le bloc « laisse voir », il n’y a rien à reconnaître.</span>';
+  return `<h3>🔍 Comment servent les conditions et les règles du public</h3>
+    <div class="quote">« Comment sont utilisés "Les conditions" / "Les règles du public" »</div>
+    <p>En direct, sur un vrai bloc : le parc, scène 2, « le mari laisse voir à J qu’il sait : J est pharmacien ». Change une chose ; tout est recalculé par le noyau.</p>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0">${btns}</div><div class="sn">${esc(V.t)}</div>
+    <div class="trace">
+      <div class="tstep"><span class="tn">1</span><div><b>Avant le bloc, les conditions le testent sur l’état</b> <span class="sn">(une par une ; une seule ✗ et il ne s’emboîte pas)</span>
+        <div class="tbw"><table class="t tcond">${conds}</table></div></div></div>
+      <div class="tstep"><span class="tn">2</span><div><b>S’il tient, il joue</b><div style="margin-top:3px">${joue}</div></div></div>
+      ${st.ok ? `<div class="tstep"><span class="tn">3</span><div><b>Ce qu’il change dans l’état</b><ul class="bul">${diff.map((d) => `<li>＋ ${esc(d)}</li>`).join('') || '<li class="sn">rien</li>'}</ul></div></div>
+      <div class="tstep"><span class="tn">4</span><div><b>Les règles du public lisent ce changement</b> <span class="sn">(elles regardent l’état avant / après, pas le texte)</span><ul class="bul">${regles}</ul></div></div>` : ''}
+      <div class="tstep"><span class="tn">${st.ok ? 5 : 3}</span><div><b>Au-dessus des blocs : la technique</b> <span class="sn">(ses « Utiliser quand » : des conditions sur la personne, pas sur l’action)</span><div style="margin-top:3px">${tech}</div></div></div>
+    </div>
+    <p class="sn">En court : <b>les conditions</b> disent si une action est <i>possible</i> maintenant (sinon : pourquoi, et ce qui marcherait). <b>Les règles du public</b> disent ce que ça <i>fait</i> au public et aux autres (🔎 ❓ ⏳, qui tique, la tension). <b>La technique</b> dit si ça a un <i>sens</i> pour cette personne (« le mari sans raison » : les blocs tiennent, la technique est « presque »).</p>`;
+}
+// ---------------------------------------------------------------- A, B ou C : la même technique écrite trois fois
+function abcHtml() {
+  const col = (h, body, sys, cls) => `<div class="abc-c ${cls || ''}"><div class="abc-h">${h}</div>${body}<div class="abc-s"><b>Pour le système :</b> ${sys}</div></div>`;
+  const A = col('<b>A · tes 4 parties, en mots</b>', `<div class="abc-r"><i>Utiliser quand</i> le personnage a une raison de cacher ce qu’on lui demande, et une raison de le laisser fuir.</div>
+    <div class="abc-r"><i>Requiert</i> une question qui l’attend ; il sait la réponse.</div><div class="abc-r"><i>Exécution</i> la question · un silence · il esquive, part, ou la scène coupe.</div><div class="abc-r"><i>Effets</i> on se demande ce qu’il cache ; on s’attache s’il a honte.</div>`,
+    '« le personnage », « la réponse » : qui ? quoi ? Il doit deviner. Rien ne se vérifie : c’est une consigne pour une IA, comme avant.');
+  const B = col('<b>B · + les rôles</b> <span class="okb y">ce qui tourne</span>', `<div class="abc-r"><i>Rôles</i> P (👤) ne répond pas · Q (👤) demande · X (📌 info) ce que la réponse trahirait</div>
+    <div class="abc-r"><i>Utiliser quand</i> motif(P, cacher, X) · motif(P, fuir) · pasDoute(Q, P, X)</div><div class="abc-r"><i>Requiert</i> question(P) · sait(P, X)</div>
+    <div class="abc-r"><i>Exécution</i> [Q demande à P] · [P se tait]<sup>facult.</sup> · [P esquive | part | ⟂ coupe] ← clé</div><div class="abc-r"><i>Effets</i> R3, R5 <span class="sn">(calculés)</span></div><div class="abc-r"><i>Ne pas</i> h1</div>`,
+    'chaque ligne est un test sur l’état → ✓ ou ✗, avec la raison (la démo juste au-dessus). Le banc la teste en masse. Les mots sont les tiens, les noms sont ceux du noyau.', 'reco');
+  const Cc = col('<b>C · B + des variantes nommées</b>', `<div class="abc-r sn">tout B, plus :</div><div class="abc-r"><i>Variantes</i> (la sortie, à part)</div>
+    <div class="abc-r">a. il esquive (« Jouez. ») → R3</div><div class="abc-r">b. il part → R3, et Q reste seul avec le doute</div><div class="abc-r">c. la scène coupe sur son silence → R3, plus fort</div><div class="abc-r">d. un autre répond à sa place → R10 <span class="sn">(c’est devenu « Un autre répond… »)</span></div>`,
+    'chaque variante est jouée et comparée au banc. Plus long à écrire : 3 à 5 variantes par technique.');
+  return `<h3>🧭 A, B ou C : la même technique, écrite trois fois</h3>
+    <div class="quote">« ABC comprend pas les choix »</div>
+    <p>Le choix, c’est <b>comment on écrit chaque technique future</b>. Voici « Ne pas répondre » dans les trois formats.</p>
+    <div class="abc">${A}${B}${Cc}</div>
+    <p><b>Ma recommandation : B pour toutes.</b> C seulement quand une variante change ce que le public en tire (ici : oui, « la scène coupe » ≠ « il esquive »). <span class="sn">À toi de dire.</span></p>`;
+}
+// ---------------------------------------------------------------- les blocs futurs
+function futursHtml() {
+  const nouveaux = ['regarde', 'touche', 'ressent', 'repondPour'].filter((k) => N.BLOCS[k]).map((k) => `<li><b>${esc(N.BLOCS[k].n.replace(/\{(\w+)\}/g, (m, s) => `[${N.TYPES[N.BLOCS[k].slots[s]].ic}]`))}</b> ${byb(N.BLOCS[k].by || 'C')} <span class="sn">— ${N.BLOCS[k].pre.map(([c]) => esc(c)).join(', ') || 'toujours'}</span></li>`).join('');
+  const cands = [
+    ['ment', '[👤] dit le faux à [👤] sur [📌]', 'Q croit une chose fausse', 'des croyances fausses dans l’état (pas encore là)'],
+    ['menace', '[👤] menace [👤]', 'la peur de Q monte, une question attend', 'rien de neuf'],
+    ['montre', '[👤] montre [🧾 un objet] à [👤]', 'ce que l’objet prouve entre dans ce que Q sait (et le public)', 'des objets dans le monde'],
+    ['frappe', '[👤] frappe [👤]', 'la colère, la douleur ; le combat commence s’il n’y en a pas', 'rien de neuf'],
+    ['approche', '[👤] s’approche de / recule devant [👤]', 'la distance entre eux (proche = la voix basse marche)', 'la distance dans l’état'],
+    ['coupe', '[👤] coupe la parole à [👤]', 'la question tombe sans silence (R3, mais Q n’a pas le temps de tiquer)', 'rien de neuf'],
+    ['rit', '[👤] rit (de [👤])', 'l’humeur se voit ; un rire au mauvais moment trahit', 'rien de neuf'],
+  ].map(([k, n, ch, man]) => `<tr><td><b>${esc(n)}</b> ${byb('C')}</td><td>${esc(ch)}</td><td class="sn">${esc(man)}</td></tr>`).join('');
+  return `<h3>🧱 Les blocs : oui, on en crée d’autres</h3>
+    <div class="quote">« j’imagine que on va créer des blocs supplémentaires »</div>
+    <p>Oui. Un bloc = <b>des trous typés</b> (qui, à qui, quoi) + <b>ses conditions</b> (prises dans la liste) + <b>ce qu’il change dans l’état</b>. Il n’écrit aucun effet : les règles du public les calculent. Un bloc nouveau seulement quand une action manque à une technique.</p>
+    <p>Arrivés depuis la v1 (pour Un autre répond, les témoins, les émotions) :</p><ul class="bul">${nouveaux}</ul>
+    <p>Candidats (C, à toi de dire lesquels) :</p><div class="tbw"><table class="t"><tr><th>le bloc</th><th>ce qu’il change</th><th>ce qu’il manque au noyau</th></tr>${cands}</table></div>`;
+}
+// ---------------------------------------------------------------- ce que je ramènerais de la v3
+function v3Html() {
+  const L = [
+    ['🎭 Les tons (« timidement », « à voix basse »)', 'fait', 'un trou facultatif sur dit, laisse voir, demande, répond. « À voix basse » : les témoins n’entendent pas (R9).'],
+    ['🌡️ Les émotions', 'fait', 'en colère, les silences raccourcissent (×0,6), la voix sèche ; triste ×1,4 ; épuisé ×1,5. Le visage suit.'],
+    ['📈 Le suivi temps par temps (ce que chacun fait / veut vraiment / ressent, de « Les piles »)', 'je le ramènerais en premier', 'une colonne à droite, bloc par bloc. C’est ce qui manque le plus pour voir si une scène vit.'],
+    ['⚖ Le choix du joueur (A / B, ce que chacun coûte)', 'à décider', 'un bloc « choix » : chaque branche est une chaîne ; le noyau calcule les effets des deux, côte à côte.'],
+    ['❤ ⚑ L’objectif de la personne dans la scène (ce qu’elle veut, ce qui l’arrête)', 'à décider', 'aujourd’hui seuls les objectifs d’histoire sont typés (ouvrir, teaser, révéler). Le « veut vraiment » des Piles irait ici.'],
+    ['★ L’engagement (combien de techniques tiennent)', 'facile', 'un compteur sur l’onglet de chaque scène.'],
+    ['⏳ Les techniques longues (planter ici, payer plus tard)', 'en partie', 'les boucles le font déjà (ouverte, relancée, fermée, d’une scène à l’autre). Il manque « payer » comme bloc.'],
+  ].map(([n, s, t]) => `<li><b>${esc(n)}</b> <span class="okb ${s === 'fait' ? 'y' : s.startsWith('je') ? 'a' : 'p'}">${esc(s)}</span><br><span class="sn">${esc(t)}</span></li>`).join('');
+  return `<h3>↩ De la v3, ce que je ramènerais</h3>
+    <div class="quote">« de la v3 complexe, suggère moi tu ajouterais quoi back (les tones ? "Shyly", ways to do stuff) »</div>
+    <ul class="bul">${L}</ul>`;
+}
+// ---------------------------------------------------------------- 🧪 le banc d'essai
+// Justin (06/12) : « Le banc d'essai test dans différents settings / moments (scifi, in a climax, no games like chess or dices, angry ?
+// Different emotions ? In a fight ? Between 2 groups ? 3 persons ? …) aussi dans bcoup différentes variantes de la technique elle-même
+// + des merges avec d'autres techniques. Et donne des outputs du genre les minivids. »
+let BANC = null, SITS = null;
+const POOL = ['mari', 'joueur', 'sophia', 'justin', 'theo', 'sam', 'ray'];
+const hashS = (t) => [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+function lookCas(id, W2) {
+  const ids = W2.persos.map((p) => p.id), off = hashS(id) % POOL.length, G = (pid) => C.G[POOL[(off + Math.max(0, ids.indexOf(pid))) % POOL.length]];
+  return { img: (pid, pose) => { const g = G(pid), k = poseKey(g, pose); return `../../chars/${(k && g.poses[k]) || g.img}.webp`; }, has: (pid, pose) => !!poseKey(G(pid), pose), nom: (pid) => W2.nom(pid), bg: LOOK.bg };
+}
+const TECH_OF = (e) => ['ensaittrop', 'nepasrepondre', 'unautre'].filter((k) => (e.d.techs || []).includes(k));
+function casLines(e, W2) { return e.r.steps.flatMap((s) => (s.ok ? s.jeu.map((j) => (j.t ? `${W2.nom(j.w)} : « ${j.t} »${j.how ? ` (${j.how})` : ''}` : j.sil ? `(${W2.nom(j.w)}, silence ${sec(j.sil)} s${j.how ? ', ' + j.how : ''})` : j.n ? `(${j.n})` : j.ins ? `(gros plan : ${j.ins})` : '')) : [`✗ bloc refusé (${N.BLOCS[s.b].n.replace(/\{\w+\}/g, '…')}) : ${s.fails.map((f) => f.why).join(' · ')}`])); }
+function casEffets(e) { return e.r.steps.flatMap((s) => s.effets).concat(e.r.fin.effets).filter((x) => ['R2', 'R3', 'R4', 'R5', 'R9', 'R10'].includes(x.r)); }
+function sitCard(e) {
+  const W2 = e.W || N.monde(e.seed), T = (k) => { const t = e.r.techs.find((x) => x.tech === k); return t ? t.ok : false; };
+  const badges = TECH_OF(e).map((k) => `<span class="okb ${T(k) ? 'y' : 'n'}">${esc(N.TECHS[k].n)} ${T(k) ? '✓' : '✗'}</span>`).join(' ');
+  const att = e.attend ? `<span class="okb ${e.ok ? 'a' : 'n'}" title="ce qu’on attendait : ${esc(JSON.stringify(e.attend))}">${e.ok ? 'comme attendu' : 'écart : ' + esc(e.ecarts.join(' · '))}</span>` : '';
+  const effs = casEffets(e);
+  return `<div class="case" style="--c:${e.ok === false ? 'var(--bad)' : 'var(--ok)'}"><div class="hd"><b>${esc(e.n || e.id)}</b> ${badges} ${att}</div>
+    ${e.teste ? `<div class="sn" style="margin-top:3px">Ce que ça teste : ${esc(e.teste)}</div>` : ''}
+    ${e.why && e.why.length ? `<div class="sn" style="margin-top:3px;color:#f0b4ad">Le noyau : ${esc(e.why.join(' · '))}</div>` : ''}
+    <div class="mvw">${MINIVID.html(MINIVID.clip(e.r, e.scene, W2, lookCas(e.id, W2)), 'b-' + e.id)}</div>
+    ${effs.length ? `<div class="effs" style="margin-top:5px">${effs.map(effHtml).join('')}</div>` : ''}
+    <div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap">${TECH_OF(e).map((k) => `<button class="btn" data-copy="p:${k}:${e.id}" type="button">📋 prompt · ${esc(N.TECHS[k].n)}</button>`).join('')}</div>
+    <details><summary class="sn">la scène en texte</summary><div class="lines">${casLines(e, W2).map(esc).join('<br>')}</div></details></div>`;
+}
+function bancHtml() {
+  SITS = SITS || N.situations();
+  const gs = { ...N.GROUPES, hasard: { n: '🎲 Au hasard', t: 'des cas tirés au hasard, un sur deux avec un piège' } };
+  const tabs = Object.entries(gs).map(([k, g]) => `<button class="btn${banc.g === k ? ' on' : ''}" data-bg="${k}" type="button">${esc(g.n)} <small>${k === 'hasard' ? '' : SITS.filter((e) => e.g === k).length}</small></button>`).join('');
+  const okN = SITS.filter((e) => e.ok).length;
+  let body;
+  if (banc.g === 'hasard') {
+    BANC = N.essais(banc.n, banc.graine);
+    const L = BANC.filter((e) => !banc.filtre || e.piege === banc.filtre);
+    const opts = ['', ...Object.keys(N.PIEGES)].map((k) => `<option value="${k}"${k === banc.filtre ? ' selected' : ''}>${k ? esc(N.PIEGES[k].n) : 'tous les cas'}</option>`).join('');
+    const cards = L.map((e) => { const v = e.varie, W2 = N.monde(e.seed), X = W2.info('x');
+      return sitCard({ ...e, W: W2, n: `${e.id} · ${e.piege === 'aucun' ? 'aucun piège' : 'piège : ' + N.PIEGES[e.piege].n}`, teste: `${W2.lieu(v.lieu).n} · ${W2.act(v.act).n} · X : ${X.v} (${v.sorte})${v.geste ? ` · geste : « ${W2.act(v.act).comportements[v.geste].dit} »` : ''} · fuir : ${v.fuir || '—'} · cacher : ${v.cache || '—'}`, ok: true, attend: null }); }).join('');
+    body = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0"><select id="b_n" class="btn">${[12, 24, 48].map((n) => `<option${n === banc.n ? ' selected' : ''}>${n}</option>`).join('')}</select><span class="sn">cas · graine</span><input id="b_g" class="btn" type="number" min="1" value="${banc.graine}" style="width:80px"><button class="btn" data-bnew type="button">🎲 d’autres cas</button><select id="b_f" class="btn" style="max-width:100%">${opts}</select>
+      <span class="grow"></span><button class="btn y" data-copy="all:ensaittrop" type="button">📋 tous les prompts · Il en sait trop</button><button class="btn y" data-copy="all:nepasrepondre" type="button">📋 · Ne pas répondre</button><button class="btn" data-copy="rep" type="button">📋 les réponses du noyau</button></div>${cards}`;
+  } else {
+    const L = SITS.filter((e) => e.g === banc.g);
+    body = `<p class="sn">${esc(gs[banc.g].t)}</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><button class="btn y" data-copy="sits:${banc.g}" type="button">📋 les prompts de ce groupe</button><button class="btn" data-copy="sitrep" type="button">📋 les réponses du noyau (tous les groupes)</button></div>${L.map(sitCard).join('')}`;
+  }
+  return `<div class="doc"><h2>🧪 Le banc d’essai</h2>
+    <div class="quote">« Le banc d’essai test dans différents settings / moments (scifi, in a climax, no games like chess or dices, angry ? Different emotions ? In a fight ? Between 2 groups ? 3 persons ? …) aussi dans bcoup différentes variantes de la technique elle-même + des merges avec d’autres techniques. Et donne des outputs du genre les minivids. »</div>
+    <p>Chaque cas est une scène construite par le noyau, jouée en minivid (touche l’image). <b>${okN}/${SITS.length}</b> situations donnent ce qu’on attend. Un visage sans la bonne image ? Le texte jaune, sur la personne, dit ce qu’elle fait. Le 📋 prompt = la technique seule + la scène : à coller dans un chat neuf, pour comparer.</p>
+    <div class="gtabs">${tabs}</div>${body}</div>`;
+}
+function casById(id) { return (SITS || []).find((x) => x.id === id) || (BANC || []).find((x) => x.id === id); }
+function bancPrompt(tech, id) { const e = casById(id); return N.prompt(tech, e.seed, e.d); }
 function bancRep() { return BANC.map((e) => `${e.id} · ${e.piege === 'aucun' ? 'aucun piège' : 'piège : ' + N.PIEGES[e.piege].n} · Il en sait trop ${e.attendu.ensaittrop ? '✓' : '✗'} · Ne pas répondre ${e.attendu.nepasrepondre ? '✓' : '✗'}${e.why.length ? ' — ' + e.why.join(' · ') : ''}`).join('\n'); }
+function sitRep() { return SITS.map((e) => `${e.id} · ${e.n} · ${TECH_OF(e).map((k) => `${N.TECHS[k].n} ${e.res[k] ? '✓' : '✗'}`).join(' · ')}${e.why.length ? ' — ' + e.why.join(' · ') : ''}\n  ${casLines(e, e.W).join('\n  ')}`).join('\n\n'); }
 
 // ---------------------------------------------------------------- ❓ le pont, les conditions, les objectifs
 function aideHtml() {
-  const g = ST.grille(['echecs', 'des'], Object.keys(ST.ROLES));
-  const grid = g.map((A) => `<div class="tbw"><table class="grid" style="margin:6px 0"><tr><th class="l">${esc(A.n)}</th>${Object.keys(ST.ROLES).map((r) => `<th>${esc(ST.ROLES[r].nu)}</th>`).join('')}</tr>${A.rows.map((row) => `<tr><td class="l">« ${esc(row.dit)} »</td>${row.cells.map((c) => `<td class="${c.ok ? 'y' : 'n'}" title="${esc(c.why)}">${c.ok ? (c.kind === 'contraste' ? '✓ contre' : '✓ comme') : '✗'}</td>`).join('')}</tr>`).join('')}</table></div>`).join('');
+  // la grille (métier × geste), calculée par le pont du noyau v2 : la force du lien compte (un lien faible est refusé)
+  const W0 = N.monde({ persos: [{ id: 'q', n: 'Q' }], infos: [] }), roles = Object.keys(W0.roles);
+  const grid = ['echecs', 'des', 'repas', 'combat', 'conduite'].map((a) => { const A = W0.act(a);
+    const rows = Object.entries(A.comportements || {}).map(([g, Cm]) => `<tr><td class="l">« ${esc(Cm.dit)} »</td>${roles.map((r) => {
+      const Wr = N.monde({ persos: [{ id: 'q', n: 'Q' }], infos: [{ id: 'x', sur: 'q', sorte: 'identite', role: r, v: `Q est ${W0.role(r).nu}` }] }), c = N.pontDe(Wr, { info: 'x', act: a, geste: g, sansAlts: true });
+      const lab = c.ok ? (c.kind === 'contraste' ? '✓ contre' : '✓ comme') : c.faible ? '~ faible' : '✗';
+      return `<td class="${c.ok ? 'y' : c.faible ? 'f' : 'n'}" title="${esc(c.ok ? `${c.why} · « ${c.line} »` : c.why)}">${lab}</td>`; }).join('')}</tr>`).join('');
+    return `<div class="tbw"><table class="grid" style="margin:6px 0"><tr><th class="l">${esc(A.n)}</th>${roles.map((r) => `<th>${esc(W0.role(r).nu)}</th>`).join('')}</tr>${rows}</table></div>`; }).join('');
   const lv = N.BLOCS.laisseVoir;
   return `<div class="doc"><h2>Le pont, en court</h2>
     <div class="quote">« Fait moi comprendre ce concept de pont mieux ?? En court et exemples courts, bullet list pour techniques autres / hypothétiques »</div>
@@ -510,7 +597,7 @@ function aideHtml() {
     <p>Le bloc <b>${esc(lv.n.replace(/\{(\w+)\}/g, (m, s) => `[${s === 'qui' ? 'P' : s === 'a' ? 'Q' : 'X'}]`))}</b> porte ses conditions. Elles sont des objets du noyau : tout bloc qui fait passer une info sans la dire les porte aussi.</p>
     <ul class="bul">${lv.pre.map(([c, ...a]) => `<li>✓ ${esc(N.condLabel(c, a.filter((z) => z !== '@').map((z) => `[${{ qui: 'P', a: 'Q', info: 'X' }[z]}]`)))} ${byb(N.CONDS[c].by)}</li>`).join('')}</ul>
     <p><b>Quelles infos ?</b> Une info sur Q, que P sait par un événement, que Q ne sait pas qu’il sait, pas un secret (un secret ne passe pas par un détail).<br><b>Quels déclencheurs ?</b> Un geste qui montre un trait (pas « jouer bien »), ou une phrase vague qui touche un temps, un lieu, une personne. Dans les 2 blocs juste avant.<br><b>Quels ponts ?</b> Son métier → contre (ou comme) sa réputation. Une habitude, un lien, un passé → l’écho. Rien d’autre pour l’instant.</p>
-    <p>La grille (métier × geste) : ✓ contre = le pont le plus fort ; ✓ comme = plus faible ; ✗ = ça ne corrèle avec rien. Survole une case pour la raison.</p>${grid}
+    <p>La grille (métier × geste, 5 activités) : ✓ contre = le pont le plus fort ; ✓ comme = il tient, moins de tension ; <b>~ faible</b> = refusé : le geste ne montre pas clairement le trait, ou ce n’est pas ce qu’on dit <i>d’abord</i> du métier (« Vous savez vous arrêter », pour un comptable) ; ✗ = ça ne corrèle avec rien. Survole une case pour la raison et la réplique.</p>${grid}
     <p>Dans l’éditeur : prends une valeur, les trous où elle tient s’allument en vert, les autres en rouge (survole pour la raison). Un trou refuse ce qui ne tient pas.</p>
 
     <h3>Ce qui était une règle d’historique est devenu un fait</h3>
@@ -598,9 +685,9 @@ document.addEventListener('click', (e) => {
   if ((x = q('[data-fok]'))) { formOk(x.dataset.fok); return; }
   if (q('[data-fx]')) { $('#form').innerHTML = ''; return; }
   if ((x = q('[data-copy]'))) { copyThing(x.dataset.copy, x); return; }
+  if ((x = q('[data-trv]'))) { trv = x.dataset.trv; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  if ((x = q('[data-bg]'))) { banc.g = x.dataset.bg; SAVED.bg = banc.g; save(); render(); return; }
   if (q('[data-bnew]')) { banc.graine = (+$('#b_g').value || 1) + 1; render(); return; }
-  // la minivid
-  if (q('#mv')) { const seg = q('.tl i'); if (seg) { startPlay(CLIP.st[+seg.dataset.k]); return; } if (q('[data-play]') || q('.stage')) { if (PLAY) { stopPlay(false); return; } const at = $('#mv').dataset.at; startPlay(at ? +at : 0); } return; }
 });
 document.addEventListener('change', (e) => {
   const t = e.target, sc = H.scenes[cur];
@@ -618,13 +705,15 @@ async function copyThing(k, btn) {
   else if (k.startsWith('p:')) { const [, tech, id] = k.split(':'); txt = bancPrompt(tech, id); }
   else if (k.startsWith('all:')) { const tech = k.slice(4); txt = BANC.filter((e) => !banc.filtre || e.piege === banc.filtre).map((e) => `════ CAS ${e.id} ════\n${bancPrompt(tech, e.id)}`).join('\n\n'); }
   else if (k === 'rep') txt = bancRep();
+  else if (k === 'sitrep') txt = sitRep();
+  else if (k.startsWith('sits:')) { const g = k.slice(5); txt = SITS.filter((e) => e.g === g).flatMap((e) => TECH_OF(e).map((t) => `════ ${e.id} · ${e.n} · ${N.TECHS[t].n} ════\n${bancPrompt(t, e.id)}`)).join('\n\n'); }
   try { await navigator.clipboard.writeText(txt); toast('📋 copié', 'ok'); } catch (err) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('📋 copié', 'ok'); } catch (e2) { toast('copie impossible ici', 'bad'); } ta.remove(); }
 }
 
 // ================================================================== LA PERSONNALISATION : ajouter au monde
 function formOpen(k) {
   const persos = H.monde.persos.map((p) => `<option value="${p.id}">${esc(p.n)}</option>`).join(''), infos = H.monde.infos.map((i) => `<option value="${i.id}">${esc(i.v)}</option>`).join('');
-  const roles = `<option value="">(pas de métier)</option>${Object.entries(ST.ROLES).map(([r, x]) => `<option value="${r}">${esc(x.nu)}</option>`).join('')}`;
+  const roles = `<option value="">(pas de métier)</option>${Object.entries(W().roles).map(([r, x]) => `<option value="${r}">${esc(x.nu)}</option>`).join('')}`;
   const F = {
     perso: `<b>＋ Une personne</b><input id="f_n" placeholder="le nom"><select id="f_h"><option>détendu</option><option>anxieux</option><option>froid</option></select><select id="f_r">${roles}</select><select id="f_v">${C.VISAGES.map((v) => `<option>${v}</option>`).join('')}</select>
       <div class="sn">Ses motifs (pourquoi il cache, pourquoi ça fuit) :</div><select id="f_mc"><option value="">cacher : aucun</option>${Object.entries(ST.MOTIFS).filter(([, m]) => m.cote === 'cacher').map(([k2, m]) => `<option value="${k2}">cacher : ${esc(m.n)}</option>`).join('')}</select><select id="f_ms"><option value="">… sur</option>${infos}</select><select id="f_mf"><option value="">fuir : aucun</option>${Object.entries(ST.MOTIFS).filter(([, m]) => m.cote === 'fuir').map(([k2, m]) => `<option value="${k2}">fuir : ${esc(m.n)}</option>`).join('')}</select><input id="f_p" placeholder="parce que…">`,
