@@ -183,6 +183,38 @@
     low: { by: 'C', n: 'in a low voice', how: 'low, leaning in', effect: 'the others there don’t hear (R9)' },
   };
 
+  // The « goes silent » block's VARIANTS (07/12). Justin: « It’s way more about how the technique would be outputted/variants.
+  // You can leave a confident silence, and you can give a "uh.." nervous silence. » The block says WHAT happens (a silence);
+  // the variant says HOW it comes out. Every technique that uses « goes silent » gets them (Don’t answer, Someone answers for them).
+  // by J = his list (07/12) · C-lu = the AI answer he pasted (07/12). start = a few words before the silence (cut off).
+  const SILENCES = {
+    confident: { by: 'J', n: 'confident', t: 'holds eye contact, comfortable with the absence of words; doesn’t need to fill the gap', how: 'holds the eyes, at ease', sil: 2200, face: 'neutral' },
+    nervous: { by: 'J', n: 'nervous', t: 'starts speaking, stops, looks away: an unfinished thought', start: 'Uh… I—', how: 'stops, looks away', sil: 1400, face: 'embarrassed', look: 'away' },
+    threatening: { by: 'J', n: 'threatening', t: 'doesn’t break eye contact; makes the other uncomfortable', how: 'stares, doesn’t blink', sil: 2600, face: 'cold' },
+    playful: { by: 'J', n: 'playful', t: 'smiles, waits for the other to figure it out', how: 'smiles, waits', sil: 1800, face: 'smile' },
+    dismissive: { by: 'J', n: 'dismissive', t: 'barely acknowledges it and moves on', how: 'barely looks up', sil: 500, face: 'neutral', look: 'away' },
+    judgmental: { by: 'C-lu', n: 'judgmental', t: 'looks at them a moment, letting them realize what they just said', how: 'looks at them, lets it land', sil: 2000, face: 'cold' },
+    hurt: { by: 'C-lu', n: 'hurt', t: 'wants to answer, can’t find the words; withdraws', how: 'opens the mouth, closes it, looks down', sil: 2000, face: 'sad', look: 'away' },
+    contemplative: { by: 'C-lu', n: 'contemplative', t: 'looks away, really thinks about it', how: 'looks away, thinks', sil: 2400, face: 'doubt', look: 'away' },
+  };
+  // Which one (C, to correct with the ✓ / ✗ examples). Personality = how they usually react to what is in their mind (his model,
+  // 07/12), so it comes first: the most specific of their behaviors that matches (with the one asking > a feeling > their reason
+  // to hide > always). Without one, the mind decides: a strong feeling first, then the reason to hide (what the core did before:
+  // shame looks down, strategy holds the eyes…). A person: behaviors: [{ block: 'silent', variant, when: { with?, feels?, hides? }, from }].
+  const SILENCE_BY_FEELING = { anxious: 'nervous', scared: 'nervous', sad: 'hurt', angry: 'threatening', elated: 'playful' };   // C
+  function silenceOf(W, S, who) {
+    const q = S.question && S.question.to === who ? S.question : null, mood = S.mood && S.mood[who];
+    const mh = q && q.betrays.map((t) => W.motive(who, 'hide', t)).find(Boolean);
+    const fits = (b) => b.block === 'silent' && SILENCES[b.variant] && (!b.when || ((!b.when.with || (q ? q.from === b.when.with : S.present.includes(b.when.with)))
+      && (!b.when.feels || b.when.feels === mood) && (!b.when.hides || (mh && mh.m === b.when.hides))));
+    const rank = (b) => (b.when ? (b.when.with ? 4 : 0) + (b.when.feels ? 2 : 0) + (b.when.hides ? 1 : 0) : 0);
+    const B = (W.person(who).behaviors || []).filter(fits).sort((a, b) => rank(b) - rank(a))[0];
+    if (B) return { k: B.variant, by: 'personality', why: B.from || 'their personality' };
+    if (SILENCE_BY_FEELING[mood]) return { k: SILENCE_BY_FEELING[mood], by: 'feeling', why: `they feel ${mood}` };
+    if (mh) return { k: null, by: 'reason', why: `${MOTIVES[mh.m].n}`, play: MOTIVES[mh.m].play };
+    return { k: null, by: 'none', why: 'nothing says how' };
+  }
+
   // ===================================================================== 0b. INFO KINDS and MOTIVES (were in soustexte.js)
   // The kind says through which bridge an info can come out, the small-talk question that touches it, and what Q says on noticing.
   const KINDS = {
@@ -446,7 +478,10 @@
         return [B1(x.who, { t: I ? I.clear || `(says it: ${I.v})` : E ? `(says it: ${W.name(E.who)} ${E.did})` : '…', how: 'cutting in', face: 'neutral' }),
           B1(x.instead, { sil: 1300, how: `looks at ${W.name(x.who)}`, face: 'cold' })]; } },
     silent: { cat: 'quiet', by: 'C-lu', n: '{who} goes silent', slots: { who: 'person' }, pre: [['here', 'who']],
-      run: (S, W, x) => { const q = S.question && S.question.to === x.who ? S.question : null, mh = q && q.betrays.map((t) => W.motive(x.who, 'hide', t)).find(Boolean), J = mh ? MOTIVES[mh.m].play : null;
+      // its variants (07/12): SILENCES, picked by silenceOf (personality, then the feeling, then the reason to hide)
+      run: (S, W, x) => { const v = silenceOf(W, S, x.who), V = v.k && SILENCES[v.k];
+        if (V) return [...(V.start ? [B1(x.who, { t: V.start, face: V.face, by: 'var' })] : []), B1(x.who, { sil: V.sil, how: `${V.n} silence: ${V.how}`, face: V.face, look: V.look, by: 'var', var: v.k, why: v.why })];
+        const J = v.play;
         return [B1(x.who, J ? { sil: J.sil, how: J.how, face: J.face, look: J.look } : { sil: 1400, how: 'says nothing', face: 'neutral' })]; } },
     dodges: { cat: 'quiet', by: 'C-lu', n: '{who} dodges: {dodge}', slots: { who: 'person', dodge: 'dodge', ...TONE }, opt: ['tone'], pre: [['asked', 'who'], ['dodgeOk', 'dodge']],
       run: (S, W, x, ctx) => { const m = dodgeOf(W, x), A = S.act && W.act(S.act.k), a = anx(S, x.who), mh = S.question.betrays.map((t) => W.motive(x.who, 'hide', t)).find(Boolean), J = mh ? MOTIVES[mh.m].play : { how: 'looks at the game', face: 'neutral' };
@@ -471,7 +506,7 @@
   const dodgeOf = (W, x) => { if (x.dodge && x.dodge !== 'auto') return x.dodge; const ml = W.motive(x.who, 'leak'); return (ml && MOTIVES[ml.m].exit) || 'back'; };
   // emotion and tone change how it's played (not the state): silence length, face, voice
   function moodBeat(S, j) {
-    if (!j.w || j.by === 'J' || j.by === 'emo') return j;
+    if (!j.w || j.by === 'J' || j.by === 'emo' || j.by === 'var') return j;   // a variant already took the feeling into account
     const E = EMOTIONS[S.mood[j.w]]; if (!E) return j;
     const o = { ...j };
     if (o.sil && E.sil && E.sil !== 1) o.sil = Math.max(300, Math.round((o.sil * E.sil) / 100) * 100);
@@ -825,7 +860,7 @@
   const TASK = 'YOUR TASK: write the scene (8 to 12 beats) using this technique, if it applies here. One beat per line: [who] line or action · (silence in seconds, look, face). Short, natural lines. Then, in 2 lines: which REQUIRES condition holds, and why. If the technique doesn’t apply here, don’t write it: say which condition is missing and what would make it work.';
   function prompt(id, seed, d, before, extra) { return `${isolate(id)}\n\n—— THE SCENE ——\n${context(seed, d, before, extra)}\n\n${TASK}`; }
 
-  const api = { version: 'core · 07/12 (English; was noyau v2)', TYPES, CATS, BLOCKS, CONDS, RULES, TECHS, HIST, OBJECTIVES, GOALS, GOAL_IC, PLACES, ACTS, ROLES, TRAITS, LINES, DODGES, FACES, EMOTIONS, TONES, FORMS, BRIDGE_N,
+  const api = { version: 'core · 07/12 (English; was noyau v2)', SILENCES, SILENCE_BY_FEELING, silenceOf, TYPES, CATS, BLOCKS, CONDS, RULES, TECHS, HIST, OBJECTIVES, GOALS, GOAL_IC, PLACES, ACTS, ROLES, TRAITS, LINES, DODGES, FACES, EMOTIONS, TONES, FORMS, BRIDGE_N,
     KINDS, MOTIVES, LOOP_IC, accepts, line, condLabel, world, state0, bridgeOf, play, trySlot, build, finish, isolate, context, prompt, TASK, sayOf, thatOf, deepOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

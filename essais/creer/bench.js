@@ -143,6 +143,14 @@
       P: { name: 'Theo', mood: 'anxious', hide: 'shame', leak: 'doubt' }, Q: { name: 'Ines' },
       H: { v: 'Theo lost their savings betting', ask: 'Where did the money go?', q: 'Where did the money go?', next: 'Will Ines find out he gambled it?' }, public: ['h'],
       techs: ['dontAnswer'], expect: { dontAnswer: true } },
+    // the base of the « goes silent » variants (07/12): d1 with nothing to pick a variant (relaxed, no personality) → the old way (shame)
+    { id: 'sil0', g: 'dVariants', n: 'Shame · the silence, as it is (base of its variants)', place: 'table', act: 'meal', together: true,
+      context: 'Ines found the joint account empty this morning. She waited until dinner.',
+      agenda: { P: 'win it back before she finds out', Q: 'the truth' },
+      intent: 'Theo can’t say it. The audience knows what he lost. How his silence comes out says who he is, and what he feels.',
+      P: { name: 'Theo', hide: 'shame', leak: 'doubt' }, Q: { name: 'Ines' },
+      H: { v: 'Theo lost their savings betting', ask: 'Where did the money go?', q: 'Where did the money go?', next: 'Will Ines find out he gambled it?' }, public: ['h'],
+      techs: ['dontAnswer'], expect: { dontAnswer: true } },
     { id: 'd2', g: 'dVariants', n: 'Protecting someone · starts, stops', place: 'park', act: 'chess', together: true,
       context: 'Nora’s brother hasn’t called in a week. Victor, his best friend, plays chess with her every Sunday.',
       agenda: { P: 'protect him: he promised', Q: 'find her brother' },
@@ -330,7 +338,7 @@
   function sit(o) {
     const Zs = (o.Z || []).map((z, k) => ({ ...z, id: `z${k + 1}` }));
     const mot = (p, withH) => [...(p.hide && withH ? [{ m: p.hide, on: 'h', because: p.because || 'they can’t say it' }] : []), ...(p.leak ? [{ m: p.leak, because: p.becauseLeak || 'it comes out' }] : [])];
-    const per = (id, p, withH) => ({ id, name: p.name, mood: p.mood || 'relaxed', role: p.role, captive: p.captive, side: p.side, motives: mot(p, withH) });
+    const per = (id, p, withH) => ({ id, name: p.name, mood: p.mood || 'relaxed', role: p.role, captive: p.captive, side: p.side, motives: mot(p, withH), ...(p.behaviors ? { behaviors: p.behaviors } : {}) });
     const X = o.X ? { id: 'x', about: 'q', ...o.X, that: `that ${o.X.v}` } : null;
     const H = o.H ? { id: 'h', about: 'p', kind: 'secret', touches: 'q', ...o.H, that: `that ${o.H.v}`, known: Zs.filter((z) => (z.knows || []).includes('h')).map((z) => z.id) } : null;
     if (H && (o.public || []).includes('h')) H.public = true;
@@ -432,6 +440,30 @@
     return out;
   }
 
-  const api = { GROUPS, SIT, sit, run, all, TRAPS, cases, up };
+  // « goes silent »: its variants (07/12, his GO). The same situation (sil0), ONE thing changed, and the silence it should give.
+  // expect = the variant (null = none: the old way, by the reason to hide). All C: he marks each one 👍 / 👎.
+  const P0 = { name: 'Theo', hide: 'shame', leak: 'doubt' };
+  const SIL_EX = [
+    { id: 'sv-anx', change: { P: { ...P0, mood: 'anxious' } }, what: 'Theo is anxious', expect: 'nervous', by: 'C',
+      crit: 'A strong feeling picks the silence when nothing in his personality says how: anxious → nervous (« Uh… I— », looks away).' },
+    { id: 'sv-angry', change: { P: { ...P0, mood: 'angry' } }, what: 'Theo is angry (she checked the account behind his back)', expect: 'threatening', by: 'C',
+      crit: 'Angry → threatening: he holds her eyes and doesn’t blink. The shame is still there; it comes out as defiance.' },
+    { id: 'sv-sad', change: { P: { ...P0, mood: 'sad' } }, what: 'Theo is sad', expect: 'hurt', by: 'C',
+      crit: 'Sad → hurt: he wants to answer, can’t find the words, looks down.' },
+    { id: 'sv-conf', change: { P: { ...P0, behaviors: [{ block: 'silent', variant: 'confident', from: 'never explains himself (the leader)' }] } }, what: 'Theo never explains himself (his personality)', expect: 'confident', by: 'C',
+      crit: 'Personality comes first: someone who never explains himself holds the eyes, at ease, even ashamed.' },
+    { id: 'sv-play', change: { P: { ...P0, behaviors: [{ block: 'silent', variant: 'playful', when: { hides: 'shame' }, from: 'a charmer: turns his shame into a game' }] } }, what: 'Theo is a charmer: he turns his shame into a game', expect: 'playful', by: 'C',
+      crit: 'A behavior with a condition (« when he hides out of shame ») fires only when it holds: here, it does.' },
+    { id: 'sv-sad-conf', change: { P: { ...P0, mood: 'sad', behaviors: [{ block: 'silent', variant: 'confident', from: 'never explains himself (the leader)' }] } }, what: 'Theo is sad, AND he never explains himself', expect: 'confident', by: 'C',
+      crit: 'Personality before the feeling: the sadness is in his head, but it doesn’t show in the silence. Only the inner line knows.' },
+    { id: 'sv-love', change: { P: { ...P0, behaviors: [{ block: 'silent', variant: 'confident', from: 'never explains himself (the leader)' }, { block: 'silent', variant: 'nervous', when: { with: 'q' }, from: 'loves Ines: with her, the leader is gone' }] } }, what: 'Theo never explains himself, except with Ines (he loves her)', expect: 'nervous', by: 'C',
+      crit: 'The narrowest wins: « with Ines » beats « always ». A confident man can have a nervous silence with the one he loves.' },
+    { id: 'sv-cold', change: { P: { ...P0, mood: 'cold', behaviors: [{ block: 'silent', variant: 'dismissive', when: { feels: 'cold' }, from: 'cold, he doesn’t owe anyone an answer' }] } }, what: 'Theo is cold, and cold he owes nobody an answer', expect: 'dismissive', by: 'C',
+      crit: 'A behavior can fire on a feeling: cold → dismissive (barely looks up). Without it, « cold » picks nothing: the old way (shame).' },
+  ];
+  const silRun = (x) => { const o = SIT.find((y) => y.id === 'sil0'); return run({ ...o, ...(x ? x.change : {}), id: x ? `sil0-${x.id}` : 'sil0', expect: {} }); };
+  const silOf = (e) => { const st = e.r.steps.find((y) => y.b === 'silent'); const j = st && st.ok ? st.beats[st.beats.length - 1] : null; return j ? (j.var || null) : undefined; };
+
+  const api = { GROUPS, SIT, sit, run, all, TRAPS, cases, up, SIL_EX, silRun, silOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BENCH = api;
 })(typeof window !== 'undefined' ? window : globalThis);
