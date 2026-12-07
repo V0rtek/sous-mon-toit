@@ -73,6 +73,8 @@ h4 small{text-transform:none;letter-spacing:0;font-weight:400}
 .blk.dark{color:#fff}
 .blk.bad{background:repeating-linear-gradient(135deg,var(--c) 0 10px,#c9c9c9 10px 20px);outline:2px solid var(--bad)}
 .blk.sel{outline:3px solid #fff;outline-offset:2px}
+.lk{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}.mch{border:1px solid #3b6fb5;background:#16233a;color:#cfe0ff;border-radius:6px;padding:1px 7px;font:inherit;font-size:12px;cursor:pointer}.mch:hover{background:#21365a}.mch.bk{border-color:#9a7b12;background:#2a2410;color:#ffe9a0}.mch.ed{border-color:#3ecf7a;background:#13281c;color:#bff5d3}
+#mapov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;justify-content:flex-end}#mapov .in{width:min(640px,100%);height:100%;background:#17191e;display:flex;flex-direction:column}#mapov .bar{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #333}#mapov iframe{flex:1;border:0;width:100%}
 .blk .num{position:absolute;left:8px;top:7px;font-size:11px;font-weight:800;opacity:.75}
 .blk .tools{position:absolute;right:4px;top:4px;display:flex;gap:1px}
 .blk .tools button{background:rgba(0,0,0,.18);border:0;border-radius:4px;width:20px;height:20px;cursor:pointer;font-size:11px;padding:0;color:inherit}
@@ -198,6 +200,7 @@ table.tcond td{font-size:12.5px}table.tcond tr.no td{background:#3b1a17;color:#f
 <script src="minivid.js?v=20261207150000"></script>
 <script src="../../chars.js"></script>
 <script src="pilote.js?v=20261207150000"></script>
+<script src="../../system.js?v=20261207d"></script>
 <script>
 'use strict';
 const C = window.CORE, K = window.CORE_CASES, BK = window.TECHBANK, BE = window.BENCH;
@@ -213,8 +216,9 @@ const SAVED = store.get() || {};
 const PIL = (() => { try { const p = JSON.parse(localStorage.getItem('smt-pilot') || 'null'); return p && p.id && p.rec && p.rec.scenes && p.rec.scenes.length ? p : null; } catch (e) { return null; } })();
 const STORIES = [...K.STORIES];
 if (PIL) STORIES.push({ id: `pilot-${PIL.id}`, n: `🎬 The pilot · ${(PIL.rec.bible && PIL.rec.bible.title) || 'untitled'}`, world: PIL.rec.seed, scenes: PIL.rec.scenes, see: PIL.example ? 'The pilot’s example (written by Claude in the chat).' : 'Written by the model from your idea (the pilot).' });
+for (const x of Object.values(SAVED.ex || {})) STORIES.push(x);   // the bank’s examples opened in the editor (▶ in the editor)
 const QS = new URLSearchParams(location.search), QH = QS.get('h'), QV = QS.get('view');
-const VIEWS = { ed: '🎬 The editor', bank: '📚 The bank', bench: '🧪 The bench', help: '❓ The bridge' };
+const VIEWS = { ed: '🎬 The editor', bank: '📚 The bank' };   // 07/12: the bench and the bridge tabs removed (« remove both tabs »); bench.js stays, the bank’s pairs use it
 const PIM = {};   // the pilot's images (IndexedDB, put there by pilote.html)
 const has = (id) => STORIES.some((h) => h.id === id);
 let hid = QH && has(QH) ? QH : SAVED.hid && has(SAVED.hid) ? SAVED.hid : 'park';
@@ -415,6 +419,30 @@ function editHtml(bl, s, lw) {
 }
 
 // ---------------------------------------------------------------- the right panel: strictly what is linked to the clicked block
+// ---- the links (07/12, « do 1, 2 »): the editor ↔ the map (system.js) ↔ the bank (techniques-bank.js)
+const SY = window.SYSTEM;
+const mapChip = (id, t) => { const d = SY && SY.byId[id]; return d ? `<button class="mch" data-map="${id}" type="button" title="its card on the system map">🗺️ ${t ? esc(t) : `#${d.no} ${esc(d.n)}`}</button>` : ''; };
+const bankChip = (k) => (BK.TECHS[k] ? `<button class="mch bk" data-bank="${k}" type="button" title="its page in the bank: steps, ✓ / ✗ examples">📚 ${esc(BK.TECHS[k].name)}</button>` : '');
+const usesCond = (c) => Object.keys(BK.TECHS).filter((k) => { const T = BK.TECHS[k]; return T.requires.some(([x]) => x === c) || T.useWhen.person.some((p) => p.c[0] === c); });
+const usesBlock = (b) => Object.keys(BK.TECHS).filter((k) => BK.TECHS[k].steps.some((st) => st.blocks.includes(b)));
+function mapOpen(id) {
+  let o = $('#mapov'); if (o) o.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div id="mapov" data-mapx><div class="in"><div class="bar"><b>🗺️ System map</b><span class="sn">the card, as on the map</span><span style="flex:1"></span><button class="btn" data-mapx type="button">✕ close</button></div><iframe src="systeme.html?v=20261207d#${id}" title="System map"></iframe></div></div>`);
+}
+function bankGo(k) {
+  view = 'bank'; exOpen[k] = true; saveUi(); render();
+  const el = document.getElementById(`tk-${k}`); if (el) el.scrollIntoView({ block: 'start' });
+}
+// a ✓ or ✗ example of the bank, opened as a story in the editor (its situation + its blocks; editable, kept in this browser)
+function exOpenEd(tech, xid, side) {
+  const T = BK.TECHS[tech], x = T && T.examples.find((y) => y.id === xid), o = x && BE.SIT.find((y) => y.id === x.good); if (!o) return;
+  const e = side === 'g' ? BE.run({ ...o, expect: {} }) : BE.run({ ...o, ...x.change, id: `${o.id}-${x.id}`, expect: {} });
+  const id = `ex-${x.id}-${side}`, st = { id, n: `📚 ${T.name} · ${side === 'g' ? '✓' : '✗'} ${side === 'g' ? o.n : x.what}`, world: clone(e.seed), scenes: [clone(e.scene)], see: `From the bank: ${T.name}, example « ${x.what} » (${side === 'g' ? 'as it is' : 'changed'}). Criterion: ${x.crit}` };
+  SAVED.ex = SAVED.ex || {}; SAVED.ex[id] = st; if (SAVED.h) delete SAVED.h[id];
+  const i = STORIES.findIndex((h) => h.id === id); if (i >= 0) STORIES[i] = st; else STORIES.push(st);
+  hid = id; H = loadH(hid); cur = 0; sel = -1; editAt = -1; view = 'ed'; rerun(); render(); toast(`Opened in the editor: ${st.n}`, 'ok');
+}
+
 function sideHtml(sc, rs) {
   const clipH = (at) => MINIVID.html(MINIVID.clip(rs, sc, W(), LOOK), 'ed', at != null ? { at } : undefined);
   if (sel < 0 || sel >= rs.steps.length) return sceneSide(sc, rs, clipH);
@@ -424,9 +452,11 @@ function sideHtml(sc, rs) {
   // 1. the moment, paused
   const nextOk = rs.steps.find((x) => x.ok && x.i >= i);
   const mv = `<div class="card"><h5>▶ Block ${i + 1} · ${esc(B ? blockLabel(B) : st.b)} <span class="okb ${st.ok ? 'y' : 'n'}">${st.ok ? '✓ holds' : '✗ doesn’t hold'}</span><button class="btn" data-unsel type="button" title="back to the scene">✕</button></h5>${clipH(i)}
-    ${st.ok ? '<div class="sn">Paused on this block. ▶ plays from here.</div>' : `<div class="sn">This block doesn’t play: the minivid is paused on ${nextOk ? `the next block that holds (${nextOk.i + 1})` : 'the start'}.</div>`}</div>`;
+    ${st.ok ? '<div class="sn">Paused on this block. ▶ plays from here.</div>' : `<div class="sn">This block doesn’t play: the minivid is paused on ${nextOk ? `the next block that holds (${nextOk.i + 1})` : 'the start'}.</div>`}
+    <div class="lk"><span class="sn">On the map:</span>${mapChip('block')}${mapChip('condition')}${mapChip('rule')}${mapChip('mind')}</div>
+    ${usesBlock(st.b).length ? `<div class="lk"><span class="sn">Techniques built on this block:</span>${usesBlock(st.b).map(bankChip).join('')}</div>` : ''}</div>`;
   // 2. does it hold: its conditions
-  const pre = (st.pre || []).map((p) => `<li>${p.ok ? '✓' : '✗'} ${esc(C.condLabel(p.c, p.a.map(argLabel)))}${p.why ? ` <span class="sn">— ${esc(p.why)}</span>` : ''}</li>`).join('');
+  const pre = (st.pre || []).map((p) => `<li>${p.ok ? '✓' : '✗'} ${esc(C.condLabel(p.c, p.a.map(argLabel)))}${p.why ? ` <span class="sn">— ${esc(p.why)}</span>` : ''}${usesCond(p.c).length ? ` <span class="sn">· also required by</span> ${usesCond(p.c).map(bankChip).join(' ')}` : ''}</li>`).join('');
   const fails = !st.pre ? st.fails.map((f) => `<li>✗ ${esc(f.why)}</li>`).join('') : '';
   const conds = `<div class="card"><h5>Does it hold? Its conditions</h5><ul class="conds">${pre || fails || '<li class="sn">always possible</li>'}</ul></div>`;
   // 3. what it changes (the audience rules) and 4. the loops
@@ -441,7 +471,7 @@ function sideHtml(sc, rs) {
     const T = C.TECHS[t.tech], stp = T && T.steps.find((x) => x.blocks.includes(st.b));
     const roles = Object.entries(t.roles || {}).map(([k, v]) => `<b>${k}</b> = ${esc(k === 'X' ? valLabel('info', v) : nm(v))}`).join(' · ');
     const miss = (t.conds || []).filter((c) => !c.ok);
-    return `<div class="tech" style="--c:${TECHC[t.tech] || '#9fb4c8'}"><div class="hd"><b>${esc(techName(t.tech))}</b>${t.track ? '' : `<span class="okb ${t.ok ? 'y' : 'p'}">${t.ok ? '✓' : 'almost'}</span>`}<span class="sn">${stp ? `this block = ${esc(stp.n)}${stp.key ? ' ← the key block' : ''}` : t.track ? 'the activity as a pretext' : 'part of it'}</span></div>${roles ? `<div class="sn">${roles}</div>` : ''}${miss.length ? `<ul class="conds">${miss.map((c) => `<li>✗ ${esc(c.n || c.c)}${c.t ? ` <span class="sn">— ${esc(c.t)}</span>` : ''}</li>`).join('')}</ul>` : ''}</div>`; }).join('');
+    return `<div class="tech" style="--c:${TECHC[t.tech] || '#9fb4c8'}"><div class="hd"><b>${esc(techName(t.tech))}</b>${bankChip(t.tech)}${t.track ? '' : `<span class="okb ${t.ok ? 'y' : 'p'}">${t.ok ? '✓' : 'almost'}</span>`}<span class="sn">${stp ? `this block = ${esc(stp.n)}${stp.key ? ' ← the key block' : ''}` : t.track ? 'the activity as a pretext' : 'part of it'}</span></div>${roles ? `<div class="sn">${roles}</div>` : ''}${miss.length ? `<ul class="conds">${miss.map((c) => `<li>✗ ${esc(c.n || c.c)}${c.t ? ` <span class="sn">— ${esc(c.t)}</span>` : ''}</li>`).join('')}</ul>` : ''}</div>`; }).join('');
   // 6. each person, at this block
   const people = Object.entries(st.track || {}).map(([p, t]) => {
     const kn = (S.knows[p] || []).map((x) => `<span class="${isNew(S0 && S0.knows[p], x) ? 'new' : ''}">${esc(lab(x))}</span>`).join(' · ') || '—';
@@ -479,7 +509,7 @@ function techCard(t, rs) {
   const effs = t.at.flatMap((i) => (rs.steps[i] ? rs.steps[i].effects : [])).concat(t.exit === 'the scene cuts' ? rs.end.effects : []).filter((e) => T.effects.includes(e.r));
   const rn = (r) => (r === 'X' ? valLabel('info', t.roles.X) : nm(t.roles[r])), req = (T.requires || []).map(([c, ...a]) => C.condLabel(c, a.map(rn)));
   const br = t.bridge;
-  return `<div class="tech" style="--c:${TECHC[t.tech]}"><div class="hd"><b>${esc(T.name)}</b>${byb(T.nameBy)}<span class="okb ${t.ok ? 'y' : 'p'}">${t.ok ? '✓ recognized' : 'almost'}</span><span class="sn">blocks ${t.at.map((a) => (a >= rs.steps.length ? '⟂' : a + 1)).join(', ')}</span></div>
+  return `<div class="tech" style="--c:${TECHC[t.tech]}"><div class="hd"><b>${esc(T.name)}</b>${byb(T.nameBy)}${bankChip(t.tech)}<span class="okb ${t.ok ? 'y' : 'p'}">${t.ok ? '✓ recognized' : 'almost'}</span><span class="sn">blocks ${t.at.map((a) => (a >= rs.steps.length ? '⟂' : a + 1)).join(', ')}</span></div>
     <div class="sn" style="margin:3px 0">${roles}${br ? ` · 🌉 ${esc(C.BRIDGE_N[br.kind])}${br.force ? ` · ${br.force >= 2 ? 'strong' : 'weak'} link` : ''}` : ''}${t.exit ? ` · way out: ${esc(t.exit)}` : ''}</div>
     ${br && br.forms && br.forms.length > 1 ? `<details><summary class="sn">the same line, by their reason to let it slip (${esc(C.MOTIVES[br.motive] ? C.MOTIVES[br.motive].n : br.motive)} here)</summary><ul class="conds">${br.forms.map((f) => `<li>${f.m === br.motive ? '▶' : '·'} <b>${esc(C.MOTIVES[f.m] ? C.MOTIVES[f.m].n : f.m)}</b>: « ${esc(f.line)} » ${byb(f.by)}</li>`).join('')}</ul></details>` : ''}
     <div><i class="sn">Use when (the person):</i><ul class="conds">${t.conds.map((c) => `<li>${c.ok ? '✓' : '✗'} ${esc(c.n)}${c.t ? ` <span class="sn">— ${esc(c.t)}</span>` : ''}</li>`).join('')}</ul></div>
@@ -512,6 +542,7 @@ function exPair(tech, x) {
   return `<div class="exp"><div class="crit"><b>${esc(x.what)}</b> ${byb(x.by)} <span class="sn">— condition « ${esc(x.cond)} »${x.pre ? ' (checked before the block is placed: the core doesn’t even try it)' : ''}</span><br>${esc(x.crit)}</div>
     <div class="sit"><div><span class="h">The situation (${esc(o.n)})</span>${esc(a.context || '')}</div>${ag ? `<div><span class="h">What each one wants</span>${ag}</div>` : ''}${a.intent ? `<div><span class="h">The intent</span>${esc(a.intent)}</div>` : ''}</div>
     <div class="expr">${exSide(tech, a, true, x)}${exSide(tech, b, false, x)}</div>
+    <div class="lk"><button class="mch ed" data-exed="${tech}|${x.id}|g" type="button">▶ ✓ in the editor</button><button class="mch ed" data-exed="${tech}|${x.id}|b" type="button">▶ ✗ in the editor</button><span class="sn">play it, move a block, see what breaks</span></div>
     <div class="exv"><span class="sn">Your verdict:</span><button class="btn${v.v === 'up' ? ' on' : ''}" data-exv="${x.id}:up" type="button">👍 right</button><button class="btn${v.v === 'down' ? ' on' : ''}" data-exv="${x.id}:down" type="button">👎 wrong</button><input class="exn" data-exn="${x.id}" value="${esc(v.note || '')}" placeholder="why (optional)…"></div></div>`;
 }
 function exNotes() {
@@ -565,8 +596,12 @@ function bankHtml() {
     const vars = T.variants && T.variants.length ? fld('Variants', `<ul>${T.variants.map((v) => `<li><b>${esc(v.n)}</b>: ${esc(v.t)}</li>`).join('')}</ul>`) : '';
     const A = T.adds || {};
     const adds = `<ul>${(A.blocks || []).length ? `<li>blocks: ${A.blocks.map((b) => esc(exBlock(b, { who: RX.P, to: RX.Q, instead: RX.P, info: RX.X, move: RX.move }))).join(' · ')}</li>` : ''}${(A.conditions || []).length ? `<li>conditions: ${A.conditions.map(esc).join(', ')}</li>` : ''}${(A.rules || []).length ? `<li>rules: ${A.rules.map((r) => `${r} ${esc(C.RULES[r].n)}`).join(', ')}</li>` : ''}${A.catalog ? `<li>catalog: ${esc(A.catalog)}</li>` : ''}</ul>`;
-    return `<div class="tk" style="--c:${T.color}"><div class="hd"><b class="nm">${esc(T.name)}</b>${byb(T.nameBy)}<span class="sn">${esc(T.fr)} · ${esc(T.category)}</span><span class="okb ${T.status === 'validated' ? 'y' : 'p'}">${esc(T.status)}</span><span class="grow"></span><button class="btn y" data-copy="iso:${k}" type="button">📋 copy it alone</button></div>
-      ${fld('Where it comes from', src)}${fld('Roles', roles)}${fld('Use when', use)}${fld('Requires', req)}${fld('Steps', steps)}${fld('Effects', eff)}${fld('Don’t', dont)}${vars}
+    const blocksUsed = [...new Set(T.steps.flatMap((st) => st.blocks).filter((b) => C.BLOCKS[b]))], condsUsed = [...new Set([...T.requires.map(([c]) => c), ...T.useWhen.person.map((p) => p.c[0])])];
+    const x0 = (T.examples || [])[0];
+    const links = `<div class="lk"><span class="sn">On the map:</span>${mapChip('technique')}${mapChip('block', `blocks: ${blocksUsed.join(', ')}`)}${mapChip('condition', `conditions: ${condsUsed.join(', ')}`)}${mapChip('rule', `rules: ${T.effects.join(', ')}`)}
+      ${x0 ? `<button class="mch ed" data-exed="${k}|${x0.id}|g" type="button" title="its first ✓ example, as a scene you can edit">▶ Open its ✓ example in the editor</button>` : ''}</div>`;
+    return `<div class="tk" id="tk-${k}" style="--c:${T.color}"><div class="hd"><b class="nm">${esc(T.name)}</b>${byb(T.nameBy)}<span class="sn">${esc(T.fr)} · ${esc(T.category)}</span><span class="okb ${T.status === 'validated' ? 'y' : 'p'}">${esc(T.status)}</span><span class="grow"></span><button class="btn y" data-copy="iso:${k}" type="button">📋 copy it alone</button></div>
+      ${links}${fld('Where it comes from', src)}${fld('Roles', roles)}${fld('Use when', use)}${fld('Requires', req)}${fld('Steps', steps)}${fld('Effects', eff)}${fld('Don’t', dont)}${vars}
       ${fld('What it added to the core', adds)}${fld('Where it is tested', `<ul>${(T.tests || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`)}
       ${(T.examples || []).length ? `<details class="exs"${exOpen[k] ? ' open' : ''} data-exs="${k}"><summary>✓ / ✗ Examples <small>(${T.examples.length} pairs: the same situation, ONE thing changed)</small></summary>${exOpen[k] ? T.examples.map((x) => exPair(k, x)).join('') : ''}</details>` : ''}</div>`; }).join('');
   const blocksL = Object.entries(C.BLOCKS).map(([k, B]) => `<li><b>${esc(exBlock(k))}</b> ${byb(B.by)} <span class="sn">— ${B.pre.map(([c]) => esc(c)).join(', ') || 'always'}</span></li>`).join('');
@@ -782,6 +817,11 @@ document.addEventListener('click', (e) => {
   const q = (s) => e.target.closest(s);
   let x;
   if ((x = q('[data-view]'))) { view = x.dataset.view; saveUi(); render(); return; }
+  if ((x = q('[data-map]'))) { mapOpen(x.dataset.map); return; }
+  if ((x = q('[data-mapx]')) && (x.tagName === 'BUTTON' || e.target.id === 'mapov')) { const o = $('#mapov'); if (o) o.remove(); return; }
+  if (q('#mapov')) return;
+  if ((x = q('[data-bank]'))) { bankGo(x.dataset.bank); return; }
+  if ((x = q('[data-exed]'))) { const [k, id, sd] = x.dataset.exed.split('|'); exOpenEd(k, id, sd); return; }
   if ((x = q('[data-reset]'))) { if (!confirm('Go back to the starting example? Your changes to this story will be lost.')) return; H = { world: clone(base(hid).world), scenes: clone(base(hid).scenes) }; if (SAVED.h) delete SAVED.h[hid]; cur = 0; sel = -1; editAt = -1; rerun(); render(); return; }
   // tap then tap
   if ((x = q('.val, .pact')) && !q('[data-add]')) { const same = pick && ((x.classList.contains('val') && pick.kind === 'val' && pick.v === x.dataset.v) || (x.classList.contains('pact') && pick.kind === 'new' && pick.b === x.dataset.b)); endPick(); if (same) return;

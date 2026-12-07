@@ -1080,3 +1080,18 @@ The face says what they feel; the mouth is open only where a cell says so. Keep 
   - #21 Beliefs = a link table; Person, Info and Event stay.
 - **The pack**: `NEXT` in `system.js`, shown as the 📦 box on the map, with 11 lines, one chat each, saying what waits on him. Each card also shows its part of the pack.
 - **The answers**: `SYSTEME.md` § 9.
+
+## His answer (07/12, end) — kept as is
+
+> remove both tabs
+>
+> do 1,2 and for the planner im gonna do it in another chat soon
+
+(Before it: « OK to move the Revue into 🗂 Old? → yes » · the bench and the bridge tabs « im not sure are really useful anymore » · « keep ur belief idea on the board ill adress it somewhere else ».)
+
+**Done**:
+- Revue des techniques → 🗂 Old.
+- The editor's 🧪 bench and ❓ bridge tabs are removed. `bench.js` stays: the bank's pairs use it.
+- **Links (`blocs-v5.html`)**:
+  1. Editor → map and bank: clicking a block shows 🗺️ its cards (Block, Condition, Audience rule, Mind), which open in a side overlay, plus 📚 the techniques built on it. Each condition shows the techniques that require it, and each technique card goes to its bank page with its examples open.
+  2. Bank → map and editor: each technique shows 🗺️ its blocks, conditions and rules, plus ▶ its ✓ example in the editor. Each pair has ▶ ✓ and ▶ ✗ in the editor, so you can play it, move a block and see what breaks. The opened examples stay in the story menu.

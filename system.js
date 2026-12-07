@@ -489,7 +489,7 @@ class State  { … string CharTint; }   // the tint on the people: fire from bel
     { t: 'Personality (behaviors) and voice', cards: ['voice', 'person', 'emotion', 'technique', 'faces', 'ai'], why: 'SYSTEME-12-VOICE.md § 8 (07/12): personality = conditional behaviors with a source (pillars + flaw, like the old Créer); voice = their output; mood vs emotion; techniques chosen by fit; end to end on Les piles.', first: 'His 4 answers (card 12 ❓), then ✓ / ✗ examples of behaviors firing (Les piles, other casts).', his: 'the 4 questions on card 12' },
     { t: 'Scene blocks: catch up', cards: ['block', 'condition', 'technique', 'mind', 'knowledge'],
       why: 'The editor predates the map.',
-      first: 'Click a block, a condition or a technique → its card on the map. The right panel shows each one’s Mind and Beliefs when they are logic; the planner’s chains next to yours.' },
+      first: 'Done 07/12: block → its map cards + the techniques built on it; condition → the techniques that require it; technique → the bank; bank → its map cards + ▶ ✓ / ✗ in the editor. Left: Mind and Beliefs in the panel when they are logic; the planner (another chat).' },
     { t: 'Technique bank and Revue: one place', cards: ['technique'],
       why: 'Revue des techniques (05/12) reviewed the older format (steps, SI / SINON rules, 10 examples). The bank (07/12) holds the 3 made techniques, format B, with ✓ / ✗ pairs.',
       first: 'Done 07/12: Revue is in 🗂 Old (« yes »). Left: its ✓ ~ ✗ + 💬 per item comes into the bank.' },
