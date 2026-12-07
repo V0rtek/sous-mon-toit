@@ -59,8 +59,11 @@
   t('Bench · R9: the witness hears and learns; in a low voice, they don’t hear', () => { const a = bench('g1').r.steps.flatMap((x) => x.effects), b = bench('g3').r.steps.flatMap((x) => x.effects);
     return a.some((e) => e.r === 'R9' && e.touch) && b.some((e) => e.r === 'R9' && /said low/.test(e.t)) && !b.some((e) => e.r === 'R9' && /learns/.test(e.t)); });
   t('Bench · someone answers for them: R10, the question falls, Sam learns it', () => { const s = bench('f2'); return s.got.answersFor && s.r.steps.some((x) => x.effects.some((e) => e.r === 'R10')) && s.r.S.knows.q.includes('h'); });
-  t('Bench · the emotion changes how it’s played: angry, the silence of shame shortens (1.8 s → 1.1 s); sad, longer (2.5 s)', () => {
-    const sil = (id) => bench(id).r.steps.find((x) => x.b === 'silent').beats[0].sil; return sil('mood1') === 1800 && sil('mood3') === 1100 && sil('mood4') === 2500; });
+  // 07/12: the feeling now picks the silence's variant (SILENCES); before, it only stretched the silence of shame (1.8 s → 1.1 s angry, 2.5 s sad)
+  t('Bench · the feeling picks how the silence comes out: relaxed, the silence of shame (1.8 s, looks down); anxious, nervous (« Uh… I— », looks away); angry, threatening (2.6 s, cold); sad, hurt (2 s)', () => {
+    const st = (id) => bench(id).r.steps.find((x) => x.b === 'silent'), last = (id) => st(id).beats[st(id).beats.length - 1];
+    return last('mood1').sil === 1800 && !last('mood1').var && st('mood2').beats[0].t === 'Uh… I—' && last('mood2').var === 'nervous'
+      && last('mood3').var === 'threatening' && last('mood3').sil === 2600 && last('mood4').var === 'hurt'; });
   t('Bench · you don’t ask « how do you know? » about nothing (knowsThat)', () => { const s = bench('t1'), f = s.r.steps.find((x) => x.b === 'asksHow'); return !f.ok && f.fails.some((x) => x.c === 'knowsThat'); });
   t('A world brings its own catalog: a job, an activity, a place, invented', () => {
     const seed = { places: { forge: { n: 'The forge', acts: ['forging'], canLeave: true } }, activities: { forging: { n: 'forging', setup: '{Q} stokes the fire.', nudge: 'Strike.', moves: { quench: { say: 'You quench too early', see: '{Q} quenches the blade still red.', trait: ['patience', -1], clear: 2 } } } },
@@ -93,6 +96,9 @@
     const named = b.r.steps.some((s) => s.fails.some((f) => f.c === x.cond)) || (b.r.techs.find((y) => y.tech === k) || { conds: [] }).conds.some((c) => !c.ok && c.c === x.cond);
     const pre = x.pre && (b.why || []).some((w) => w.startsWith(`${C.TECHS[k].name}:`));
     return C.CONDS[x.cond] && ok(a) && !ok(b) && (x.pre ? pre : named); })));
+
+  t('07/12 · « goes silent » variants: each of the 8 examples on the bank page gets the variant it expects (personality > feeling > reason to hide)', () => B.SIL_EX.length === 8
+    && B.SIL_EX.every((e) => B.silOf(B.silRun(e)) === e.expect) && Object.values(C.SILENCES).every((V) => V.sil && V.how && V.face && V.by));
 
   t('07/12 · the system map is coherent: 33 cards, numbered 1…33, every link and phase exists, each has its one line and a class or an idea box (or the card it was merged into), the pack points to real cards', () => {
     const SY = root.SYSTEM || require('../../system.js'), ids = new Set(SY.D.map((d) => d.id));
