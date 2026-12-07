@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System map</title>
+<style>
+:root{--bg:#17191e;--pane:#20232a;--pane2:#272a32;--line:#33363e;--mut:#8b8f98;--txt:#eef0f3;--acc:#ffd60a;--ok:#3ecf7a;--bad:#ff5a4e;--mid:#ffb020}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+a{color:inherit}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--pane);position:sticky;top:0;z-index:5}
+header b{font-size:16px}.grow{flex:1}
+.sn{color:var(--mut);font-size:12px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);gap:0;min-height:calc(100vh - 44px)}
+.left{padding:12px 16px 40px;overflow:auto}
+.right{border-left:1px solid var(--line);background:var(--pane);padding:14px 16px 40px;position:sticky;top:44px;height:calc(100vh - 44px);overflow:auto}
+.flow{background:#1a1d23;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6}
+.flow .h,.box .h{color:var(--mut);font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:4px}
+.flow b{color:#fff}
+.ch{display:inline-block;border-radius:6px;padding:0 6px;margin:1px 1px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);cursor:pointer;font-size:12.5px;white-space:nowrap}
+.ch:hover{background:color-mix(in srgb,var(--c) 40%,transparent)}
+.phases{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:10px}
+.ph{background:var(--pane2);border-radius:8px;padding:6px 8px;font-size:12.5px}.ph b{color:var(--acc)}
+.cat{margin:18px 0 6px;display:flex;align-items:center;gap:8px}.cat h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sq{background:var(--pane2);border-radius:10px;padding:8px 9px;border-top:4px solid var(--c);cursor:pointer;position:relative;min-height:104px;text-align:left;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit}
+.sq:hover{background:#30343d}.sq.on{outline:2px solid var(--acc)}
+.sq .no{color:var(--mut);font-size:11px}.sq .nm{font-weight:700;display:block;margin:1px 0 3px}
+.sq .ln{font-size:11.5px;color:#c9ccd2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.st{position:absolute;top:7px;right:8px;font-size:10.5px;border-radius:999px;padding:0 6px;font-weight:700;color:#111}
+.st.y{background:var(--ok)}.st.p{background:var(--mid)}.st.n{background:#5b5f69;color:#eee}
+.sq.lit{box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 50%,transparent)}
+.card .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card .top b{font-size:18px}
+.card .line{font-size:16px;margin:8px 0 12px;color:#fff;border-left:4px solid var(--c);padding-left:10px}
+.box{border-radius:10px;padding:8px 10px;margin:10px 0;border:1px solid var(--line);background:#1a1d23}
+.box.logic{border-color:#3b6fb5;background:#141b27}
+.box.text{border-style:dashed}
+.box.idea{border-color:#9a7b12;background:#221d0f}
+.box.ask{border-color:#c58af0;background:#1f1726}
+.box.log{border-color:var(--ok);background:#13211a}
+.cls{border-collapse:collapse;width:100%;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.cls td{vertical-align:top;padding:1px 0}.cls td.cd{white-space:pre;padding-right:10px;color:#e8eaef}.cls td.cm{color:#9aa0aa;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px}
+.cls .k{color:#7fb0ff}.cls .y{color:var(--ok)}.cls .c{color:var(--mid);font-weight:700}.cls .o{color:#d7a6ff}
+.box.logic{overflow-x:auto}.cls td.cd.wrap{white-space:pre-wrap}
+ul{margin:2px 0;padding-left:18px}li{margin:2px 0}
+.empty{color:var(--mut);font-style:italic}
+.qs li{margin:4px 0}
+.x{display:none}
+@media (max-width:900px){.wrap{display:block}.right{position:fixed;inset:44px 0 0 0;height:auto;border-left:0;z-index:4;display:none}.right.open{display:block}.x{display:inline-block}}
+.btn{border:0;border-radius:999px;padding:5px 12px;background:var(--pane2);color:var(--txt);cursor:pointer;font-size:13px}
+</style>
+</head>
+<body>
+<header><b>🗺️ The system map</b><span class="sn" id="count"></span><span class="grow"></span><span class="sn">✓ in the core · ~ partly · ✗ not yet</span></header>
+<div class="wrap"><div class="left" id="left"></div><div class="right" id="right"></div></div>
+<script src="../../system.js?v=20261207c"></script>
+<script>
+'use strict';
+const S = window.SYSTEM, $ = (s) => document.querySelector(s);
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const col = (d) => S.CATS[d.cat].c;
+const chip = (id) => { const d = S.byId[id]; return d ? `<span class="ch" style="--c:${col(d)}" data-go="${id}">${d.ic} ${esc(d.n)}</span>` : esc(id); };
+const stb = (d, inl) => `<span class="st ${d.st === '✓' ? 'y' : d.st === '~' ? 'p' : 'n'}"${inl ? ' style="position:static"' : ''}>${d.st}</span>`;
+const from = (id) => S.D.filter((d) => d.links.includes(id)).map((d) => d.id);
+let cur = (location.hash || '').slice(1) || '';
+
+// the class box: keywords, comments, and in the comments ✓ core (green), C (amber), 🗄️ (purple)
+function code(t) {
+  const kw = (x) => esc(x).replace(/\b(class|string|bool|int|float|List|Dictionary)\b/g, '<span class="k">$1</span>');
+  const cm = (x) => esc(x).replace(/(✓ core|✓ bank|✓ minivid)/g, '<span class="y">$1</span>').replace(/(^|\s)(C)(\s|$)/g, '$1<span class="c">$2</span>$3').replace(/(🗄️[^·]*)/g, '<span class="o">$1</span>');
+  return `<table class="cls">${t.split('\n').map((ln) => {
+    const i = ln.indexOf('//'), a = (i < 0 ? ln : ln.slice(0, i)).replace(/\s+$/, ''), c = i < 0 ? '' : ln.slice(i + 2).trim();
+    if (!a.trim()) return `<tr><td colspan="2" class="cm">${a ? '&nbsp;&nbsp;' : ''}// ${cm(c)}</td></tr>`;
+    const A = kw(a.replace(/ {2,}(?=\S)/g, (m, o) => (o > 0 && a.slice(0, o).trim() ? ' ' : m)));
+    return c ? `<tr><td class="cd">${A}</td><td class="cm">${cm(c)}</td></tr>` : `<tr><td colspan="2" class="cd wrap">${A}</td></tr>`;
+  }).join('')}</table>`;
+}
+
+// the paragraph (the whole system, end to end) — SYSTEME.md § 2
+const FLOW = () => `<div class="flow"><span class="h">How it works, end to end</span>
+  <b>World</b> = tables: ${chip('person')} ${chip('info')} (a sentence, true or false) ${chip('event')} (who did what → gives infos to who saw it, leaves a trace) ${chip('link')} ${chip('place')} ${chip('activity')} (moves → traits) ${chip('reputation')} (thing → traits) ${chip('object')}.
+  ${chip('knowledge')} = person × info × how sure × source event; the audience is one more person.
+  A person also has ${chip('reasons')} (to hide / to let slip), ${chip('wound')}, ${chip('voice')}, and a ${chip('mind')} that changes block by block.<br>
+  <b>Story</b> = a ${chip('conflict')} (belief A vs belief B, carried by people) → ${chip('forces')} push → ${chip('choices')} cost → ${chip('threads')} (plant → return → pay; ${chip('reversals')} flip a belief) → cut into ${chip('episode')}.
+  Each scene gets ${chip('objective')} (open / tease / reveal) and each person there a goal (${chip('mind')}).<br>
+  <b>Scene</b> = a place + who is there + a chain of ${chip('block')}. A block is placed only if its ${chip('condition')} hold on the world + the current state.
+  Then it changes the state (beliefs, mood, who is here, the question waiting), and the ${chip('rule')} compute the effects: ${chip('loops')} open / come back / close, irony, ${chip('engagement')}.
+  A ${chip('technique')} = a pattern of blocks on the chain, serving objectives. ${chip('tracking')} = the state after each block.<br>
+  <b>Out</b>: ${chip('staging')} + ${chip('faces')} + ${chip('images')} turn the chain into silences, faces, plates.
+  <b>In</b>: the holes are filled by hand (the editor), by ${chip('ai')} (text, where logic doesn’t exist yet), or by the ${chip('planner')} (search: candidates × conditions × objectives).</div>`;
+
+function left() {
+  const asks = S.D.filter((d) => (d.ask || []).length).flatMap((d) => d.ask.map((q) => `<li>${chip(d.id)} ${esc(q)}</li>`)).join('');
+  const ph = Object.entries(S.PHASES).map(([k, p]) => `<div class="ph"><b>${k} · ${esc(p.n)}</b> <span class="sn">${esc(p.q)}</span><br>${S.D.filter((d) => d.phases.includes(k)).map((d) => chip(d.id)).join(' ') || '<span class="sn">—</span>'}</div>`).join('');
+  const cats = Object.entries(S.CATS).map(([k, c]) => `<div class="cat" style="--c:${c.c}"><h3>${c.ic} ${esc(c.n)}</h3></div><div class="grid">${S.D.filter((d) => d.cat === k).map((d) =>
+    `<button class="sq${d.id === cur ? ' on' : ''}" style="--c:${c.c}" data-go="${d.id}" type="button">${stb(d)}<span class="no">#${d.no} ${d.ic}</span><span class="nm">${esc(d.n)}</span><span class="ln">${esc(d.line)}</span></button>`).join('')}</div>`).join('');
+  $('#left').innerHTML = `${FLOW()}
+    <div class="box ask" style="margin-top:12px"><span class="h">Questions for you (merge, twist?) — answer in the chat</span><ul class="qs">${asks}</ul></div>
+    ${cats}
+    <div class="cat" style="--c:var(--acc)"><h3>🧭 The phases (FORGE-ORCHESTRATION.md § 4): which cards each one uses</h3></div><div class="phases">${ph}</div>`;
+  const n = (s) => S.D.filter((d) => d.st === s).length;
+  $('#count').textContent = `${S.D.length} cards · ${n('✓')} ✓ · ${n('~')} ~ · ${n('✗')} ✗`;
+}
+
+function card(d) {
+  const L = (t, cls, h) => `<div class="box ${cls}"><span class="h">${t}</span>${h}</div>`;
+  const ul = (a) => `<ul>${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  const back = from(d.id).filter((x) => !d.links.includes(x));
+  return `<div class="card" style="--c:${col(d)}"><div class="top"><button class="btn x" data-close type="button">✕</button><span class="sn">#${d.no}</span><b>${d.ic} ${esc(d.n)}</b>${stb(d, true)} <span class="sn">${esc(S.CATS[d.cat].n)}</span></div>
+    <div class="line">${esc(d.line)}</div>
+    ${d.logic ? L('🟦 Logic (the class)', 'logic', code(d.logic)) : L('🟦 Logic (the class)', 'logic', '<div class="empty">No logic yet: see the idea box below.</div>')}
+    ${(d.text || []).length ? L('📝 Still runs as text', 'text', ul(d.text)) : ''}
+    <div class="sn" style="margin:8px 0 2px">Code: <code>${esc(d.where)}</code>${d.phases.length ? ` · phases: ${d.phases.map((p) => `<b>${p}</b> ${esc(S.PHASES[p].n)}`).join(', ')}` : ''}</div>
+    ${L('🔗 Linked to', '', `${d.links.map(chip).join(' ')}${back.length ? `<div class="sn" style="margin-top:4px">also read by: ${back.map(chip).join(' ')}</div>` : ''}`)}
+    ${(d.old || []).length ? L('🗄️ What the old engines had', '', ul(d.old)) : ''}
+    ${(d.ask || []).length ? L('❓ Questions for you', 'ask', ul(d.ask)) : ''}
+    ${(d.log || []).length ? L('📜 Your words', 'log', `<ul>${d.log.map((x) => `<li><b>${esc(x.when)}</b> ${esc(x.q)}</li>`).join('')}</ul>`) : ''}
+    ${L('💡 Idea box', 'idea', (d.ideas || []).length ? ul(d.ideas) : '<div class="empty">empty</div>')}</div>`;
+}
+function right() {
+  const d = S.byId[cur];
+  $('#right').innerHTML = d ? card(d) : `<div class="sn">👈 Click a square: its one line, its class (the logic), what still runs as text, what it is linked to, what the old engines had, and the idea box.</div>
+    <div class="box" style="margin-top:12px"><span class="h">How we iterate (your words, 07/12)</span>You give me examples → I validate them, and maybe tell you why they are wrong, or right → after three or more, you make more from what you learned → we iterate again.</div>`;
+  $('#right').classList.toggle('open', !!d);
+  document.querySelectorAll('.sq').forEach((x) => x.classList.toggle('on', x.dataset.go === cur));
+  document.querySelectorAll('.sq').forEach((x) => x.classList.toggle('lit', !!d && (d.links.includes(x.dataset.go) || from(cur).includes(x.dataset.go))));
+}
+document.addEventListener('click', (e) => {
+  const g = e.target.closest('[data-go]'); if (g) { cur = g.dataset.go; history.replaceState(null, '', '#' + cur); right(); $('#right').scrollTop = 0; return; }
+  if (e.target.closest('[data-close]')) { cur = ''; history.replaceState(null, '', location.pathname + location.search); right(); }
+});
+left(); right();
+</script>
+</body>
+</html>

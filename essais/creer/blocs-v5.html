@@ -352,7 +352,7 @@ function sceneHtml(sc, rs) {
   const cast = [...new Set([...(sc.here || []), ...(sc.blocks || []).filter((b) => b.b === 'arrives' && b.s && b.s.who).map((b) => b.s.who)])];
   const pOpt = (L) => L.map((p) => `<option value="${p}">${esc(nm(p))}</option>`).join('');
   const goalAdd = `<div class="objadd"><span class="sn">＋ goal:</span><select id="g_p" aria-label="who">${pOpt(cast.length ? cast : H.world.people.map((p) => p.id))}</select><select id="g_k" aria-label="the goal">${Object.entries(C.GOALS).map(([k, G]) => `<option value="${k}">${G.ic} ${esc(G.n)}</option>`).join('')}</select><select id="g_i" aria-label="about">${infosOpt}</select><select id="g_o" aria-label="the other">${pOpt(H.world.people.map((p) => p.id))}</select><select id="g_a" aria-label="the activity">${W().place(sc.place).acts.filter((a) => W().act(a)).map((a) => `<option value="${a}">${esc(W().act(a).n)}</option>`).join('')}</select><button class="btn" data-addgoal type="button">add</button>
-    <span class="sn" style="flex-basis:100%">find out [info] · find out how [the other] knows [info] · keep [info] from [the other] · get under [the other]’s skin · keep [the activity] going</span></div>`;
+    <span class="sn" style="flex-basis:100%">e.g. find out « Hugo is a pharmacist » · find out how Nora knows it · keep it from Nora · get under Nora’s skin · keep the chess game going</span></div>`;
   const prev = cur > 0 ? R.scenes[cur - 1].S : null, recv = prev ? prev.loops.filter((b) => !b.closed) : [];
   const recvH = cur > 0 ? `<div class="recv"><b>⬅ It receives from the scenes before:</b> ${recv.length ? recv.map((b) => `${C.LOOP_IC[b.kind]} « ${esc(b.q)} » <span class="sn">(opened in ${esc(sceneNo(b.opened.scene))})</span>`).join(' · ') : '<span class="sn">no open loop</span>'}${prev.irony.length ? `<div class="sn">and the irony: ${prev.irony.map(esc).join(' · ')}</div>` : ''}</div>` : '';
   // the stack
@@ -517,27 +517,61 @@ function exPair(tech, x) {
 function exNotes() {
   return Object.entries(BK.TECHS).flatMap(([k, T]) => (T.examples || []).filter((x) => EXV[x.id] && (EXV[x.id].v || EXV[x.id].note)).map((x) => `${T.name} · ${x.id} · ${x.what}\n  criterion: ${x.crit}\n  Justin: ${EXV[x.id].v === 'up' ? '👍 right' : EXV[x.id].v === 'down' ? '👎 wrong' : '—'}${EXV[x.id].note ? ` — ${EXV[x.id].note}` : ''}`)).join('\n\n') || '(no verdict yet)';
 }
+// examples instead of placeholders (Justin, 07/12: « in x/y/z or blocs [where ther's things in brackets like those] actually put stuff »)
+const EXT = { activity: 'chess', move: '« brings the queen out on move three »', line: '« Haven’t been here in a long time. »', dodge: '« Your move. »', tone: 'dryly', emotion: 'angry' };
+const EXP = { who: 'Nora', to: 'Hugo', instead: 'Hugo' };   // the people, by slot name
+const INFO_ABOUT = { letsSlip: 'to', asks: 'to', tells: 'to', asksHow: 'who' };   // whom the example info is about, per block
+// a block's label or a condition's arguments, filled with examples by slot name (vals = a technique's own people, if given)
+function exSlot(B, k, z, vals) {
+  if (vals && vals[z] != null) return vals[z];
+  const t = B.slots[z]; if (t === 'person' || t === 'witness') return EXP[z] || 'Jules';
+  if (t === 'info' || t === 'fact') return `« ${EXP[INFO_ABOUT[k] || 'to']} is a pharmacist »`;
+  return EXT[t] || '…';
+}
+const exBlock = (k, vals) => { const B = C.BLOCKS[k]; return B ? B.n.replace(/\{(\w+)\}/g, (m, z) => exSlot(B, k, z, vals)) : k === '⟂' ? '⟂ the scene cuts' : k; };
+let CTYPES = null;   // each condition, filled where it is first used: a block (by slot name) or a technique (with its example people)
+function condEx() {
+  if (CTYPES) return CTYPES; CTYPES = {};
+  for (const [k, B] of Object.entries(C.BLOCKS)) for (const [c, ...a] of B.pre) if (!CTYPES[c]) CTYPES[c] = a.filter((z) => z !== '@').map((z) => exSlot(B, k, z));
+  for (const k of Object.keys(BK.TECHS)) { const T = BK.TECHS[k], RX = techRoles(k);
+    for (const [c, ...a] of [...T.requires, ...T.useWhen.person.map((p) => p.c)]) if (!CTYPES[c]) CTYPES[c] = a.map((r) => RX[r] || SIDE_EX[r] || r); }
+  return CTYPES;
+}
+const SIDE_EX = { hide: 'hide it', leak: 'let it slip' };
+// a technique's roles, filled from its first ✓ example (the same people as in the examples below)
+const ROLEX = {};
+function techRoles(k) {
+  if (ROLEX[k]) return ROLEX[k]; const T = BK.TECHS[k], x = (T.examples || [])[0], o = x && BE.SIT.find((y) => y.id === x.good);
+  const out = {}; if (o) { const e = BE.run({ ...o, expect: {} }), W2 = e.W || C.world(e.seed), t = e.r.techs.find((y) => y.tech === k && y.ok);
+    if (t) for (const [r, v] of Object.entries(t.roles)) out[r] = T.roles[r] && T.roles[r][0] === 'info' ? `« ${(W2.info(v) || { v }).v} »` : W2.name(v); out.from = o.n;
+    const pl = e.r.steps.find((st) => st.b === 'plays' && st.x && st.x.move), A = pl && W2.act(o.act);
+    const mv = pl && A && A.moves && A.moves[pl.x.move]; if (mv) out.move = `« ${(mv.see || mv.say).replace(/\{Q\}\s*/, '').replace(/\.$/, '')} »`; }
+  return (ROLEX[k] = out);
+}
 function bankHtml() {
-  const F = BK.FORMAT, Cn = (c, a) => C.condLabel(c, a.map((r) => `[${r}]`));
+  const F = BK.FORMAT;
   const fields = F.fields.map(([n, t]) => `<div class="f" style="--c:#3b6fb5"><b>${esc(n)}</b>${esc(t)}</div>`).join('');
   const cards = Object.entries(BK.TECHS).map(([k, T]) => {
+    const RX = techRoles(k), Cn = (c, a) => C.condLabel(c, a.map((r) => RX[r] || SIDE_EX[r] || r));
     const fld = (l, h) => `<div class="fld"><span class="l">${l}</span>${h}</div>`;
     const src = `<ul>${T.source.map((s) => `<li>${byb(s.by)} <span class="sn">${esc(s.when)}</span> ${esc(s.q)}</li>`).join('')}</ul>`;
-    const roles = Object.entries(T.roles).map(([r, [ty, n]]) => `<b>${r}</b> ${C.TYPES[ty] ? C.TYPES[ty].ic : ''} ${esc(n)}`).join(' · ');
+    const roles = Object.entries(T.roles).map(([r, [ty, n]]) => `<b>${r}</b> ${C.TYPES[ty] ? C.TYPES[ty].ic : ''} ${esc(n)}${RX[r] ? ` <span class="sn">(e.g. ${esc(RX[r])})</span>` : ''}`).join(' · ') + (RX.from ? `<div class="sn">The examples on this card use « ${esc(RX.from)} ».</div>` : '');
     const use = `<ul>${T.useWhen.story.map((h) => `<li>story: ${esc(h.t)} ${byb(h.by)}</li>`).join('')}${T.useWhen.person.map((p) => `<li>person: ${esc(p.t)} ${byb(p.by)} <span class="sn">(${esc(Cn(p.c[0], p.c.slice(1)))})</span></li>`).join('')}</ul>`;
     const req = `<ol>${T.requires.map(([c, ...a]) => `<li>${esc(Cn(c, a))} <span class="sn">(${esc(c)})</span></li>`).join('')}</ol>`;
-    const steps = `<ol>${T.steps.map((s) => `<li>${esc(s.n)}${s.optional ? ' <span class="sn">(optional)</span>' : ''}${s.key ? ' <b>← the key block</b>' : ''} <span class="sn">— ${s.blocks.map((b) => esc(stepBlock(b))).join(' or ')}</span></li>`).join('')}</ol>${(T.play || []).length ? `<div class="sn">${T.play.map(esc).join('<br>')}</div>` : ''}`;
+    const stepVals = (st) => ({ who: RX[st.who], to: RX[st.to] || RX[st.who === 'Q' ? 'P' : 'Q'], instead: RX[st.instead], info: RX[st.info || 'X'], move: RX.move });
+    const steps = `<ol>${T.steps.map((st) => `<li>${esc(st.n)}${st.optional ? ' <span class="sn">(optional)</span>' : ''}${st.key ? ' <b>← the key block</b>' : ''} <span class="sn">— ${st.blocks.map((b) => esc(exBlock(b, stepVals(st)))).join(' · or ')}</span></li>`).join('')}</ol>${(T.play || []).length ? `<div class="sn">${T.play.map(esc).join('<br>')}</div>` : ''}`;
     const eff = `<ul>${T.effects.map((r) => `<li><b>${r} · ${esc(C.RULES[r].n)}</b> <span class="sn">${esc(C.RULES[r].t)}</span></li>`).join('')}</ul>`;
     const dont = `<ul>${(T.history || []).map((h) => `<li>${esc(C.HIST[h].t)} <span class="sn">(${h})</span></li>`).join('')}${(T.dont || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
     const vars = T.variants && T.variants.length ? fld('Variants', `<ul>${T.variants.map((v) => `<li><b>${esc(v.n)}</b>: ${esc(v.t)}</li>`).join('')}</ul>`) : '';
     const A = T.adds || {};
-    const adds = `<ul>${(A.blocks || []).length ? `<li>blocks: ${A.blocks.map((b) => esc(stepBlock(b))).join(' · ')}</li>` : ''}${(A.conditions || []).length ? `<li>conditions: ${A.conditions.map(esc).join(', ')}</li>` : ''}${(A.rules || []).length ? `<li>rules: ${A.rules.map((r) => `${r} ${esc(C.RULES[r].n)}`).join(', ')}</li>` : ''}${A.catalog ? `<li>catalog: ${esc(A.catalog)}</li>` : ''}</ul>`;
+    const adds = `<ul>${(A.blocks || []).length ? `<li>blocks: ${A.blocks.map((b) => esc(exBlock(b, { who: RX.P, to: RX.Q, instead: RX.P, info: RX.X, move: RX.move }))).join(' · ')}</li>` : ''}${(A.conditions || []).length ? `<li>conditions: ${A.conditions.map(esc).join(', ')}</li>` : ''}${(A.rules || []).length ? `<li>rules: ${A.rules.map((r) => `${r} ${esc(C.RULES[r].n)}`).join(', ')}</li>` : ''}${A.catalog ? `<li>catalog: ${esc(A.catalog)}</li>` : ''}</ul>`;
     return `<div class="tk" style="--c:${T.color}"><div class="hd"><b class="nm">${esc(T.name)}</b>${byb(T.nameBy)}<span class="sn">${esc(T.fr)} · ${esc(T.category)}</span><span class="okb ${T.status === 'validated' ? 'y' : 'p'}">${esc(T.status)}</span><span class="grow"></span><button class="btn y" data-copy="iso:${k}" type="button">📋 copy it alone</button></div>
       ${fld('Where it comes from', src)}${fld('Roles', roles)}${fld('Use when', use)}${fld('Requires', req)}${fld('Steps', steps)}${fld('Effects', eff)}${fld('Don’t', dont)}${vars}
       ${fld('What it added to the core', adds)}${fld('Where it is tested', `<ul>${(T.tests || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`)}
       ${(T.examples || []).length ? `<details class="exs"${exOpen[k] ? ' open' : ''} data-exs="${k}"><summary>✓ / ✗ Examples <small>(${T.examples.length} pairs: the same situation, ONE thing changed)</small></summary>${exOpen[k] ? T.examples.map((x) => exPair(k, x)).join('') : ''}</details>` : ''}</div>`; }).join('');
-  const blocksL = Object.entries(C.BLOCKS).map(([k, B]) => `<li><b>${esc(B.n.replace(/\{(\w+)\}/g, (m, s) => `[${C.TYPES[B.slots[s]].ic}]`))}</b> ${byb(B.by)} <span class="sn">— ${B.pre.map(([c]) => esc(c)).join(', ') || 'always'}</span></li>`).join('');
-  const condsL = Object.entries(C.CONDS).map(([k, c]) => `<li><b>${esc(k)}</b>: ${esc(C.condLabel(k, ['[a]', '[b]', '[c]']))} ${byb(c.by)}</li>`).join('');
+  const blocksL = Object.entries(C.BLOCKS).map(([k, B]) => `<li><b>${esc(exBlock(k))}</b> ${byb(B.by)} <span class="sn">— ${B.pre.map(([c]) => esc(c)).join(', ') || 'always'}</span></li>`).join('');
+  const CT = condEx();
+  const condsL = Object.entries(C.CONDS).map(([k, c]) => `<li><b>${esc(k)}</b>: ${esc(C.condLabel(k, CT[k] || []))} ${byb(c.by)}</li>`).join('');
   const rulesL = Object.entries(C.RULES).map(([k, r]) => `<li><b>${k} · ${esc(r.n)}</b> ${byb(r.by)}: ${esc(r.t)}</li>`).join('');
   return `<div class="doc"><h2>📚 The technique bank</h2>
     <div class="quote">« Possible de garder purement l’infos de technique faites qqpart? Une banque actually clean? »</div>

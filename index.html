@@ -2368,6 +2368,7 @@ body.watch #choices button, body.watch .looks button { pointer-events: none; }
       <button type="button" id="actBtn"><span class="art" style="--g:#2f6b4f"><img src="chars/james/thinking.webp" alt=""></span><b>Acte</b></button>
       <button type="button" id="piloteBtn"><span class="art" style="--g:#c99a1a"><img src="chars/julian/smirk.webp" alt=""></span><b>🎬 The pilot</b></button>
       <button type="button" id="blocsBtn"><span class="art" style="--g:#3b78c4"><img src="chars/leo/listen.webp" alt=""></span><b>🧩 Scene blocks</b></button>
+      <button type="button" id="sysMapBtn"><span class="art" style="--g:#2f6d55"><img src="chars/leo/thinking.webp" alt=""></span><b>🗺️ System map</b></button>
       <button type="button" id="techBankBtn"><span class="art" style="--g:#9a7b12"><img src="chars/brooke/thinking.webp" alt=""></span><b>📚 Technique bank</b></button>
       <button type="button" id="revueBtn"><span class="art" style="--g:#b8432f"><img src="chars/h_marcus/listen.webp" alt=""></span><b>🔬 Revue des techniques</b></button>
       <button type="button" id="archBtn"><span class="art" style="--g:#c8473f"><img src="chars/kai/listen.webp" alt=""></span><b>Choice game architecture</b></button>
@@ -6043,6 +6044,7 @@ function wFull(title, inner) {
 $('#piloteBtn').onclick = (e) => { e.stopPropagation(); wFull('🎬 The pilot', '<iframe src="essais/creer/pilote.html?v=20261207b" title="The pilot"></iframe>'); };
 $('#blocsBtn').onclick = (e) => { e.stopPropagation(); wFull('🧩 Scene blocks', '<iframe src="essais/creer/blocs-v5.html?view=ed&v=20261207b" title="Scene blocks"></iframe>'); };
 // 📚 the technique bank (07/12): only the techniques that are made (techniques-bank.js), shown by the editor's « bank » view
+$('#sysMapBtn').onclick = (e) => { e.stopPropagation(); wFull('🗺️ System map', '<iframe src="essais/creer/systeme.html?v=20261207c" title="System map"></iframe>'); };
 $('#techBankBtn').onclick = (e) => { e.stopPropagation(); wFull('📚 Technique bank', '<iframe src="essais/creer/blocs-v5.html?view=bank&v=20261207b" title="Technique bank"></iframe>'); };
 $('#revueBtn').onclick = (e) => { e.stopPropagation(); wFull('🔬 Revue des techniques', '<iframe src="essais/creer/revue-techniques.html?v=20261206" title="Revue des techniques"></iframe>'); };
 $('#archBtn').onclick = (e) => { e.stopPropagation(); wFull('Choice game architecture', '<div class="wImg"><img src="essais/creer/choice-game-architecture.png" alt="Player choices split in procedural manner"></div>'); };
