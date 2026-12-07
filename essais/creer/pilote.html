@@ -250,7 +250,10 @@ function example() {
 function copyAll() {
   replay(); const W = R.W;
   const scenes = R.scenes.map((rs) => `SCENE · ${rs.n}\n${rs.steps.map((s) => (s.ok ? s.beats.map((j) => (j.t ? `${W.name(j.w)}: « ${j.t} »${j.how ? ` (${j.how})` : ''}` : j.sil ? `(${W.name(j.w)}, silence ${(j.sil / 1000).toFixed(1)} s${j.how ? ', ' + j.how : ''})` : j.n ? `(${j.n})` : j.ins ? `(close-up: ${j.ins})` : '')).join('\n') : `✗ block ${s.i + 1} refused: ${s.fails.map((f) => f.why).join(' · ')}`)).join('\n')}`).join('\n\n');
-  return `THE IDEA\n${P.idea}\n\nTHE MODEL\n${P.model || model()}\n\n${scenes}\n\nANSWER 1 (the story)\n${P.r1}\n\nANSWER 2 (the scenes in blocks)\n${P.r2}`;
+  const bad = []; R.scenes.forEach((rs, k) => rs.steps.filter((s) => !s.ok).forEach((s) => { const bl = ((HH.scenes[k] || {}).blocks || [])[s.i] || {};
+    bad.push(`Scene ${k + 1} · ${rs.n} · block ${s.i + 1}: ${bl.b || s.b} ${JSON.stringify(bl.s || {})}${bl.t ? ` « ${bl.t} »` : ''}\n   refused: ${s.fails.map((f) => f.why).join(' · ')}`); }));
+  const refused = `REFUSED BLOCKS (${bad.length})\n${bad.length ? bad.join('\n') : 'none'}`;
+  return `THE IDEA\n${P.idea}\n\nTHE MODEL\n${P.model || model()}\n\n${scenes}\n\n${refused}\n\nANSWER 1 (the story)\n${P.r1}\n\nANSWER 2 (the scenes in blocks)\n${P.r2}`;
 }
 function copy(t, what) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { msg = `✓ ${what} copied.`; render(); }, () => { msg = 'Can’t copy here.'; render(); }); }
 
