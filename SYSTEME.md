@@ -50,7 +50,7 @@ Status:
 | 9 | Reasons | why they hide, why it slips out | ✓ `MOTIVES` | soustexte `MOTIFS` · orch `MOTIVE` |
 | 10 | Emotion & tone | how they feel, and how it changes silences and face | ✓ `EMOTIONS` `TONES` | |
 | 11 | Wound / belief / need | the event before, the belief it made, what triggers it | ✗ | FORGE-CAP § 6 « Blessures » · orch `FLAW` · fils `BASCULE` |
-| 12 | Voice | how they talk | ✗ | fils `VOICE` `FLAWV` · FORGE-CAP § 8 (the laws of dialogue) |
+| 12 | Voice | how they talk, and what they reach for (« with Shiv: … ») · **card: `SYSTEME-12-VOICE.md`** (07/12, waiting for him) | ✗ | fils `VOICE` `FLAWV` `PTRAITS` · forge `voiceOf` · blocs `PERSOS` · FORGE-CAP § 8 (the laws of dialogue) |
 | | **THE SCENE** | | | |
 | 13 | Block | one action, its holes, its conditions | ✓ `BLOCKS` | blocs `ACTS` (the 12) · soustexte `BLOCS` |
 | 14 | Condition | what must be true for a block | ✓ `CONDS` | |
@@ -125,4 +125,5 @@ Three questions for you (the class isn't final until you answer):
 
 - 07/12 · long technique: **2**, « the question that comes back »: a question dodged early comes back, word for word, later, when the answer costs more.
 - 07/12 · the method: examples as the unit of agreement, ✓ green next to ✗ red, with a criterion. (Technique bank › ✓ / ✗ Examples.)
+- 07/12 · « voices should be bringed back »: card 12 written (`SYSTEME-12-VOICE.md`), his questions A–F to answer.
 - 07/12 · « l'intention(s) de base » = the characters' intentions AND the story's intention. Both are shown above each example.
