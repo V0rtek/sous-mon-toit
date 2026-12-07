@@ -212,8 +212,12 @@ node -e "const B=require('./blocs.js'),T=require('./essais/creer/blocs-tests.js'
 
 ## 10. Ce qui n'est pas fait (à reprendre)
 
-- **07/12, open**:
-  - the long technique (my suggestion in the reply of 07/12: « the tell », a habit planted, paid later as proof; alternatives: the question that comes back, the irony countdown). He decides;
+- **07/12, later — the method changes: `SYSTEME.md` is the entry point** (one card per domain, like a class; one domain at a time; ✓ / ✗ pairs with a criterion before any code). His answers:
+  - the long technique: **2, « the question that comes back »** (a question dodged early comes back word for word, later, when the answer costs more). It lives in domain 25 (threads & payoffs), which the core doesn't have yet: its class first (`SYSTEME.md` § 4);
+  - delete the old engines? « I just do not know… idk if there's interesting stuff from the old engines we're forgetting » → nothing is deleted; their content is listed per domain in `SYSTEME.md` § 2 (🗄️), decided line by line when we reach the domain;
+  - « l'intention(s) de base » = the characters' AND the story's: both are now above every example (bench and bank).
+- **07/12, open** (before the later message):
+  - ~~the long technique~~ (answered: 2);
   - may `noyau.js`, `noyau-cas.js`, `noyau-tests.js`, `soustexte.js` (+ its cases and tests) be deleted? Asked;
   - the rest of the site in English? Asked;
   - the pilot has never called a model for real (no key here);

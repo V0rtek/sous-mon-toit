@@ -6040,10 +6040,10 @@ function wFull(title, inner) {
   let el = document.getElementById('wFull'); if (!el) { el = document.createElement('div'); el.id = 'wFull'; document.body.appendChild(el);
     el.onclick = (e) => { if (e.target.closest('[data-x]')) { el.hidden = true; el.innerHTML = ''; } }; }
   el.innerHTML = `<header><button type="button" data-x="1">‹ Écrire</button><h2>${title}</h2></header>${inner}`; el.hidden = false; }
-$('#piloteBtn').onclick = (e) => { e.stopPropagation(); wFull('🎬 The pilot', '<iframe src="essais/creer/pilote.html?v=20261207" title="The pilot"></iframe>'); };
-$('#blocsBtn').onclick = (e) => { e.stopPropagation(); wFull('🧩 Scene blocks', '<iframe src="essais/creer/blocs-v5.html?view=ed&v=20261207" title="Scene blocks"></iframe>'); };
+$('#piloteBtn').onclick = (e) => { e.stopPropagation(); wFull('🎬 The pilot', '<iframe src="essais/creer/pilote.html?v=20261207b" title="The pilot"></iframe>'); };
+$('#blocsBtn').onclick = (e) => { e.stopPropagation(); wFull('🧩 Scene blocks', '<iframe src="essais/creer/blocs-v5.html?view=ed&v=20261207b" title="Scene blocks"></iframe>'); };
 // 📚 the technique bank (07/12): only the techniques that are made (techniques-bank.js), shown by the editor's « bank » view
-$('#techBankBtn').onclick = (e) => { e.stopPropagation(); wFull('📚 Technique bank', '<iframe src="essais/creer/blocs-v5.html?view=bank&v=20261207" title="Technique bank"></iframe>'); };
+$('#techBankBtn').onclick = (e) => { e.stopPropagation(); wFull('📚 Technique bank', '<iframe src="essais/creer/blocs-v5.html?view=bank&v=20261207b" title="Technique bank"></iframe>'); };
 $('#revueBtn').onclick = (e) => { e.stopPropagation(); wFull('🔬 Revue des techniques', '<iframe src="essais/creer/revue-techniques.html?v=20261206" title="Revue des techniques"></iframe>'); };
 $('#archBtn').onclick = (e) => { e.stopPropagation(); wFull('Choice game architecture', '<div class="wImg"><img src="essais/creer/choice-game-architecture.png" alt="Player choices split in procedural manner"></div>'); };
 // from Créer's ⓘ: a technique's card, and ‹ goes back to Créer

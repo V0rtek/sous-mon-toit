@@ -18,6 +18,7 @@
       ['Steps', 'the blocks, in order, each with its roles (who does it, to whom, about what); one key block (where the core finds it); optional ones.'],
       ['Effects', 'the audience rules expected (R1…). What they do is computed: the technique writes no effect.'],
       ['Don’t', 'the style rules that remain (h1, h4), and what to avoid.'],
+      ['Examples', 'pairs: a bench situation where it works (✓ green) and the SAME situation with ONE thing changed where it doesn’t (✗ red). The criterion = the condition that refuses it. Mine are C until you mark them 👍 or 👎 (Justin, 07/12: « keep good examples & especially bad examples next to good examples »).'],
     ],
     process: { by: 'J', when: '07/12', q: '« Ton processus en 5 étapes pour la technique est très bien. »', steps: [
       'You describe what you see in a real scene (your breakdown).',
@@ -61,6 +62,25 @@
         { n: 'the echo', t: 'Q says something vague (a time, a place, a person); P gives the exact detail.' },
         { n: 'the source given (C, 07/12)', t: 'Q asks how; P answers with the source (« Your sister told me »), and the source raises a new question (R11).' },
       ],
+      // ✓ / ✗ pairs: { good: a bench situation (bench.js SIT), change: the ONE thing changed for the ✗, what: that change in words,
+      //   crit: the criterion in words, cond: the core condition that refuses it (or the 'use when' one),
+      //   pre: true = the core checks it before placing the block (it doesn’t even try), by }
+      examples: [
+        { id: 'kt-weak', good: 'k8', change: { move: 'stop' }, what: 'Justin stops after a win (instead of counting fast)', cond: 'bridge', by: 'J',
+          crit: 'The move must show a trait people say FIRST about the job. « Stops after a win » can read as tired or lucky, and « careful » isn’t the first thing said of accountants: weak link, refused.' },
+        { id: 'kt-job', good: 'k8', change: { Q: { name: 'Justin', role: 'pharmacist' }, X: { kind: 'identity', role: 'pharmacist', v: 'Justin is a pharmacist' } }, what: 'Justin is a pharmacist (same move: counts fast)', cond: 'bridge', by: 'C',
+          crit: 'The same move doesn’t fit every job: « good with numbers » isn’t what people say first about pharmacists.' },
+        { id: 'kt-ride', good: 'w5', change: { act: 'ride', move: undefined }, what: 'Nora drives, Hugo is the passenger (instead of Hugo driving)', cond: 'bridge', pre: true, by: 'C',
+          crit: 'Q must DO something that shows a trait. A passenger does nothing: nothing to hang the line on.' },
+        { id: 'kt-secret', good: 'k1', change: { X: { kind: 'secret', v: 'Hugo is a pharmacist' } }, what: 'his job is a secret (instead of just his job)', cond: 'canSlip', pre: true, by: 'C',
+          crit: 'A secret doesn’t come out through a detail in a game: it takes another technique.' },
+        { id: 'kt-again', good: 'k1', change: { knowsThat: ['q|p|x'] }, what: 'Hugo already knows that Nora knows (it happened before)', cond: 'notYetKnowsThat', by: 'C',
+          crit: 'It works once. The second time it isn’t strange anymore: no surprise, no question.' },
+        { id: 'kt-source', good: 'k1', change: { noSource: true }, what: 'nothing in the world says how Nora knows', cond: 'knows', by: 'C',
+          crit: 'P must have learned it somewhere (an event). Otherwise the core refuses: she can’t know it.' },
+        { id: 'kt-noleak', good: 'k1', change: { P: { name: 'Nora' } }, what: 'Nora has no reason to let it show', cond: 'motive', by: 'J',
+          crit: 'The lines can be the same, but nothing explains why she says it: she’d stay quiet, or lie smoothly.' },
+      ],
       tests: ['core-tests: « The park », « Weak link », « 6 forms »', 'bench: 🔍 Knows too much: its variants, 🌍 Elsewhere, 👥 Several people'],
     },
     dontAnswer: {
@@ -95,6 +115,14 @@
         { n: 'leaves', t: '→ R3, Q stays alone with the doubt (refused where nobody can leave)' },
         { n: 'the scene cuts on the silence', t: '→ R3, stronger' },
       ],
+      examples: [
+        { id: 'da-nohide', good: 'd1', change: { P: { name: 'Theo', mood: 'anxious', leak: 'doubt' } }, what: 'Theo has no reason to hide it (no shame)', cond: 'motive', by: 'J',
+          crit: 'Without a reason to hide, the silence reads as rudeness and the question has nothing behind it.' },
+        { id: 'da-doubts', good: 'd1', change: { doubts: ['q|p|h'] }, what: 'Ines already senses he’s hiding it (2nd time)', cond: 'notDoubting', by: 'C-lu',
+          crit: 'Not answering a 2nd time is a confession: it calls for the confrontation, not the same dodge.' },
+        { id: 'da-noleak', good: 'd2', change: { P: { name: 'Victor', hide: 'protect' } }, what: 'Victor has no reason to let it slip (he doesn’t want to tell her)', cond: 'motive', by: 'J',
+          crit: 'If nothing pushes him to say it, he lies smoothly: no visible effort, nothing for the audience to read.' },
+      ],
       tests: ['core-tests: « The car », « Without a reason to hide », « The scene cuts »', 'bench: 🤐 Don’t answer: its variants, ⏱️ Moments'],
     },
     answersFor: {
@@ -117,6 +145,12 @@
       dont: ['if Z doesn’t know what P is keeping quiet.'],
       adds: { blocks: ['answersFor'], conditions: ['knowsAnswer'], rules: ['R10'] },
       variants: [],
+      examples: [
+        { id: 'af-noknow', good: 'f2', change: { Z: [{ name: 'Jules', leak: 'arrogance' }] }, what: 'Jules doesn’t know what Theo hides', cond: 'knowsAnswer', by: 'C',
+          crit: 'Z can only answer what Z knows.' },
+        { id: 'af-noleak', good: 'f2', change: { Z: [{ name: 'Jules', knows: ['h'] }] }, what: 'Jules knows, but has no reason to say it', cond: 'motive', by: 'C',
+          crit: 'Saying someone else’s secret takes a reason (arrogance, a slip, wanting the lie to stop).' },
+      ],
       tests: ['bench: 🔗 Merges (« Don’t answer → someone answers »), 🪤 Traps (« answers, but doesn’t know »)'],
     },
   };

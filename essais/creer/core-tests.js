@@ -87,6 +87,13 @@
     && T.useWhen.person.every((p) => C.CONDS[p.c[0]]) && BK.FIND[Object.keys(BK.TECHS).find((k) => BK.TECHS[k] === T)]));
   t('07/12 · the bank keeps his words: each technique has a source, J lines are quoted', () => Object.values(BK.TECHS).every((T) => T.source.length && T.source.every((s) => s.by && s.q)));
 
+  t('07/12 · the bank’s ✓ / ✗ examples: each pair = the same situation, ONE thing changed; ✓ works, ✗ doesn’t, refused by the named condition', () => Object.entries(BK.TECHS).every(([k, T]) => (T.examples || []).every((x) => {
+    const o = B.SIT.find((y) => y.id === x.good), a = B.run({ ...o, expect: {} }), b = B.run({ ...o, ...x.change, id: `${o.id}-${x.id}`, expect: {} });
+    const ok = (r) => { const z = r.r.techs.find((y) => y.tech === k); return !!(z && z.ok); };
+    const named = b.r.steps.some((s) => s.fails.some((f) => f.c === x.cond)) || (b.r.techs.find((y) => y.tech === k) || { conds: [] }).conds.some((c) => !c.ok && c.c === x.cond);
+    const pre = x.pre && (b.why || []).some((w) => w.startsWith(`${C.TECHS[k].name}:`));
+    return C.CONDS[x.cond] && ok(a) && !ok(b) && (x.pre ? pre : named); })));
+
   const run = () => T.map(({ n, f }) => { try { return { n, ok: !!f() }; } catch (e) { return { n, ok: false, err: String(e && e.stack || e) }; } });
   const api = { run, T };
   if (typeof module !== 'undefined' && module.exports && require.main === module) { const R = run(); R.forEach((r) => console.log(`${r.ok ? '✓' : '✗'} ${r.n}${r.err ? '\n   ' + r.err : ''}`)); console.log(`${R.filter((r) => r.ok).length}/${R.length}`); process.exitCode = R.every((r) => r.ok) ? 0 : 1; }

@@ -283,7 +283,7 @@ The face says what they feel; the mouth is open only where a cell says so. Keep 
     const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal,
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': VERSION, 'anthropic-dangerous-direct-browser-access': 'true' },
       body: JSON.stringify({ model: model || MODEL, max_tokens: max || 32000, stream: true, system, messages: [{ role: 'user', content: user }] }) });
-    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(r.status === 401 ? 'key refused (401)' : (d.error && d.error.message) || `error ${r.status}`); }
+    if (!r.ok) { const d = await r.json().catch(() => ({})); const m = (d.error && d.error.message) || ''; throw new Error(r.status === 401 ? `key refused (401)${m ? ': ' + m : ''}` : m || `error ${r.status}`); }
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', text = '', stop = '', usage = {};
     for (;;) { const { value, done } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true });
       let k; while ((k = buf.indexOf('\n\n')) >= 0) { const ev = buf.slice(0, k); buf = buf.slice(k + 2);

@@ -121,7 +121,7 @@ function render() {
   if (window.MINIVID) MINIVID.stop(false);
   const at = P.step === 'key' ? 0 : STEPS.findIndex(([k]) => k === P.step);
   $('#steps').innerHTML = STEPS.map(([k, n], i) => `<span class="${i === at ? 'on' : i < at ? 'done' : ''}">${n}</span>`).join('');
-  $('#hd').innerHTML = P.rec ? `<button class="btn sm" data-a="new" type="button">✨ New idea</button> <button class="btn sm" data-a="copy" type="button">📋 Copy all</button>` : '';
+  $('#hd').innerHTML = (P.rec ? `<button class="btn sm" data-a="new" type="button">✨ New idea</button> <button class="btn sm" data-a="copy" type="button">📋 Copy all</button> ` : '') + `<button class="btn sm" data-a="key" type="button" title="change the Claude key">🔑 Key</button>`;
   const app = $('#app');
   if (P.step === 'idea') app.innerHTML = `<main>${idea()}</main>`;
   else if (P.step === 'key') app.innerHTML = `<main>${key()}</main>`;
@@ -139,9 +139,12 @@ function idea() {
     ${msg ? `<div class="err">${esc(msg)}</div>` : ''}`;
 }
 function key() {
-  return `<h2>Your Claude key</h2><p class="mut">Once: it stays in this browser, and only goes to api.anthropic.com.</p>
-    <input id="key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…">
-    <div class="row"><button class="btn go" data-a="keyok" type="button">OK, write</button>${modelSelect()}<button class="btn" data-a="back" type="button">‹ Back</button></div>${msg ? `<div class="err">${esc(msg)}</div>` : ''}`;
+  const k = ls('smt-key'), shown = k ? `${k.slice(0, 10)}…${k.slice(-4)}` : '';
+  return `<h2>Your Claude key</h2><p class="mut">It stays in this browser (the same key for the whole site) and only goes to api.anthropic.com.</p>
+    ${k ? `<p class="sm">Saved now: <code>${esc(shown)}</code>${P.bad ? ` — <b>Claude refused it</b> (${esc(P.bad)}): the key was deleted, revoked or mistyped.` : ''}</p>` : ''}
+    <input id="key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…  (paste a new key)">
+    <p class="mut sm">A key: platform.claude.com › Settings › API keys › Create key. It starts with sk-ant-.</p>
+    <div class="row"><button class="btn go" data-a="keyok" type="button">${P.idea ? 'OK, write' : 'OK'}</button>${modelSelect()}<button class="btn" data-a="back" type="button">‹ Back</button>${k ? '<button class="btn sm" data-a="keydel" type="button">🗑 Forget the saved key</button>' : ''}</div>${msg ? `<div class="err">${esc(msg)}</div>` : ''}`;
 }
 function gen() {
   const ph = prog ? prog.phase : (P.rec ? 2 : 1), mn = (PL.MODELS.find((m) => m[0] === (P.model || model())) || [])[1] || '';
@@ -236,7 +239,8 @@ async function generate() {
     prog = { phase: 2, n: 0, tail: '' }; render();
     const b = await PL.ask(k, P.model, PL.SYS2, PL.prompt2(P.rec), 32000, onText, ctl.signal); P.r2 = b.text;
     P.rec.scenes = PL.scenesOf(PL.readJSON(b.text), P.rec); P.step = 'poses'; msg = ''; save(); render();
-  } catch (e) { P.err = e.name === 'AbortError' ? 'stopped' : e.message || String(e); save(); render(); }
+  } catch (e) { if (/\(401\)/.test(e.message || '')) { P.bad = e.message; P.err = ''; P.step = 'key'; msg = ''; save(); render(); return; }
+    P.err = e.name === 'AbortError' ? 'stopped' : e.message || String(e); save(); render(); }
 }
 function example() {
   P = { id: 'example', idea: EX.idea, r1: JSON.stringify(EX.r1, null, 1), r2: JSON.stringify(EX.r2, null, 1), example: true, sprites: {}, step: 'poses', mode: 'play', chap: 0 };
@@ -256,7 +260,9 @@ document.addEventListener('click', async (ev) => {
   const q = (s) => ev.target.closest(s); let x;
   if ((x = q('[data-a]'))) { const a = x.dataset.a;
     if (a === 'go') { const t = $('#idea'); if (t) P.idea = t.value.trim(); msg = ''; save(); generate(); return; }
-    if (a === 'keyok') { const v = $('#key').value.trim(); if (!/^sk-ant-/.test(v)) { msg = 'A Claude key starts with sk-ant-.'; render(); return; } ls('smt-key', v); msg = ''; generate(); return; }
+    if (a === 'keyok') { const v = $('#key').value.trim(); if (!/^sk-ant-/.test(v)) { msg = 'A Claude key starts with sk-ant-.'; render(); return; } ls('smt-key', v); P.bad = false; msg = ''; if (P.idea) generate(); else { P.step = 'idea'; save(); render(); } return; }
+    if (a === 'key') { if (ctl) ctl.abort(); P.step = 'key'; msg = ''; save(); render(); return; }
+    if (a === 'keydel') { ls('smt-key', null); P.bad = false; msg = 'Forgotten. Paste a new key.'; render(); return; }
     if (a === 'back') { if (ctl) ctl.abort(); P.step = 'idea'; P.err = ''; save(); render(); return; }
     if (a === 'stop') { if (ctl) ctl.abort(); return; }
     if (a === 'example') { example(); return; }

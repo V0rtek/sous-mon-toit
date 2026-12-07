@@ -917,3 +917,59 @@ The face says what they feel; the mouth is open only where a cell says so. Keep 
 - **A mistake, caught**: the bank was first written into `bank.js`, which is the media bank (sounds, guides, prompts). Restored from git before anything was pushed; the technique bank is `techniques-bank.js`.
 
 **Questions for him**: the long technique to build next (my suggestion: « the tell »); may the old engines (`noyau.js`, `soustexte.js` and their cases and tests) be deleted; the rest of the site in English too?
+
+## His message (07/12, later — kept as is)
+
+> It didn’t work: key refused (401) and no option to put the key
+>
+> dans technique bank il manque juste les exemples (dropdown)
+>
+> is our system good enough that without AI, I can just drop the scenes objective and it makes me a scene (in blocks, techniques), thinking bout all the criterias and sources of truth?
+>
+> The long technique : 2
+>
+> btw for "« j’aimerai que l’intention(s) de base soit dite au dessu des exemples (des exemples qui peuve vraiment arriver) »" I meant intentions des persos ET intention de l'histoire.
+>
+> Give me organisation ideas so I can actually iterate on the system have it clear. A à Z.
+> J'ai l'impression qu'au final, on crée des choses et ils sont oubliés.
+> Maybe check our old files : Forge-orchestration.md and the answers file that followed up (revue, long-terme, forge-ecran, forge-cap, atelier-techniques, ATELIER-PROTOCOLE.md)
+>
+> genre a chaque fois qu'on work sur le system ça oublie qqchose pour en build d'autre. SAUF QUE LA POUR UNE FOIS AVEC EDITEUR on dirait qu'on se rapproche de qqchose d'assez concret et comprenable pour être gardé.
+>
+> Like hella fucking clear system working and iterable that covers like everything.
+>
+> Like (small example) How location clearly works. (like when u create stuff do it like its a C# class less like its a text hulabaloo from AI).
+> this is an example among another fr there absolutely is other stuff that feels like that (episodes org?)
+>
+> I remember we had a sick doc with all the concepts to think about from a high level perspective it was so good I dont remember which .md.
+>
+> For ur questions I just do not know cause we've been building too much, idk if there's interesting stuff from the old engines we're forgetting.
+>
+> Maybe we should work through micro systems, instead of telling u "remember that" for x domain  only do this?? And maybe I should let you build less and put more effort into claryfing? Also I dont always understand everything ur giving me shits you like to flood the screen with text. And since AI "copies the words of people who said logical things. It may have to mix a bunch of different responses together until it gets something that parses as proper english, but that doesn't mean it reached the conclusion from a direct result of actual logic." how should I manage a system that I want to be logical. My critique to you is always to be more logical...
+>
+> I'm also thinking about examples like lets take techniques, you give me an example of what you think is a variant of a technique or anything, then I approve or correct it. Then you keep good examples & you especially keep bad examples next to good examples with an explanation (sometime) and maybe add a criteria with it. For me to get it as a human, visually. Green box next to red box with the "(Hugo sets up the pieces.)
+> (Nora arrives.)
+> Nora: « A game? » (sits down without waiting for an answer)
+> Hugo: « Sure. »
+> (Hugo brings the queen out on move three.)
+> Nora: « You take risks for a pharmacist. » (playing, eyes down)
+> (Hugo, silence 1.2 s, stops)
+> Hugo: « Did I tell you I was a pharmacist? »" (example) part.
+
+**What is done (07/12, later)**:
+- **The pilot's key**: a 🔑 Key button is always in the header. When Claude refuses a key (401), the page goes back to the key screen. It shows the saved key (start and end only), the API's own reason, and where to get a new key. A new key replaces the old one, and the saved key can be forgotten. Tested with a faked 401.
+- **The bank's examples**: each technique card ends with a dropdown, **✓ / ✗ Examples**. There are 12 pairs: 7 for Knows too much, 3 for Don't answer, 2 for Someone answers.
+  - A pair is a bench situation and the same situation with ONE thing changed: green box (it works) next to red box (it doesn't), each scene in text.
+  - Each pair names its criterion and the condition that refuses it. Two of them are checked before the block is placed: the core doesn't even try it.
+  - He marks each pair 👍 / 👎 with a note, then 📋 copies his verdicts.
+  - The pairs are data in `techniques-bank.js` (`examples`). A core test checks every pair: ✓ works, ✗ doesn't, refused by the named condition.
+- **The story's intention**: « What the story wants from this scene » (the scene objectives, ✓ / ✗) is now above every example, next to what each one wants.
+- **`SYSTEME.md`**: the entry point.
+  - The method: one domain at a time, as a class, ✓ / ✗ pairs before code.
+  - The 33 domains, by level, each with its status in the core and what the old engines had.
+  - Place written as a C# class, with 3 questions for him.
+  - The order proposed: Place → threads & payoffs (the long technique 2) → the planner.
+- **His questions, answered**:
+  - The high-level doc: probably `FORGE-ORCHESTRATION.md` (§ 1, the 9 responsibilities; § 3, the 3 levels). Or `FORGE-CAP.md` § 1 (the layers, 0 to 6).
+  - Objectives alone → a scene without AI: not yet. `build()` needs who, what, where and which technique already filled in. Nothing chooses them from the objectives: that is domain 33, the planner.
+- Tests: core 40/40, pilot 15/15, noyau 31, sous-texte 12, blocs 21.

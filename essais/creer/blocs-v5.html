@@ -153,6 +153,14 @@ pre.iso{white-space:pre-wrap;background:#101216;border:1px solid var(--line);bor
 .sit{background:#1a1d23;border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin:6px 0;font-size:13px;display:grid;gap:5px}
 .sit .h{color:var(--mut);font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;display:block}
 .sit ul{margin:0;padding-left:18px}
+.exs{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.exs>summary{cursor:pointer;font-weight:700;color:var(--acc)}
+.exp{margin:10px 0;padding:8px;background:#1b1e24;border-radius:10px}
+.exp .crit{font-size:13px;margin-bottom:6px}
+.expr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.exb{border-radius:8px;padding:7px 9px;border:2px solid}.exb.g{border-color:var(--ok);background:#15261c}.exb.b{border-color:var(--bad);background:#2a1716}
+.exb .hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.exb .lines{font-size:12.5px;color:#d9dbe0;margin-top:4px}
+.exv{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}.exv .btn.on{outline:2px solid var(--acc)}.exn{flex:1;min-width:140px;background:var(--pane);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+@media (max-width:720px){.expr{grid-template-columns:1fr}}
 .bul{margin:4px 0;padding-left:18px}.bul li{margin:3px 0}
 .tk{background:var(--pane2);border-radius:12px;padding:10px 12px;margin:10px 0;border-left:5px solid var(--c)}
 .tk .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -480,6 +488,35 @@ function techCard(t, rs) {
 }
 
 // ---------------------------------------------------------------- 📚 the bank: only the techniques that are made (techniques-bank.js)
+// ✓ / ✗ examples (Justin, 07/12: « you keep good examples & especially bad examples next to good examples with an explanation…
+// and maybe add a criteria with it… Green box next to red box »). A pair = a bench situation + the ONE thing changed.
+// His verdict on each pair (👍 / 👎 + a note) stays in this browser; 📋 copies them for the chat.
+const EXK = 'smt-bank-ex';
+let EXV = (() => { try { return JSON.parse(localStorage.getItem(EXK) || '{}'); } catch (e) { return {}; } })();
+const exOpen = {};
+const saveEx = () => { try { localStorage.setItem(EXK, JSON.stringify(EXV)); } catch (e) { /* private window */ } };
+function exSide(tech, e, good, x) {
+  const W2 = e.W || C.world(e.seed), t = e.r.techs.find((y) => y.tech === tech), ok = !!(t && t.ok);
+  const refused = e.r.steps.some((st) => !st.ok), why = refused ? [] : (e.why || []);
+  const st = (e.r.objectives || []).map((o) => `${o.ok ? '✓' : '✗'} ${esc(o.t)}`).join(' · ');
+  return `<div class="exb ${good ? 'g' : 'b'}"><div class="hd"><span class="okb ${ok ? 'y' : 'n'}">${ok ? '✓ works' : '✗ doesn’t'}</span> <b>${esc(good ? 'As it is' : 'Changed: ' + x.what)}</b></div>
+    ${st ? `<div class="sn" style="margin-top:3px">The story: ${st}</div>` : ''}
+    <div class="lines">${caseLines(e, W2).map(esc).join('<br>')}</div>
+    ${why.length ? `<div class="sn" style="margin-top:4px;color:#f0b4ad">The core: ${esc(why.join(' · '))}</div>` : ''}</div>`;
+}
+function exPair(tech, x) {
+  const o = BE.SIT.find((y) => y.id === x.good); if (!o) return `<div class="sn">✗ the situation ${esc(x.good)} is missing from the bench</div>`;
+  const a = BE.run({ ...o, expect: {} }), b = BE.run({ ...o, ...x.change, id: `${o.id}-${x.id}`, expect: {} });
+  const v = EXV[x.id] || {}, W2 = a.W || C.world(a.seed);
+  const ag = Object.entries(a.agenda || {}).map(([p, t]) => `<b>${esc(W2.name(p))}</b>: ${esc(t)}`).join(' · ');
+  return `<div class="exp"><div class="crit"><b>${esc(x.what)}</b> ${byb(x.by)} <span class="sn">— condition « ${esc(x.cond)} »${x.pre ? ' (checked before the block is placed: the core doesn’t even try it)' : ''}</span><br>${esc(x.crit)}</div>
+    <div class="sit"><div><span class="h">The situation (${esc(o.n)})</span>${esc(a.context || '')}</div>${ag ? `<div><span class="h">What each one wants</span>${ag}</div>` : ''}${a.intent ? `<div><span class="h">The intent</span>${esc(a.intent)}</div>` : ''}</div>
+    <div class="expr">${exSide(tech, a, true, x)}${exSide(tech, b, false, x)}</div>
+    <div class="exv"><span class="sn">Your verdict:</span><button class="btn${v.v === 'up' ? ' on' : ''}" data-exv="${x.id}:up" type="button">👍 right</button><button class="btn${v.v === 'down' ? ' on' : ''}" data-exv="${x.id}:down" type="button">👎 wrong</button><input class="exn" data-exn="${x.id}" value="${esc(v.note || '')}" placeholder="why (optional)…"></div></div>`;
+}
+function exNotes() {
+  return Object.entries(BK.TECHS).flatMap(([k, T]) => (T.examples || []).filter((x) => EXV[x.id] && (EXV[x.id].v || EXV[x.id].note)).map((x) => `${T.name} · ${x.id} · ${x.what}\n  criterion: ${x.crit}\n  Justin: ${EXV[x.id].v === 'up' ? '👍 right' : EXV[x.id].v === 'down' ? '👎 wrong' : '—'}${EXV[x.id].note ? ` — ${EXV[x.id].note}` : ''}`)).join('\n\n') || '(no verdict yet)';
+}
 function bankHtml() {
   const F = BK.FORMAT, Cn = (c, a) => C.condLabel(c, a.map((r) => `[${r}]`));
   const fields = F.fields.map(([n, t]) => `<div class="f" style="--c:#3b6fb5"><b>${esc(n)}</b>${esc(t)}</div>`).join('');
@@ -497,13 +534,15 @@ function bankHtml() {
     const adds = `<ul>${(A.blocks || []).length ? `<li>blocks: ${A.blocks.map((b) => esc(stepBlock(b))).join(' · ')}</li>` : ''}${(A.conditions || []).length ? `<li>conditions: ${A.conditions.map(esc).join(', ')}</li>` : ''}${(A.rules || []).length ? `<li>rules: ${A.rules.map((r) => `${r} ${esc(C.RULES[r].n)}`).join(', ')}</li>` : ''}${A.catalog ? `<li>catalog: ${esc(A.catalog)}</li>` : ''}</ul>`;
     return `<div class="tk" style="--c:${T.color}"><div class="hd"><b class="nm">${esc(T.name)}</b>${byb(T.nameBy)}<span class="sn">${esc(T.fr)} · ${esc(T.category)}</span><span class="okb ${T.status === 'validated' ? 'y' : 'p'}">${esc(T.status)}</span><span class="grow"></span><button class="btn y" data-copy="iso:${k}" type="button">📋 copy it alone</button></div>
       ${fld('Where it comes from', src)}${fld('Roles', roles)}${fld('Use when', use)}${fld('Requires', req)}${fld('Steps', steps)}${fld('Effects', eff)}${fld('Don’t', dont)}${vars}
-      ${fld('What it added to the core', adds)}${fld('Where it is tested', `<ul>${(T.tests || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`)}</div>`; }).join('');
+      ${fld('What it added to the core', adds)}${fld('Where it is tested', `<ul>${(T.tests || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`)}
+      ${(T.examples || []).length ? `<details class="exs"${exOpen[k] ? ' open' : ''} data-exs="${k}"><summary>✓ / ✗ Examples <small>(${T.examples.length} pairs: the same situation, ONE thing changed)</small></summary>${exOpen[k] ? T.examples.map((x) => exPair(k, x)).join('') : ''}</details>` : ''}</div>`; }).join('');
   const blocksL = Object.entries(C.BLOCKS).map(([k, B]) => `<li><b>${esc(B.n.replace(/\{(\w+)\}/g, (m, s) => `[${C.TYPES[B.slots[s]].ic}]`))}</b> ${byb(B.by)} <span class="sn">— ${B.pre.map(([c]) => esc(c)).join(', ') || 'always'}</span></li>`).join('');
   const condsL = Object.entries(C.CONDS).map(([k, c]) => `<li><b>${esc(k)}</b>: ${esc(C.condLabel(k, ['[a]', '[b]', '[c]']))} ${byb(c.by)}</li>`).join('');
   const rulesL = Object.entries(C.RULES).map(([k, r]) => `<li><b>${k} · ${esc(r.n)}</b> ${byb(r.by)}: ${esc(r.t)}</li>`).join('');
   return `<div class="doc"><h2>📚 The technique bank</h2>
     <div class="quote">« Possible de garder purement l’infos de technique faites qqpart? Une banque actually clean? »</div>
     <p>Only the techniques that are made, in one file: <code>techniques-bank.js</code>. Nothing else in it. Each field names things that exist in the core (blocks, conditions, rules). <b>draft</b> = my reading, not validated by you yet.</p>
+    <p class="sn">Each card ends with <b>✓ / ✗ Examples</b>: open it, mark each pair 👍 or 👎, then <button class="btn y" data-copy="exv" type="button">📋 copy my verdicts</button></p>
     ${cards}
     <h3>The format (B, your choice: ${esc(F.chosen.q)})</h3><div class="gab">${fields}</div>
     <h3>How a technique is made (the 5 steps)</h3><div class="quote">${esc(F.process.q)}</div><ol class="bul">${F.process.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
@@ -526,12 +565,17 @@ function lookCase(id, W2) {
 const techsOf = (e) => ['knowsTooMuch', 'dontAnswer', 'answersFor'].filter((k) => (e.d.techs || []).includes(k));
 function caseLines(e, W2) { return e.r.steps.flatMap((s) => (s.ok ? s.beats.map((j) => (j.t ? `${W2.name(j.w)}: « ${j.t} »${j.how ? ` (${j.how})` : ''}` : j.sil ? `(${W2.name(j.w)}, silence ${sec(j.sil)} s${j.how ? ', ' + j.how : ''})` : j.n ? `(${j.n})` : j.ins ? `(close-up: ${j.ins})` : '')) : [`✗ block refused (${C.BLOCKS[s.b] ? blockLabel(C.BLOCKS[s.b]) : s.b}): ${s.fails.map((f) => f.why).join(' · ')}`])).filter(Boolean); }
 const caseEffects = (e) => e.r.steps.flatMap((s) => s.effects).concat(e.r.end.effects).filter((x) => ['R2', 'R3', 'R4', 'R5', 'R9', 'R10', 'R11'].includes(x.r));
+// the situation, above every example (Justin, 07/12: « intentions des persos ET intention de l'histoire »)
+function sitBox(e, W2) {
+  const ag = Object.entries(e.agenda || {}).map(([p, t]) => `<li><b>${esc(W2.name(p))}</b>: ${esc(t)}</li>`).join('');
+  const st = (e.r.objectives || []).map((o) => `<li>${o.ok ? '✓' : '✗'} ${esc(o.t)}</li>`).join('');
+  return `<div class="sit">${e.context ? `<div><span class="h">Why here, why now</span>${esc(e.context)}</div>` : ''}${st ? `<div><span class="h">What the story wants from this scene</span><ul>${st}</ul></div>` : ''}${ag ? `<div><span class="h">What each one wants here</span><ul>${ag}</ul></div>` : ''}${e.intent ? `<div><span class="h">The intent behind the technique</span>${esc(e.intent)}</div>` : ''}</div>`;
+}
 function caseCard(e) {
   const W2 = e.W || C.world(e.seed), T = (k) => { const t = e.r.techs.find((x) => x.tech === k); return t ? t.ok : false; };
   const badges = techsOf(e).map((k) => `<span class="okb ${T(k) ? 'y' : 'n'}">${esc(techName(k))} ${T(k) ? '✓' : '✗'}</span>`).join(' ');
   const exp = e.g === 'random' ? '' : `<span class="okb ${e.ok ? 'a' : 'n'}">${e.ok ? 'as expected' : 'gap: ' + esc(e.gaps.join(' · '))}</span>`;
-  const ag = Object.entries(e.agenda || {}).map(([p, t]) => `<li><b>${esc(W2.name(p))}</b>: ${esc(t)}</li>`).join('');
-  const sit = `<div class="sit">${e.context ? `<div><span class="h">Why here, why now</span>${esc(e.context)}</div>` : ''}${ag ? `<div><span class="h">What each one wants here</span><ul>${ag}</ul></div>` : ''}${e.intent ? `<div><span class="h">The intent behind the technique</span>${esc(e.intent)}</div>` : ''}</div>`;
+  const sit = sitBox(e, W2);
   const effs = caseEffects(e);
   return `<div class="case" style="--c:${e.ok === false && e.g !== 'random' ? 'var(--bad)' : 'var(--ok)'}"><div class="hd"><b>${esc(e.n || e.id)}</b> ${badges} ${exp}</div>
     ${e.tests ? `<div class="sn" style="margin-top:3px">What it tests: ${esc(e.tests)}</div>` : ''}
@@ -737,10 +781,14 @@ document.addEventListener('click', (e) => {
   if ((x = q('[data-fok]'))) { formOk(x.dataset.fok); return; }
   if (q('[data-fx]')) { $('#form').innerHTML = ''; return; }
   if ((x = q('[data-copy]'))) { copyThing(x.dataset.copy); return; }
+  if ((x = q('[data-exv]'))) { const [id, v] = x.dataset.exv.split(':'); EXV[id] = { ...(EXV[id] || {}), v: (EXV[id] || {}).v === v ? '' : v }; saveEx(); x.parentNode.querySelectorAll('[data-exv]').forEach((b) => b.classList.toggle('on', b.dataset.exv === `${id}:${EXV[id].v}`)); return; }
   if ((x = q('[data-trv]'))) { trv = x.dataset.trv; render(); return; }
   if ((x = q('[data-bg]'))) { bench.g = x.dataset.bg; SAVED.bg = bench.g; saveUi(); render(); return; }
   if (q('[data-bnew]')) { bench.seed = (+$('#b_g').value || 1) + 1; render(); return; }
 });
+// the examples are played only when their dropdown opens
+document.addEventListener('toggle', (e) => { const d = e.target; if (!d.dataset || !d.dataset.exs) return; const k = d.dataset.exs; exOpen[k] = d.open;
+  if (d.open && !d.querySelector('.exp')) d.insertAdjacentHTML('beforeend', BK.TECHS[k].examples.map((x) => exPair(k, x)).join('')); }, true);
 document.addEventListener('change', (e) => {
   const t = e.target, sc = H.scenes[cur];
   if (t.id === 'hsel') { hid = t.value; H = loadH(hid); cur = 0; sel = -1; editAt = -1; rerun(); render(); return; }
@@ -749,6 +797,7 @@ document.addEventListener('change', (e) => {
   if (t.id === 'b_n') { bench.n = +t.value; render(); return; }
   if (t.id === 'b_g') { bench.seed = +t.value || 1; render(); return; }
   if (t.id === 'b_f') { bench.filter = t.value; render(); return; }
+  if (t.dataset.exn) { EXV[t.dataset.exn] = { ...(EXV[t.dataset.exn] || {}), note: t.value.trim() }; saveEx(); return; }
 });
 async function copyThing(k) {
   let txt = '';
@@ -756,6 +805,7 @@ async function copyThing(k) {
   else if (k.startsWith('p:')) { const [, tech, id] = k.split(':'); txt = benchPrompt(tech, id); }
   else if (k.startsWith('all:')) { const tech = k.slice(4); txt = CASES.filter((e) => !bench.filter || e.trap === bench.filter).map((e) => `════ CASE ${e.id} ════\n${benchPrompt(tech, e.id)}`).join('\n\n'); }
   else if (k === 'rep') txt = benchRep();
+  else if (k === 'exv') txt = `MY VERDICTS ON THE ✓ / ✗ EXAMPLES (Technique bank)\n\n${exNotes()}`;
   else if (k === 'sitrep') txt = sitRep();
   else if (k.startsWith('sits:')) { const g = k.slice(5); txt = SITS.filter((e) => e.g === g).flatMap((e) => techsOf(e).map((t) => `════ ${e.id} · ${e.n} · ${techName(t)} ════\n${benchPrompt(t, e.id)}`)).join('\n\n'); }
   try { await navigator.clipboard.writeText(txt); toast('📋 copied', 'ok'); } catch (err) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('📋 copied', 'ok'); } catch (e2) { toast('can’t copy here', 'bad'); } ta.remove(); }
