@@ -194,9 +194,9 @@ class Trait { string Seen, Opposite; }   // "takes risks" / "avoids risk"  ✓ c
       logic: `class Emotion { Face Face; float Silence; string Voice; string Shows; Look Look; }   // angry: ×0.6, sharp   ✓ core
 class Tone    { string How; Face Face; Look Look; bool Low; }   // low: the others don't hear (R9)   ✓ core`,
       text: [],
-      links: ['mind', 'staging'],
+      links: ['mind', 'staging', 'voice'],
       old: ['mise-data.js FACES · GESTS'],
-      ideas: [] },
+      ideas: ['From #12 (07/12, C): the emotion gives the intensity (silences ×) and the face family; the voice (Shows) decides whether it shows. Hidden → calm face, the feeling in the inner line. Its « voice » field (sharp) stays the default for someone with no voice shift.'] },
 
     { no: 11, id: 'wound', n: 'Wound / belief / need', ic: '🩹', cat: 'person', st: '✗', where: '—', phases: ['A', 'C'],
       line: 'The event before, the belief it made, what triggers it, what would heal it.',
@@ -204,46 +204,42 @@ class Tone    { string How; Face Face; Look Look; bool Low; }   // low: the othe
       text: ['pilote.js FORMAT1: nothing (the AI may put it in hides)'],
       links: ['person', 'conflict', 'mind', 'event'],
       old: ['FORGE-CAP.md § 6 « Blessures » (the event, the belief, under pressure, the trigger, the cure)', 'orch.js FLAW (fails a first time, then at the worst moment; overcomes it at the climax)', 'fils.js BASCULE (losing what they loved: the voice changes)'],
-      ideas: ['class Wound { Event Before; Belief Made (« those who leave don’t come back »); Behavior UnderPressure; Trigger Trigger; Event Heals; }', 'A Trigger is a condition: when a block matches it (a departure, a ship’s horn), the Mind becomes « bound by » (#17).'] },
+      ideas: ['class Wound { Event Before; Belief Made (« those who leave don’t come back »); Behavior UnderPressure; Trigger Trigger; Event Heals; }', 'From #12 (07/12, C): the voice’s « core mechanism » is the Need here (Tom: « he measures where he stands »), and its conflict style is UnderPressure (attacks | jokes | shuts down | concedes | over-explains | leaves). The Wound says why; the Voice says how it comes out.', 'A Trigger is a condition: when a block matches it (a departure, a ship’s horn), the Mind becomes « bound by » (#17).'] },
 
-    { no: 12, id: 'voice', n: 'Voice', ic: '🗣️', cat: 'person', st: '✗', where: '— (long version: SYSTEME-12-VOICE.md)', phases: ['A', 'S'],
-      line: 'How they talk, and what they reach for: by default, « when … » (cornered, hurt, wants something) and « with … » (strangers, Shiv).',
-      logic: `class Voice {                        // on the Person; evolves between episodes                       C
-  string        Mechanism;           // the one line the rest comes from: « he measures where he stands »  C
-  // his 4 sources (Write Good Dialogue § 11), in his order:
-  //   1. the want: not stored, read live from the scene goal (#17 Mind)                     ✓ core (GOALS)
-  ConflictStyle UnderAttack;         // 2. attacks | jokes | shuts down | concedes to come back | over-explains | leaves   J source · C list
-  string        World;               // 3. vocabulary, references → the AI only                    📝 text
-  List<string>  NeverSays;           // 4. the words they avoid → the AI only (no blocking check)   📝 text
-  Delivery      Default;             // how they talk by default
-  List<Habit>   Habits;              // 2-3: interrupts · answers late · answers with a question · over-explains · minimizes  C
-  List<Shift>   Shifts;              // 3-5 « when … » + 2 « with … »                                C
-  Shift         Contradiction;       // sounds X, feels Y: a shift with a hidden trigger, shown as an inner line      C
+    { no: 12, id: 'voice', n: 'Voice', ic: '🗣️', cat: 'person', st: '✗', where: '— (long version: SYSTEME-12-VOICE.md § 7)', phases: ['A', 'S'],
+      line: 'How this person does it: how they sound and look, and which of the allowed options they pick. Never what happens.',
+      uses: ['A field on Person (Person.Voice), a card for its class, like Reasons (#9).', 'The « voice block » of the AI answer mixes five things: the why → #11 Wound (need), « with Shiv » → #4 Link, « when cornered » → #17 Mind (goal state), « when angry » → #10 Emotion, and only « how it comes out » is the Voice. No « Behavior » card: behavior is the result, played by the staging.', 'Never adds an action or a goal. When several are allowed, it picks (the dodge, the form of a line, the chain the planner prefers). A tic is a beat inside a block (Justin tidies), not a new block.'],
+      logic: `class Voice {                        // the surface only                                                C
+  Delivery     Default;              // pace, length, asks, direct, humor, shows
+  Body         Body;                 // base posture, talking gesture → the pose sheet's base and talk cells   C
+  List<Habit>  Habits;               // 2-3 · a tic = a beat (when afraid → tidies)
+  List<Shift>  Shifts;               // When: a link (#4) · a group · a goal state (#17) · an emotion (#10) · a wound trigger (#11)
+  string       Words;                // vocabulary → the AI only                                        📝 text
+  List<string> NeverSays;            // → the AI only (no blocking check)                               📝 text
 }
 class Delivery {                     // each field says who reads it
-  float Pace;       // silences ×                                    → minivid (like Emotion)       computable
-  Length Length;    // words per bubble                              → prompt (2-3 bubbles rule)
-  Asks Asks;        // questions | statements                         → prompt · the « turn » dodge
-  Turns Turns;      // interrupts | waits | redirects | doesn't answer → a BLOCK                     ACT
-  Direct Direct;    // says it | hints | avoids                       → which dodge (DODGES) · which form (FORMS)   ACT
-  Humor Humor;      // none | teasing | sarcasm | self-mocking        → the tease reason (#9)
-  Shows Shows;      // shows | hides | leaks the feeling              → the face (moodBeat)           computable
+  float Pace;       // silences ×                                  → minivid                 computable
+  Length Length;    // words per bubble                            → prompt
+  Asks Asks;        // questions | statements                       → the form of an engine line (« Pharmacists take risks now? »)
+  Direct Direct;    // says it | hints | avoids                     → which dodge · which form       PICKS
+  Turns Turns;      // interrupts | waits | redirects               → the planner's preference       PICKS
+  Humor Humor;      // none | teasing | sarcasm | self-mocking
+  Shows Shows;      // shows | hides | leaks the feeling            → the face, or the inner line
 }
-class Shift {
-  Trigger  When;    // everyone | group (strangers, authority, family, below) | link (loves, fears, owes, knows my secret)
-                    // | one person (Shiv) | emotion (jealous) | goal state (cornered = 🛡/✗ · has won = ✓)
-  Delivery Talk;    // what changes in how they talk
-  Leans    Does;    // what changes in what they DO: which dodge, which block, a tic (Justin tidies when afraid)
-  string   Why;     // from the Mechanism
-}
-// Active voice = Default + matching Shifts + mood, recomputed when someone enters / leaves, a mood or a goal changes.
-// Shown in the tracking (#19) next to « feels »: « voice: defensive, eager — Shiv is here ».`,
-      text: ['Today the core has no voice: the lines come from the forms (FORMS), the same for everyone; only the mood (EMOTIONS: « sharp », « low ») and the reason to hide / leak (MOTIVES: play, say, exit) change the manner', 'pilote.js: the AI writes the words with no voice data'],
-      links: ['person', 'reasons', 'emotion', 'wound', 'link', 'mind', 'technique', 'tracking', 'staging'],
-      old: ['fils.js VOICE (by pillar: « short sentences, calm orders, never explains himself ») · FLAWV (the flaw in the voice)', 'fils.js TRAITS / PTRAITS / FTRAITS (what they DO when it counts, weighted by pillar and flaw): the act side', 'forge.js voiceOf (pillar 1 + « sometimes » pillar 2 + flaw; after a loss the voice changes: grief / grudge / flight) · forge.js:1640 sends voice and acts separately', 'blocs.js PERSOS (anxious, shy, calm, confident, arrogant): delay, gaze, WHICH DODGE, a prompt line: talk and act in one object', 'FORGE-CAP.md § 8 (the laws of dialogue) · :226 « the voice comes from the wound »', 'essais/creer/exemple-3-techniques.md:33 Justin: « talks about others before himself; reassures; too many details when he lies » + tic « when afraid, he tidies »', 'histoire/_TO ADRESS 🫪🫶 chars dy.md (his notes: « Voices are actually dynamics, can be just with groups / person or everyone »)', 'essais/voix/ai-answer-07-12.md (the AI answer; he liked section 1: default, when…, with…, core mechanism)'],
-      ideas: ['A Voice picks among the forms of a line: a person who « answers with a question » turns « You take risks for a pharmacist. » into « Pharmacists take risks now? ».', 'Breaking the voice (D): a block played out of voice needs a cause before it in the chain (an event, a hurt), else refused in the editor with the reason, like a weak link. « The salesman disappears. »', 'Techniques (E1 first): voice = the manner of a step. « Don’t answer », three voices: Michael 2 s silence then « We’re done. »; Saul talks faster and changes the subject; Roman a joke. Plugs into dodgeOf (core.js:470).', 'First ✓/✗ pairs: Les piles, Justin with Melissa vs with Ruby, the same question about the bag (reassures and decides for her / too many details that leak); the tic shows with both.'],
-      ask: ['A · talk and act: one object with Talk + Does (A1, my lean: his « with Shiv » changes both), two classes sharing triggers (A2, like fils), or voice only talks and the Wound decides the acts (A3)?', 'B · « with Shiv » lives on the person (B1), on the Link, both sides (B2: « Allan and Nabil both teasy together »), or both (B3)?', 'C · several shifts at once (angry, with Shiv, Logan in the room): the narrowest wins + mood on top (C1), whoever counts most in the room (C2), or they all add up and the clash becomes an inner line (C3)?', 'D · a block out of voice: refused without a cause before it?', 'E · techniques: voice = the manner of a step (E1, my lean), a requires (E2), or what triggers it (E3)? And before or after the reason (dodgeOf)?'],
-      log: [{ when: '07/12', q: '« voices should be bringed back » · « dont "voices" also influence action-taking how should we manage that? responsabilities. links, splits? » · « when x character is in the scene with y … (With Shiv: becomes more defensive, eager and emotionally reactive.) then the scene should be made in consequence » · « THe first section of this answer is wow »' }] },
+class Shift { Trigger When; Delivery Talk; Body Body; Prefer Picks; string Why; }   // Picks: weights on the allowed options, never a new one
+
+// THE RESOLVER (shared by #9, #12, #10; one beat, in this order; each layer touches only what it owns):
+// 1 block / technique step: WHAT happens · 2 Reason: the default play (shame: looks down, 1.8 s)   ✓ core MOTIVES.play/say
+// 3 Voice, active = Default + matching Shifts (narrowest wins; a clash → an inner line): replaces the default where it has
+//   an opinion, fills the open choices (dodge, form, length)                                         C
+// 4 Emotion: silences ×, the face IF Shows lets it; else calm face + the feeling in the inner line  ✓ core moodBeat (core.js:472)
+// 5 explicit: the slot's tone, a hand edit, the AI's j → the last word                            ✓ core`,
+      text: ['Today the core has no voice: the lines come from the forms (FORMS), the same for everyone; only the mood (EMOTIONS: « sharp », « low ») and the reason to hide / leak (MOTIVES: play, say, exit) change the manner', 'pilote.js: the people have no voice (FORMAT1); the AI writes the lines (call 2) with none; the pose cells are generic (POSES)'],
+      links: ['person', 'reasons', 'emotion', 'wound', 'link', 'mind', 'technique', 'block', 'staging', 'faces', 'ai', 'planner'],
+      old: ['fils.js VOICE (by pillar: « short sentences, calm orders, never explains himself ») · FLAWV (the flaw in the voice)', 'fils.js TRAITS / PTRAITS / FTRAITS (what they DO when it counts, weighted by pillar and flaw): the act side', 'forge.js voiceOf (pillar 1 + « sometimes » pillar 2 + flaw; after a loss the voice changes: grief / grudge / flight) · forge.js:1640 sends voice and acts separately', 'blocs.js PERSOS (anxious, shy, calm, confident, arrogant): delay, gaze, WHICH DODGE, a prompt line: talk and act in one object', 'FORGE-CAP.md § 8 (the laws of dialogue) · :226 « the voice comes from the wound »', 'essais/creer/exemple-3-techniques.md:33 Justin: « talks about others before himself; reassures; too many details when he lies » + tic « when afraid, he tidies » · Ruby « how tonight bends her »: charm off, control stays, the grief leaks on one word, « Amare »', 'histoire/_TO ADRESS 🫪🫶 chars dy.md (his notes: « Voices are actually dynamics, can be just with groups / person or everyone »)', 'essais/voix/ai-answer-07-12.md (the AI answer; he liked section 1: default, when…, with…, core mechanism)'],
+      ideas: ['Techniques: a step leaves open choices (which dodge, which form, the silence, who looks); the voice fills them. A technique never names a voice; a voice never names a technique. « Don’t answer »: Michael 2 s, « We’re done. » · Saul « Funny you ask— » / « Did I tell you about the parking? » · Roman « Wow. Big question. Next. »', 'Blocks: no new block. The voice gives the default of the slots that exist (tone, dodge: auto = by the reason, then by the voice). The editor shows « voice now: defensive — Shiv is here ». A block out of voice with no cause before it: warned, with the reason.', 'The pilot, 4 ties (text first): (1) FORMAT1 people get a voice { default, habits, with, when, words, never } · (2) prompt2 gets each voice AND the active one per scene (computed from who is there); where the AI leaves j empty the resolver fills it; engine lines pick their form by the voice · (3) pose cells described as THIS person (Ruby’s angry: still, eyes fixed, the polite smile gone), the base cell = their posture, a tic gets a cell · (4) the minivid reads the resolver.', 'First ✓ / ✗ pair (SYSTEME-12-VOICE.md § 7.6): Les piles, the same « Where were you, around eleven? », asked by Ruby (too many details: « Four, actually. », he wipes the same glass) and by Melissa (« Here. Why, did someone bother you? »). One link changed.'],
+      ask: ['The split: the Voice keeps only « how it comes out »; the why → Wound, « with » → Link, « when cornered » → Mind, « when angry » → Emotion. No Behavior card. OK?', 'Voice never adds an action: it picks among the allowed ones, plus tics as beats. OK?', 'The resolver order (block → reason → voice → emotion → explicit), and « the emotion shows only if the voice lets it ». OK?', 'First step: the 4 pilot ties as text, or first ✓ / ✗ on the moment in § 7.6 (A Ruby / B Melissa)?'],
+      log: [{ when: '07/12', q: '« voices should be bringed back » · « dont "voices" also influence action-taking how should we manage that? responsabilities. links, splits? » · « when x character is in the scene with y … (With Shiv: becomes more defensive, eager and emotionally reactive.) then the scene should be made in consequence » · « THe first section of this answer is wow »' }, { when: '07/12', q: '« Voice (#12): its own card, or a field on Person? » · « "🎬 The pilot" is our official generation/product right now. u must tie it with this process » · « les pose sheets… les poses ou émotions que tu vas choisir pendant la scène, comment ça va se deliver ? » · « est-ce que c’est vraiment juste le concept de voix, ou c’est d’autres concepts qui se mélangent ensemble ? … du genre comportement ? pt pas, j’ai des doutes » · « Pense aux responsabilités de chacun, puis de commun. »' }] },
 
     // ================================================================= THE SCENE
     { no: 13, id: 'block', n: 'Block', ic: '🧩', cat: 'lang', st: '✓', where: 'core.js BLOCKS', phases: ['S'],
@@ -435,7 +431,7 @@ class Shift {
       text: ['pilote.js the pose-sheet prompt (his, 07/12) + the style reference'],
       links: ['images', 'emotion', 'person'],
       old: ['forge.js PILLARS.faces (his 6 expressions, HIS way)', 'mise-data.js FACES · FACE_ALIAS'],
-      ideas: ['class PoseSheet { Person Who; Dictionary<Face, Cell> Cells; }: the minivid asks for a Face; the sheet answers with a cell, or the closest one (FACE_ALIAS did that).'],
+      ideas: ['class PoseSheet { Person Who; Dictionary<Face, Cell> Cells; }: the minivid asks for a Face; the sheet answers with a cell, or the closest one (FACE_ALIAS did that).', 'From #12 (07/12, C): each cell described as THIS person (Voice.Body + the shift for that emotion): Ruby’s angry = still, eyes fixed, the polite smile gone. The base cell = their posture; a tic gets a cell. Which 6: the faces the scenes use (posesOf), then those their voice lets show.'],
       log: [{ when: '07/12', q: 'merge 30 + 31 into Images: « no » (kept apart)' }] },
 
     { no: 31, id: 'images', n: 'Backgrounds & plates', ic: '🖼️', cat: 'prod', st: '~', where: 'core.js PLACES.bg (one image)', phases: [],
@@ -490,7 +486,7 @@ class State  { … string CharTint; }   // the tint on the people: fire from bel
     { t: 'Mind: torn, bound by, covert', cards: ['mind'],
       why: 'His examples (07/12), C classes, not built.',
       first: '3 ✓ / ✗ examples each, then Covert as a guard on a goal (reuses notDoubting).' },
-    { t: 'Voice: A–E', cards: ['voice'], why: 'In another chat (SYSTEME-12-VOICE.md).', first: 'His answers to A–E.', his: 'A–E' },
+    { t: 'Voice: the split, the resolver, the pilot', cards: ['voice', 'wound', 'link', 'emotion', 'faces', 'ai'], why: 'SYSTEME-12-VOICE.md § 7 (07/12): voice = how it comes out; why / with / when belong to Wound, Link, Mind, Emotion; one resolver; 4 ties to the pilot.', first: 'His 4 answers (card 12 ❓), then the ✓ / ✗ moment of § 7.6, or the pilot ties as text.', his: 'the 4 questions on card 12' },
     { t: 'Scene blocks: catch up', cards: ['block', 'condition', 'technique', 'mind', 'knowledge'],
       why: 'The editor predates the map.',
       first: 'Click a block, a condition or a technique → its card on the map. The right panel shows each one’s Mind and Beliefs when they are logic; the planner’s chains next to yours.' },
