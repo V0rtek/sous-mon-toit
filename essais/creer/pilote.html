@@ -40,6 +40,7 @@ textarea{min-height:110px;resize:vertical}
 .pz small{position:relative;z-index:1;font-size:11px;line-height:1.15;padding:3px 4px;text-align:center;background:rgba(10,12,16,.8);width:100%}
 .pz.has{border-style:solid;border-color:#2f8f57}.pz.used small::before{content:'★ ';color:var(--acc)}
 .pz.miss small{color:#f3dc8a}
+.psh{margin-top:10px;padding-top:8px;border-top:1px solid #2b303a}.psh .poses .pz{cursor:default;aspect-ratio:1}
 .lieux{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .lz{border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--pane)}
 .lz .im{aspect-ratio:16/10;background-size:cover;background-position:center;display:grid;place-items:end start;padding:6px 8px;font-weight:700;text-shadow:0 1px 3px #000}
@@ -74,16 +75,18 @@ textarea{min-height:110px;resize:vertical}
 <div id="app"></div>
 <script src="../../chars.js"></script>
 <script src="../../techniques-bank.js?v=20261207120000"></script>
-<script src="../../core.js?v=20261207120000"></script>
-<script src="minivid.js?v=20261207120000"></script>
-<script src="pilote.js?v=20261207120000"></script>
+<script src="../../places/places.js?v=20261207200000"></script>
+<script src="../../core.js?v=20261207200000"></script>
+<script src="minivid.js?v=20261207200000"></script>
+<script src="pilote.js?v=20261207200000"></script>
 <script src="pilote-exemple.js?v=20261207120000"></script>
 <script>
 // The screen (06/12; English 07/12): 1. the idea (and the model: Haiku 5.5 by default) · 2. the key (if missing) · 3. Claude writes
 // (the story, then the 2 scenes in blocks) · 4. the faces and the backgrounds (optional: without an image, a silhouette and what
 // they do written on them) · 5. see: ▶ play (scene 1, scene 2, then the rest as slides) or 🧩 the editor (the same as Scene
 // blocks) · 6. switch between them.
-const C = window.CORE, PL = window.PILOTE, EX = window.PILOTE_EXEMPLE, SPR = window.SPRITES || {};
+const C = window.CORE, PL = window.PILOTE, EX = window.PILOTE_EXEMPLE, SPR = window.SPRITES || {}, SET = window.PLACES_SET;
+let MADE = {};   // the game's imported sheets (places.js loadImports): Justin's car poses are there
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private window */ } return ''; };
@@ -112,6 +115,9 @@ const LOOK = {
     return IM[`${pid}|`] || null; },
   has(pid, pose) { if (IM[`${pid}|${pose}`]) return true; const s = P.sprites && P.sprites[pid]; return !!(s && PL.spritePose(SPR, s, pose)); },
   name: (pid) => R.W.name(pid),
+  // 07/12, a finished place (the car, the counter): its pose, from the person's place sheet (⬆ below) or a face of the game
+  sprite(pid, pose) { const o = IM[`${pid}|@${pose}`]; if (o && o.url) return o; const s = P.sprites && P.sprites[pid]; return s && SET ? SET.gameSprite(SPR, MADE, '../../', s, pose) : null; },
+  asset: (u) => `../../${u}`,
   bg(L) { const k = placeId(L); if (IM[`place|${k}`]) return { url: IM[`place|${k}`], filter: 'brightness(.6)' }; return { url: L.bg ? `../../bg/${L.bg}` : null, pos: L.bgp, filter: L.bgf, grad: L.grad }; },
 };
 
@@ -164,16 +170,16 @@ function bibleHtml() {
     ${P.example ? `<div class="note">Example: ${esc(EX.by)}. With your key, « ✨ New idea » has the system do it (${esc((PL.MODELS.find((m) => m[0] === model()) || [])[1])}).</div>` : ''}`;
 }
 function poses() {
-  replay(); const W = R.W, need = PL.posesOf(P.rec, R);
+  replay(); const W = R.W, need = PL.posesOf(P.rec, R), sheets = placeSheets();
   const sprOpts = (pid) => `<option value="">🎭 a face from the game…</option>${Object.keys(SPR).sort().map((s) => `<option value="${s}"${P.sprites && P.sprites[pid] === s ? ' selected' : ''}>${s}</option>`).join('')}`;
   const cards = W.people.map((p) => { const n = need[p.id] || { sheet: ['', 'talk'], used: [] };
     const cells = n.sheet.map((k) => { const u = LOOK.img(p.id, k), has = !!IM[`${p.id}|${k}`] || LOOK.has(p.id, k) || (k === '' && !!u);
       return `<button class="pz${has ? ' has' : ' miss'}${n.used.includes(k) ? ' used' : ''}" data-pose="${esc(p.id)}|${k}" type="button" title="${has ? 'replace this pose' : 'add this pose (one image)'}">${u ? `<img src="${esc(u)}" alt="">` : ''}<small>${esc(PL.POSE_N[k] || k)}</small></button>`; }).join('');
     return `<div class="card pc"><div class="ph"><b style="font-size:17px">${esc(p.name)}</b><span class="mut sm">${p.age ? `${esc(p.age)} · ` : ''}${esc(p.wants || '')}</span></div>
-      <div class="ap">${esc(p.look || '')}</div><div class="poses">${cells}</div>
+      <div class="ap">${esc(p.look || '')}</div><div class="poses">${cells}</div>${(sheets[p.id] || []).map((x) => placeSheetHtml(p, x)).join('')}
       <div class="row" style="margin:6px 0 0"><button class="btn sm" data-copy="sheet|${esc(p.id)}" type="button">📋 The sheet prompt</button>
         <button class="btn sm" data-up="sheet|${esc(p.id)}" type="button">⬆ The sheet</button><select data-spr="${esc(p.id)}" aria-label="a face from the game">${sprOpts(p.id)}</select><button class="btn sm" data-clr="${esc(p.id)}" type="button" title="remove their images">✕</button></div></div>`; }).join('');
-  const lids = [...new Set([...(P.rec.bible.scenes || []).map((s) => s.place), ...HH.scenes.map((s) => s.place)])].filter(Boolean);
+  const lids = [...new Set([...(P.rec.bible.scenes || []).map((s) => s.place), ...HH.scenes.map((s) => s.place)])].filter((k) => k && !(SET && SET.PLACES[k]));
   const lz = lids.map((k) => { const L = W.place(k), B = LOOK.bg(L);
     const st = B.url ? `background-image:url('${esc(B.url)}')` : `background:${esc(B.grad || 'linear-gradient(#262b36,#121419)')}`;
     return `<div class="lz"><div class="im" style="${st}">${esc(L.n)}</div><div class="rw"><button class="btn sm" data-copy="decor|${esc(k)}" type="button">📋 Background prompt</button><button class="btn sm" data-up="place|${esc(k)}" type="button">⬆ The background</button></div></div>`; }).join('');
@@ -188,6 +194,21 @@ function poses() {
     ${msg ? `<div class="note">${esc(msg)}</div>` : ''}
     <div class="row" style="margin-top:18px"><button class="btn go" data-a="see" type="button">▶ See the scenes</button></div>
     <input type="file" id="file" accept="image/*" hidden>`;
+}
+// ---- the finished places (places/places.js): the sheets each person needs, for the places of the 2 scenes they're in
+function placeSheets() {
+  const out = {}; if (!SET) return out;
+  for (const sc of HH.scenes) { const Pl = SET.PLACES[sc.place]; if (!Pl) continue;
+    const who = new Set([...(sc.here || []), ...Object.values(sc.seats || {}), ...sc.blocks.map((b) => b.s && b.s.who)].filter((x) => x && x !== 'public'));
+    for (const pid of who) for (const S of Pl.sheets) { const L = out[pid] = out[pid] || []; if (!L.some((x) => x.place === Pl.id && x.S.id === S.id)) L.push({ place: Pl.id, S }); } }
+  return out;
+}
+function placeSheetHtml(p, x) {
+  const Pl = SET.PLACES[x.place], S = x.S, k = `${p.id}|${x.place}|${S.id}`;
+  const cells = S.poses.map((q) => { const sp = LOOK.sprite(p.id, q); return `<span class="pz${sp ? ' has' : ' miss'}" title="${esc(S.cells[q])}">${sp ? `<img src="${esc(sp.url)}" alt="">` : ''}<small>${esc(q.replace(/^(car|bar)_/, ''))}</small></span>`; }).join('');
+  const refs = SET.sheetRefs(x.place, S.id).map((r, i) => `<a class="btn sm" href="../../${esc(r.src)}" download title="${esc(r.n)}">⬇ ${i + 1}: ${esc(r.n)}</a>`).join('');
+  return `<div class="psh"><div class="sm"><b>${Pl.ic} ${esc(S.n)}</b> <span class="mut">· the second angle (semi-angled close), for ${esc(Pl.n.toLowerCase())}</span></div><div class="poses">${cells}</div>
+    <div class="row" style="margin:6px 0 0"><button class="btn sm" data-copy="psheet|${esc(k)}" type="button">📋 The prompt</button>${refs}<button class="btn sm" data-up="psheet|${esc(k)}" type="button">⬆ The sheet</button></div></div>`;
 }
 // ---- see: ▶ play (scene 1 → scene 2 → the rest as slides) or 🧩 the editor
 function see() {
@@ -274,7 +295,8 @@ document.addEventListener('click', async (ev) => {
     if (a === 'see') { P.step = 'see'; P.mode = 'play'; P.chap = 0; msg = ''; see.auto = true; save(); render(); return; }
     if (a === 'poses') { P.step = 'poses'; msg = ''; save(); render(); return; }
   }
-  if ((x = q('[data-copy]'))) { const [k, id] = x.dataset.copy.split('|'); replay(); const W = R.W;
+  if ((x = q('[data-copy]'))) { const [k, id, pl, sh] = x.dataset.copy.split('|'); replay(); const W = R.W;
+    if (k === 'psheet') { const S = SET.PLACES[pl].sheets.find((z) => z.id === sh); copy(SET.sheetPrompt(pl, sh, W.person(id)), `${W.name(id)} · ${S.n}: give it with the ${SET.sheetRefs(pl, sh).length} images, in order`); return; }
     if (k === 'sheet') { const n = PL.posesOf(P.rec, R)[id]; copy(PL.promptSheet(W.person(id), n.sheet), `${W.name(id)}’s sheet prompt`); return; }
     if (k === 'decor') { copy(PL.promptDecor(id, W.place(id), P.rec), `The background prompt (${W.place(id).n})`); return; } }
   if ((x = q('[data-up]'))) { upFor = x.dataset.up; $('#file').click(); return; }
@@ -294,6 +316,9 @@ document.addEventListener('change', async (ev) => {
       if (parts[0] === 'sheet') { const pid = parts[1], cut = await PL.cutSheet(f), L = PL.posesOf(P.rec, replay())[pid].sheet; let n = 0;
         for (let i = 0; i < L.length; i++) if (cut[i]) { IM[`${pid}|${L[i]}`] = cut[i]; await PL.IMG.put(`${P.id}|${pid}|${L[i]}`, cut[i]); n++; }
         msg = `✓ ${R.W.name(pid)}’s sheet: ${n} poses cut.`; }
+      else if (parts[0] === 'psheet') { const [, pid, pl, sh] = parts, S = SET.PLACES[pl].sheets.find((z) => z.id === sh), cut = await PL.cutPlaceSheet(f, S); let n = 0;
+        for (const [q, o] of Object.entries(cut)) { IM[`${pid}|@${q}`] = o; await PL.IMG.put(`${P.id}|${pid}|@${q}`, o); n++; }
+        replay(); msg = `✓ ${R.W.name(pid)} · ${S.n}: ${n} poses cut.`; }
       else if (parts[0] === 'pose') { const pid = parts[1], pose = parts[2] || '', d = await PL.onePose(f); if (d) { IM[`${pid}|${pose}`] = d; await PL.IMG.put(`${P.id}|${pid}|${pose}`, d); } msg = '✓ The pose is kept.'; }
       else if (parts[0] === 'place') { const d = await PL.oneDecor(f); IM[`place|${parts[1]}`] = d; await PL.IMG.put(`${P.id}|place|${parts[1]}`, d); msg = '✓ The background is kept.'; }
     } catch (e) { msg = `The image didn’t work: ${e.message}`; }
@@ -302,7 +327,7 @@ document.addEventListener('change', async (ev) => {
 });
 if (P.step === 'gen' && !P.err) { P.err = 'the page was reloaded while writing'; save(); }
 if (P.step === 'see') see.auto = false;
-loadImages().then(render);
+Promise.all([loadImages(), SET ? SET.loadImports('../../', SPR).then((m) => { MADE = m; }) : null]).then(render);
 </script>
 </body>
 </html>

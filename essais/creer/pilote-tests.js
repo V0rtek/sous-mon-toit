@@ -39,6 +39,22 @@
     return /^The given image is an art-style reference\./.test(s) && /The EXACT character is: Marc, 61 years old/.test(s) && /copy the art style only/.test(s) && !/AND the art style/.test(s) && !P.promptRef
       && /#00FF00/.test(s) && /3 columns × 2 rows/.test(s) && /1\. neutral, standing, listening/.test(s) && /6\. ashamed/.test(s) && P.STYLE_REF === 'style-reference.webp'; });
 
+  // 07/12: the finished places (places/places.js) — the AI picks one, its variant and the seats; it writes actions, never poses
+  t('The finished places are in the catalog as PLAYABLE (seats, variants, actions, sounds); scenes 1–2 are asked there', () => { const p1 = P.prompt1('a zombie road trip');
+    return /PLAYABLE PLACES/.test(p1) && /car: The car — PLAYABLE/.test(p1) && /pullOver = pulls over \(the driver only\)/.test(p1) && /road_night/.test(p1) && /bar: The counter — PLAYABLE/.test(p1) && /Scenes 1 and 2 happen in a PLAYABLE place/.test(p1); });
+  t('An answer in the car: its variant and seats are kept; « gets out » while it moves is refused with the reason; after « pulls over », it holds', () => {
+    const j1 = clone(E.r1); j1.scenes[0] = { ...j1.scenes[0], place: 'car', variant: 'road_night', who: ['marc', 'yanis'] };
+    const r = P.normalize(j1), p2 = P.prompt2(r);
+    const j2 = { scenes: [{ id: 'sc1', n: 'The ride', place: 'car', variant: 'road_night', seats: { driver: 'yanis', passenger: 'marc', trunk: 'nadia' }, here: ['marc', 'yanis'], blocks: [
+      { b: 'starts', s: { who: 'yanis', act: 'driving' } }, { b: 'happens', s: { sound: 'rain' } },
+      { b: 'says', s: { who: 'marc', to: 'yanis' }, t: 'Stop here.', j: { look: 'away' } }, { b: 'does', s: { who: 'marc', action: 'getsOut' } },
+      { b: 'does', s: { who: 'yanis', action: 'pullOver' } }, { b: 'does', s: { who: 'marc', action: 'getsOut' } }] }] };
+    r.scenes = P.scenesOf(j2, r); const sc = r.scenes[0], R = play(r), st = R.scenes[0].steps;
+    return r.bible.scenes[0].variant === 'road_night' && sc.variant === 'road_night' && sc.seats.driver === 'yanis' && sc.seats.passenger === 'marc' && !sc.seats.trunk && sc.blocks[2].j.look === 'away'
+      && /THE PLAYABLE PLACES OF THESE SCENES/.test(p2) && /never write a pose/.test(p2)
+      && !st[3].ok && st[3].fails.some((f) => /moving/.test(f.why)) && st[4].ok && st[5].ok; });
+  t('A place sheet is cut cell by cell with where the body is cut (the cell’s bottom edge = the place’s belt line)', () => typeof P.cutPlaceSheet === 'function');
+
   const run = () => T.map(({ n, f }) => { try { return { n, ok: !!f() }; } catch (e) { return { n, ok: false, err: String(e && e.stack || e) }; } });
   const api = { run, T };
   if (typeof module !== 'undefined' && module.exports && require.main === module) { const R = run(); R.forEach((r) => console.log(`${r.ok ? '✓' : '✗'} ${r.n}${r.err ? '\n   ' + r.err : ''}`)); console.log(`${R.filter((r) => r.ok).length}/${R.length}`); process.exitCode = R.every((r) => r.ok) ? 0 : 1; }

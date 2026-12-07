@@ -103,7 +103,7 @@
       old: ['forge.js RELS', 'fils.js LINK · LGROUPS (cause, knowing, between people, things) · ENDS (« same blood » ends a romance)', 'blocs.js LIENS'],
       ideas: ['class Link { Person A, B; Kind (family | love | ex | debt | rivals | accomplices…); bool Known (does the audience know it); Info? Secret; }', 'A condition reads it: « protect » as a reason to hide needs a Link to the one protected. Today it needs nothing.'] },
 
-    { no: 5, id: 'place', n: 'Place', ic: '📍', cat: 'world', st: '~', where: 'core.js PLACES (l.135)', phases: ['A'],
+    { no: 5, id: 'place', n: 'Place', ic: '📍', cat: 'world', st: '~', where: 'places/places.js (the finished places: the car, the counter; page Écrire › 📍 Places) · core.js PLACES (the others)', phases: ['A'],
       line: 'Where it happens: why they stay, what is there, who can leave.',
       logic: `class Place {                         // a FUNCTION, not a genre: what it forces
   string            Name;               // "The kitchen" (never the state or the era)   ✓ core (fix: "The car, at night" → state)
@@ -120,16 +120,23 @@
   List<string>      OffScreen;          // the cellar, a noise upstairs          🗄️ orch.js SPOTS
   List<State>       States;             // full | empty | broken · car: parked | moving   C
   List<Plate>       Plates;             // → #31 Images (wide, seated, standing) C · replaces Bg (✓ core, one image)
+  // ✓ places.js (07/12), for the FINISHED places (the car, the counter): what the game's Test · voiture / Test · pirate did by hand
+  List<Seat>        Seats;              // driver, passenger · s1…s4: who sits where (given, else the activity: driving → driver)   ✓ places
+  List<Angle>       Angles;             // each seat on screen + the depth, near → far: THE LOOK RULE (further = « away », nearer = « toward »)   ✓ places
+  List<Action>      Actions;            // pulls over, gets out, drinks, toasts: who, when (a state), what it changes, the pose, the sound   ✓ places + core « does »
+  List<Sound>       Events;             // rain, a horn, the door: no audio yet = a gray subtitle   ✓ places + core « happens »
+  List<Variant>     Variants;           // the same seats, another paint or outside (city at night · country road · highway by day)   ✓ places
+  List<PoseSheet>   Sheets;             // the second angle, 6 cells + the references in order: style, layout, the prop (the mug)   ✓ places → #30
 }
 class State { string Name; bool Night; Exit? Exit; List<Interruption> Events; string Light; }
   // "the fridge door is open" belongs to the state « broken home »
 // Exit, resolved in this order: the person's role (prisoner: Blocked; guard: Free) → the state (moving: Blocked) → the place
 // Prop → leaves Place, goes to Object (#8): a thing with a history isn't the room's`,
-      text: ['pilote.js FORMAT1 places: decor (to draw the background: text for the image model)', 'Not representable yet: « the darkness hides the world » (why the fire plates need no surroundings): a rule for making the images, not a field'],
+      text: ['pilote.js FORMAT1 places: decor (to draw the background: text for the image model)', 'pilote.js prompts (07/12): « scenes 1 and 2 in a PLAYABLE place, pick its variant », « you never write a pose: does / looks / look away », « pull over first »: text the AI reads', 'Not representable yet: « the darkness hides the world » (why the fire plates need no surroundings): a rule for making the images, not a field'],
       links: ['activity', 'object', 'images', 'planner', 'episode'],
       old: ['blocs.js LIEUX (05/12): entrees, spots, acts (suivi), choses, ordinaire, idle, events, stage', 'orch.js SPOTS (off screen) · PROP (the object a debate turns around)', 'fils.js PLACES (the dock, the gambling den: places named in links)', 'forge.js / act.js DECORS'],
-      ideas: ['Order (the other chat, C): Entrances first (arrivals start the openings), then Things and Interruptions.', '« Costly » exit = leaving says something: an audience rule (walking out of a fight) still to write.'],
-      log: [{ when: '07/12', q: '« place example is sick » (the format; the content is still C)' }, { when: '07/12', q: '« keep place like that » (the other chat’s edits stay)' }] },
+      ideas: ['The next places, one at a time with places/README.md (the checklist): the list of 07/12 (C, ideas only) — a modern home, a ship’s deck, the vessel (windows), open ground, a great stone hall, above the clouds, a fire at a cave’s mouth, a city rooftop, a manor. The counter needs a variant drawn by code to cover a western or today.', 'Order (the other chat, C): Entrances first (arrivals start the openings), then Things and Interruptions.', '« Costly » exit = leaving says something: an audience rule (walking out of a fight) still to write.'],
+      log: [{ when: '07/12', q: '« place example is sick » (the format; the content is still C)' }, { when: '07/12', q: '« keep place like that » (the other chat’s edits stay)' }, { when: '07/12', q: '« make locations with only what is necessary (only lines, very few rectangles (max 8 per decor)) and make it so AI can play characters in em and actually place em » · « we should stock somewhere the locations fully done and actually useable + a test of ALL the things that can happen there + test with pose sheets » → places/' }, { when: '07/12', q: '« dont redraw car, maybe add variants (2) of the location » → road_night, highway_day (tools/voiture_variantes.py)' }] },
 
     { no: 6, id: 'activity', n: 'Activity & moves', ic: '♟️', cat: 'world', st: '✓', where: 'core.js ACTS', phases: ['A', 'S'],
       line: 'What people do there (the pretext), and the trait each move shows.',
@@ -433,7 +440,7 @@ class Shift { Trigger When; Delivery Talk; Body Body; Prefer Picks; string Why; 
       ideas: ['class PoseSheet { Person Who; Dictionary<Face, Cell> Cells; }: the minivid asks for a Face; the sheet answers with a cell, or the closest one (FACE_ALIAS did that).', 'From #12 (07/12, C): each cell described as THIS person (Voice.Body + the shift for that emotion): Ruby’s angry = still, eyes fixed, the polite smile gone. The base cell = their posture; a tic gets a cell. Which 6: the faces the scenes use (posesOf), then those their voice lets show.', 'From his reference (07/12, C): a Mind can hold two emotions at once (#17); the face is their mix, as on the page (anger + fear = « caged animal »). A pose-sheet cell can be a mix, and the minivid asks for the mix, or the closest cell.', 'Today (07/12, checked): the pilot plays scenes 1-2, counts the faces each person actually shows (mood, reasons, the AI’s faces), and puts the most used on their sheet (posesOf), up to 6: base, talking, then cold · half smile · doubting · embarrassed/sad · afraid · angry. Generic descriptions, no mixes, scenes 3+ not counted.'],
       log: [{ when: '07/12', q: 'merge 30 + 31 into Images: « no » (kept apart)' }, { when: '07/12', q: '« put the image in 🎨 Production -> Faces & Poses »' }] },
 
-    { no: 31, id: 'images', n: 'Backgrounds & plates', ic: '🖼️', cat: 'prod', st: '~', where: 'core.js PLACES.bg (one image)', phases: [],
+    { no: 31, id: 'images', n: 'Backgrounds & plates', ic: '🖼️', cat: 'prod', st: '~', where: 'places/places.js (per angle: bg + fg over the people + the outside in looping layers) · core.js PLACES.bg (one image)', phases: [],
       line: 'The images of a place: the wide shot, the seated plate, the standing plate, the sky behind.',
       logic: `class Plate  { Role Role;          // wide | seated | standing           C (the other chat)
                Angle Angle;        // none | close | full → only matching poses go there
@@ -443,7 +450,7 @@ class State  { … string CharTint; }   // the tint on the people: fire from bel
       text: ['pilote.js FORMAT1 places.decor (text for the image model)'],
       links: ['place', 'faces', 'staging'],
       old: ['stock/ (the first backgrounds)', 'tools/cutbg.py'],
-      ideas: [] },
+      ideas: ['✓ 07/12, the car’s variants drawn by code (tools/voiture_variantes.py): only lines, at most 8 rectangles per strip; the car itself not redrawn, only its paint.'] },
 
     // ================================================================= MAKING IT
     { no: 32, id: 'ai', n: 'AI in the loop', ic: '🤖', cat: 'make', st: '~', where: 'essais/creer/pilote.js', phases: ['A', 'F'],
@@ -477,8 +484,8 @@ class State  { … string CharTint; }   // the tint on the people: fire from bel
       why: 'Decided 07/12, not built. Plant = a question dodged (Don’t answer) · Return = the same words, later · Pays = when the answer costs more.',
       first: 'class Thread in the core; ✓ / ✗ pairs across the editor’s 4 linked scenes (Return too soon, different words, nothing more at stake).' },
     { t: 'Place → logic', cards: ['place', 'images'],
-      why: '« keep place like that » (07/12): the class is set, the core still has one bool CanLeave and one image.',
-      first: 'domains/place.js: Exit per role → state → place, States, Entrances (arrivals open scenes); tests green.' },
+      why: '« keep place like that » (07/12). Done 07/12 (places/places.js, node places/tests.js): the car and the counter, finished — seats, angles, the look rule, actions with states and sounds, variants, sheets; the core reads them (« does », « heard », exit by state); the pilot, the editor and the bench play in them.',
+      first: 'The next place with places/README.md (the checklist), one per chat; then Exit per role and Entrances.' },
     { t: 'Beliefs → one table', cards: ['knowledge', 'person', 'info', 'event'],
       why: 'knows / knowsThat / doubts / public are four lists today. Person, Info, Event stay.',
       first: 'Rows Person × Info × Certainty × Source; the conditions read the table; same results on all tests.' },

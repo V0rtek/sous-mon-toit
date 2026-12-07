@@ -9,6 +9,11 @@
 //   look = { img(pid, pose) → url | null, has(pid, pose) → the pose exists?, name(pid), bg(place) → { url?, grad?, pos?, filter? } }
 //   extra = { before: [{ title, over }] } (title cards before the scene)
 // MINIVID.html(clip, id, { onEnd, at }) → the HTML (scene + timeline + button). One clip plays at a time.
+// 07/12, a FINISHED PLACE (places/places.js: the car, the counter): the clip draws the set instead of a row of people — the
+// outside going by, the seats, the car door in front of them, the camera cutting from one side of the car to the other — and
+// each one's pose comes from the place's look rule. look.sprite(pid, pose) → { url, hk, wk, axf, belt, rk? } (sizes in their
+// height k; rk = the row where the body is cut, like the game's half poses; default: the bottom) or null (missing: their closest pose
+// of the place, else their full-body picture look.img(pid, '') cut on the place's line, else a silhouette; and what they do in yellow). A sound with no audio: a gray subtitle.
 (function (root) {
   'use strict';
   const POSE = { cold: 'cold', smile: 'smirk', doubt: 'think', suspicious: 'think', embarrassed: 'down', sad: 'down', afraid: 'scared', angry: 'angry' };
@@ -16,7 +21,7 @@
   const sec = (ms) => (ms / 1000).toFixed(1);
   // how long a beat stays (Justin, 07/12: « we don't have the time to read, some moments pass too fast »): reading time (~14 characters a second)
   // plus a breath; a silence never goes under 1.4 s (its manner is written on the person and has to be read).
-  const dur = (b) => b.ms || (b.sil ? Math.max(1400, b.sil) : b.ins ? Math.max(3600, Math.min(7000, 2000 + 70 * String(b.ins).length)) : b.title ? 2600 : b.n ? Math.max(2200, Math.min(5500, 1500 + 65 * b.n.length)) : Math.max(1800, Math.min(6000, 900 + 75 * String(b.t || '').length)));
+  const dur = (b) => b.ms || (b.sfx && !b.t && !b.sil && !b.n && !b.how ? 1800 : b.sil ? Math.max(1400, b.sil) : b.ins ? Math.max(3600, Math.min(7000, 2000 + 70 * String(b.ins).length)) : b.title ? 2600 : b.n ? Math.max(2200, Math.min(5500, 1500 + 65 * b.n.length)) : Math.max(1800, Math.min(6000, 900 + 75 * String(b.t || '').length)));
   const POS = [[50], [24, 76], [17, 50, 83], [11, 34, 66, 89]];
   const STYLE = `
 .mv-box{display:flex;flex-direction:column;gap:5px}
@@ -44,6 +49,22 @@
 .mv-tit{background:radial-gradient(#22283a,#07080c);color:#eef0f6;font-style:normal;font-weight:700}
 .mv-ins small,.mv-tit small{display:block;font:800 clamp(9px,2.6cqi,12px) -apple-system,sans-serif;letter-spacing:.12em;color:#c9a970;font-style:normal;margin-bottom:4px}
 .mv-po{position:absolute;right:8px;bottom:8px;z-index:7}
+.mv-sfx{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:6;color:#b9bec8;font:italic clamp(10px,3cqi,15px)/1.2 -apple-system,sans-serif;background:rgba(0,0,0,.55);padding:2px 9px;border-radius:5px;white-space:nowrap}
+.mv-cam{position:absolute;inset:0;overflow:hidden}
+.mv-set{position:absolute;top:0;height:100%;left:50%;transform-origin:0 0}
+.mv-set>*{position:absolute}
+.mv-set .lay{left:0;width:100%;overflow:hidden}
+.mv-set .lay i{position:absolute;inset:0 auto 0 0;background-repeat:repeat-x;animation:mvride linear infinite}
+.mv-set .lay i.rev{animation-direction:reverse}
+.mv-set.parked .lay i{animation-play-state:paused}
+.mv-set.bump{animation:mvbump .9s ease-in-out infinite}
+.mv-set .full{inset:0;width:100%;height:100%}
+.mv-set .who{object-fit:fill}
+.mv-set .who.flip{transform:scaleX(-1)}
+.mv-set .who.dim{filter:brightness(.62)}
+.mv-set .sil2{display:flex;align-items:center;justify-content:center;background:#2c3242;border:2px solid #59627a;border-radius:40% 40% 8px 8px;color:#dfe5f0;font:700 clamp(9px,2.4cqi,13px) -apple-system,sans-serif}
+@keyframes mvride{to{transform:translateX(var(--to))}}
+@keyframes mvbump{50%{margin-top:.12%}}
 .mv-po span{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);color:#000;display:grid;place-items:center;font-size:16px;padding-left:3px}
 .mv-box.playing .mv-po{display:none}
 .mv-tl{display:flex;height:10px;gap:1px;border-radius:3px;overflow:hidden;cursor:pointer}
@@ -57,6 +78,7 @@
   function css() { if (typeof document === 'undefined' || document.getElementById('mv-css')) return; const s = document.createElement('style'); s.id = 'mv-css'; s.textContent = STYLE; document.head.appendChild(s); }
   const SIL = '<svg viewBox="0 0 42 100" aria-hidden="true"><circle cx="21" cy="14" r="10" fill="#2c3242" stroke="#59627a" stroke-width="1.2"/><path d="M4 100 L6 44 Q7 30 21 29 Q35 30 36 44 L38 100 Z" fill="#2c3242" stroke="#59627a" stroke-width="1.2"/></svg>';
 
+  const PSET = () => root.PLACES_SET || (typeof require !== 'undefined' ? (() => { try { return require('../../places/places.js'); } catch (e) { return null; } })() : null);
   // ---- the clip
   function clip(rs, sc, W, look, extra) {
     const cast = [], add = (p) => { if (p && p !== 'public' && !cast.includes(p)) cast.push(p); };
@@ -65,10 +87,19 @@
     const side = (p) => (W.person(p).side || '');
     if (cast.some((p) => side(p))) cast.sort((a, b) => side(a).localeCompare(side(b)));
     const beats = [...((extra && extra.before) || [])];
-    for (const s of rs.steps) if (s.ok) s.beats.forEach((j, k) => { const b = { ...j, i: s.i }; if (k === 0 && s.b === 'arrives') b.enter = s.x.who; if (k === 0 && s.b === 'leaves') b.exit = s.x.who; beats.push(b); });
+    for (const s of rs.steps) if (s.ok) s.beats.forEach((j, k) => { const b = { ...j, i: s.i, blk: s.b }; if (b.w && b.to == null && s.x && s.x.to && s.b !== 'does') b.to = s.x.to; if (k === 0 && s.b === 'arrives') b.enter = s.x.who; if (k === 0 && s.b === 'leaves') b.exit = s.x.who; beats.push(b); });
     let acc = 0; const st = beats.map((b) => { const t0 = acc; acc += dur(b); return t0; });
     const C4 = cast.slice(0, 4), place = W.place ? W.place(sc.place) : { n: sc.place };
-    return { cast: C4, beats, st, total: acc, place, here: sc.here || [], look: look || {}, name: (p) => (look && look.name ? look.name(p) : W.name(p)) };
+    const c = { cast: C4, beats, st, total: acc, place, here: sc.here || [], look: look || {}, name: (p) => (look && look.name ? look.name(p) : W.name(p)) };
+    // a finished place: its shots (who sits where, who looks where, which side of the car the camera is on)
+    const SET = PSET(), pid = place.set || sc.place;
+    if (SET && SET.PLACES[pid] && !(extra && extra.noSet)) {
+      const P = SET.PLACES[pid], seats = SET.autoSeats(pid, sc), variant = P.variants[sc.variant] ? sc.variant : P.variant0;
+      const has = (p, q) => !!(look && look.sprite && look.sprite(p, q));
+      c.set = { id: pid, P, seats, variant, shots: SET.stage(pid, { seats, state: sc.state, present: sc.here || [], has }, beats) };
+      c.cast = cast.filter((p) => SET.seatOf(seats, p));
+    }
+    return c;
   }
   function presentAt(c, k) {
     const set = new Set(c.here.filter((p) => c.cast.includes(p)));
@@ -82,7 +113,66 @@
     for (let j = 0; j <= k; j++) { const b = c.beats[j]; if (!b.w || !s[b.w]) continue; s[b.w] = { face: b.face || '', away: !!b.look, how: b.how || '' }; }
     return s;
   }
+  // ---- a finished place: the set, drawn in its own pixels (% of its size), the camera on the one who acts
+  const pct = (v, of) => `${((v / of) * 100).toFixed(3)}%`;
+  function frameSet(c, k, live) {
+    const b = c.beats[k] || {}, S = c.set, P = S.P, sh = S.shots[k] || S.shots[S.shots.length - 1], [DW, DH] = P.size;
+    const A = P.angles[sh.angle], V = P.variants[S.variant] || {}, flip = A.face === 'l';
+    const t = (c.st[k] || 0) / 1000;
+    const lay = (L, front) => { const tile = (L.w / DW) * 100, inner = 100 + tile, dirn = (L.speed || 0) * (A.dir || -1);
+      const per = Math.abs(L.w / (L.speed || 1)), del = -(t % per);
+      return `<div class="lay" style="top:${pct(L.y, DH)};height:${pct(L.h, DH)};z-index:${front ? 3000 : 0};${L.blend ? `mix-blend-mode:${L.blend};` : ''}${L.opacity != null ? `opacity:${L.opacity};` : ''}"><i class="${dirn > 0 ? 'rev' : ''}" style="width:${inner}%;background-image:url('${esc(c.look.asset ? c.look.asset(L.src) : L.src)}');background-size:${((tile / inner) * 100).toFixed(3)}% 100%;--to:-${((tile / inner) * 100).toFixed(3)}%;animation-duration:${per.toFixed(2)}s;animation-delay:${del.toFixed(2)}s"></i></div>`; };
+    const out = (V.outside || []).filter((L) => !L.front).map((L) => lay(L)).join(''), front = (V.outside || []).filter((L) => L.front).map((L) => lay(L, true)).join('');
+    const asset = (u) => esc(c.look.asset ? c.look.asset(u) : u);
+    let people = ''; const where = {};
+    for (const p of sh.present) {
+      const seat = PSET().seatOf(S.seats, p), sp = A.spots[seat]; if (!sp) continue;
+      const [x, feet, K] = sp, want = sh.poses[p];
+      let spr = want && c.look.sprite ? c.look.sprite(p, want) : null, miss = !spr;
+      if (!spr && c.look.sprite) for (const sheet of P.sheets) for (const q of sheet.poses) if (!spr) spr = c.look.sprite(p, q);
+      const dim = sh.cam.who && sh.cam.who !== p ? ' dim' : '';
+      if (spr) {
+        const w = spr.wk * K, h = spr.hk * K, left = x - (flip ? 1 - spr.axf : spr.axf) * w, top = feet - spr.belt * K - (spr.rk != null ? spr.rk : spr.hk) * K;
+        people += `<img class="who${flip ? ' flip' : ''}${dim}" src="${esc(spr.url)}" alt="${esc(c.name(p))}" style="left:${pct(left, DW)};top:${pct(top, DH)};width:${pct(w, DW)};height:${pct(h, DH)};z-index:${Math.round(feet)}">`;
+        where[p] = { x, y: top + h * 0.35, top, miss: miss ? want : '' };
+      } else if (c.look.img && c.look.img(p, '')) {
+        // no pose of this place: their full-body picture, cut on the place's line (the window, the counter), and the action in yellow
+        const belt = (P.sheets[0] || {}).belt || 0.5, fc = P.fullCut || 0.4, top = feet - belt * K - fc * K;
+        people += `<img class="who${dim}" src="${esc(c.look.img(p, ''))}" alt="${esc(c.name(p))}" style="left:${pct(x, DW)};top:${pct(top, DH)};height:${pct(K, DH)};width:auto;object-fit:contain;transform:translateX(-50%);clip-path:inset(0 0 ${((1 - fc) * 100).toFixed(1)}% 0);z-index:${Math.round(feet)}">`;
+        where[p] = { x, y: top + 0.14 * K, top, miss: want || '?' };
+      } else {
+        const belt = (P.sheets[0] || {}).belt || 0.5, h = 0.32 * K, w = 0.22 * K, top = feet - belt * K - h;
+        people += `<div class="sil2${dim}" style="left:${pct(x - w / 2, DW)};top:${pct(top, DH)};width:${pct(w, DW)};height:${pct(h, DH)};z-index:${Math.round(feet)}">${esc(c.name(p))}</div>`;
+        where[p] = { x, y: top + h * 0.35, top, miss: want || '?' };
+      }
+    }
+    // the camera: wide, or close on the one who acts (centred on them, never past the edges)
+    const SW = DW / DH / 1.6;   // the set's width, in the stage's widths (the stage is 16:10)
+    let z = 1, tx = (1 - SW) / 2, ty = 0;
+    const who = sh.cam.who && where[sh.cam.who] ? sh.cam.who : null;
+    if (who) { z = P.cam.close || 1.8; const f = where[who];
+      tx = 0.5 - z * SW * (f.x / DW); ty = 0.5 - z * (f.y / DH);
+      tx = Math.min(0, Math.max(1 - z * SW, tx)); ty = Math.min(0, Math.max(1 - z, ty)); }
+    const fg = A.fg ? A.fg.replace('{v}', V.fg || '') : '';
+    let h = `<div class="mv-cam"><div class="mv-set${sh.moving ? '' : ' parked'}${P.bump && sh.moving ? ' bump' : ''}" style="width:${(SW * 100).toFixed(3)}%;left:${(tx * 100).toFixed(3)}%;top:${(ty * 100).toFixed(3)}%;transform:scale(${z})">${out}<img class="full" src="${asset(A.bg)}" alt="" style="z-index:1">${people}${fg ? `<img class="full" src="${asset(fg)}" alt="" style="z-index:2900">` : ''}${front}</div></div>`;
+    // where someone is on the stage (0–100 %), after the camera
+    const sx = (p) => (where[p] ? (tx + z * SW * (where[p].x / DW)) * 100 : 50), sy = (p) => (where[p] ? (ty + z * (where[p].top / DH)) * 100 : 30);
+    if (b.title) h += `<div class="mv-tit"><div><small>${esc(b.over || 'SCENE')}</small>${esc(b.title)}</div></div>`;
+    else if (b.ins) h += `<div class="mv-ins"><div><small>CLOSE-UP</small>${esc(b.ins)}</div></div>`;
+    else if (b.n) h += `<div class="mv-nar">${esc(b.n)}</div>`;
+    else if (b.t && b.w) { const x = sx(b.w); h += `<div class="mv-b${x <= 50 ? ' l' : ''}" style="${x <= 50 ? `left:${Math.max(2, x - 14)}%` : `right:${Math.max(2, 100 - x - 14)}%`}"><small>${esc(c.name(b.w))}</small>${esc(b.t)}</div>`; }
+    if (b.sil) h += `<div class="mv-sb">silence ${sec(b.sil)} s<u class="${live ? 'go' : ''}" style="animation-duration:${dur(b)}ms"></u></div>`;
+    const sub = sh.sub || b.sfx;
+    if (sub) h += `<div class="mv-sfx">[${esc(sub)}]</div>`;
+    const mw = b.w && where[b.w] ? b.w : null;
+    if (mw && !b.title && !b.ins && (b.how || where[mw].miss)) {
+      const miss = !!where[mw].miss;
+      h += `<div class="mv-chip${miss ? ' miss' : ''}" style="left:${Math.min(80, Math.max(20, sx(mw)))}%;top:${Math.min(70, Math.max(30, sy(mw) + 8))}%" title="${miss ? `no image for ${esc(where[mw].miss)}: the text says it` : ''}">${b.face && b.face !== 'neutral' ? `<i>${esc(b.face)}</i>` : ''}${esc(b.how || (miss ? where[mw].miss : ''))}</div>`;
+    }
+    return h;
+  }
   function frame(c, k, live) {
+    if (c.set) return frameSet(c, k, live);
     const b = c.beats[k] || {}, n = c.cast.length, xs = {}, pres = presentAt(c, k), s = stateAt(c, k), L = c.place || {};
     c.cast.forEach((p, i) => { xs[p] = POS[Math.max(0, n - 1)][i]; });
     const BG = c.look.bg ? c.look.bg(L) : null;
