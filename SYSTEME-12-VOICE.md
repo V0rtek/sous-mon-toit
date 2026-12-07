@@ -7,8 +7,9 @@
    - what they **do**;
    - how they **say** it (the voice, for the AI to write the lines).
    - It changes as they evolve. A flaw is one of these behaviors.
-3. **Technique** (#18) = **what** happens (a silence). **How** it comes out depends on the person: a confident silence, a nervous « Uh… ».
-4. Next, one thing at a time: **Silence**, with its variants, picked by personality × mind × link. Then ✓ / ✗ examples.
+3. **Block** (#13) = one action (« goes silent »). **How** it comes out depends on the person: a confident silence, a nervous « Uh… ». A **technique** (#18) is a pattern of blocks (« Don't answer » = asked → goes silent → dodges); it gets the variants of its blocks.
+4. **Wound** (#11) is split (his yes): the past event → an Event · the belief it left → a Belief · what it makes them do → behaviors in Personality, with that event as source.
+5. Next, one thing at a time: the variants of the « goes silent » block, picked by personality × mind × link. Then ✓ / ✗ examples.
 
 Everything below is the history of how we got here. You don't need it.
 
