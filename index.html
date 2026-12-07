@@ -1156,7 +1156,7 @@ html.locked #peekBtn { display: none; }
 #planSheet[hidden], #actSheet[hidden] { display: none; }
 /* Créer (forge.js): the story by taps: a row = an icon + its chips; a person = his face, 8 pillars (full = his, ring =
    mixed in), 5 flaws, 🧍 his pose sheet; then ▶ / 📋 */
-#secWrite { overflow-y: auto; justify-content: flex-start; padding-top: 13em !important; padding-bottom: 8em; }   /* 7 strips + the keys at the bottom: it scrolls */
+#secWrite, #secOld { overflow-y: auto; justify-content: flex-start; padding-top: 13em !important; padding-bottom: 8em; }   /* 7 strips + the keys at the bottom: it scrolls */
 #forge { justify-content: flex-start; overflow-y: auto; padding: 13em 6% 8em; scroll-snap-type: none; }
 #forgeBody { gap: 1.8em; }
 .fTop { display: flex; align-items: center; justify-content: space-between; }
@@ -2359,6 +2359,18 @@ body.watch #choices button, body.watch .looks button { pointer-events: none; }
   <div id="secWrite" class="card menu sub" hidden>
     <button type="button" id="histoireBtn" style="display:block;width:100%;margin:0 0 14px;padding:22px 18px;border-radius:16px;border:0;background:#30d158;color:#000;font:inherit;font-size:24px;font-weight:800;text-align:left;cursor:pointer">▶ Tester une histoire<span style="display:block;font-size:16px;font-weight:600;opacity:.75;margin-top:4px">Une idée → l’histoire → l’épisode 1 joué</span></button>
     <div class="strips">
+      <button type="button" id="piloteBtn"><span class="art" style="--g:#c99a1a"><img src="chars/julian/smirk.webp" alt=""></span><b>🎬 The pilot</b></button>
+      <button type="button" id="blocsBtn"><span class="art" style="--g:#3b78c4"><img src="chars/leo/listen.webp" alt=""></span><b>🧩 Scene blocks</b></button>
+      <button type="button" id="sysMapBtn"><span class="art" style="--g:#2f6d55"><img src="chars/leo/thinking.webp" alt=""></span><b>🗺️ System map</b></button>
+      <button type="button" id="techBankBtn"><span class="art" style="--g:#9a7b12"><img src="chars/brooke/thinking.webp" alt=""></span><b>📚 Technique bank</b></button>
+      <button type="button" id="revueBtn"><span class="art" style="--g:#b8432f"><img src="chars/h_marcus/listen.webp" alt=""></span><b>🔬 Revue des techniques</b></button>
+      <button type="button" id="archBtn"><span class="art" style="--g:#c8473f"><img src="chars/kai/listen.webp" alt=""></span><b>Choice game architecture</b></button>
+      <button type="button" id="oldBtn"><span class="art" style="--g:#555b66"><img src="chars/justin/thinking.webp" alt=""></span><b>🗂 Old</b></button>
+    </div>
+    <div id="wKeys"></div>
+  </div>
+  <div id="secOld" class="card menu sub" hidden>
+    <div class="strips">
       <button type="button" id="forgeBtn"><span class="art" style="--g:#ff375f"><img src="chars/ruby/explaining.webp" alt=""></span><b>⚡ Créer</b></button>
       <button type="button" id="creer2Btn"><span class="art" style="--g:#30d158"><img src="chars/ruby/explaining.webp" alt=""></span><b>⚡ Créer v2</b></button>
       <button type="button" id="mine"><span class="art" style="--g:#2c6fb3"><img src="chars/astro_orion/listen.webp" alt=""></span><b>Ton histoire</b></button>
@@ -2366,14 +2378,7 @@ body.watch #choices button, body.watch .looks button { pointer-events: none; }
       <button type="button" id="techBtn"><span class="art" style="--g:#8a2b4f"><img src="chars/brooke/thinking.webp" alt=""></span><b>Techniques</b></button>
       <button type="button" id="planBtn"><span class="art" style="--g:#a3561a"><img src="chars/cam/thinking.webp" alt=""></span><b>Plan de scène</b></button>
       <button type="button" id="actBtn"><span class="art" style="--g:#2f6b4f"><img src="chars/james/thinking.webp" alt=""></span><b>Acte</b></button>
-      <button type="button" id="piloteBtn"><span class="art" style="--g:#c99a1a"><img src="chars/julian/smirk.webp" alt=""></span><b>🎬 The pilot</b></button>
-      <button type="button" id="blocsBtn"><span class="art" style="--g:#3b78c4"><img src="chars/leo/listen.webp" alt=""></span><b>🧩 Scene blocks</b></button>
-      <button type="button" id="sysMapBtn"><span class="art" style="--g:#2f6d55"><img src="chars/leo/thinking.webp" alt=""></span><b>🗺️ System map</b></button>
-      <button type="button" id="techBankBtn"><span class="art" style="--g:#9a7b12"><img src="chars/brooke/thinking.webp" alt=""></span><b>📚 Technique bank</b></button>
-      <button type="button" id="revueBtn"><span class="art" style="--g:#b8432f"><img src="chars/h_marcus/listen.webp" alt=""></span><b>🔬 Revue des techniques</b></button>
-      <button type="button" id="archBtn"><span class="art" style="--g:#c8473f"><img src="chars/kai/listen.webp" alt=""></span><b>Choice game architecture</b></button>
     </div>
-    <div id="wKeys"></div>
   </div>
   <div id="secTest" class="card menu sub" hidden>
     <div class="strips">
@@ -3107,7 +3112,7 @@ let keyOk = false;   // entered this visit (a private window can't remember it)
 // its own slot (smt-open): smt-key is the Haiku key. A code kept in smt-key before (02/11) moves there
 try { if (+localStorage.getItem('smt-key') === KEY_HASH) { localStorage.setItem('smt-open', String(KEY_HASH)); localStorage.removeItem('smt-key'); } } catch { /* private window */ }
 const unlocked = () => { if (keyOk) return true; try { return +localStorage.getItem('smt-open') === KEY_HASH; } catch { return false; } };
-const PRIVATE = new Set(['#infos', '#secWrite', '#secTest', '#secSell', '#secRef', '#marketing', '#pitch', '#aiv', '#validate', '#deck', '#system', '#cosmo', '#cosmoOP', '#cosmoCites', '#tech', '#techCard', '#plan', '#acte', '#forge', '#creer2', '#histoire', '#investors', '#brainstorm', '#showrunner', '#statsScreen', '#labScreen', '#placeScreen', '#bank', '#about3d', '#video3d']);
+const PRIVATE = new Set(['#infos', '#secWrite', '#secOld', '#secTest', '#secSell', '#secRef', '#marketing', '#pitch', '#aiv', '#validate', '#deck', '#system', '#cosmo', '#cosmoOP', '#cosmoCites', '#tech', '#techCard', '#plan', '#acte', '#forge', '#creer2', '#histoire', '#investors', '#brainstorm', '#showrunner', '#statsScreen', '#labScreen', '#placeScreen', '#bank', '#about3d', '#video3d']);
 document.documentElement.classList.toggle('locked', !unlocked());
 // the warning: unlocked = every visit opens on it (and right after the code); a tap closes it
 const warnEl = $('#warn'); warnEl.onclick = (e) => { if (e.target.closest('.wLink')) return; warnEl.hidden = true; };
@@ -5229,7 +5234,7 @@ addEventListener('keydown', (e) => {
 // a joiner: name -> lobby -> the host's waiting room / story ----
 const SCREENS = ['#placeScreen', '#who', '#hub', '#demos', '#tvPick', '#tvFind', '#lobby', '#wait', '#about3d', '#video3d', '#gallery', '#profile', '#charView', '#newChar', '#genScreen', '#genHist', '#genPrompt', '#statsScreen', '#cover', '#end', '#labScreen', '#investors', '#brainstorm', '#showrunner', '#infos', '#secWrite', '#secTest', '#secSell', '#secRef', '#marketing', '#pitch', '#aiv', '#validate', '#deck', '#system', '#cosmo', '#cosmoOP', '#cosmoCites', '#tech', '#techCard', '#plan', '#acte', '#forge', '#creer2', '#histoire', '#bank'];
 const UP = { '#demos': '#hub', '#tvFind': '#hub', '#placeScreen': '#labScreen', '#bank': '#secWrite', '#wait': '#hub', '#about3d': '#secRef', '#video3d': '#secRef', '#gallery': '#demos', '#profile': '#demos', '#charView': '#gallery', '#newChar': '#gallery', '#genScreen': '#secWrite', '#genHist': '#genScreen', '#genPrompt': '#genScreen', '#statsScreen': '#secRef', '#cover': '#hub', '#end': '#hub', '#lobby': '#hub', '#labScreen': '#secTest', '#investors': '#secSell', '#brainstorm': '#secSell', '#showrunner': '#secRef',
-  '#infos': '#hub', '#secWrite': '#infos', '#secTest': '#infos', '#secSell': '#infos', '#secRef': '#infos', '#marketing': '#secSell', '#pitch': '#secSell', '#aiv': '#pitch', '#validate': '#infos', '#deck': '#secSell', '#system': '#secRef', '#cosmo': '#secRef', '#cosmoOP': '#cosmo', '#cosmoCites': '#cosmo', '#tech': '#secWrite', '#techCard': '#tech', '#plan': '#secWrite', '#acte': '#secWrite', '#forge': '#secWrite', '#creer2': '#secWrite', '#histoire': '#secWrite' };   // where ‹ goes
+  '#infos': '#hub', '#secWrite': '#infos', '#secOld': '#secWrite', '#secTest': '#infos', '#secSell': '#infos', '#secRef': '#infos', '#marketing': '#secSell', '#pitch': '#secSell', '#aiv': '#pitch', '#validate': '#infos', '#deck': '#secSell', '#system': '#secRef', '#cosmo': '#secRef', '#cosmoOP': '#cosmo', '#cosmoCites': '#cosmo', '#tech': '#secWrite', '#techCard': '#tech', '#plan': '#secWrite', '#acte': '#secWrite', '#forge': '#secWrite', '#creer2': '#secWrite', '#histoire': '#secWrite' };   // where ‹ goes
 let screen = '#who';
 // in game (a story, the waiting room, the lobby, the TV), the screen stays on: the Screen Wake Lock, taken back when the
 // page comes back to the front (the phone drops it when hidden). Where it's not supported, nothing changes.
@@ -5932,6 +5937,7 @@ $('#demosBtn').onclick = (e) => { e.stopPropagation(); show('#demos'); };   // 1
 $('#siteBtn').onclick = (e) => { let done = false; try { done = localStorage.getItem('smt-reviewed') === '1'; } catch { /* private window */ } if (done) return; e.preventDefault(); e.stopPropagation(); $('#siteAsk').hidden = false; };
 $('#siteAsk').onclick = (e) => { if (e.target.closest('a')) return; e.stopPropagation(); $('#siteAsk').hidden = true; };
 $('#secWriteBtn').onclick = (e) => { e.stopPropagation(); show('#secWrite'); };
+$('#oldBtn').onclick = (e) => { e.stopPropagation(); show('#secOld'); };
 $('#secTestBtn').onclick = (e) => { e.stopPropagation(); show('#secTest'); };
 $('#secSellBtn').onclick = (e) => { e.stopPropagation(); show('#secSell'); };
 $('#secRefBtn').onclick = (e) => { e.stopPropagation(); show('#secRef'); };
@@ -6615,7 +6621,7 @@ function goHome() {
 // ---- an invite from a friend's device (PEOPLE): the card rises over the menu, never in the middle of a story ----
 let invNow = null;
 function gotInvite(v) {
-  if (!['#hub', '#demos', '#infos', '#secWrite', '#secTest', '#secSell', '#secRef', '#end', '#lobby', '#labScreen', '#gallery'].includes(screen) && !(screen === '#wait' && !seatsOf().some((k) => state.seats[k] && state.seats[k].id === myId))) return;
+  if (!['#hub', '#demos', '#infos', '#secWrite', '#secOld', '#secTest', '#secSell', '#secRef', '#end', '#lobby', '#labScreen', '#gallery'].includes(screen) && !(screen === '#wait' && !seatsOf().some((k) => state.seats[k] && state.seats[k].id === myId))) return;
   invNow = v;
   $('#invFrom').innerHTML = `${headOf({ n: String(v.n || '?'), ch: SPRITES[v.ch] ? v.ch : null }, false)}${esc(String(v.n || '?').slice(0, 16))} invites you`;
   $('#invTitle').textContent = storyTitle(v.invite.s) || v.invite.s;
