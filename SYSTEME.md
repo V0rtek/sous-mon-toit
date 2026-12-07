@@ -18,7 +18,7 @@ Every card has the same order:
 4. **🔗 links**, **🗄️ what the old engines had**, **❓ questions**, **📜 your words**;
 5. **💡 idea box**: how it would become logic.
 
-Today: 14 ✓ in the core, 8 ~ partly, 11 ✗ not yet.
+Today (07/12, after his answers): 30 cards in use (13 ✓ in the core, 7 ~ partly, 10 ✗ not yet), 2 merged (#19 → #17, #28 → #25), 1 set aside (#22).
 
 A card only moves one way: from text to logic. Nothing gets downgraded: where there is no logic yet, the text keeps running.
 
@@ -34,18 +34,18 @@ The earlier version of this § (no code before validated examples) would have fr
   - Activity: moves → traits;
   - Reputation: thing → traits;
   - Object.
-- **Belief** = person × info × how sure × source event. The audience is one more person.
-- **A person** also has Reasons (to hide, to let slip), a Wound, a Voice, and a Mind that changes block by block.
+- **Belief** = a row Person × Info × how sure × source event (a database join: Person, Info, Event stay their own cards). The audience owns rows too.
+- **A person** also has Reasons (to hide, to let slip), a Wound, a Voice, and a Mind (goals) read again after every block.
+- **Grammar** (#13–15): a Block (a verb with holes) is placed only if its Conditions hold; the Audience rules compute what it does.
 - **Story** = a philosophical conflict (belief A against belief B, carried by people).
   - Forces push; choices cost.
-  - Threads: plant → return → pay. A reversal flips a belief.
+  - Threads: plant → return → pay. A payoff that flips a belief = a reversal.
   - The story is cut into episodes. Each scene gets objectives (open, tease, reveal), and each person there gets a goal (Mind).
 - **Scene** = a place + who is there + a chain of Blocks.
   - A block is placed only if its Conditions hold on the world + the current state.
   - The block then changes the state: beliefs, mood, who is here, the question waiting.
-  - The Audience rules compute the effects: loops open, come back, close; irony; tension.
-  - A Technique = a pattern of blocks on the chain, serving objectives.
-  - Tracking = the state after each block.
+  - The Audience rules compute the effects: loops open, come back, close; irony.
+  - A Technique = a pattern of blocks on the chain, serving objectives. A long one = a thread.
 - **Out**: Staging + Faces + Images turn the chain into silences, faces and plates.
 - **In**: the holes are filled three ways:
   - by hand (the editor);
@@ -64,7 +64,7 @@ So:
 
 The ✓ / ✗ pairs in Technique bank › ✓ / ✗ Examples are this, for techniques.
 
-## 4. Merge, remove, twist (my proposals, C: your answers decide)
+## 4. Merge, remove, twist (my proposals; his answers, 07/12, in § 9)
 
 1. **#21 Beliefs**: knowledge = rows of person × info × certainty (sure / suspects / doubts) × source.
    - The audience is one more mind, and irony = two rows that disagree on the same info.
@@ -132,3 +132,45 @@ Not representable yet: « the darkness hides the world ».
 - 07/12 · the one line goes on top of every card; the idea box goes at the bottom; the grid has categories and links.
 - 07/12 · « place example is sick »: that validates the format; the content stays C.
 - 07/12 · logic on top, text below; shift toward logic (§ 1).
+
+## 9. Closing the chat (07/12): his answers, mine, the pack
+
+**His answers** (the map's questions, in order):
+1. Place: « keep place like that ».
+2. Reputation of anything: yes. « Remind why it's there »: card #7, box 🎯 What it is for. Today it has one use, the bridge of « Knows too much », which is the accountant ↔ trait pairing.
+3. Voice A–E: in another chat.
+4. #13–15 = the grammar: yes, « maybe something more specific ». Working name « the grammar »; the name is his.
+5. #19 into #17: yes, « Mind (goals) ».
+6. Beliefs with a certainty, the audience a mind: yes.
+7. #28 into #25: yes.
+8. #30 + #31: no, kept apart.
+
+Also:
+- Engagement (#22): « ignore it ». Set aside.
+- « Person would become a belief?? » No. Person, Info and Event stay. Only the rows « who knows what » move into one table, like a join table in a database. Today those rows are `info.known` and the core's knows / knowsThat / doubts / public.
+
+**My answers:**
+- **The pilot and the map.**
+  - The pilot runs on `core.js`, the ✓ cards (blocks, conditions, rules, techniques play its 2 scenes).
+  - It makes 2 calls: the story (SYS1 + prompt1) and the 2 scenes in blocks (SYS2 + prompt2).
+  - The catalog and the blocks list are already pulled from the core. The rest is hand-written in `pilote.js`.
+- **Spread the prompts on the cards**: a good idea, if the assembled prompt stays the same letter for letter at first (a test), so nothing breaks.
+  - Then each card's lines are edited on its card, and shrink when it gets its logic.
+  - The risk: pieces read like a list. So a fixed order, and the glue sentences stay in the assembler.
+- **The ✓ / ✗ comparison on screen** comes back when:
+  - a card moves from text to logic;
+  - a technique is made;
+  - the planner gives its chains (`COMPARE` in `system.js`).
+- **The planner** is the proof. A v0 can run on the core as it is (C).
+- **Scene blocks**: yes, a catch-up.
+- **Long technique 2**: decided, not built. It is a thread (#25).
+- **Techniques in the map**: card #18, box 🎯.
+  - Short = a pattern inside one chain (blocks, conditions, effects by the rules, serving objectives and goals).
+  - Long = a thread: plant, return and pay are short patterns in different scenes.
+  - His 3: Knows too much, Don't answer, Someone answers for them.
+- **Bank and Revue**:
+  - the Revue (05/12) reviewed the older format;
+  - the bank (07/12) is the current one;
+  - my proposal: the Revue goes to 🗂 Old (his OK).
+
+**The pack** = `NEXT` in `system.js`: the 📦 box on the map, one chat each. Read it before starting a chat.
