@@ -1032,3 +1032,51 @@ The face says what they feel; the mouth is open only where a cell says so. Keep 
   - merges and twists, with questions;
   - « draggable blocks? » → verbs vs nouns;
   - the rebase: yes, one card per chat, tests green at each step.
+
+## His message (07/12, closing the chat — kept as is)
+
+> I rly like system map. to keep.
+>
+> 🎬 The pilot (our main system) uses system map things? It is splitted right?
+> it uses 2 big prompts? could we spread em between the 33 things and u just pull em into one when needed? or its a bad idea?
+>
+> in the future in what case will we iterate with the comparation process I tell u bout (I meant visually btw in ss-mon-toit).
+>
+> would like to close this chat soon. Pack me precious unadressed stuff.
+>
+> And the planner we talked about for the blocs what do we do with it (if it works its like the proof that techniques and system map work well). Also should u update Scene blocks with some new stuff we made?
+> and the long technique we were to adress?
+>
+> how do techniques (long n short) actually integrate into this?? System map. For now I think I have 3 actually real scene techniques. why do I ahve Techniques bank AND Revue des techniques
+>
+> in 🟦 Logic (the class), keep the font but make it more undestandable (big holes, no place for the comments, and overlaping text rn)
+>
+> questions (Questions for you (merge, twist?) — answer in the chat( answwered in order:
+>
+> 1. keep place like that
+> 2. yes. remind why its there, for what its used (pt quia pusieurs utilités, laquelle que je pense cest ton association comptable avec trait pas trop en lien)
+> 3. ABCDE for voice, answered in another chat soon
+> 4. yes, maybe something more specific the the language
+> 5. yes, mind (goals)
+> 6. yes
+> 7. yes
+> 8. no
+>
+> ✓ or ✗ each:
+>
+> 1. Merge Info + Person + Event knowledge into one Beliefs card (person × info × how sure × source)? ✗wdym person wouldnt exit and become belief????
+> 2. Engagement (#22): keep it only as a view? As a score it could end up blocking, which you've ruled out. ✓ignore it
+
+**What is done (07/12, closing)**:
+- **The 🟦 class box** is redrawn:
+  - one row per field: the code on its line (same font, the name in bold), the comment under it at full width;
+  - one-line classes are opened up;
+  - a legend (✓ core / C / 🗄️).
+- **His answers are in `system.js`**:
+  - #19 Beat tracking is now in #17 Mind (goals); #28 Reversals is now in #25 Threads. The stubs keep their number and point to the new card;
+  - #13–15 form their own category, « the grammar » (working name);
+  - #22 Engagement is set aside;
+  - #7 Reputation and #18 Technique each get a 🎯 What it is for box;
+  - #21 Beliefs = a link table; Person, Info and Event stay.
+- **The pack**: `NEXT` in `system.js`, shown as the 📦 box on the map, with 11 lines, one chat each, saying what waits on him. Each card also shows its part of the pack.
+- **The answers**: `SYSTEME.md` § 9.

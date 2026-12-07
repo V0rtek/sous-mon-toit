@@ -94,9 +94,10 @@
     const pre = x.pre && (b.why || []).some((w) => w.startsWith(`${C.TECHS[k].name}:`));
     return C.CONDS[x.cond] && ok(a) && !ok(b) && (x.pre ? pre : named); })));
 
-  t('07/12 · the system map is coherent: 33 cards, numbered 1…33, every link and phase exists, each has its one line and a class or an idea box', () => {
+  t('07/12 · the system map is coherent: 33 cards, numbered 1…33, every link and phase exists, each has its one line and a class or an idea box (or the card it was merged into), the pack points to real cards', () => {
     const SY = root.SYSTEM || require('../../system.js'), ids = new Set(SY.D.map((d) => d.id));
-    return SY.D.length === 33 && SY.D.every((d, i) => d.no === i + 1 && d.line && SY.CATS[d.cat] && d.links.every((l) => ids.has(l)) && d.phases.every((p) => SY.PHASES[p]) && (d.logic || d.ideas.length)); });
+    return SY.D.length === 33 && SY.D.every((d, i) => d.no === i + 1 && d.line && SY.CATS[d.cat] && d.links.every((l) => ids.has(l)) && d.phases.every((p) => SY.PHASES[p])
+      && (d.merged ? ids.has(d.merged) && !SY.byId[d.merged].merged : d.logic || d.ideas.length)) && SY.NEXT.every((n) => n.t && n.first && n.cards.every((c) => ids.has(c))); });
 
   const run = () => T.map(({ n, f }) => { try { return { n, ok: !!f() }; } catch (e) { return { n, ok: false, err: String(e && e.stack || e) }; } });
   const api = { run, T };

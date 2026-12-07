@@ -9,13 +9,15 @@
 // '✗' not in the core) · where (the code) · phases (FORGE-ORCHESTRATION.md § 4, A–G, or 'S' = the scene level) · logic (the
 // class: what is pure logic; fields marked ✓ core · C my proposal · J his · 🗄️ was in an old engine) · text (what still runs as
 // text: where, and what) · links (ids of other cards) · old (🗄️ what the old engines had, file + table) · ideas (the idea box:
-// how I would do it, C) · ask (questions for him) · log (his decisions: { when, q }).
+// how I would do it, C) · ask (questions for him) · log (his decisions: { when, q }) · uses (what it is for, optional) ·
+// merged (the card it went into; the stub keeps its number) · off (why it is set aside).
 // Nothing here is validated unless it is in log. Cards are filled one domain per chat (« multiple chats needed »).
 (function (root) {
   'use strict';
   const CATS = {
     world: { n: 'World: what is true', ic: '🌍', c: '#5ab0ff' },
     person: { n: 'Inside a person', ic: '🧠', c: '#c58af0' },
+    lang: { n: 'The grammar: the other cards are written in it (working name: yours to pick)', ic: '🔤', c: '#7fb0ff' },
     scene: { n: 'The scene', ic: '🎬', c: '#ffd60a' },
     audience: { n: 'The audience', ic: '🎥', c: '#3ecf7a' },
     story: { n: 'The story, the episode', ic: '📖', c: '#ff9f0a' },
@@ -127,8 +129,7 @@ class State { string Name; bool Night; Exit? Exit; List<Interruption> Events; st
       links: ['activity', 'object', 'images', 'planner', 'episode'],
       old: ['blocs.js LIEUX (05/12): entrees, spots, acts (suivi), choses, ordinaire, idle, events, stage', 'orch.js SPOTS (off screen) · PROP (the object a debate turns around)', 'fils.js PLACES (the dock, the gambling den: places named in links)', 'forge.js / act.js DECORS'],
       ideas: ['Order (the other chat, C): Entrances first (arrivals start the openings), then Things and Interruptions.', '« Costly » exit = leaving says something: an audience rule (walking out of a fight) still to write.'],
-      ask: ['The other chat’s edits are in (Forces, Covers, Exit per role, States, Plates). Keep them all?'],
-      log: [{ when: '07/12', q: '« place example is sick » (the format; the content is still C)' }] },
+      log: [{ when: '07/12', q: '« place example is sick » (the format; the content is still C)' }, { when: '07/12', q: '« keep place like that » (the other chat’s edits stay)' }] },
 
     { no: 6, id: 'activity', n: 'Activity & moves', ic: '♟️', cat: 'world', st: '✓', where: 'core.js ACTS', phases: ['A', 'S'],
       line: 'What people do there (the pretext), and the trait each move shows.',
@@ -149,8 +150,9 @@ class Move {
       old: ['blocs.js ACTS.suivi: what the audience follows (whose turn · the glass that stays full · « where to, exactly? »)', 'soustexte.js ACTIVITES'],
       ideas: ['Bring back « what the audience follows » (suivi): a turn, a glass, an instruction. It gives the silences something to hang on.'] },
 
-    { no: 7, id: 'reputation', n: 'Job & reputation', ic: '🏷️', cat: 'world', st: '✓', where: 'core.js ROLES · TRAITS', phases: ['A'],
-      line: 'What people say about a job, trait by trait, and how strongly.',
+    { no: 7, id: 'reputation', n: 'Reputation', ic: '🏷️', cat: 'world', st: '✓', where: 'core.js ROLES · TRAITS (jobs only, today)', phases: ['A'],
+      line: 'What people say about a thing (a job today; a family, a place, a person next), trait by trait: it decides which remark lands.',
+      uses: ['TODAY, ONE USE, the bridge of « Knows too much »: Hugo counts the change fast; Nora knows he is a pharmacist (an event). « For a pharmacist, you count fast » lands only if counting fast is what people say FIRST about pharmacists (★★). « You know when to stop », for an accountant: refused, weak link. That is the accountant ↔ trait pairing.', 'The pilot’s story prompt lists the jobs and their reputation (JOBS), so the AI picks jobs whose reputation can be played.', 'NEXT (✓ 07/12, not built): any thing has one. « Victor never loses » (a person), « the bar where cops drink » (a place) → what the audience expects, so breaking it is a surprise (#25).'],
       logic: `class Role {
   string   A, Noun, Plural, At;// "a pharmacist", "behind the counter"     ✓ core
   Dictionary<Trait, int> Rep;  // caution +2 (said first), numbers +1, risk −2   ✓ core · bridge: only ±2 holds
@@ -159,8 +161,8 @@ class Trait { string Seen, Opposite; }   // "takes risks" / "avoids risk"  ✓ c
       text: [],
       links: ['activity', 'person'],
       old: ['soustexte.js ROLES · TRAITS'],
-      ideas: ['Twist (C): a reputation is not only for jobs. A family, a place, a person (« Victor never loses ») can have one. Same class, Rep on any thing.'],
-      ask: ['Generalize: Reputation of anything (job, family, place, person), not only jobs?'] },
+      ideas: ['Same class, Rep on any thing: class Reputation { Thing Of; Dictionary<Trait, int> Rep; } (a Role is one Thing among others).', 'A reputation broken on screen (« Victor loses ») = a reversal: it flips what the audience was sure of (#25).'],
+      log: [{ when: '07/12', q: '« yes. remind why its there, for what its used (pt qu’il a plusieurs utilités, laquelle que je pense c’est ton association comptable avec trait pas trop en lien) »' }] },
 
     { no: 8, id: 'object', n: 'Object', ic: '📦', cat: 'world', st: '✗', where: '—', phases: ['A', 'F'],
       line: 'A thing with a history and a charge: who owns it, what it proves.',
@@ -192,9 +194,9 @@ class Trait { string Seen, Opposite; }   // "takes risks" / "avoids risk"  ✓ c
       logic: `class Emotion { Face Face; float Silence; string Voice; string Shows; Look Look; }   // angry: ×0.6, sharp   ✓ core
 class Tone    { string How; Face Face; Look Look; bool Low; }   // low: the others don't hear (R9)   ✓ core`,
       text: [],
-      links: ['mind', 'staging'],
+      links: ['mind', 'staging', 'voice'],
       old: ['mise-data.js FACES · GESTS'],
-      ideas: [] },
+      ideas: ['From #12 (07/12, C): the emotion gives the intensity (silences ×) and the face family; the voice (Shows) decides whether it shows. Hidden → calm face, the feeling in the inner line. Its « voice » field (sharp) stays the default for someone with no voice shift.'] },
 
     { no: 11, id: 'wound', n: 'Wound / belief / need', ic: '🩹', cat: 'person', st: '✗', where: '—', phases: ['A', 'C'],
       line: 'The event before, the belief it made, what triggers it, what would heal it.',
@@ -202,49 +204,45 @@ class Tone    { string How; Face Face; Look Look; bool Low; }   // low: the othe
       text: ['pilote.js FORMAT1: nothing (the AI may put it in hides)'],
       links: ['person', 'conflict', 'mind', 'event'],
       old: ['FORGE-CAP.md § 6 « Blessures » (the event, the belief, under pressure, the trigger, the cure)', 'orch.js FLAW (fails a first time, then at the worst moment; overcomes it at the climax)', 'fils.js BASCULE (losing what they loved: the voice changes)'],
-      ideas: ['class Wound { Event Before; Belief Made (« those who leave don’t come back »); Behavior UnderPressure; Trigger Trigger; Event Heals; }', 'A Trigger is a condition: when a block matches it (a departure, a ship’s horn), the Mind becomes « bound by » (#17).'] },
+      ideas: ['class Wound { Event Before; Belief Made (« those who leave don’t come back »); Behavior UnderPressure; Trigger Trigger; Event Heals; }', 'From #12 (07/12, C): the voice’s « core mechanism » is the Need here (Tom: « he measures where he stands »), and its conflict style is UnderPressure (attacks | jokes | shuts down | concedes | over-explains | leaves). The Wound says why; the Voice says how it comes out.', 'A Trigger is a condition: when a block matches it (a departure, a ship’s horn), the Mind becomes « bound by » (#17).'] },
 
-    { no: 12, id: 'voice', n: 'Voice', ic: '🗣️', cat: 'person', st: '✗', where: '— (long version: SYSTEME-12-VOICE.md)', phases: ['A', 'S'],
-      line: 'How they talk, and what they reach for: by default, « when … » (cornered, hurt, wants something) and « with … » (strangers, Shiv).',
-      logic: `class Voice {                        // on the Person; evolves between episodes                       C
-  string        Mechanism;           // the one line the rest comes from: « he measures where he stands »  C
-  // his 4 sources (Write Good Dialogue § 11), in his order:
-  //   1. the want: not stored, read live from the scene goal (#17 Mind)                     ✓ core (GOALS)
-  ConflictStyle UnderAttack;         // 2. attacks | jokes | shuts down | concedes to come back | over-explains | leaves   J source · C list
-  string        World;               // 3. vocabulary, references → the AI only                    📝 text
-  List<string>  NeverSays;           // 4. the words they avoid → the AI only (no blocking check)   📝 text
-  Delivery      Default;             // how they talk by default
-  List<Habit>   Habits;              // 2-3: interrupts · answers late · answers with a question · over-explains · minimizes  C
-  List<Shift>   Shifts;              // 3-5 « when … » + 2 « with … »                                C
-  Shift         Contradiction;       // sounds X, feels Y: a shift with a hidden trigger, shown as an inner line      C
+    { no: 12, id: 'voice', n: 'Voice', ic: '🗣️', cat: 'person', st: '✗', where: '— (long version: SYSTEME-12-VOICE.md § 7)', phases: ['A', 'S'],
+      line: 'How this person does it: how they sound and look, and which of the allowed options they pick. Never what happens.',
+      uses: ['A field on Person (Person.Voice), a card for its class, like Reasons (#9).', 'The « voice block » of the AI answer mixes five things: the why → #11 Wound (need), « with Shiv » → #4 Link, « when cornered » → #17 Mind (goal state), « when angry » → #10 Emotion, and only « how it comes out » is the Voice. No « Behavior » card: behavior is the result, played by the staging.', 'Never adds an action or a goal. When several are allowed, it picks (the dodge, the form of a line, the chain the planner prefers). A tic is a beat inside a block (Justin tidies), not a new block.'],
+      logic: `class Voice {                        // the surface only                                                C
+  Delivery     Default;              // pace, length, asks, direct, humor, shows
+  Body         Body;                 // base posture, talking gesture → the pose sheet's base and talk cells   C
+  List<Habit>  Habits;               // 2-3 · a tic = a beat (when afraid → tidies)
+  List<Shift>  Shifts;               // When: a link (#4) · a group · a goal state (#17) · an emotion (#10) · a wound trigger (#11)
+  string       Words;                // vocabulary → the AI only                                        📝 text
+  List<string> NeverSays;            // → the AI only (no blocking check)                               📝 text
 }
 class Delivery {                     // each field says who reads it
-  float Pace;       // silences ×                                    → minivid (like Emotion)       computable
-  Length Length;    // words per bubble                              → prompt (2-3 bubbles rule)
-  Asks Asks;        // questions | statements                         → prompt · the « turn » dodge
-  Turns Turns;      // interrupts | waits | redirects | doesn't answer → a BLOCK                     ACT
-  Direct Direct;    // says it | hints | avoids                       → which dodge (DODGES) · which form (FORMS)   ACT
-  Humor Humor;      // none | teasing | sarcasm | self-mocking        → the tease reason (#9)
-  Shows Shows;      // shows | hides | leaks the feeling              → the face (moodBeat)           computable
+  float Pace;       // silences ×                                  → minivid                 computable
+  Length Length;    // words per bubble                            → prompt
+  Asks Asks;        // questions | statements                       → the form of an engine line (« Pharmacists take risks now? »)
+  Direct Direct;    // says it | hints | avoids                     → which dodge · which form       PICKS
+  Turns Turns;      // interrupts | waits | redirects               → the planner's preference       PICKS
+  Humor Humor;      // none | teasing | sarcasm | self-mocking
+  Shows Shows;      // shows | hides | leaks the feeling            → the face, or the inner line
 }
-class Shift {
-  Trigger  When;    // everyone | group (strangers, authority, family, below) | link (loves, fears, owes, knows my secret)
-                    // | one person (Shiv) | emotion (jealous) | goal state (cornered = 🛡/✗ · has won = ✓)
-  Delivery Talk;    // what changes in how they talk
-  Leans    Does;    // what changes in what they DO: which dodge, which block, a tic (Justin tidies when afraid)
-  string   Why;     // from the Mechanism
-}
-// Active voice = Default + matching Shifts + mood, recomputed when someone enters / leaves, a mood or a goal changes.
-// Shown in the tracking (#19) next to « feels »: « voice: defensive, eager — Shiv is here ».`,
-      text: ['Today the core has no voice: the lines come from the forms (FORMS), the same for everyone; only the mood (EMOTIONS: « sharp », « low ») and the reason to hide / leak (MOTIVES: play, say, exit) change the manner', 'pilote.js: the AI writes the words with no voice data'],
-      links: ['person', 'reasons', 'emotion', 'wound', 'link', 'mind', 'technique', 'tracking', 'staging'],
-      old: ['fils.js VOICE (by pillar: « short sentences, calm orders, never explains himself ») · FLAWV (the flaw in the voice)', 'fils.js TRAITS / PTRAITS / FTRAITS (what they DO when it counts, weighted by pillar and flaw): the act side', 'forge.js voiceOf (pillar 1 + « sometimes » pillar 2 + flaw; after a loss the voice changes: grief / grudge / flight) · forge.js:1640 sends voice and acts separately', 'blocs.js PERSOS (anxious, shy, calm, confident, arrogant): delay, gaze, WHICH DODGE, a prompt line: talk and act in one object', 'FORGE-CAP.md § 8 (the laws of dialogue) · :226 « the voice comes from the wound »', 'essais/creer/exemple-3-techniques.md:33 Justin: « talks about others before himself; reassures; too many details when he lies » + tic « when afraid, he tidies »', 'histoire/_TO ADRESS 🫪🫶 chars dy.md (his notes: « Voices are actually dynamics, can be just with groups / person or everyone »)', 'essais/voix/ai-answer-07-12.md (the AI answer; he liked section 1: default, when…, with…, core mechanism)'],
-      ideas: ['A Voice picks among the forms of a line: a person who « answers with a question » turns « You take risks for a pharmacist. » into « Pharmacists take risks now? ».', 'Breaking the voice (D): a block played out of voice needs a cause before it in the chain (an event, a hurt), else refused in the editor with the reason, like a weak link. « The salesman disappears. »', 'Techniques (E1 first): voice = the manner of a step. « Don’t answer », three voices: Michael 2 s silence then « We’re done. »; Saul talks faster and changes the subject; Roman a joke. Plugs into dodgeOf (core.js:470).', 'First ✓/✗ pairs: Les piles, Justin with Melissa vs with Ruby, the same question about the bag (reassures and decides for her / too many details that leak); the tic shows with both.'],
-      ask: ['A · talk and act: one object with Talk + Does (A1, my lean: his « with Shiv » changes both), two classes sharing triggers (A2, like fils), or voice only talks and the Wound decides the acts (A3)?', 'B · « with Shiv » lives on the person (B1), on the Link, both sides (B2: « Allan and Nabil both teasy together »), or both (B3)?', 'C · several shifts at once (angry, with Shiv, Logan in the room): the narrowest wins + mood on top (C1), whoever counts most in the room (C2), or they all add up and the clash becomes an inner line (C3)?', 'D · a block out of voice: refused without a cause before it?', 'E · techniques: voice = the manner of a step (E1, my lean), a requires (E2), or what triggers it (E3)? And before or after the reason (dodgeOf)?'],
-      log: [{ when: '07/12', q: '« voices should be bringed back » · « dont "voices" also influence action-taking how should we manage that? responsabilities. links, splits? » · « when x character is in the scene with y … (With Shiv: becomes more defensive, eager and emotionally reactive.) then the scene should be made in consequence » · « THe first section of this answer is wow »' }] },
+class Shift { Trigger When; Delivery Talk; Body Body; Prefer Picks; string Why; }   // Picks: weights on the allowed options, never a new one
+
+// THE RESOLVER (shared by #9, #12, #10; one beat, in this order; each layer touches only what it owns):
+// 1 block / technique step: WHAT happens · 2 Reason: the default play (shame: looks down, 1.8 s)   ✓ core MOTIVES.play/say
+// 3 Voice, active = Default + matching Shifts (narrowest wins; a clash → an inner line): replaces the default where it has
+//   an opinion, fills the open choices (dodge, form, length)                                         C
+// 4 Emotion: silences ×, the face IF Shows lets it; else calm face + the feeling in the inner line  ✓ core moodBeat (core.js:472)
+// 5 explicit: the slot's tone, a hand edit, the AI's j → the last word                            ✓ core`,
+      text: ['Today the core has no voice: the lines come from the forms (FORMS), the same for everyone; only the mood (EMOTIONS: « sharp », « low ») and the reason to hide / leak (MOTIVES: play, say, exit) change the manner', 'pilote.js: the people have no voice (FORMAT1); the AI writes the lines (call 2) with none; the pose cells are generic (POSES)'],
+      links: ['person', 'reasons', 'emotion', 'wound', 'link', 'mind', 'technique', 'block', 'staging', 'faces', 'ai', 'planner'],
+      old: ['fils.js VOICE (by pillar: « short sentences, calm orders, never explains himself ») · FLAWV (the flaw in the voice)', 'fils.js TRAITS / PTRAITS / FTRAITS (what they DO when it counts, weighted by pillar and flaw): the act side', 'forge.js voiceOf (pillar 1 + « sometimes » pillar 2 + flaw; after a loss the voice changes: grief / grudge / flight) · forge.js:1640 sends voice and acts separately', 'blocs.js PERSOS (anxious, shy, calm, confident, arrogant): delay, gaze, WHICH DODGE, a prompt line: talk and act in one object', 'FORGE-CAP.md § 8 (the laws of dialogue) · :226 « the voice comes from the wound »', 'essais/creer/exemple-3-techniques.md:33 Justin: « talks about others before himself; reassures; too many details when he lies » + tic « when afraid, he tidies » · Ruby « how tonight bends her »: charm off, control stays, the grief leaks on one word, « Amare »', 'histoire/_TO ADRESS 🫪🫶 chars dy.md (his notes: « Voices are actually dynamics, can be just with groups / person or everyone »)', 'essais/voix/ai-answer-07-12.md (the AI answer; he liked section 1: default, when…, with…, core mechanism)'],
+      ideas: ['Techniques: a step leaves open choices (which dodge, which form, the silence, who looks); the voice fills them. A technique never names a voice; a voice never names a technique. « Don’t answer »: Michael 2 s, « We’re done. » · Saul « Funny you ask— » / « Did I tell you about the parking? » · Roman « Wow. Big question. Next. »', 'Blocks: no new block. The voice gives the default of the slots that exist (tone, dodge: auto = by the reason, then by the voice). The editor shows « voice now: defensive — Shiv is here ». A block out of voice with no cause before it: warned, with the reason.', 'The pilot, 4 ties (text first): (1) FORMAT1 people get a voice { default, habits, with, when, words, never } · (2) prompt2 gets each voice AND the active one per scene (computed from who is there); where the AI leaves j empty the resolver fills it; engine lines pick their form by the voice · (3) pose cells described as THIS person (Ruby’s angry: still, eyes fixed, the polite smile gone), the base cell = their posture, a tic gets a cell · (4) the minivid reads the resolver.', 'First ✓ / ✗ pair (SYSTEME-12-VOICE.md § 7.6): Les piles, the same « Where were you, around eleven? », asked by Ruby (too many details: « Four, actually. », he wipes the same glass) and by Melissa (« Here. Why, did someone bother you? »). One link changed.'],
+      ask: ['The split: the Voice keeps only « how it comes out »; the why → Wound, « with » → Link, « when cornered » → Mind, « when angry » → Emotion. No Behavior card. OK?', 'Voice never adds an action: it picks among the allowed ones, plus tics as beats. OK?', 'The resolver order (block → reason → voice → emotion → explicit), and « the emotion shows only if the voice lets it ». OK?', 'First step: the 4 pilot ties as text, or first ✓ / ✗ on the moment in § 7.6 (A Ruby / B Melissa)?'],
+      log: [{ when: '07/12', q: '« voices should be bringed back » · « dont "voices" also influence action-taking how should we manage that? responsabilities. links, splits? » · « when x character is in the scene with y … (With Shiv: becomes more defensive, eager and emotionally reactive.) then the scene should be made in consequence » · « THe first section of this answer is wow »' }, { when: '07/12', q: '« Voice (#12): its own card, or a field on Person? » · « "🎬 The pilot" is our official generation/product right now. u must tie it with this process » · « les pose sheets… les poses ou émotions que tu vas choisir pendant la scène, comment ça va se deliver ? » · « est-ce que c’est vraiment juste le concept de voix, ou c’est d’autres concepts qui se mélangent ensemble ? … du genre comportement ? pt pas, j’ai des doutes » · « Pense aux responsabilités de chacun, puis de commun. »' }] },
 
     // ================================================================= THE SCENE
-    { no: 13, id: 'block', n: 'Block', ic: '🧩', cat: 'scene', st: '✓', where: 'core.js BLOCKS', phases: ['S'],
+    { no: 13, id: 'block', n: 'Block', ic: '🧩', cat: 'lang', st: '✓', where: 'core.js BLOCKS', phases: ['S'],
       line: 'One action with holes: « Nora lets Hugo see she knows « Hugo is a pharmacist » ».',
       logic: `class Block {
   string                 Label;    // "{who} lets {to} see they know {info}"   ✓ core
@@ -253,12 +251,12 @@ class Shift {
   Run                    Run;      // changes the state, returns the beats (line, silence, close-up)   ✓ core
 }`,
       text: ['Lines come from the core’s forms; the pilot’s AI fills only the holes'],
-      links: ['condition', 'rule', 'technique', 'tracking'],
+      links: ['condition', 'rule', 'technique', 'mind'],
       old: ['blocs.js ACTS (the 12 generic actions)', 'soustexte.js BLOCS'],
       ideas: ['Each domain that brings nouns brings blocks with them: Place → « {who} comes in through {entrance} », « {interruption} happens »; Object → « {who} shows {object} ».'],
-      ask: ['13, 14, 15 are the language every other card is written in, not story domains. Put them in the middle, as « the language »?'] },
+      log: [{ when: '07/12', q: '13, 14, 15 = the grammar the other cards are written in: « yes, maybe something more specific the the language » (the name: his)' }] },
 
-    { no: 14, id: 'condition', n: 'Condition', ic: '✅', cat: 'scene', st: '✓', where: 'core.js CONDS', phases: ['S'],
+    { no: 14, id: 'condition', n: 'Condition', ic: '✅', cat: 'lang', st: '✓', where: 'core.js CONDS', phases: ['S'],
       line: 'What must be true for a block, with the reason when it isn’t.',
       logic: `class Condition {
   string  Label;               // "Nora knows « Hugo is a pharmacist »"    ✓ core
@@ -269,7 +267,7 @@ class Shift {
       old: [],
       ideas: ['Every condition gets a ✓ example and a ✗ example (the pairs of the bank), and a test.'] },
 
-    { no: 15, id: 'rule', n: 'Audience rule', ic: '📐', cat: 'scene', st: '✓', where: 'core.js RULES (R1–R11)', phases: ['S', 'E'],
+    { no: 15, id: 'rule', n: 'Audience rule', ic: '📐', cat: 'lang', st: '✓', where: 'core.js RULES (R1–R11)', phases: ['S', 'E'],
       line: 'What a block does to the audience: a question opens, comes back, closes.',
       logic: `class Rule {
   string  Name;                // "Unexplained knowledge"                  ✓ core
@@ -277,7 +275,7 @@ class Shift {
   Effect  Effect;              // opens | relaunch | closes a loop, tension ±   ✓ core
 }`,
       text: [],
-      links: ['loops', 'knowledge', 'engagement'],
+      links: ['loops', 'knowledge'],
       old: ['forge.js LED (engaged, curious, stakes, moving)'],
       ideas: [] },
 
@@ -294,23 +292,28 @@ class Shift {
       ideas: ['orch.js JOB has kinds the core lacks: a failed attempt, a consequence, a belief reversed.'] },
 
     { no: 17, id: 'mind', n: 'Mind (goals)', ic: '💭', cat: 'scene', st: '~', where: 'core.js GOALS · track', phases: ['S'],
-      line: 'What each one has in mind now: a goal, torn between two, bound by anger, hunting without being seen.',
-      logic: `class Mind {                   // changes block by block
+      line: 'What each one has in mind now: a goal, torn between two, bound by anger, hunting without being seen. Read again after every block.',
+      logic: `class Mind {                   // per person, changes block by block
   List<Goal>   Goals;          // find out X · keep X hidden · get under Y's skin · keep it going   ✓ core GOALS
+  // after each block, the snapshot (was #19 Beat tracking):
+  string       Does;           // what they do: « counts the change »      ✓ core track
+  string       Deep;           // what they really want                    ✓ core track
+  Emotion      Mood;           // angry, anxious…                          ✓ core track
+  List<string> Inner;          // what crosses their mind                  ✓ core track
   // NOT in the core (C, from his examples):
   Torn?        Torn;           // between Goal a and Goal b: a block serving a costs b
   Emotion?     BoundBy;        // pure anger: the emotion steers, not the goals (acts first, short silences)
   List<Covert> Covert;         // find out X without Y suspecting: after each block, Y must not doubt
 }`,
       text: [],
-      links: ['person', 'reasons', 'emotion', 'tracking', 'wound'],
+      links: ['person', 'reasons', 'emotion', 'wound', 'block', 'knowledge'],
       old: ['blocs.js INTENTIONS (Agenda)'],
       ideas: ['Covert reuses a condition the core already has (notDoubting): it becomes a goal’s guard.'],
-      ask: ['Merge 17 (goals) + 19 (tracking) + « what they have in mind » into one card, Mind?'],
-      log: [{ when: '07/12', q: '« conflicted between x and y, pure anger (binded by it), tries to find out x without y suspecting that she does »' }] },
+      log: [{ when: '07/12', q: '« conflicted between x and y, pure anger (binded by it), tries to find out x without y suspecting that she does »' }, { when: '07/12', q: 'merge 17 + 19 + « what they have in mind »: « yes, mind (goals) »' }] },
 
-    { no: 18, id: 'technique', n: 'Technique', ic: '🪄', cat: 'scene', st: '✓', where: 'techniques-bank.js (3)', phases: ['S'],
-      line: 'A pattern of blocks on the chain that does something to the audience.',
+    { no: 18, id: 'technique', n: 'Technique', ic: '🪄', cat: 'scene', st: '✓', where: 'techniques-bank.js (3: Knows too much · Don’t answer · Someone answers for them)', phases: ['S'],
+      line: 'A pattern of blocks that does something to the audience. Short: inside one scene’s chain. Long: across scenes, it is a thread (#25).',
+      uses: ['Short (the 3 in the bank): its steps are blocks (#13) in one chain; its Requires are conditions (#14); its effects are computed by the rules (#15); it serves a scene objective (#16) and the goals in the Minds (#17).', 'Long (2, « the question that comes back », not built): a thread (#25) whose Plant, Return and Pays are each a short pattern, in different scenes.', 'The planner (#33) uses them as shortcuts: an objective → the techniques that serve it → their roles filled from the world.'],
       logic: `class Technique {
   Dictionary<Role, Type> Roles;    // P: person, Q: person, X: info        ✓ bank
   UseWhen       UseWhen;           // story: objectives · person: reasons   ✓ bank
@@ -324,13 +327,9 @@ class Shift {
       old: ['techniques.js (his, J: TECH_DB, Stranger’s Pawn)', 'soustexte.js TECHS · blocs.js TECHS, ESQUIVES, PAIES'],
       ideas: [] },
 
-    { no: 19, id: 'tracking', n: 'Beat tracking', ic: '📈', cat: 'scene', st: '✓', where: 'core.js track', phases: ['S'],
-      line: 'After each block: what each one does, really wants, feels.',
-      logic: `class Track { string Does; Goal Goal; string Deep; Emotion Mood; List<string> Inner; }   // per person, per block   ✓ core`,
-      text: [],
-      links: ['mind', 'block'],
-      old: [],
-      ideas: ['If Mind (#17) absorbs it: Track = the Mind’s snapshot after each block.'] },
+    { no: 19, id: 'tracking', n: 'Beat tracking', ic: '📈', cat: 'scene', st: '✓', where: 'core.js track', phases: [], merged: 'mind',
+      line: 'Merged into #17 Mind (goals) on 07/12: the state after each block is the Mind’s snapshot.',
+      logic: '', text: [], links: ['mind'], old: [], ideas: [] },
 
     // ================================================================= THE AUDIENCE
     { no: 20, id: 'loops', n: 'Loops', ic: '🔎', cat: 'audience', st: '✓', where: 'core.js loops', phases: ['E'],
@@ -345,8 +344,8 @@ class Shift {
       old: ['soustexte.js BOUCLES · FERMETURES', 'orch.js WAIT (the loops the audience waits on)'],
       ideas: ['If the audience is a mind (#21): a loop = a question the audience holds, a Belief with certainty « asks ».'] },
 
-    { no: 21, id: 'knowledge', n: 'Beliefs (knowledge & irony)', ic: '🧩', cat: 'audience', st: '~', where: 'core.js state: knows, knowsThat, doubts, public', phases: ['B', 'E'],
-      line: 'Who believes what, how sure, and from where. The audience is one more mind.',
+    { no: 21, id: 'knowledge', n: 'Beliefs', ic: '🧩', cat: 'audience', st: '~', where: 'core.js state: knows, knowsThat, doubts, public', phases: ['B', 'E'],
+      line: 'A link table, Person × Info: who believes what, how sure, from which event. Person, Info and Event stay their own cards. The audience is one more row-owner.',
       logic: `class Belief {                 // a row: Person × Info (a database join)
   Person     Who;              // Nora, or the audience
   Info       About;            // "Nico killed Marc"
@@ -361,10 +360,9 @@ class Shift {
       links: ['info', 'event', 'person', 'loops', 'rule'],
       old: ['orch.js the information system (l.88): exposure channels; a belief can be right OR wrong; the audience is a mind', 'orch.js l.1136: the audience, moment by moment: knows, suspects (theories), wonders, believes wrongly', 'orch.js MISREAD (a true trace, read wrong) · GLIMPSE (the audience learns first)'],
       ideas: ['One table instead of four lists. knows / knowsThat / doubts / public become rows; the conditions read the table.'],
-      ask: ['Knowledge = beliefs with a certainty (sure / suspects / doubts), and the audience is one more mind: OK?'],
-      log: [{ when: '07/12', q: '« all infos they "know" are actually belief they can doubt that x is true they can be sure to know for sure. sure - that nico didnt kill marc · suspects - that lily killed marc » · « just probably going to be links to be done, like databases do »' }] },
+      log: [{ when: '07/12', q: '« all infos they "know" are actually belief they can doubt that x is true they can be sure to know for sure. sure - that nico didnt kill marc · suspects - that lily killed marc » · « just probably going to be links to be done, like databases do »' }, { when: '07/12', q: '« yes » (beliefs with a certainty; the audience is a mind) · and on « merge Info + Person + Event into Beliefs »: « ✗ wdym person wouldnt exit and become belief???? » → no: Person, Info, Event stay; only the rows « who knows what » move into this table' }] },
 
-    { no: 22, id: 'engagement', n: 'Engagement', ic: '📊', cat: 'audience', st: '~', where: 'core.js tension (0–4)', phases: ['E'],
+    { no: 22, id: 'engagement', n: 'Engagement', ic: '📊', cat: 'audience', st: '~', where: 'core.js tension (0–4)', phases: [], off: '« ignore it » (07/12): a view at most, never a score that blocks',
       line: 'Is it understood, is it engaging: measured, not assumed.',
       logic: `int Tension;   // 0–4, moved by the rules (R4, R8, R9)   ✓ core`,
       text: [],
@@ -389,14 +387,14 @@ class Shift {
       old: ['orch.js CIRCLE (an act = a story circle, 8 steps)', 'act.js ARC · MAIN (per episode: goal, stakes, the main choice)', 'FORGE-ORCHESTRATION.md phases A–G (his text)', 'histoire/_ 💘Episodes - Pocket Gem.md (the Episode model)'],
       ideas: ['class Episode { List<Scene> Scenes; Choice Main; List<ThreadMove> Moves; }: each scene’s Objectives come from the thread moves of its episode.'] },
 
-    { no: 25, id: 'threads', n: 'Threads & payoffs', ic: '🧵', cat: 'story', st: '✗', where: '—', phases: ['F'],
-      line: 'Planted here, comes back there, pays later. Long techniques live here.',
+    { no: 25, id: 'threads', n: 'Threads, payoffs & reversals', ic: '🧵', cat: 'story', st: '✗', where: '—', phases: ['E', 'F'],
+      line: 'Planted here, comes back there, pays later. A reversal = a payoff that flips what the audience was sure of. Long techniques live here.',
       logic: '',
       text: [],
-      links: ['technique', 'loops', 'object', 'episode', 'reversals'],
-      old: ['fils.js KIND · FORMS · RAISE (a thread’s steps)', 'forge.js MVD (« a payoff never comes cold »)', 'blocs.js later · conts · PAIES'],
-      ideas: ['class Thread { Kind; List<Mark> Plants; List<Mark> Returns; Mark? Pays; }', 'His long technique 2, « the question that comes back »: Plant = a question dodged (dontAnswer); Return = the same question, word for word; Pays = when the answer costs more (a condition on the state: more is at stake).'],
-      log: [{ when: '07/12', q: '« The long technique : 2 » (the question that comes back)' }] },
+      links: ['technique', 'loops', 'object', 'episode', 'knowledge', 'reputation'],
+      old: ['fils.js KIND · FORMS · RAISE (a thread’s steps)', 'forge.js MVD (« a payoff never comes cold »)', 'blocs.js later · conts · PAIES', 'FORGE-CAP.md § 6 « Retournements » (« the threat was a plea »)', 'histoire/_ Banks/Surprises.md (his bank)'],
+      ideas: ['class Thread { Kind; List<Mark> Plants; List<Mark> Returns; Mark? Pays; Belief? Flips; }   // Flips set = a reversal (was #28)', 'What must be planted before a reversal: the Belief it flips, held « sure » by the audience, shown at least once.', 'His long technique 2, « the question that comes back »: Plant = a question dodged (dontAnswer); Return = the same question, word for word; Pays = when the answer costs more (a condition on the state: more is at stake).'],
+      log: [{ when: '07/12', q: '« The long technique : 2 » (the question that comes back)' }, { when: '07/12', q: 'merge 28 (reversals) into 25: « yes »' }] },
 
     { no: 26, id: 'choices', n: 'Choices', ic: '🔀', cat: 'story', st: '✗', where: '—', phases: ['D', 'F'],
       line: 'Who decides, between A and B, and what each costs.',
@@ -414,14 +412,9 @@ class Shift {
       old: ['orch.js KIND_OF (rival, culprit, keeper, ouster, threat, leaver, inner, figure, clock) · ATTEMPT · HIDE'],
       ideas: ['A Force = a Person (or a clock) whose Mind has a goal against the hero’s; its next move = a block the planner places.'] },
 
-    { no: 28, id: 'reversals', n: 'Reversals & surprises', ic: '🔄', cat: 'story', st: '✗', where: '—', phases: ['E', 'F'],
-      line: 'What must be planted before, when it turns, what it makes us re-read.',
-      logic: '',
-      text: [],
-      links: ['threads', 'knowledge'],
-      old: ['FORGE-CAP.md § 6 « Retournements » (« the threat was a plea »)', 'histoire/_ Banks/Surprises.md (his bank)'],
-      ideas: ['A reversal = a thread whose payoff flips a Belief the audience held « sure ».'],
-      ask: ['Merge 28 into 25 (a reversal = a thread that flips a belief)?'] },
+    { no: 28, id: 'reversals', n: 'Reversals & surprises', ic: '🔄', cat: 'story', st: '✗', where: '—', phases: [], merged: 'threads',
+      line: 'Merged into #25 Threads on 07/12: a reversal = a thread whose payoff flips a belief the audience held « sure ».',
+      logic: '', text: [], links: ['threads'], old: [], ideas: [] },
 
     // ================================================================= PRODUCTION
     { no: 29, id: 'staging', n: 'Staging', ic: '🎬', cat: 'prod', st: '✓', where: 'essais/creer/minivid.js', phases: ['S'],
@@ -438,8 +431,8 @@ class Shift {
       text: ['pilote.js the pose-sheet prompt (his, 07/12) + the style reference'],
       links: ['images', 'emotion', 'person'],
       old: ['forge.js PILLARS.faces (his 6 expressions, HIS way)', 'mise-data.js FACES · FACE_ALIAS'],
-      ideas: ['class PoseSheet { Person Who; Dictionary<Face, Cell> Cells; }: the minivid asks for a Face; the sheet answers with a cell, or the closest one (FACE_ALIAS did that).'],
-      ask: ['Merge 30 + 31 into one card, Images (poses, plates, layers)?'] },
+      ideas: ['class PoseSheet { Person Who; Dictionary<Face, Cell> Cells; }: the minivid asks for a Face; the sheet answers with a cell, or the closest one (FACE_ALIAS did that).', 'From #12 (07/12, C): each cell described as THIS person (Voice.Body + the shift for that emotion): Ruby’s angry = still, eyes fixed, the polite smile gone. The base cell = their posture; a tic gets a cell. Which 6: the faces the scenes use (posesOf), then those their voice lets show.'],
+      log: [{ when: '07/12', q: 'merge 30 + 31 into Images: « no » (kept apart)' }] },
 
     { no: 31, id: 'images', n: 'Backgrounds & plates', ic: '🖼️', cat: 'prod', st: '~', where: 'core.js PLACES.bg (one image)', phases: [],
       line: 'The images of a place: the wide shot, the seated plate, the standing plate, the sky behind.',
@@ -468,11 +461,48 @@ class State  { … string CharTint; }   // the tint on the people: fire from bel
       text: [],
       links: ['objective', 'technique', 'place', 'knowledge', 'mind', 'ai'],
       old: ['orch.js phases B–G (the story-level planner, in text)'],
-      ideas: ['Search: for each objective, the techniques that serve it (useWhen.story) → for each, the people / infos / places where its conditions hold (Beliefs, Reasons, Activities) → keep the chains where every block passes and every objective is met → pick the one that engages most (#22).', 'It needs the cards it chooses from to be logic: Beliefs (#21), Mind (#17), Place (#5).'],
+      ideas: ['v0, on the core as it is (C: I think it can run now): give it the objectives and goals of the editor’s 4 scenes and of the bench’s situations, WITHOUT their blocks. For each objective, the techniques that serve it (useWhen.story) → their roles filled from the world where the conditions hold → the gaps filled with plain blocks (starts, arrives, says) → keep the chains where every block passes and every objective is met.', 'The proof: its chains side by side with the hand-made ones, and you ✓ / ✗ them. If it finds them (or better) from the objectives alone, the techniques and the map hold.', 'v1, richer choices: once Beliefs (#21), Mind (#17) and Place (#5) are logic.'],
       log: [{ when: '07/12', q: '« maybe our system isnt compete enough yet then? »' }] },
   ];
 
+  // ================================================================= 📦 THE PACK (07/12, closing the chat): what is left, one chat each
+  // t: the job · why · cards: the cards it touches · first: the first step · his: what waits on him. Order = my proposal (C).
+  const NEXT = [
+    { t: 'Planner v0: the proof', cards: ['planner', 'technique', 'objective', 'mind'],
+      why: 'Objectives in → a scene in blocks out, with no AI. If it finds the hand-made scenes (or better), the techniques and the map hold.',
+      first: 'On the core as it is: the editor’s 4 scenes and the bench situations, their objectives and goals WITHOUT their blocks → the chains it finds, side by side with the hand-made ones, ✓ / ✗ by you.' },
+    { t: 'The pilot’s prompts, spread on the cards', cards: ['ai', 'conflict', 'person', 'reasons', 'knowledge', 'place', 'activity', 'reputation', 'info', 'event', 'episode', 'block', 'technique', 'objective', 'mind'],
+      why: 'Today 2 calls (the story; the 2 scenes in blocks). The catalog and the blocks list are already pulled from the core; the rest (SYS1, FORMAT1, the rules, SYS2, FORMAT2) is hand-written text in pilote.js.',
+      first: 'A « prompt » field on each card (its lines + its piece of the JSON format) → pilote.js assembles them in a fixed order → a test: the assembled prompt = today’s, letter for letter. Nothing changes for the AI; then each card’s text is edited on its card.' },
+    { t: 'Long technique 2: « the question that comes back »', cards: ['threads', 'technique', 'loops'],
+      why: 'Decided 07/12, not built. Plant = a question dodged (Don’t answer) · Return = the same words, later · Pays = when the answer costs more.',
+      first: 'class Thread in the core; ✓ / ✗ pairs across the editor’s 4 linked scenes (Return too soon, different words, nothing more at stake).' },
+    { t: 'Place → logic', cards: ['place', 'images'],
+      why: '« keep place like that » (07/12): the class is set, the core still has one bool CanLeave and one image.',
+      first: 'domains/place.js: Exit per role → state → place, States, Entrances (arrivals open scenes); tests green.' },
+    { t: 'Beliefs → one table', cards: ['knowledge', 'person', 'info', 'event'],
+      why: 'knows / knowsThat / doubts / public are four lists today. Person, Info, Event stay.',
+      first: 'Rows Person × Info × Certainty × Source; the conditions read the table; same results on all tests.' },
+    { t: 'Mind: torn, bound by, covert', cards: ['mind'],
+      why: 'His examples (07/12), C classes, not built.',
+      first: '3 ✓ / ✗ examples each, then Covert as a guard on a goal (reuses notDoubting).' },
+    { t: 'Voice: the split, the resolver, the pilot', cards: ['voice', 'wound', 'link', 'emotion', 'faces', 'ai'], why: 'SYSTEME-12-VOICE.md § 7 (07/12): voice = how it comes out; why / with / when belong to Wound, Link, Mind, Emotion; one resolver; 4 ties to the pilot.', first: 'His 4 answers (card 12 ❓), then the ✓ / ✗ moment of § 7.6, or the pilot ties as text.', his: 'the 4 questions on card 12' },
+    { t: 'Scene blocks: catch up', cards: ['block', 'condition', 'technique', 'mind', 'knowledge'],
+      why: 'The editor predates the map.',
+      first: 'Click a block, a condition or a technique → its card on the map. The right panel shows each one’s Mind and Beliefs when they are logic; the planner’s chains next to yours.' },
+    { t: 'Technique bank and Revue: one place', cards: ['technique'],
+      why: 'Revue des techniques (05/12) reviewed the older format (steps, SI / SINON rules, 10 examples). The bank (07/12) holds the 3 made techniques, format B, with ✓ / ✗ pairs.',
+      first: 'Revue moves to 🗂 Old (kept); its ✓ ~ ✗ + 💬 per item comes into the bank.', his: 'OK to move Revue to Old?' },
+    { t: 'Reputation of anything', cards: ['reputation'], why: '✓ 07/12, not built.', first: 'Rep on a person and a place; one ✓ / ✗ pair each.' },
+    { t: 'Still open from before', cards: [],
+      why: 'Asked earlier, no answer yet.',
+      first: 'R5’s 3 conditions of attachment · a drop that breaks a later block: refuse, or warn (today: warn)? · the rest of the site in English? · may noyau.js and soustexte.js go (superseded, kept)? · the timing and the expressions (26/11) · Stranger’s Pawn’s 6 techniques, ok: false · « Les piles » made by the system from data, from zero (the goal).', his: 'these answers' },
+  ];
+  // The ✓ / ✗ comparison (his iteration, 07/12), on screen in sous-mon-toit, comes back in three cases:
+  // a card moves from text to logic (its examples on its card) · a technique is made, short or long (the bank) · the planner (its chains next to the hand-made ones).
+  const COMPARE = ['A card moves from text to logic → its ✓ / ✗ examples on its card (green / red, 👍 / 👎 + your note, 📋 copy), like the bank.', 'A technique is made, short or long → the bank’s pairs.', 'The planner → its chains next to the hand-made ones.'];
+
   const byId = Object.fromEntries(D.map((d) => [d.id, d]));
-  const api = { CATS, PHASES, D, byId };
+  const api = { CATS, PHASES, D, byId, NEXT, COMPARE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SYSTEM = api;
 })(typeof window !== 'undefined' ? window : globalThis);

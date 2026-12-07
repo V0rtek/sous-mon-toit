@@ -140,3 +140,138 @@ Example, Tom (the line he quoted): `When: person Shiv · Talk: Direct=says it, S
    - Don't answer: the same step, three voices (E1).
    - A block out of voice, with and without a cause before it (D).
 3. Then code: `Voice` on the person in `core.js`, `voiceOf(W, S, p)` = the active voice, the tracking, the minivid, the prompt. The pairs become tests.
+
+---
+
+## 7. His second message (07/12): responsibilities
+
+Word for word:
+> Voice (#12): its own card, or a field on Person?
+> how do we make voices work with `Emotion Mood;` · `List<Motive> Motives;` · `string Deep, Wants;` and especially, techniques? and also scene blocs? and also the final dialog geneation. btw "🎬 The pilot" is our official generation/product right now. u must tie it with this process
+> À, qu'est-ce que ça influence aussi : les pose sheets qu'on va avoir, les poses ou émotions que tu vas choisir pendant la scène, comment ça va se deliver ? En fait, j'ai vraiment beaucoup de choses à penser. Est-ce que c'est vraiment juste le concept de voix, ou c'est d'autres concepts qui se mélangent ensemble ? Pis, est-ce qu'on devrait créer quelque chose de nouveau, du genre comportement ? pt pas, J'ai des doutes, j'ai des doutes là
+> Pense aux responsabilités de chacun, puis de commun. Tous ces concepts-là dont je t'ai parlé se mélangent ensemble de manière organique, et les responsabilités sont bonnes.
+
+**This section replaces A (§ 5) and thins the class in § 2.** All of it is C.
+
+### 7.1 Its own card, or a field on Person? Both, like Reasons.
+
+- The **card** holds the class, its rules and its tests.
+- The **Person** holds one voice, as a field (`Person.Voice → #12`). That is already how Reasons (#9) and Wound (#11) work.
+
+### 7.2 Is it only voice? No. The « voice block » mixes five things.
+
+Tom's block (from the AI answer), cut by the question each line answers:
+
+| Tom's line | The question it answers | The card that already owns it |
+|---|---|---|
+| « He measures where he stands in the hierarchy » (the core mechanism) | **why** he is like that | **#11 Wound / need** (lasting; changes between episodes) |
+| « With Shiv: defensive, eager, emotionally reactive » | **who** Shiv is to him | **#4 Link** (one direction: Tom → Shiv) |
+| « When he finally has power … » / « when cornered » | **where** his goal stands | **#17 Mind** (goal state: ✓ / 🛡 / ✗) |
+| « When feeling threatened » | **what** he feels | **#10 Emotion** |
+| « Polite, overexplains, excessive niceties, shorter sentences » | **how** it comes out | **#12 Voice** |
+
+So Voice keeps **only the last row**: how this person sounds and looks, plus the table « this state → this manner ». The other four are inputs it reads, not things it owns.
+
+**No new « Behavior » card.** Behavior is the *result* (what we see on the chain, played by the staging), computed from those five. A Behavior card would copy them, the way Tracking copied Mind before they merged.
+
+### 7.3 Each one's job (one question each)
+
+| Card | Answers | Lives | Decides | Never decides |
+|---|---|---|---|---|
+| #1 Person | who it is | lasting | nothing: it holds the others | — |
+| #11 Wound | why they're like that, and what touches it | lasting, evolves | a **trigger** (a word, a departure, someone) → a state (an emotion, « bound by ») | the words |
+| #4 Link | what Y is to X | lasting, changes with events | turns **on** a voice shift while Y is there | the words |
+| #9 Reasons | why hide / let slip **this info** | per info | **whether** it is hidden or slips · whether we care (R5) | how it is played (it gives only a default) |
+| #17 Mind | what they want **now** | per block | **which goal**, and which blocks serve it | how |
+| #10 Emotion | what they feel **now** | per block | **intensity**: silences ×, which family of face | **whether it shows** (Voice decides) |
+| #12 Voice | how **this person** does it | lasting + shifts | the **manner** (pace, length, asks, direct, humor, shows) · **which variant** among the allowed ones (the dodge, the form of the line) · the words for the AI · their poses | what happens, which goal, whether they hide |
+| #18 Technique | which pattern of blocks does what to the audience | per scene | the steps, their conditions | the manner |
+| #29 Staging | the beats | output | turns the manners into silences, faces, looks | — |
+| #30 Faces | the drawn cells | per person | which cells, drawn how | — |
+
+**The rule on action** (his « don't voices also influence action-taking? »):
+- Voice **never adds** an action or a goal. Mind, Reasons and the conditions say what can happen.
+- When several options are allowed, **voice picks**: which dodge (back / turn / cut), which form of the line, which chain the planner prefers for a goal (Michael lets the other talk; Logan asks short questions and watches).
+- The one exception is a **tic**: a beat inside a block, not a new block (Justin tidies when he is afraid). It changes nothing in the world, but the audience can read it (« his body betrays him », Les piles, intention 3).
+
+### 7.4 What they share: one resolver, in a fixed order
+
+For each beat, the manner is built in layers, and each layer only touches what it owns:
+
+1. **The block / the technique step**: *what* happens (says, dodges, goes silent).
+2. **The reason** (#9): the default way to hide or slip it. Shame = looks down, 1.8 s. *Today: `MOTIVES.play` / `say`.*
+3. **The voice** (#12), active = default + the shifts that match now (link to someone here, a group, the goal's state, the emotion):
+   - it replaces the default where it has an opinion (Michael doesn't look down);
+   - it fills the open choices (the dodge, the form, the line length). *New.*
+4. **The emotion** (#10): scales the silences, gives the face, **if the voice lets it show**.
+   - If the voice hides it, the face stays calm and the feeling goes into the **inner line** of the tracking.
+   - That is the « contradiction » (sounds X, feels Y), and the audience sees it only through irony. *Today: `moodBeat`, core.js:472.*
+5. **Explicit** (a tone in the slot, a hand edit, the AI's `j`): the last word.
+
+**Inside 3: when several shifts match.**
+- The narrowest wins (one person > a link > a group > everyone).
+- The emotion is added on top.
+- A clash between two shifts becomes an inner line (« answers Shiv, watches Logan »).
+- This replaces C, as a proposal.
+
+**The thinner class** (replaces § 2):
+
+```csharp
+class Voice {                          // the surface only: how it sounds and looks
+  Delivery     Default;                // pace, length, asks, direct, humor, shows (§ 3)
+  Body         Body;                   // base posture, talking gesture: the pose sheet's base and talk cells     C (new)
+  List<Habit>  Habits;                 // 2-3 · a tic = a beat (when afraid → tidies)
+  List<Shift>  Shifts;                 // When: a link (#4) · a group · a goal state (#17) · an emotion (#10) · a trigger of the wound (#11)
+  string       Words; List<string> NeverSays;   // → the AI only
+}
+class Shift { Trigger When; Delivery Talk; Body Body; Prefer Picks; string Why; }   // Picks: weights on the allowed options, never a new one
+// Mechanism and ConflictStyle (§ 2) move to #11 Wound: Need + UnderPressure (FORGE-CAP § 6 already had « what it makes them do under pressure »).
+```
+
+### 7.5 Techniques, blocks, the pilot
+
+**Techniques.**
+- The contract: a step leaves **open choices** (which dodge, which form, how long the silence, who looks), and the voice fills them.
+- A technique never names a voice, and a voice never names a technique.
+- « Don't answer », the same step:
+  - Michael: 2 s, then « We're done. »
+  - Saul: « Funny you ask— » / « Did I tell you about the parking? »
+  - Roman: « Wow. Big question. Next. »
+- Later, maybe (E2): a technique's « use when » reads the voice (a teaser → « Knows too much » by teasing).
+
+**Scene blocks.**
+- No new block. The blocks stay generic.
+- The voice gives the default for the slots that exist (`tone`, `dodge`; `auto` = by the reason, then by the voice).
+- The editor's right panel shows « voice now: defensive — Shiv is here ».
+- A block played out of voice with nothing before it to cause it is **warned**, with the reason (D).
+
+**The pilot (the product).** Four ties, as text first (the card's 📝 part), then logic:
+
+1. **Call 1 (the story).** FORMAT1 people get a `voice`: `{ "default": …, "habits": [2], "with": [{ "who": id or group, "change": … }], "when": [{ "state": …, "change": … }], "words": …, "never": […] }`.
+2. **Call 2 (the scenes).** prompt2 gets each person's voice **and the active one for each scene**: the engine computes it from who is there and their links. The AI writes the lines in that voice.
+   - Where the AI leaves `j` empty, the resolver fills it from the voice (silence, face, how).
+   - The lines the engine writes itself (« lets slip ») pick their form by the voice (`Asks` = questions → « Pharmacists take risks now? »).
+3. **The pose sheets.** Each cell is described **as this person**, not generically:
+   - Ruby's « angry »: very still, eyes fixed, the polite smile gone. Michael's: the same, quieter.
+   - The base cell = their posture.
+   - A tic gets a cell (Justin wiping a glass).
+   - Which 6 cells: the faces the scenes use (`posesOf` today), then those the voice allows to show (someone who hides needs « cold » more than « scared »).
+4. **The delivery.** The minivid reads silence / face / how / look from the resolver (step 5).
+
+### 7.6 One moment, by layer (to mark ✓ / ✗)
+
+Les piles. Justin killed Amare; the audience knows. Reason: strategy (he hides). Emotion: anxious. Voice: talks about others first, reassures, **too many details when he lies**, tic: tidies when afraid, `Shows = hides`.
+
+**A. Ruby asks** (Link: she's the widow, and she's investigating → his overexplaining turns on):
+> Ruby: « Where were you, around eleven? »
+> Justin *(0.3 s, too fast; calm face; wipes the same glass)*: « At the counter. All night. »
+> « Ask Marco. He had his three beers. »
+> « Four, actually. »
+> *(inner: afraid · the audience sees the glass)*
+
+**B. Melissa asks the same** (Link: he loves her → protective):
+> Melissa: « Where were you, around eleven? »
+> Justin *(1 s)*: « Here. Why, did someone bother you? »
+> « Did you eat? »
+
+The same block chain (asks → answers, the reason hides), and one link changed. In A the details leak; in B he turns it back to her.
