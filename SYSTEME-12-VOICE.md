@@ -1,4 +1,19 @@
-# Card 12 — Voice (07/12) · status: C, waiting for his corrections
+# Card 12 — Personality & voice
+
+## Where we are (07/12, in his words). Read only this.
+
+1. **Mind** (#17) = what is in their head right now: what they feel (several emotions) and what they want (several things).
+2. **Personality** (#12) = how this person usually reacts to what is in their mind:
+   - what they **do**;
+   - how they **say** it (the voice, for the AI to write the lines).
+   - It changes as they evolve. A flaw is one of these behaviors.
+3. **Technique** (#18) = **what** happens (a silence). **How** it comes out depends on the person: a confident silence, a nervous « Uh… ».
+4. Next, one thing at a time: **Silence**, with its variants, picked by personality × mind × link. Then ✓ / ✗ examples.
+
+Everything below is the history of how we got here. You don't need it.
+
+---
+
 
 The long version of card 12 in `system.js` (Écrire › 🗺️ System map › 🗣️ Voice); the card is the registry, keep both in step. Touches 1 Person, 4 Link, 11 Wound, 17 Mind, 18 Technique. Nothing is coded yet.
 

@@ -53,6 +53,7 @@ header b{font-size:16px}.grow{flex:1}
 .tg{display:inline-block;border-radius:4px;padding:0 4px;font-size:11px;font-weight:700;font-style:normal}.tg.y{background:#173a26;color:var(--ok)}.tg.c{background:#3a2c0d;color:var(--mid)}.tg.t{background:#2a2d35;color:#cfd3da}
 .sq.mg,.sq.off{opacity:.45}.st.m{background:#3a3f4a;color:#ddd}
 .box.uses{border-color:#3b6fb5}
+.box.refs figure{margin:6px 0}.box.refs img{display:block;width:100%;max-width:520px;border-radius:8px;background:#fff}.box.refs figcaption{font-size:.85em;opacity:.8;margin-top:4px}
 .box.next{border-color:#9a7b12;background:#1d1a10}.box.next summary{cursor:pointer;font-weight:700}.box.next ol{margin:6px 0 0;padding-left:20px}.box.next li{margin:6px 0}
 .wait{color:var(--mid)}
 ul{margin:2px 0;padding-left:18px}li{margin:2px 0}
@@ -66,7 +67,7 @@ ul{margin:2px 0;padding-left:18px}li{margin:2px 0}
 <body>
 <header><b>🗺️ The system map</b><span class="sn" id="count"></span><span class="grow"></span><span class="sn">✓ in the core · ~ partly · ✗ not yet</span></header>
 <div class="wrap"><div class="left" id="left"></div><div class="right" id="right"></div></div>
-<script src="../../system.js?v=20261207d"></script>
+<script src="../../system.js?v=20261207e"></script>
 <script>
 'use strict';
 const S = window.SYSTEM, $ = (s) => document.querySelector(s);
@@ -149,6 +150,7 @@ function card(d) {
     <div class="line">${esc(d.line)}</div>
     ${d.off ? L('Set aside', '', esc(d.off)) : ''}
     ${(d.uses || []).length ? L('🎯 What it is for', 'uses', ul(d.uses)) : ''}
+    ${(d.refs || []).length ? L('🖼️ References', 'refs', d.refs.map((r) => `<figure><a href="${esc(r.src)}" target="_blank"><img src="${esc(r.src)}" alt="" loading="lazy"></a><figcaption>${esc(r.cap || '')}</figcaption></figure>`).join('')) : ''}
     ${d.logic ? L('🟦 Logic (the class)', 'logic', code(d.logic)) : L('🟦 Logic (the class)', 'logic', '<div class="empty">No logic yet: see the idea box below.</div>')}
     ${(d.text || []).length ? L('📝 Still runs as text', 'text', ul(d.text)) : ''}
     <div class="sn" style="margin:8px 0 2px">Code: <code>${esc(d.where)}</code>${d.phases.length ? ` · phases: ${d.phases.map((p) => `<b>${p}</b> ${esc(S.PHASES[p].n)}`).join(', ')}` : ''}</div>
