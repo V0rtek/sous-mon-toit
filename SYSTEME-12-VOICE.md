@@ -275,3 +275,183 @@ Les piles. Justin killed Amare; the audience knows. Reason: strategy (he hides).
 > « Did you eat? »
 
 The same block chain (asks → answers, the reason hides), and one link changed. In A the details leak; in B he turns it back to her.
+
+---
+
+## 8. His third message (07/12): personality = behaviors · mood vs emotion · end to end
+
+Word for word:
+> In Ecrire -> Old -> Creer we had a simple but good way to make characters.
+> Btw behaviors (ideally they have a source) are conditional and characters evolution is change of behavior.
+> I wanna question the nuance between Emotion and Mood.
+> 1. We should undertand how each components work in the system and then decide. Voice is for the output / way they say things ofc.
+> 2. I dont get it.
+> 3.
+> Show me end to end how it would work. Like the scene receive the scene objective, then how do voices and all of the rest makes a good story
+> Btw where is the personality of the characters held? Isnt that the behaviors? Under x circonstance try to flee. Cause often the voice is linked with action if the system force an action that is confrontatice with a voice that is the opposite its kinda bad.
+> and like some voices / persobalities / moods are more likely to use some techniques you know.
+
+**He is right, and § 7.2 was wrong on one point.** I said « no Behavior card ». But personality is nowhere in the system today, and personality *is* a set of conditional behaviors. That is the card that was missing. Voice is one of its outputs.
+
+### 8.1 What the old Créer did (`forge.js:26`, `fils.js:566`)
+
+One quick choice per person: **1 or 2 pillars + 1 flaw.** From that one choice, five things came out:
+
+| Out | From | Example (le protecteur) |
+|---|---|---|
+| What they **do** | 7 leanings, 0 to 3: dares, acts violently, never forgives, stands by their people, works in secret, backs away, saving face first (`fils.js:566` TRAITS, PTRAITS, FTRAITS) | loyalty 3, violence 1.5, grudge 0.5 |
+| How they **talk** | `fils.js:581` VOICE + `:540` FLAWV | « talks about others before himself, reassures » |
+| How they **look** | 6 faces drawn in that pillar's way (`forge.js` PILLARS.faces) | anger: « fierce, stepping forward, one arm out as if shielding someone » |
+| Their **entrance** | `sur`: the moment that shows who they are | « takes the blow in place of someone else, without a word » |
+| What **others say** | `exp` (a reputation) | « someone says they owe them their life » |
+
+And **evolution = a change of behavior with a source**: losing someone you loved and blaming someone (the « bascule », `fils.js:561`, `forge.js:1574`) changes the leanings (`BASCULE_T`: violence +1.5, grudge +2) **and** the voice (« SINCE ISA'S DEATH: …; before, it was: … »).
+
+That is his point: one source (who they are) feeds what they do, how they talk and how they look. It is simple because the person is filled in two taps, and good because all three outputs agree.
+
+### 8.2 The proposal (C): Personality = behaviors, each with a source
+
+```csharp
+class Personality {                    // on the Person · lasting · changes only through an event (a source)
+  List<Pillar>  Pillars;               // 1-2, weighted: the quick way to fill everything below (old Créer)   🗄️
+  Flaw          Flaw;                  //                                                                    🗄️
+  Leanings      Leans;                 // 0-3: dares, violence, grudge, loyalty, ruse, fear, pride: what they tend to DO   🗄️ fils TRAITS
+  List<Behavior> Behaviors;            // the conditional part                                               C
+}
+class Behavior {                       // « under X, they tend to Y »
+  Trigger  When;      // always · with someone (a link) · a group · a mood · an emotion · their goal's state · a wound trigger
+  Does     Tends;     // weights on actions and techniques: flees, attacks, jokes, over-explains, goes silent, tests, tidies…
+  Voice    Says;      // how it comes out in words: THE OUTPUT (« Voice is for the output », his words)
+  Look     Shows;     // face and posture → a pose-sheet cell
+  Source   From;      // a pillar · the flaw · a wound · an event (« since Amare died »)
+  Event?   Since;     // evolution: the event that added or changed it; the behavior before is kept (« before, it was… »)
+}
+```
+
+So:
+- **Personality** answers « under X, what do they tend to do, say, show, and why ».
+- **Voice** is the « says » part (plus the default way they talk). It is never the decider.
+- **Card**: #12 becomes « Personality », with Voice as its output channel? Or a new card #34 Personality, and #12 stays Voice? (His choice.)
+
+### 8.3 Mood vs Emotion
+
+Three time scales. Today the core has **one** field, `mood`, which does both: its list mixes moods (relaxed, exhausted, anxious) and emotions (angry, scared).
+
+| | Personality | Mood | Emotion |
+|---|---|---|---|
+| Lasts | episodes | the scene (hours) | a few beats |
+| Comes from | pillars, flaw, wound, past events | what happened **before** the scene (an event) | **a block**: what was just said or seen |
+| Aimed at someone? | — | no, diffuse | yes: angry **at** someone |
+| Changes | rarely, through an event (evolution) | slowly; a strong emotion can tip it | rises on a block, fades back to the mood |
+| Does | which behaviors exist | the baseline: pace, face at rest, which emotions come easily | the spike: a face, a silence; it can turn a behavior on (« when angry ») |
+
+Ruby, in Les piles:
+- **personality**: a charmer, double meanings, answers with a question, tests people, reads hands;
+- **mood**: grief on a leash (Amare died two hours ago): the charm is off, control stays;
+- **emotion**: pain, on the word « Amare » (beat 7), one silence, then back to cold.
+
+### 8.4 His « 2. I don't get it », said again
+
+There are two levels, and nothing forces an action against who someone is:
+- **The story** decides **what the audience must get**: « Ruby starts to doubt Justin ».
+- **The people** decide **how it happens**, from their behaviors. Justin doesn't go silent (he is a talker); he gives too many details, and *that* is what Ruby reads.
+- The system **looks for** the techniques and actions where the people fit. If nobody fits, it takes another technique. An action against someone's personality only comes with a **source** right before it (an emotion spike, an event): then it is a beat (« the salesman disappears »), not a mistake.
+
+His « 3. » is blank. It was the order of the layers; it is step 6 below.
+
+### 8.5 End to end, one scene: how the system would make « Les piles » from data
+
+« Les piles » (`essais/creer/exemple-3-techniques.md`) was made by hand. Its column « what filters » (§ 4 there) already used personality to choose the techniques. Here is each step as the system would do it, with the card that does it.
+
+**Step 0 · Before the scene** (World, Person, Personality, Link, Mood)
+
+| | Personality (pillars, flaw → behaviors, each with its source) | Link to the others | Mood at the start (from an event) |
+|---|---|---|---|
+| **Justin** | protector + ½ charmer · flaw: liar who over-explains · always: talks about others first, reassures (protector) · **when lying about something big: too many details** (flaw) · **when afraid: tidies** (tic, C) · when someone he loves is threatened: acts violently (the murder: the source) | loves Melissa (smothers her) · Ruby: the widow of the man he killed | on guard, calm on top (he killed Amare tonight) |
+| **Ruby** | charmer + ½ mysterious · always: double meanings, answers with a question · **tests people: makes them repeat** · reads hands (« you lie with your mouth, never with your hands ») | investigating; she believed his alibi | grief on a leash (since Amare died, 2 h ago): charm off |
+| **Melissa** | outsider · proud · when losing: accuses for form, then pays · when lying: it shows on her | done with Justin | on edge (she leaves at dawn) |
+
+**Step 1 · The scene receives its objectives** (Scene objective, #16)
+- Show « Melissa is done with something » (tease: she's leaving).
+- Show « Ruby is not here to play » (her goal shows through what she does).
+- Justin's body betrays him.
+- The belief that must change: Ruby, **sure** of his alibi → **suspects** him.
+- Place: the tavern, the dice. Here: Justin and Melissa; Ruby arrives.
+
+**Step 2 · Each person's goal** (Mind, #17), derived from the world and the objectives
+- Justin: keep the murder hidden from Ruby; keep Melissa at the table.
+- Ruby: find out whether his alibi holds, without saying it.
+- Melissa: leave without him knowing.
+
+**Step 3 · Which behaviors are on** (Personality × who is here × links × mood)
+- Ruby arrives, and Justin is afraid → « tidies » can fire, and « too many details » will fire if he lies to her.
+- With Melissa → « decides for her » (« Another one? »).
+- Ruby, in grief → the charm behaviors are off, « tests » is on.
+
+**Step 4 · Choosing the techniques: the objective × who fits** (Technique, #18; the planner, #33)
+
+For « Ruby starts to doubt Justin »:
+
+| Candidate | Does the cast fit? | Chosen |
+|---|---|---|
+| Justin doesn't answer (Don't answer) | ✗ he talks and reassures: silence is against his behaviors, with nothing to cause it | no |
+| Ruby accuses him | ✗ she tests, she never says it plainly; and it closes the question too early | no |
+| Knows too much (Justin gives a detail only the killer knows) | ~ fits his flaw, but Ruby would have to bring something vague first | no (kept for later) |
+| **The tell**: his tic, planted early, read later by someone who reads hands | ✓ Justin: « when afraid: tidies » + « too many details » · Ruby: « tests: makes him repeat » + « reads hands » + double meanings | **yes** |
+
+« The tell » is not in the bank: a technique to make **with him** (I don't make techniques in his place).
+
+So the **fit** is a field on each role of a technique: who tends to play it, and who only plays it with a cause.
+
+**Step 5 · The chain of blocks** (Block, Condition, #13-14), generic, each checked:
+1. `starts` dice;
+2. `plays` (Justin wins);
+3. `says` Melissa (accuses for form; her behavior « when losing »);
+4. `says` Justin « Another one? » (decides for her);
+5. `leaves` Melissa;
+6. **beat: tidies** (the tic, planted, inside his next block);
+7. `arrives` Ruby;
+8. `joins` / `accepts`;
+9. `asks` Ruby → Justin: the alibi;
+10. `answers` Justin (a lie, three bubbles);
+11. `says` Ruby (the double meaning, about Amare);
+12. `leaves` Ruby;
+13. beat: he undoes his piles.
+
+**Step 6 · How each beat is played: the layers** (Reason → Personality / Voice → Mood → Emotion → explicit).
+Beat 10, `answers` (Justin lies to Ruby):
+
+| Layer | Gives |
+|---|---|
+| Block | Justin answers Ruby about the alibi; he hides (reason: fear of what she'd do) |
+| Reason (#9) | default: eyes on her, 2 s of silence |
+| Personality | « lying about something big → too many details »: replaces the silence with 0.3 s (too fast), and 3 bubbles instead of 1 · « afraid → tidies »: a beat with his hands |
+| Voice (output) | his way: reassuring, concrete, numbers |
+| Mood | on guard under calm: the face at rest stays calm |
+| Emotion | fear, aimed at Ruby, caused by her question: the charmer **hides** it → calm face, the fear goes into his inner line |
+| Explicit | — |
+
+**Step 7 · The words** (AI, #32: the pilot's call 2). The AI receives the chain, and for each line the active behaviors and the voice. It writes only the words, in 2-3 bubbles:
+> « Toute la soirée. » / « Douze chopes. Trois soupes. » / « Le vin du marchand, deux fois. »
+
+**Step 8 · What the audience gets** (Audience rules, Loops, Beliefs: #15, #20, #21)
+- Irony: we know he killed Amare, so we read the details as a lie.
+- Ruby: **sure → suspects** (the objective ✓).
+- A loop opens: « what does Ruby know? »
+- The tic, planted at beat 6, is paid at beat 11: « Amare aussi, il comptait tout. » / « Surtout quand il mentait. »
+
+**Step 9 · The images** (Faces, #30): each person's 6 cells, chosen from their personality and the emotions the scene uses, and drawn as them (old Créer: faces per pillar).
+- Justin: base (the warm host), talking, **tidying the coins** (the tic gets a cell), calm smile hiding fear, frozen.
+- Ruby: still and cold, eyes on his hands, the flash of pain (« Amare »).
+
+**Step 10 · After the scene: evolution** (Personality, Since = this scene)
+- Ruby: + « with Justin: watches his hands ».
+- Justin: + « with Ruby: holds his hands still ». The source is « he knows she read him ».
+- In the next episode the tic is gone, but only with Ruby, and that is a tell too.
+
+### 8.6 What it changes in the pilot
+
+- **Call 1 (the story)**: each person gets 1-2 pillars + a flaw (the old Créer's two taps), and the AI writes 3-5 behaviors from them, each with its source.
+- **Call 2 (the scenes)**: it receives the behaviors that are on in each scene (step 3) and the fit of each technique (step 4). It writes the words in the voice (step 7).
+- **Pose sheets**: the cells come from the personality (step 9).
+- **Between episodes**: events add or change behaviors (step 10).
