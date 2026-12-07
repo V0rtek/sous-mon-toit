@@ -517,7 +517,7 @@ ${n < 5 ? `Box "later" = 1 to 3 rectangles of episode ${n + 1}: ${next}` : 'Box 
       case 'next': ep = Math.min(nEps(), ep + 1); render(); el.querySelector('.aView').scrollTop = 0; return;
     }
   }
-  // ---- Haiku does the 3 layers itself, with Justin's key (GEN.ask: claude-haiku-4-5, nothing bigger): the act (if
+  // ---- Haiku does the 3 layers itself, with Justin's key (GEN.ask: claude-haiku-5-5, nothing bigger): the act (if
   // asked), the plan of episode n, its story; each kept like a pasted one. A reply that is not JSON gets one retry ----
   async function viaHaiku(key, prompt, max, ok, used) {
     const messages = [{ role: 'user', content: prompt }];

@@ -1366,7 +1366,7 @@ Reply with the screenplay only.`; }
       say('⚡ Claude écrit le scénario… (une minute)'); try { const t = await writeScreenplay(key); set(t); say('✓ Écrit par Claude.'); } catch (err) { say(`Ça n’a pas marché : ${err.message || err}`); } } }]); }
   async function writeScreenplay(key) { const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-      body: JSON.stringify({ model: (window.GEN && GEN.MODEL) || 'claude-haiku-4-5', max_tokens: 8000, messages: [{ role: 'user', content: screenplayPrompt() }] }) });
+      body: JSON.stringify({ model: (window.GEN && GEN.MODEL) || 'claude-haiku-5-5', max_tokens: 8000, messages: [{ role: 'user', content: screenplayPrompt() }] }) });
     const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(r.status === 401 ? 'Clé refusée (401).' : (d.error && d.error.message) || `Erreur ${r.status}.`);
     return (d.content || []).map((b) => b.text || '').join('').trim(); }
 

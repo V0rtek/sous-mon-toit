@@ -1,0 +1,94 @@
+// ---- 🧩 The core tests (07/12, English; was noyau-tests.js). node essais/creer/core-tests.js  (or in the page: CORE_TESTS.run())
+(function (root) {
+  const C = root.CORE || require('../../core.js'), K = root.CORE_CASES || require('./core-cases.js'), B = root.BENCH || require('./bench.js'), BK = root.TECHBANK || require('../../techniques-bank.js');
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const T = [];
+  const t = (n, f) => T.push({ n, f });
+  const park = () => C.play(K.PARK, K.PARK_SCENES);
+  const lines = (sc) => sc.steps.flatMap((s) => s.beats.map((j) => j.t).filter(Boolean));
+  const bench = (id) => B.run(B.SIT.find((x) => x.id === id));
+
+  t('The park: the 4 scenes, every block holds', () => park().scenes.every((sc) => sc.steps.every((s) => s.ok)));
+  t('The park: scene 2 = Knows too much + Don’t answer; scene 4 = Knows too much (by the echo)', () => { const r = park(), k = (i) => r.scenes[i].techs.filter((x) => !x.track && x.ok).map((x) => x.tech).join('+');
+    return k(1) === 'knowsTooMuch+dontAnswer' && k(3) === 'knowsTooMuch' && r.scenes[3].techs[0].bridge.kind === 'echo'; });
+  t('The park: the lines come from the types (the bridge, the kind, the activity)', () => { const L = lines(park().scenes[1]);
+    return L.includes('You take risks for a pharmacist.') && L.includes('Did I tell you I was a pharmacist?') && L.includes('Your move.'); });
+  t('The loops: 🔎 and ❓ open in 2, close in 3; ❓ becomes ⏳; ⏳ comes back in 4', () => { const L = park().final.loops;
+    return L.length === 3 && L[0].kind === 'source' && L[0].opened.scene === 'sc2' && L[0].closed.scene === 'sc3' && L[1].kind === 'secret' && L[1].closed.scene === 'sc3'
+      && L[2].kind === 'issue' && L[2].opened.scene === 'sc3' && L[2].signs.some((x) => x.scene === 'sc4') && !L[2].closed; });
+  t('The objectives of the 4 scenes are met', () => park().scenes.every((sc) => sc.objectives.every((o) => o.ok)));
+  t('Scene 4: irony (the audience saw the car; J didn’t) replaces 🔎', () => { const s = park().scenes[3], e = s.steps[6].effects;
+    return e.some((x) => x.r === 'R2' && /irony/i.test(x.t)) && !e.some((x) => x.mv === 'opens') && s.S.irony.length === 1; });
+  t('h2 is now a fact: in scene 4, « J is a pharmacist » doesn’t hold anymore (J already knows the husband knows)', () => { const r = C.trySlot(K.PARK, K.PARK_SCENES, 3, 6, 'info', 'i_pharma'); return !r.ok && /already knows/.test(r.why); });
+  t('The bridge: « You play well » can be placed, but breaks the next block (no trait), with what would work', () => { const r = C.trySlot(K.PARK, K.PARK_SCENES, 1, 4, 'move', 'wins');
+    return r.ok && /shows no trait/.test(r.breaks[0].why) && /what would work/.test(r.breaks[0].why) && /doesn’t know that/.test(r.breaks[1].why); });
+  t('A secret doesn’t come out through a detail', () => { const r = C.trySlot(K.PARK, K.PARK_SCENES, 3, 6, 'info', 'i_husband_knows'); return !r.ok && /doesn’t come out through a detail/.test(r.why); });
+  t('You don’t know what you don’t know: Sophia can’t let on that J is a pharmacist', () => { const r = C.trySlot(K.PARK, K.PARK_SCENES, 1, 5, 'who', 'sophia'); return !r.ok && /doesn’t know/.test(r.why); });
+  t('The car: nobody leaves a moving car', () => { const sc = clone(K.CAR_SCENES); sc[0].blocks[3] = { b: 'leaves', s: { who: 'theo' } }; const s = C.play(K.CAR, sc).scenes[0].steps[3]; return !s.ok && s.fails[0].c === 'canLeave'; });
+  t('The car: Theo, shame → starts, stops; we care (R5: the 3 conditions)', () => { const s = C.play(K.CAR, K.CAR_SCENES).scenes[0], e = s.steps[3].effects.find((x) => x.r === 'R5');
+    return lines(s).includes('It’s…') && e && e.ok && s.techs.some((x) => x.tech === 'dontAnswer' && x.ok); });
+  t('The tavern: the echo (« Ten years. »); the audience doesn’t know the info → « What does Ray know about Justin? »', () => { const s = C.play(K.TAVERN, K.TAVERN_SCENES).scenes[0];
+    return lines(s).includes('Ten years.') && s.steps[5].effects.some((x) => /What does Ray know about Justin/.test(x.t)); });
+  t('No reason to hide: the blocks hold, the loop opens (the audience), but Don’t answer isn’t there (nothing to pay off)', () => {
+    const m = clone(K.CAR); m.people[0].motives = [{ m: 'need', on: 'i_love' }]; const s = C.play(m, K.CAR_SCENES).scenes[0], da = s.techs.find((x) => x.tech === 'dontAnswer');
+    return s.steps[3].effects.some((x) => x.r === 'R3' && x.mv === 'opens') && da && !da.ok && da.conds.some((c) => !c.ok && /nothing to pay off/.test(c.t)); });
+  t('The scene cuts on their silence: it’s a way out (Don’t answer, « the scene cuts »)', () => { const sc = clone(K.CAR_SCENES); sc[0].blocks.pop(); const s = C.play(K.CAR, sc).scenes[0];
+    return s.end.effects.some((x) => x.r === 'R3') && s.techs.some((x) => x.tech === 'dontAnswer' && x.exit === 'the scene cuts'); });
+  t('« Back to the activity » needs an activity going on', () => { const sc = clone(K.CAR_SCENES); sc[0].blocks.shift(); sc[0].blocks[2].s.dodge = 'back'; const s = C.play(K.CAR, sc).scenes[0].steps[2]; return !s.ok && s.fails[0].c === 'dodgeOk'; });
+  t('h3 is now a fact: not answering a 2nd time on the same thing → almost (the confrontation)', () => { const sc = clone(K.CAR_SCENES); sc.push({ ...clone(sc[0]), id: 'v2' }); sc.push({ ...clone(sc[0]), id: 'v3' });
+    const da = C.play(K.CAR, sc).scenes[2].techs.find((x) => x.tech === 'dontAnswer'); return da && !da.ok && da.conds.some((c) => c.c === 'notDoubting' && !c.ok); });
+  t('h1: the same technique by the same person two scenes in a row → almost', () => { const sc = clone(K.CAR_SCENES); sc.push({ ...clone(sc[0]), id: 'v2' });
+    const da = C.play(K.CAR, sc).scenes[1].techs.find((x) => x.tech === 'dontAnswer'); return da && !da.ok && da.conds.some((c) => c.c === 'h1'); });
+  t('The engine proposes: scene 2 of the park, rebuilt from the intentions, gives the same lines', () => {
+    const c = C.build(K.PARK, { id: 'sc2', place: 'park', act: 'chess', P: 'husband', Q: 'j', X: 'i_pharma', H: 'i_husband_knows', objectives: K.PARK_SCENES[1].objectives }, K.PARK_SCENES.slice(0, 1));
+    return c.ok && lines(c.r).join('|') === lines(park().scenes[1]).join('|') && c.r.objectives.every((o) => o.ok); });
+  t('The random bench: without a trap both work; each trap knocks out its technique', () => B.cases(40, 5).every((e) => {
+    if (e.trap === 'none') return e.got.knowsTooMuch && e.got.dontAnswer;
+    const tech = B.TRAPS[e.trap].tech; return tech === 'both' ? !e.got.knowsTooMuch && !e.got.dontAnswer : !e.got[tech]; }));
+  t('The technique alone, as text: its parts (Use when, Requires, Steps, Effects, Don’t)', () => Object.keys(C.TECHS).every((k) => { const s = C.isolate(k); return ['USE WHEN', 'REQUIRES', 'STEPS', 'EFFECTS', 'DON’T'].every((h) => s.includes(h)); }));
+
+  // ---- the bench (situations written by hand, each with its context, agendas, intent)
+  t('Bench · every situation gives what is expected (technique ✓/✗, refused block, line)', () => B.all().every((s) => s.ok));
+  t('Bench · every situation says why here, why now, what each one wants, and the intent behind the line', () => B.SIT.every((s) => s.context && s.intent && s.agenda && s.agenda.P && s.agenda.Q));
+  t('Bench · weak link: « You know when to stop », accountant → refused, with both reasons and what would work', () => { const s = bench('t1'), f = s.r.steps.find((x) => x.b === 'letsSlip');
+    return !f.ok && /weak link/.test(f.fails[0].why) && /doesn’t clearly show/.test(f.fails[0].why) && /isn’t what people say first/.test(f.fails[0].why) && /what would work/.test(f.fails[0].why); });
+  t('Bench · your example: « You count fast. Perks of being an accountant, I presume. » (like the reputation, arrogance)', () => bench('k8').lines.includes('You count fast. Perks of being an accountant, I presume.'));
+  t('Bench · the same info, 6 forms depending on the reason to let it slip', () => { const W = C.world({ people: [{ id: 'p', name: 'P', motives: [] }], infos: [{ id: 'x', about: 'q', kind: 'identity', role: 'accountant' }] });
+    const p = C.bridgeOf(W, { info: 'x', act: 'dice', move: 'count', P: 'p' }); return p.ok && p.kind === 'match' && new Set(p.forms.map((f) => f.line)).size === 6; });
+  t('Bench · held: « leaves » is refused; the scene cuts on the silence', () => { const s = bench('t2'), f = s.r.steps.find((x) => x.b === 'leaves'); return !f.ok && /is held/.test(f.fails[0].why) && s.got.dontAnswer; });
+  t('Bench · R9: the witness hears and learns; in a low voice, they don’t hear', () => { const a = bench('g1').r.steps.flatMap((x) => x.effects), b = bench('g3').r.steps.flatMap((x) => x.effects);
+    return a.some((e) => e.r === 'R9' && e.touch) && b.some((e) => e.r === 'R9' && /said low/.test(e.t)) && !b.some((e) => e.r === 'R9' && /learns/.test(e.t)); });
+  t('Bench · someone answers for them: R10, the question falls, Sam learns it', () => { const s = bench('f2'); return s.got.answersFor && s.r.steps.some((x) => x.effects.some((e) => e.r === 'R10')) && s.r.S.knows.q.includes('h'); });
+  t('Bench · the emotion changes how it’s played: angry, the silence of shame shortens (1.8 s → 1.1 s); sad, longer (2.5 s)', () => {
+    const sil = (id) => bench(id).r.steps.find((x) => x.b === 'silent').beats[0].sil; return sil('mood1') === 1800 && sil('mood3') === 1100 && sil('mood4') === 2500; });
+  t('Bench · you don’t ask « how do you know? » about nothing (knowsThat)', () => { const s = bench('t1'), f = s.r.steps.find((x) => x.b === 'asksHow'); return !f.ok && f.fails.some((x) => x.c === 'knowsThat'); });
+  t('A world brings its own catalog: a job, an activity, a place, invented', () => {
+    const seed = { places: { forge: { n: 'The forge', acts: ['forging'], canLeave: true } }, activities: { forging: { n: 'forging', setup: '{Q} stokes the fire.', nudge: 'Strike.', moves: { quench: { say: 'You quench too early', see: '{Q} quenches the blade still red.', trait: ['patience', -1], clear: 2 } } } },
+      roles: { monk: { a: 'a monk', noun: 'monk', pl: 'monks', at: 'at the monastery', rep: { patience: 2 } } },
+      people: [{ id: 'p', name: 'Ada', motives: [{ m: 'doubt' }] }, { id: 'q', name: 'Bo', role: 'monk', motives: [] }], infos: [{ id: 'x', about: 'q', kind: 'identity', role: 'monk', v: 'Bo was a monk' }], events: [{ id: 'e', who: 'p', did: 'saw him at the monastery', gives: ['x'] }] };
+    const r = C.play(seed, [{ id: 's', place: 'forge', here: ['p', 'q'], blocks: [{ b: 'starts', s: { who: 'q', act: 'forging' } }, { b: 'plays', s: { who: 'q', move: 'quench' } }, { b: 'letsSlip', s: { who: 'p', to: 'q', info: 'x' } }] }]);
+    return r.scenes[0].steps.every((x) => x.ok) && r.scenes[0].steps[2].beats[0].t === 'You quench too early for a monk.'; });
+
+  // ---- 07/12: what came with this round
+  t('07/12 · teasing (your line): « Engineer hands do wonders, eh? »; asked back, they turn it around', () => { const s = bench('k12');
+    const W = C.world(s.seed), dodge = C.MOTIVES.tease.exit; return s.lines.includes('Engineer hands do wonders, eh?') && dodge === 'turn' && s.r.steps.find((x) => x.b === 'letsSlip').beats[0].how === 'with a grin'; });
+  t('07/12 · the source given raises a question (R11): « Your sister told me. » → 🔎 closes, ❓ opens; she answers → ❓ closes', () => { const s = bench('e3'), E = s.r.steps.flatMap((x) => x.effects.map((e) => ({ ...e, i: x.i })));
+    const c6 = E.find((e) => e.r === 'R6' && e.mv === 'closes'), o11 = E.find((e) => e.r === 'R11' && e.mv === 'opens'), cl = E.filter((e) => e.mv === 'closes');
+    return c6 && o11 && c6.i === o11.i && cl.length === 2 && cl[1].b === o11.b && s.lines.includes('We were seeing each other. For a year.'); });
+  t('07/12 · each person’s goal in the scene, with its status (park, scene 2): the husband gets under J’s skin ✓; J doesn’t find out how he knows ⏳', () => { const g = park().scenes[1].goals;
+    return g.find((x) => x.p === 'husband').st === 'done' && g.find((x) => x.p === 'j').st === 'open'; });
+  t('07/12 · a goal derived from a reason to hide is only against someone who doesn’t know yet (scene 1: Sophia already knows → none)', () => { const r = park();
+    return !r.scenes[0].goals.length && r.scenes[3].goals.some((g) => g.p === 'husband' && g.k === 'hide' && g.derived && g.st === 'holding'); });
+  t('07/12 · the beat-by-beat track: at « lets slip », J listens, and a new feeling comes in (unsettled)', () => { const st = park().scenes[1].steps[5], j = st.track.j, h = st.track.husband;
+    return j.does === 'listens' && j.innerNew.some((x) => /unsettled/.test(x)) && /You take risks/.test(h.does) && h.goal && h.goal.st === 'done' && /make the other feel watched/.test(h.deep); });
+  t('07/12 · the bank is clean: every condition, block and rule a technique names exists in the core', () => Object.values(BK.TECHS).every((T) =>
+    T.requires.every(([c]) => C.CONDS[c]) && T.steps.every((s) => s.blocks.every((b) => b === '⟂' || C.BLOCKS[b])) && T.effects.every((r) => C.RULES[r])
+    && T.adds.blocks.every((b) => C.BLOCKS[b]) && T.adds.conditions.every((c) => C.CONDS[c]) && T.adds.rules.every((r) => C.RULES[r]) && T.history.every((h) => C.HIST[h])
+    && T.useWhen.person.every((p) => C.CONDS[p.c[0]]) && BK.FIND[Object.keys(BK.TECHS).find((k) => BK.TECHS[k] === T)]));
+  t('07/12 · the bank keeps his words: each technique has a source, J lines are quoted', () => Object.values(BK.TECHS).every((T) => T.source.length && T.source.every((s) => s.by && s.q)));
+
+  const run = () => T.map(({ n, f }) => { try { return { n, ok: !!f() }; } catch (e) { return { n, ok: false, err: String(e && e.stack || e) }; } });
+  const api = { run, T };
+  if (typeof module !== 'undefined' && module.exports && require.main === module) { const R = run(); R.forEach((r) => console.log(`${r.ok ? '✓' : '✗'} ${r.n}${r.err ? '\n   ' + r.err : ''}`)); console.log(`${R.filter((r) => r.ok).length}/${R.length}`); process.exitCode = R.every((r) => r.ok) ? 0 : 1; }
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CORE_TESTS = api;
+})(typeof window !== 'undefined' ? window : globalThis);

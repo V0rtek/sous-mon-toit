@@ -3,7 +3,7 @@
 // Haiku and nothing bigger (Justin's rule for his key): if a story comes out badly, fix GEN.SYSTEM or build(), never the model.
 
 window.GEN = (() => {
-  const MODEL = 'claude-haiku-4-5';
+  const MODEL = 'claude-haiku-5-5';
   // each decor and who is standing in it (the player, justin, is always there: his lines only come as choices)
   const SCENE_CAST = { taverne: ['melissa', 'candy', 'ruby'], maison: ['ruby', 'james'], salon: ['isa', 'amare', 'james'], terrasse: ['melissa', 'candy', 'ruby'] };   // terrasse: the stories made before the tavern
   const POSES = ['listen', 'surprised', 'thinking', 'explaining', 'angry', 'holding'];

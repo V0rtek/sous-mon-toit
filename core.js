@@ -1,0 +1,830 @@
+// ---- 🧩 THE CORE (07/12). The English version of noyau.js (v2, 06/12), asked by Justin on 07/12: « Jaimerai un major switch en
+// anglais honnetement. La plupart des choses en anglais. » Same logic, English ids and lines, plus what he asked the same day:
+// the people's goals in the scene, the beat-by-beat tracking (what each one does / really wants / feels), the teasing reason
+// (« Engineer hands do wonders eh? »), and a source that raises a new question (« Votre sœur me l'a dit »).
+//
+// Three things, nothing else:
+//   1. THE STATE: who is here, what each one knows, what each one knows the other knows, the question waiting, what the audience
+//      knows, the loops (the questions the audience keeps), each one's mood, and what each one feels inside (the inner notes).
+//   2. THE BLOCKS: generic actions with typed slots. Each has CONDITIONS (when it is possible, with the reason if not) and changes
+//      the state. A condition is a reusable object: the 🌉 bridge is carried by any block that passes an info without saying it.
+//   3. THE AUDIENCE RULES: read on what just changed in the state. They open, relaunch and close the loops. A technique writes no
+//      effect: its effects are what the rules produce when its blocks land.
+// A technique = a pattern on the chain (its blocks, in order, with roles P, Q, X) + the conditions that give the pattern a meaning.
+// The techniques live in bank.js (the clean bank). A technique can add blocks, conditions and rules here: the bank says which.
+//
+// THE CATALOG (places, activities and their moves, jobs and their reputations, traits, lines) is a default: a world can bring
+// its own (seed.places, seed.activities, seed.roles, seed.traits, seed.lines). The conditions stay the same.
+//
+// by: J = Justin · C = my proposal · C-lu = read in his notes · IA = written by the AI. Nothing is validated unless marked J.
+// The same code runs in the browser (window.CORE) and in node.
+(function (root) {
+  'use strict';
+  const BANK = root.TECHBANK || (typeof require !== 'undefined' ? require('./techniques-bank.js') : null);
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const up = (s) => (s ? String(s).charAt(0).toUpperCase() + String(s).slice(1) : '');
+  const uniq = (L) => [...new Set(L)];
+  const because = (t) => (t ? `, because ${t}` : '');
+
+  // ===================================================================== 0. THE CATALOG (default; a world can add to it)
+  // traits: [what you see, its opposite]
+  const TRAITS = {
+    risk: ['takes risks', 'avoids risk'], caution: ['careful', 'careless'], precision: ['precise', 'sloppy'], patience: ['patient', 'impatient'],
+    strength: ['strong', 'weak'], calm: ['calm', 'nervous'], numbers: ['good with numbers', 'bad with numbers'], care: ['caring', 'self-first'],
+    discipline: ['disciplined', 'undisciplined'], cunning: ['cunning', 'straightforward'],
+  };
+  // Reputations, WEIGHTED: 2 = what people say first about this job · 1 = they say it too, less · minus = the opposite. A bridge
+  // only holds if the link is strong: the trait is what people say first (2) AND the move shows it clearly (clear 2). Otherwise:
+  // « weak link », refused with the reason (Justin, 06/12: « Vous savez vous arrêter » for an accountant).
+  const R = (a, noun, pl, at, rep) => ({ by: 'C', a, noun, pl, at, rep });
+  const ROLES = {
+    pharmacist: R('a pharmacist', 'pharmacist', 'pharmacists', 'behind the counter', { caution: 2, precision: 2, risk: -2, numbers: 1 }),
+    accountant: R('an accountant', 'accountant', 'accountants', 'at the office', { numbers: 2, precision: 2, risk: -2, caution: 1 }),
+    surgeon: R('a surgeon', 'surgeon', 'surgeons', 'in the OR', { precision: 2, calm: 2, patience: 1 }),
+    firefighter: R('a firefighter', 'firefighter', 'firefighters', 'at the firehouse', { risk: 2, strength: 2, calm: 1, discipline: 1 }),
+    teacher: R('a teacher', 'teacher', 'teachers', 'in class', { patience: 2, care: 1 }),
+    lawyer: R('a lawyer', 'lawyer', 'lawyers', 'in court', { cunning: 2 }),
+    nurse: R('a nurse', 'nurse', 'nurses', 'on the ward', { care: 2, calm: 1, patience: 1 }),
+    soldier: R('a soldier', 'soldier', 'soldiers', 'in the army', { discipline: 2, strength: 1, risk: 1 }),
+    pilot: R('a pilot', 'pilot', 'pilots', 'in the cockpit', { calm: 2, precision: 1, risk: 1 }),
+    engineer: R('an engineer', 'engineer', 'engineers', 'in the lab', { numbers: 2, precision: 2 }),
+    mechanic: R('a mechanic', 'mechanic', 'mechanics', 'at the garage', { precision: 1, strength: 1 }),
+    cop: R('a cop', 'cop', 'cops', 'on the force', { discipline: 2, caution: 1 }),
+  };
+  // Activities (the pretext) and their moves. A move: what you say about it (say), what you see (see), the trait it shows
+  // [trait, sign] or null (none), clear = 2 if it shows it clearly, 1 if it can read otherwise (ambiguous: how).
+  const M = (say, see, trait, clear, more) => ({ by: 'C', say, see, trait, clear, ...(more || {}) });
+  const ACTS = {
+    chess: { by: 'C', n: 'a game of chess', invite: 'A game?', accept: 'Sure.', setup: '{Q} sets up the pieces.', nudge: 'Your move.', plays: '{Q} plays.',
+      moves: {
+        attack: M('You take risks', '{Q} brings the queen out on move three.', ['risk', 1], 2),
+        defend: M('You don’t let anything through', '{Q} guards every piece.', ['caution', 1], 2),
+        think: M('You take your time', '{Q} thinks a long time before each move.', ['patience', 1], 1, { ambiguous: 'it can also read as hesitating, or being lost' }),
+        fast: M('You play fast', '{Q} plays without thinking.', ['patience', -1], 2),
+        wins: { by: 'J', say: 'You play well', see: '{Q} takes a bishop.', trait: null, note: 'Justin, 05/12: « Vous jouez bien, pour un pharmacien » only holds if pharmacists are known to play badly. They are not.' },
+      } },
+    dice: { by: 'C', n: 'a game of dice', invite: 'Mind if I join?', accept: 'Sit down.', setup: '{Q} shakes the cup.', nudge: 'Your roll.', plays: '{Q} rolls.',
+      moves: {
+        bet: M('You bet big', '{Q} pushes every coin to the middle.', ['risk', 1], 2),
+        count: M('You count fast', '{Q} has the total before the dice stop.', ['numbers', 1], 2),
+        stop: M('You know when to stop', '{Q} picks up the winnings and stops.', ['caution', 1], 1, { ambiguous: 'it can also read as being tired, or having won enough for tonight',
+          note: 'Justin, 06/12: « Fais attention aux liens faibles : “Vous savez vous arrêter” comme “comptable”. »' }),
+        luck: M('You’re lucky', '{Q} rolls a double six.', null, 0),
+      } },
+    pool: { by: 'C', n: 'a game of pool', invite: 'Rack them up?', accept: 'Sure.', setup: '{Q} racks the balls.', nudge: 'Your shot.', plays: '{Q} shoots.',
+      moves: {
+        aim: M('You aim well', '{Q} sinks a ball from across the table.', ['precision', 1], 2),
+        break: M('You break hard', '{Q} breaks: the balls crack.', ['strength', 1], 2),
+        tries: M('You go for the impossible', '{Q} tries a three-cushion shot.', ['risk', 1], 2),
+      } },
+    cards: { by: 'C', n: 'a game of cards', invite: 'Deal me in?', accept: 'Sit down.', setup: '{Q} deals.', nudge: 'Your bet.', plays: '{Q} plays.',
+      moves: {
+        allin: M('You go all in without looking', '{Q} pushes everything in without looking at the cards.', ['risk', 1], 2),
+        count: M('You count cards', '{Q} knows what’s left in the deck.', ['numbers', 1], 2),
+        bluff: M('You bluff well', '{Q} raises with nothing, without blinking.', ['cunning', 1], 2),
+        fold: M('You fold fast', '{Q} folds on the first round.', ['caution', 1], 1, { ambiguous: 'it can also read as a bad hand' }),
+      } },
+    meal: { by: 'C', n: 'a meal at the table', invite: 'Can I sit?', accept: 'Sit, there’s plenty.', setup: '{Q} fills the plates.', nudge: 'Eat, it’s getting cold.', plays: '{Q} eats.',
+      moves: {
+        serves: M('You serve everyone before yourself', '{Q} fills every plate before their own.', ['care', 1], 2),
+        cuts: M('You cut everything into equal pieces', '{Q} cuts the meat into perfect squares.', ['precision', 1], 2),
+        wolfs: M('You eat fast', '{Q} clears the plate in three minutes.', ['patience', -1], 1, { ambiguous: 'it can also read as being hungry' }),
+        tastes: M('You taste before you salt', '{Q} tastes, thinks, then salts a little.', ['caution', 1], 1, { ambiguous: 'it can also read as loving to cook' }),
+        seconds: M('You like it', '{Q} goes back for seconds.', null, 0),
+      } },
+    fight: { by: 'C', n: 'a fight', setup: '{Q} raises the fists.', nudge: 'Fight.', plays: '{Q} swings.', askHow: 'out of breath, guard still up',
+      moves: {
+        guard: M('You keep your guard up', '{Q} never drops the hands.', ['discipline', 1], 2),
+        liver: M('You know where to hit', '{Q} hits the liver, once, clean.', ['precision', 1], 2),
+        charges: M('You charge in', '{Q} charges in, head down.', ['risk', 1], 2),
+        takes: M('You can take a hit', '{Q} takes a punch without stepping back.', ['strength', 1], 1, { ambiguous: 'it can also read as being dazed' }),
+        breath: M('You breathe slow', '{Q} gets the breath back, calm, between two punches.', ['calm', 1], 2),
+      } },
+    driving: { by: 'C', n: 'driving', setup: '{Q} drives.', nudge: 'Eyes on the road.', plays: '{Q} drives.', askHow: 'light, eyes on the road',
+      moves: {
+        light: M('You run the lights', '{Q} goes through a very late orange.', ['risk', 1], 2),
+        signal: M('You signal on an empty street', '{Q} signals. There’s nobody.', ['caution', 1], 2),
+        park: M('You park in one go', '{Q} parks in a single move.', ['precision', 1], 2),
+        speed: M('You drive fast', '{Q} speeds up on the highway.', ['risk', 1], 1, { ambiguous: 'it can also read as being in a hurry' }),
+      } },
+    repair: { by: 'C', n: 'fixing a machine', setup: '{Q} opens the panel. Wires everywhere.', nudge: 'Pass me the wrench.', plays: '{Q} works.',
+      moves: {
+        screws: M('You tighten every screw the same', '{Q} tightens each screw, one by one, to the same torque.', ['precision', 1], 2),
+        live: M('You touch live wires', '{Q} touches the live wire.', ['risk', 1], 2),
+        manual: M('You read the manual first', '{Q} rereads the manual before touching anything.', ['caution', 1], 2),
+      } },
+    watch: { by: 'C', n: 'the watch, in front of the screens', setup: '{Q} takes the watch. The screens blink.', nudge: 'Watch the screen.', plays: '{Q} watches.',
+      moves: {
+        spots: M('You saw it before the alarm', '{Q} points at a blip, one second before the alarm.', ['precision', 1], 2),
+        still: M('You don’t move', '{Q} stays still, eyes on the screen, for hours.', ['patience', 1], 2),
+        steer: M('You steer without looking at the controls', '{Q} corrects the course by hand, without looking.', ['calm', 1], 2),
+        salutes: M('You still salute', '{Q} stands and salutes when the officer walks in.', ['discipline', 1], 2),
+      } },
+    visit: { by: 'C', n: 'the visiting room (glass between them)', setup: '{Q} picks up the phone. The glass between them.', nudge: 'We have ten minutes left.', plays: '{Q} waits.',
+      moves: {
+        clock: M('You keep looking at the clock', '{Q} looks at the clock, again.', ['patience', -1], 1, { ambiguous: 'it can also read as being afraid it ends' }),
+        low: M('You talk low', '{Q} lowers the voice when the guard walks by.', ['caution', 1], 2),
+        hand: M('You put your hand on the glass', '{Q} puts a hand on the glass.', null, 0),
+      } },
+    ride: { by: 'C', n: 'a car ride (passenger)', askHow: 'light, eyes on the road', setup: '{Q} drives. It’s night.', nudge: 'Eyes on the road.', plays: '{Q} drives.', moves: {} },
+    counter: { by: 'C', n: 'serving at the counter', setup: '{Q} stacks boxes behind the counter.', nudge: 'Will that be all?', plays: '{Q} serves.', moves: {} },
+    wait: { by: 'C', n: 'waiting', setup: '{Q} waits, hands in pockets.', nudge: 'They’re late.', plays: '{Q} waits.', moves: {} },
+  };
+  // Places: the activities they provide, and what they allow (leaving, touching). bg = an image of the repo; grad = a drawn
+  // background when there is no image.
+  const PLACES = {
+    park: { by: 'C', n: 'The park', bg: 'terrasse.jpg', bgp: '30% 60%', acts: ['chess'], canLeave: true },
+    tavern: { by: 'C', n: 'The tavern', bg: 'taverne_bar.webp', acts: ['dice', 'pool', 'cards'], canLeave: true },
+    car: { by: 'C', n: 'The car, at night', bg: 'voiture_ville.webp', acts: ['ride', 'driving'], canLeave: false, noLeave: 'the car is moving: nobody leaves (it would have to stop first)' },
+    pharmacy: { by: 'C', n: 'The pharmacy', bg: 'galerie.webp', bgf: 'brightness(.55) hue-rotate(140deg)', acts: ['counter'], canLeave: true },
+    street: { by: 'C', n: 'The street, outside the pharmacy', bg: 'lobby_wide.webp', bgf: 'brightness(.45) saturate(.6)', acts: ['wait'], canLeave: true },
+    table: { by: 'C', n: 'The table, at home', bg: 'salon.jpg', acts: ['meal'], canLeave: true },
+    roof: { by: 'C', n: 'The roof, at night', bg: 'roof_lights.webp', acts: ['fight'], canLeave: true },
+    station: { by: 'C', n: 'The station bridge', grad: 'radial-gradient(120% 90% at 50% 30%,#26477a,#0a1022 70%)', acts: ['watch', 'repair'], canLeave: true },
+    prison: { by: 'C', n: 'The prison visiting room', grad: 'linear-gradient(#59625f,#23292a)', acts: ['visit'], canLeave: true, touch: false, noTouch: 'glass between them: no touching' },
+  };
+  // vague lines (the trigger of the echo): what they touch (C)
+  const LINES = {
+    longtime: { by: 'C', t: 'Haven’t been here in a long time.', touches: ['time', 'place'] },
+    week: { by: 'C', t: 'I can’t this week.', touches: ['time'] },
+    town: { by: 'C', t: 'I knew a town like this, once.', touches: ['place'] },
+    taught: { by: 'C', t: 'Someone taught me this game, a long time ago.', touches: ['person', 'time'] },
+    nobody: { by: 'C', t: 'Outside, I’ve got nobody left.', touches: ['person'] },
+    nice: { by: 'C', t: 'Nice weather today.', touches: [] },
+  };
+  const DODGES = {
+    auto: { by: 'C', n: 'by their reason', t: 'their reason to let it slip decides (deep down wants it known → starts, stops · arrogance or teasing → turns it around · otherwise back to the activity)' },
+    back: { by: 'C-lu', n: 'back to the activity', t: '« Your move. »' },
+    turn: { by: 'C', n: 'turns the question around', t: '« What about you? »' },
+    cut: { by: 'C', n: 'starts, stops', t: '« It’s… » · silence · « Forget it. »' },
+  };
+  // Faces (what the minivid shows) and emotions: each one's mood, at the start of the scene or when it changes (🌡️ feels). It
+  // changes how everything they do is played: silence length (sil ×), face, voice. Not an effect: what you see.
+  const FACES = ['neutral', 'cold', 'smile', 'doubt', 'suspicious', 'embarrassed', 'sad', 'afraid', 'angry'];
+  const EMOTIONS = {
+    relaxed: { by: 'C', face: 'neutral', sil: 1, shows: 'breathes out; the shoulders drop' },
+    anxious: { by: 'C', face: 'embarrassed', sil: 1, shows: 'rubs the hands', note: '« Uh… » before what they say (in the blocks)' },
+    cold: { by: 'C', face: 'cold', sil: 1, shows: 'the face closes' },
+    angry: { by: 'C', face: 'angry', sil: 0.6, voice: 'sharp', shows: 'the jaw tightens' },
+    sad: { by: 'C', face: 'sad', sil: 1.4, voice: 'low', shows: 'eyes shine; looks away', look: 'away' },
+    elated: { by: 'C', face: 'smile', sil: 0.7, voice: 'fast, laughing', shows: 'laughs' },
+    exhausted: { by: 'C', face: 'neutral', sil: 1.5, voice: 'slowly', shows: 'rubs the eyes' },
+    scared: { by: 'C', face: 'afraid', sil: 1.2, voice: 'in a shaky voice', shows: 'steps back', look: 'away' },
+  };
+  // Tones: an optional slot on the blocks that talk. It changes the manner (how, face, look); « low » also changes what the others
+  // hear (R9).
+  const TONES = {
+    shy: { by: 'C-lu', n: 'shyly', from: 'v3: « Shyly »', how: 'shyly, without looking', face: 'embarrassed', look: 'away' },
+    dry: { by: 'C', n: 'dryly', how: 'dry', face: 'cold' },
+    mocking: { by: 'C', n: 'mocking', how: 'with a half smile', face: 'smile' },
+    soft: { by: 'C', n: 'softly', how: 'softly', face: 'neutral' },
+    threat: { by: 'C', n: 'as a threat', how: 'eye to eye, no smile', face: 'cold' },
+    passing: { by: 'C', n: 'in passing', how: 'in passing, eyes down', look: 'away' },
+    low: { by: 'C', n: 'in a low voice', how: 'low, leaning in', effect: 'the others there don’t hear (R9)' },
+  };
+
+  // ===================================================================== 0b. INFO KINDS and MOTIVES (were in soustexte.js)
+  // The kind says through which bridge an info can come out, the small-talk question that touches it, and what Q says on noticing.
+  const KINDS = {
+    identity: { by: 'C', n: 'who they are (their job, where they come from)', bridges: ['contrast', 'match'], ask: 'So what do you do?' },
+    habit: { by: 'C', n: 'what they do, when, where', bridges: ['echo'], ask: 'You come here often?' },
+    link: { by: 'C', n: 'who with (a love, a family, an accomplice)', bridges: ['echo'], ask: 'Seeing anyone these days?' },
+    past: { by: 'C', n: 'what they did, before', bridges: ['echo'], ask: 'You from around here?' },
+    secret: { by: 'C', n: 'what they hide (the heart of the story)', bridges: [], ask: null },
+  };
+  // Justin (05/12): « Le personnage a une raison d'avoir honte ou de ne pas dire la vérité à 100 % » (hide) · « une raison de leak
+  // cette information aussi (maladresse / arrogance / a besoin de semer le doute à cause de [x]) » (leak).
+  // play: how hiding is played (the silence). say: how the leak is said. exit: the dodge it leads to. attach: can make us care.
+  // deep: what they really want (the beat-by-beat tracking).
+  const MOTIVES = {
+    shame: { side: 'hide', by: 'J', n: 'shame', play: { how: 'looks down', face: 'embarrassed', sil: 1800, look: 'away' }, exit: 'back', attach: true },
+    protect: { side: 'hide', by: 'C', n: 'protecting someone', play: { how: 'looks away', face: 'sad', sil: 1600, look: 'away' }, exit: 'back', attach: true },
+    strategy: { side: 'hide', by: 'C', n: 'strategy (talking would give the plan away)', play: { how: 'eyes on the other', face: 'cold', sil: 2000 }, exit: 'back', attach: false },
+    fear: { side: 'hide', by: 'C', n: 'fear (of what the other would do)', play: { how: 'glances at the door', face: 'afraid', sil: 1500, look: 'away' }, exit: 'back', attach: false },
+    slip: { side: 'leak', by: 'J', n: 'a slip (clumsiness)', say: { how: 'fast, without thinking', face: 'neutral' }, after: { sil: 600, how: 'realizes', face: 'afraid', look: 'away' }, deep: 'nothing: it just slips out' },
+    arrogance: { side: 'leak', by: 'J', n: 'arrogance', say: { how: 'smiling', face: 'smile' }, exit: 'turn', deep: 'to show they know more' },
+    doubt: { side: 'leak', by: 'J', n: 'sowing doubt', say: { how: 'playing, eyes down', face: 'neutral', look: 'away' }, deep: 'to make the other feel watched' },
+    test: { side: 'leak', by: 'C', n: 'testing (to see if they react)', say: { how: 'watching the reaction', face: 'neutral' }, deep: 'to see the other’s reaction' },
+    need: { side: 'leak', by: 'C', n: 'deep down, wants it known', say: { how: 'starts', face: 'embarrassed' }, exit: 'cut', deep: 'deep down, for it to come out' },
+    tease: { side: 'leak', by: 'C-lu', from: 'Justin, 07/12: « pt une blague/tease du genre "Ingenior hands do wonders eh?" »', n: 'teasing', say: { how: 'with a grin', face: 'smile' }, exit: 'turn', deep: 'to play, and see the reaction' },
+  };
+  // The forms of the bridge line: the same info, said according to the speaker's reason to let it slip. d = what we just saw
+  // (« You count fast »), R = the job.
+  const FORMS = {
+    contrast: {
+      doubt: { by: 'C', f: (d, R) => `${d} for ${R.a}.` },
+      arrogance: { by: 'C', f: (d, R) => `${d}. They don’t teach you that ${R.at}.` },
+      slip: { by: 'C', f: (d, R) => `${d}. Not very ${R.noun} of you.` },
+      test: { by: 'C', f: (d, R) => `${d}. You sure you’re ${R.a}?` },
+      need: { by: 'C', f: (d, R) => `${d}. You’re not like other ${R.pl}.` },
+      tease: { by: 'C', f: (d, R) => `${d}? Who knew ${R.pl} had it in them.` },
+    },
+    match: {
+      doubt: { by: 'C', f: (d, R) => `${d}. Like ${R.at}?` },
+      arrogance: { by: 'C-lu', from: 'Justin, 06/12: « I see your good at math. perks to be an accountant I presume. »', f: (d, R) => `${d}. Perks of being ${R.a}, I presume.` },
+      slip: { by: 'C', f: (d, R) => `${d}. Typical ${R.noun}.` },
+      test: { by: 'C', f: (d, R) => `${d}. You can tell you’re ${R.a}.` },
+      need: { by: 'C', f: (d, R) => `${d}. I bet you’re good ${R.at}.` },
+      tease: { by: 'C-lu', from: 'Justin, 07/12: « Ingenior hands do wonders eh? »', f: (d, R) => `${up(R.noun)} hands do wonders, eh?` },
+    },
+  };
+  const BRIDGE_N = { contrast: 'against the reputation', match: 'like the reputation', echo: 'finishes Q’s sentence' };
+
+  // ===================================================================== 1. TYPES (the shape of the slots)
+  const TYPES = {
+    person: { ic: '👤', n: 'a person' },
+    witness: { ic: '👁️', n: 'who sees: a person, or 🎥 the audience only', any: ['person', 'public'] },
+    info: { ic: 'ℹ️', n: 'an info of the world' },
+    event: { ic: '📅', n: 'an event' },
+    fact: { ic: '🖼️', n: 'an info or an event', any: ['info', 'event'] },
+    activity: { ic: '♟️', n: 'an activity of the place' },
+    move: { ic: '🎲', n: 'a move, in the activity' },
+    line: { ic: '💬', n: 'a vague line (what it touches: a time, a place, a person)' },
+    dodge: { ic: '↩️', n: 'a way to dodge' },
+    tone: { ic: '🎭', n: 'a tone (optional)' },
+    emotion: { ic: '🌡️', n: 'an emotion' },
+  };
+  const accepts = (slotType, valType) => slotType === valType || (TYPES[slotType] && (TYPES[slotType].any || []).includes(valType));
+
+  // ===================================================================== 2. THE WORLD and THE STATE
+  // The world (lasting): people { id, name, role?, mood, motives: [{ m, on?, because }], captive?, side?, wants?, deep? },
+  // infos { id, about, kind, v, that, q?, next?, touches?, role?, detail?: { time|place|person }, known?: [ids], public?, clear?,
+  // ask?, shows? }, events { id, who, did, when?, gives, betrays, witnesses?, trace?, says?, raises?, public? } + the catalog (its
+  // own first, then the default). The state: what changes, block after block.
+  function world(seed) {
+    const s = clone(seed || {});
+    const W = { people: s.people || [], infos: s.infos || [], events: s.events || [], lines: s.lines || {}, knowsThat0: s.knowsThat || [], doubts0: s.doubts || [] };
+    W.places = { ...PLACES, ...(s.places || {}) }; W.acts = { ...ACTS, ...(s.activities || {}) }; W.roles = { ...ROLES, ...(s.roles || {}) }; W.traits = { ...TRAITS, ...(s.traits || {}) };
+    W.person = (id) => W.people.find((p) => p.id === id) || { id, name: id, motives: [] };
+    W.name = (id) => (id === 'public' ? 'the audience' : W.person(id).name || id);
+    W.info = (id) => W.infos.find((i) => i.id === id);
+    W.evt = (id) => W.events.find((e) => e.id === id);
+    W.source = (who, info) => W.events.find((e) => e.who === who && (e.gives || []).includes(info));
+    W.motive = (who, side, on) => (W.person(who).motives || []).find((m) => MOTIVES[m.m] && MOTIVES[m.m].side === side && (!on || !m.on || m.on === on));
+    W.place = (k) => W.places[k] || { n: k || '?', acts: [], canLeave: true };
+    W.act = (k) => W.acts[k];
+    W.role = (k) => W.roles[k] || { a: `a ${k}`, noun: k, pl: `${k}s`, at: 'at work', rep: {} };
+    W.trait = (t) => W.traits[t] || [t, `not ${t}`];
+    return W;
+  }
+  const line = (W, k) => (W.lines && W.lines[k]) || LINES[k] || { t: k, touches: [] };
+  function state0(W) {
+    const knows = {}; for (const p of W.people) knows[p.id] = [];
+    const add = (p, x) => { if (!knows[p]) knows[p] = []; if (!knows[p].includes(x)) knows[p].push(x); };
+    for (const i of W.infos) { add(i.about, i.id); (i.known || []).forEach((p) => add(p, i.id)); }
+    for (const e of W.events) [e.who, ...(e.witnesses || [])].filter((p) => W.people.some((x) => x.id === p)).forEach((p) => { add(p, e.id); (e.gives || []).forEach((i) => add(p, i)); (e.betrays || []).forEach((i) => add(p, i)); });
+    const pub = [...W.infos.filter((i) => i.public).map((i) => i.id), ...W.events.filter((e) => e.public).map((e) => e.id)];
+    for (const e of W.events.filter((x) => x.public)) pub.push(...(e.betrays || []));
+    return { knows, knowsThat: [...W.knowsThat0], doubts: [...W.doubts0], public: uniq(pub), loops: [], hist: [] };
+  }
+  const PERSIST = ['knows', 'knowsThat', 'doubts', 'public', 'loops', 'hist'];
+  const nameOf = (W, x) => (W.info(x) ? W.info(x).v : W.evt(x) ? `${W.name(W.evt(x).who)} ${W.evt(x).did}` : x);
+  const thatOf = (W, x) => (W.info(x) ? W.info(x).that || `that ${W.info(x).v}` : nameOf(W, x));
+  const sayOf = (C) => C.say;
+  // the small-talk question of each kind, and what Q says on noticing (the job comes from the world)
+  const questionOf = (W, I) => { const k = KINDS[I.kind]; return I.ask ? I.ask : k && k.ask ? k.ask : `(a question about: ${I.v})`; };
+  const noticeOf = (W, I) => (I.kind === 'identity' ? `Did I tell you I was ${W.role(I.role).a}?` : 'How do you know that?');
+  // what people say first about a job (the traits weighed 2)
+  const firsts = (W, Rl) => Object.entries(Rl.rep || {}).filter(([, v]) => Math.abs(v) >= 2).map(([t, v]) => W.trait(t)[v > 0 ? 0 : 1]).join(', ');
+
+  // ===================================================================== 3. THE BRIDGE (computed, not written)
+  // bridgeOf(W, { info, act, move | line, P (who speaks: their form), noAlts }) → { ok, kind, force, line, forms, why, alts, plain, weak }
+  function bridgeOf(W, x) {
+    const I = W.info(x.info), k = I && KINDS[I.kind];
+    if (!I) return { ok: false, why: 'no info' };
+    if (!k || !k.bridges.length) return { ok: false, why: `an info of kind « ${k ? k.n : I.kind} » doesn’t come out through a detail` };
+    if (I.kind === 'identity') {
+      const Rl = W.role(I.role), A = W.act(x.act), C = A && A.moves && A.moves[x.move];
+      if (!C) return { ok: false, why: `no move « ${x.move} » in ${A ? A.n : x.act}` };
+      const d = sayOf(C), plain = `${d} for ${Rl.a}.`;
+      const alts = () => (x.noAlts ? [] : Object.keys(A.moves).filter((m) => m !== x.move).map((m) => ({ m, r: bridgeOf(W, { ...x, move: m, noAlts: true }) })).filter((a) => a.r.ok).map((a) => ({ move: a.m, kind: a.r.kind, line: a.r.line })));
+      if (!C.trait) return { ok: false, why: `« ${C.say} » shows no trait: nothing is said about ${Rl.pl} on that. « ${plain} » doesn’t hold.`, alts: alts(), plain };
+      const [t, s] = C.trait, clear = C.clear == null ? 2 : C.clear, rp = (Rl.rep || {})[t] || 0, TL = W.trait(t), seen = TL[s > 0 ? 0 : 1];
+      if (!rp) return { ok: false, why: `« ${C.say} » = ${seen}; nothing is said about ${Rl.pl} on that: it links to nothing.`, alts: alts(), plain };
+      const kind = rp * s < 0 ? 'contrast' : 'match', force = Math.min(Math.abs(rp), clear), said = TL[rp > 0 ? 0 : 1];
+      if (force < 2) {
+        const pq = [];
+        if (clear < 2) pq.push(`« ${C.say} » doesn’t clearly show they’re ${seen}${C.ambiguous ? ` (${C.ambiguous})` : ''}`);
+        if (Math.abs(rp) < 2) pq.push(`« ${said} » isn’t what people say first about ${Rl.pl} (first: ${firsts(W, Rl) || 'nothing'})`);
+        return { ok: false, weak: true, kind, force, why: `weak link: ${pq.join('; ')}. « ${plain} » makes sense, but doesn’t land`, alts: alts(), plain };
+      }
+      const ml = x.P && W.motive(x.P, 'leak'), mk = ml && FORMS[kind][ml.m] ? ml.m : 'doubt';
+      const forms = Object.entries(FORMS[kind]).map(([m, F]) => ({ m, by: F.by, line: F.f(d, Rl) }));
+      return { ok: true, kind, force, trait: t, motive: mk, line: FORMS[kind][mk].f(d, Rl), forms,
+        why: `« ${C.say} » = ${seen}; people say first about ${Rl.pl}: ${said} → ${BRIDGE_N[kind]}`, ref: `reputation: ${Rl.noun} · ${t}`,
+        note: kind === 'match' ? 'Q can take it as a guess (« you look the type »): less tension than the contrast.' : null };
+    }
+    const asp = x.line && (x.line.touches || []).find((a) => I.detail && I.detail[a]);
+    if (!asp) return { ok: false, why: x.line ? `what Q just said (« ${x.line.t} ») touches nothing P knows (${Object.keys(I.detail || {}).join(', ') || '—'})` : 'Q must first say something vague about themselves' };
+    return { ok: true, kind: 'echo', aspect: asp, force: 2, line: I.detail[asp], forms: [{ m: '*', line: I.detail[asp] }], why: `Q just mentioned ${asp === 'time' ? 'a time' : asp === 'place' ? 'a place' : 'a person'} without saying it; P gives the exact detail`, ref: `echo: ${asp}` };
+  }
+
+  // ===================================================================== 4. THE CONDITIONS (reusable, each with its reason)
+  // test(S, W, args…, ctx) → [ok, reason, extra]. A block lists its own; a technique too (what gives the pattern a meaning).
+  const CONDS = {
+    here: { by: 'C', t: '{0} is here', test: (S, W, p) => (S.present.includes(p) ? [true] : [false, `${W.name(p)} isn’t here (they must arrive first)`]) },
+    notHere: { by: 'C', t: '{0} isn’t here yet', test: (S, W, p) => (!S.present.includes(p) ? [true] : [false, `${W.name(p)} is already here`]) },
+    canLeave: { by: 'C', t: '{0} can leave', test: (S, W, p) => {
+      if (p && W.person(p).captive) return [false, `${W.name(p)} is held: they can’t leave (the guard decides)`];
+      const L = W.place(S.place); return L.canLeave !== false ? [true] : [false, L.noLeave || 'nobody leaves from here']; } },
+    touch: { by: 'C', t: 'people can touch here', test: (S, W) => { const L = W.place(S.place); return L.touch !== false ? [true] : [false, L.noTouch || 'no touching here']; } },
+    actHere: { by: 'C', t: '{0} exists in this place', test: (S, W, k) => { const L = W.place(S.place); return L.acts.includes(k) ? [true] : [false, `no ${W.act(k) ? W.act(k).n : k} here (${L.n}: ${L.acts.map((a) => (W.act(a) || { n: a }).n).join(', ') || 'nothing'})`]; } },
+    noAct: { by: 'C', t: 'no activity going on', test: (S, W) => (!S.act ? [true] : [false, `${W.act(S.act.k).n} is already going on`]) },
+    inAct: { by: 'C', t: '{0} is in the activity', test: (S, W, p) => (S.act && S.act.with.includes(p) ? [true] : [false, S.act ? `${W.name(p)} isn’t in ${W.act(S.act.k).n}` : 'no activity going on (someone must start it)']) },
+    actOpen: { by: 'C', t: 'an activity is going on that one can ask to join', test: (S, W) => (S.act && W.act(S.act.k).invite ? [true] : [false, S.act ? `you don’t ask to join ${W.act(S.act.k).n}` : 'no activity going on']) },
+    offerTo: { by: 'C', t: 'someone just asked {0} something', test: (S, W, p) => (S.offer && S.offer.to === p ? [true] : [false, `nobody asked ${W.name(p)} anything`]) },
+    moveInAct: { by: 'C', t: '{0} belongs to the current activity', test: (S, W, g) => { const A = S.act && W.act(S.act.k);
+      return A && A.moves[g] ? [true] : [false, A ? `this move doesn’t exist in ${A.n}${Object.keys(A.moves).length ? '' : ' (this activity has no moves that show a trait)'}` : 'no activity going on']; } },
+    knows: { by: 'C', t: '{0} knows {1} (an event taught it, or it’s about them)', test: (S, W, p, x) => {
+      if ((S.knows[p] || []).includes(x)) { const e = W.source(p, x); return [true, e ? `${W.name(p)} ${e.did}` : W.info(x) && W.info(x).about === p ? 'it’s about them' : 'they know it']; }
+      return [false, `${W.name(p)} doesn’t know ${thatOf(W, x)}: nothing in the world taught it (➕ write a 📅 event: how they know)`]; } },
+    about: { by: 'C', t: '{0} is about {1}', test: (S, W, x, q) => (W.info(x) && W.info(x).about === q ? [true] : [false, `${up(nameOf(W, x))}: it isn’t about ${W.name(q)}`]) },
+    notYetKnowsThat: { by: 'C', t: '{0} doesn’t know yet that {1} knows {2}', from: 'replaces history rule h2: it is now a fact of the state',
+      test: (S, W, q, p, x) => (!S.knowsThat.includes(`${q}|${p}|${x}`) ? [true] : [false, `${W.name(q)} already knows that ${W.name(p)} knows: it doesn’t surprise anymore (it happened before)`]) },
+    knowsThat: { by: 'C', t: '{0} knows that {1} knows {2}', test: (S, W, q, p, x) => (S.knowsThat.includes(`${q}|${p}|${x}`) ? [true] : [false, `${W.name(q)} doesn’t know that ${W.name(p)} knows ${thatOf(W, x)}: nothing let it show (you don’t ask « how do you know? » about nothing)`]) },
+    notSaid: { by: 'C', t: '{0} hasn’t been said in this scene', test: (S, W, x) => (!S.said.includes(x) ? [true] : [false, 'already said in this scene: it isn’t strange anymore']) },
+    canSlip: { by: 'C', t: '{0} can come out through a detail (not a secret)', test: (S, W, x) => { const I = W.info(x), k = I && KINDS[I.kind];
+      return k && k.bridges.length ? [true] : [false, `an info of kind « ${k ? k.n : '?'} » doesn’t come out through a detail: it takes an event that betrays it`]; } },
+    // THE BRIDGE. Carried by any block that passes an info without saying it. The trigger: what [Q] did or said in the 2 blocks
+    // just before. Their job → a move against (or like) their reputation, with a STRONG link; habit, link, past → a vague line
+    // they finish (the echo).
+    bridge: { by: 'J', t: 'just before, {0} did or said something that links to {1} (the 🌉 bridge)', from: 'Justin, 05/12: « Si les pharmaciens ne sont pas réputés pour bien jouer aux dés (s’ils jouent aux dés) alors ça fait du sens. Sinon, non. » · 06/12: « Fais attention aux liens faibles »',
+      test: (S, W, q, x, ctx) => {
+        const I = W.info(x); if (!I) return [false, 'no info'];
+        if (!KINDS[I.kind] || !KINDS[I.kind].bridges.length) return [true, 'not relevant: the condition « canSlip » already says it'];
+        const prev = ctx.steps.filter((s) => s.ok && s.i < ctx.i && s.i >= ctx.i - 2 && s.x.who === q && (s.b === 'plays' || s.b === 'says')).pop();
+        if (!prev) return [false, `nothing just before: ${W.name(q)} must first do (🎲 a move) or say (💬 a vague line) something that touches it`];
+        const P = ctx.x && ctx.x.who;
+        if (I.kind === 'identity') {
+          if (prev.b !== 'plays') return [false, `« ${(prev.beats.find((j) => j.t) || {}).t || line(W, prev.x.line).t} » says nothing about their job: it takes a 🎲 move that goes against (or with) what people say about ${W.role(I.role).pl}`];
+          const p = bridgeOf(W, { info: x, act: S.act.k, move: prev.x.move, P });
+          return p.ok ? [true, p.why, { bridge: p, trigger: prev.i }] : [false, p.why + (p.alts && p.alts.length ? ` → what would work: ${p.alts.map((a) => `« ${a.line} »`).join(' · ')}` : ''), { trigger: prev.i, weak: !!p.weak }];
+        }
+        if (prev.b !== 'says') return [false, `a move doesn’t touch ${I.kind === 'past' ? 'a past' : I.kind === 'link' ? 'a link' : 'a habit'}: ${W.name(q)} must say a 💬 vague line (a time, a place, a person)`];
+        const p = bridgeOf(W, { info: x, line: prev.t ? { ...line(W, prev.x.line), t: prev.t } : line(W, prev.x.line) });
+        return p.ok ? [true, p.why, { bridge: p, trigger: prev.i }] : [false, p.why, { trigger: prev.i }];
+      } },
+    dodgeOk: { by: 'C', t: '{0}: possible here', test: (S, W, m) => (m !== 'back' || (S.act && W.act(S.act.k).nudge) ? [true] : [false, 'no activity to go back to: it needs an activity going on (or another way)']) },
+    asked: { by: 'C', t: 'a question is waiting for {0}', test: (S, W, p) => (S.question && S.question.to === p ? [true] : [false, `no question is waiting for ${W.name(p)}`]) },
+    knowsAnswer: { by: 'C', t: '{0} knows what {1}’s answer would say', test: (S, W, z, p) => {
+      const q = S.question; if (!q || q.to !== p) return [false, `no question is waiting for ${W.name(p)}`];
+      const k = (q.how ? q.betrays : [q.on]).filter((t) => (S.knows[z] || []).includes(t));
+      return k.length ? [true, `${W.name(z)} knows ${thatOf(W, k[0])}`] : [false, `${W.name(z)} doesn’t know what ${W.name(p)} is keeping quiet: they can’t answer for them`]; } },
+    showable: { by: 'C', t: '{0} can be shown on screen', test: (S, W, x) => {
+      const I = W.info(x), E = W.evt(x);
+      if (I) return I.kind !== 'secret' ? [true] : [false, 'a secret can’t be seen: show the 📅 event that betrays it'];
+      return E && E.trace ? [true, `the trace: ${E.trace}`] : [false, 'this event leaves no trace to show (a flashback? to decide)']; } },
+    otherMood: { by: 'C', t: '{0} doesn’t already feel {1}', test: (S, W, p, e) => (S.mood[p] !== e ? [true] : [false, `${W.name(p)} is already ${e}`]) },
+    // technique conditions (the meaning), not block conditions (the possible)
+    motive: { by: 'J', t: '{0} has a reason to {1}', test: (S, W, p, side, x) => { const m = W.motive(p, side, x);
+      return m ? [true, `${MOTIVES[m.m].n}${because(m.because)}`] : [false, side === 'hide' ? `${W.name(p)} has no reason to hide it: the silence reads as rudeness, and the loop has nothing behind it (nothing to pay off)` : `${W.name(p)} has no reason to let it show: they’d stay quiet, or lie smoothly`]; } },
+    notDoubting: { by: 'C', t: '{0} doesn’t already sense that {1} hides {2}', from: 'replaces history rule h3: it is now a fact of the state',
+      test: (S, W, q, p, x) => (!S.doubts.includes(`${q}|${p}|${x}`) ? [true] : [false, `${W.name(q)} already senses that ${W.name(p)} is hiding it: not answering a 2nd time is a confession (→ the confrontation)`]) },
+  };
+  // the label of a condition, its slots filled ({0}, {1}… = its arguments: roles « [P] », or names)
+  const condLabel = (id, args) => CONDS[id].t.replace(/\{(\d)\}/g, (m, k) => (args && args[+k] != null ? args[+k] : '…'));
+
+  // ===================================================================== 5. THE BLOCKS (generic, with typed slots)
+  // n: the label ({slot}) · slots: { slot: type } · opt: optional slots · lab: the slot's name · pre: [condition, …slots]
+  // (@ = the context) · run(S, W, x, ctx) changes the state and returns the beats (what is played: line, silence, narration,
+  // close-up).
+  const CATS = {
+    move: { n: 'Come in, leave', ic: '🚪', c: '#5b8def' }, act: { n: 'The activity (the pretext)', ic: '♟️', c: '#9fb4c8' },
+    talk: { n: 'Talk', ic: '💬', c: '#ffd60a' }, quiet: { n: 'Go quiet, dodge', ic: '🤐', c: '#ff7a6b' },
+    body: { n: 'The body (look, touch, feel)', ic: '🫱', c: '#e59ad4' }, show: { n: 'Show', ic: '🎥', c: '#7ad7a0' },
+  };
+  const B1 = (p, o) => ({ w: p, ...o });
+  const TONE = { tone: 'tone' };
+  const BLOCKS = {
+    arrives: { cat: 'move', by: 'C', n: '{who} arrives', slots: { who: 'person' }, pre: [['notHere', 'who']],
+      run: (S, W, x) => { S.present.push(x.who); return [{ n: `${W.name(x.who)} arrives.` }]; } },
+    leaves: { cat: 'move', by: 'C', n: '{who} leaves', slots: { who: 'person' }, pre: [['here', 'who'], ['canLeave', 'who']],
+      run: (S, W, x) => { S.present = S.present.filter((p) => p !== x.who); S.left.push(x.who); if (S.act) S.act.with = S.act.with.filter((p) => p !== x.who); if (S.question && S.question.to === x.who) S.question = null; return [{ n: `${W.name(x.who)} gets up and leaves.` }]; } },
+    starts: { cat: 'act', by: 'C', n: '{who} starts {act}', slots: { who: 'person', act: 'activity' }, lab: { act: 'the activity' }, pre: [['here', 'who'], ['actHere', 'act'], ['noAct']],
+      run: (S, W, x) => { S.act = { k: x.act, with: [x.who] }; return [{ n: W.act(x.act).setup.replace(/\{Q\}/g, W.name(x.who)), gw: x.who }]; } },
+    joins: { cat: 'act', by: 'C-lu', n: '{who} asks to join {to}', slots: { who: 'person', to: 'person' }, pre: [['here', 'who'], ['here', 'to'], ['actOpen'], ['inAct', 'to']],
+      run: (S, W, x) => { S.offer = { from: x.who, to: x.to }; return [B1(x.who, { t: W.act(S.act.k).invite, how: 'sits down without waiting for an answer', face: 'neutral' })]; } },
+    accepts: { cat: 'act', by: 'C', n: '{who} accepts', slots: { who: 'person' }, pre: [['offerTo', 'who']],
+      run: (S, W, x) => { S.act.with.push(S.offer.from); S.offer = null; return [B1(x.who, { t: W.act(S.act.k).accept, face: 'neutral' })]; } },
+    plays: { cat: 'act', by: 'C', n: '{who} plays: {move}', slots: { who: 'person', move: 'move' }, pre: [['inAct', 'who'], ['moveInAct', 'move']],
+      run: (S, W, x) => [{ n: W.act(S.act.k).moves[x.move].see.replace(/\{Q\}/g, W.name(x.who)), gw: x.who }] },
+    says: { cat: 'talk', by: 'C', n: '{who} says to {to}: {line}', slots: { who: 'person', to: 'person', line: 'line', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to']],
+      run: (S, W, x) => [B1(x.who, { t: line(W, x.line).t, how: 'light', face: 'neutral' })] },
+    letsSlip: { cat: 'talk', by: 'J', n: '{who} lets {to} see they know {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'],
+      from: 'his block [information bizarrement connue de l’autre] (05/12), made generic: any block that passes an info without saying it carries the 🌉 bridge',
+      pre: [['here', 'who'], ['here', 'to'], ['knows', 'who', 'info'], ['about', 'info', 'to'], ['canSlip', 'info'], ['notYetKnowsThat', 'to', 'who', 'info'], ['notSaid', 'info'], ['bridge', 'to', 'info', '@']],
+      run: (S, W, x, ctx) => {
+        const p = ctx.extra.bridge, ml = W.motive(x.who, 'leak'), F = ml ? MOTIVES[ml.m] : null, d = (F && F.say) || { how: 'in passing', face: 'neutral' };
+        S.knowsThat.push(`${x.to}|${x.who}|${x.info}`); S.said.push(x.info);
+        if (p.kind !== 'echo' && !S.public.includes(x.info)) S.public.push(x.info);   // the line names the job: the audience hears it
+        const out = [B1(x.who, { t: p.line, how: d.how, face: d.face, look: d.look })];
+        if (F && F.after) out.push(B1(x.who, { sil: F.after.sil, how: F.after.how, face: F.after.face, look: F.after.look }));
+        return out; } },
+    tells: { cat: 'talk', by: 'C', n: '{who} tells {to}, plainly: {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['knows', 'who', 'info']],
+      run: (S, W, x) => { const I = W.info(x.info); learn(S, x.to, x.info); S.said.push(x.info); if (!S.public.includes(x.info)) S.public.push(x.info);
+        if (I.about !== x.to && !S.knowsThat.includes(`${x.to}|${x.who}|${x.info}`)) S.knowsThat.push(`${x.to}|${x.who}|${x.info}`);
+        return [B1(x.who, { t: I.clear || `(says it: ${I.v})`, face: 'neutral' })]; } },
+    asks: { cat: 'talk', by: 'J', n: '{who} asks {to} about {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to']],
+      run: (S, W, x) => { const I = W.info(x.info), A = S.act && S.act.with.includes(x.who) && W.act(S.act.k), t = questionOf(W, I);
+        S.question = { from: x.who, to: x.to, on: x.info, betrays: [x.info], t, names: false };
+        return [B1(x.who, { t: (anx(S, x.who) ? '… ' : '') + t, how: (A && A.askHow) || 'light', face: 'neutral', look: A && A.askHow ? 'away' : undefined })]; } },
+    asksHow: { cat: 'talk', by: 'C-lu', n: '{who} asks {to} how they know {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['knowsThat', 'who', 'to', 'info']],
+      run: (S, W, x) => { const I = W.info(x.info), e = W.source(x.to, x.info), t = noticeOf(W, I);
+        S.question = { from: x.who, to: x.to, on: x.info, how: true, betrays: e ? [e.id, ...(e.betrays || [])] : [], t, names: I.kind === 'identity' };
+        return [B1(x.who, { sil: anx(S, x.who) ? 1500 : 1200, how: 'stops', face: 'doubt' }), B1(x.who, { t: (anx(S, x.who) ? '… ' : '') + t, face: 'suspicious' })]; } },
+    answers: { cat: 'talk', by: 'C', n: '{who} answers', slots: { who: 'person', ...TONE }, opt: ['tone'], pre: [['asked', 'who']],
+      run: (S, W, x) => { const q = S.question;
+        for (const t of q.betrays) { learn(S, q.from, t); if (!S.public.includes(t)) S.public.push(t); }
+        if (!q.how) { learn(S, q.from, q.on); if (!S.public.includes(q.on)) S.public.push(q.on); }
+        const e = q.how && W.evt(q.betrays[0]); S.question = null;
+        return [B1(x.who, { t: e ? e.says || `(says it: ${W.name(e.who)} ${e.did})` : (W.info(q.on).clear || `(answers: ${W.info(q.on).v})`), face: 'neutral' })]; } },
+    answersFor: { cat: 'talk', by: 'C', n: '{who} answers instead of {instead}', slots: { who: 'person', instead: 'person', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['knowsAnswer', 'who', 'instead']],
+      run: (S, W, x) => { const q = S.question, k = (q.how ? q.betrays : [q.on]).filter((t) => (S.knows[x.who] || []).includes(t));
+        for (const t of k) { learn(S, q.from, t); if (!S.public.includes(t)) S.public.push(t); }
+        S.question = null; const I = k.map((t) => W.info(t)).find(Boolean), E = k.map((t) => W.evt(t)).find(Boolean);
+        return [B1(x.who, { t: I ? I.clear || `(says it: ${I.v})` : E ? `(says it: ${W.name(E.who)} ${E.did})` : '…', how: 'cutting in', face: 'neutral' }),
+          B1(x.instead, { sil: 1300, how: `looks at ${W.name(x.who)}`, face: 'cold' })]; } },
+    silent: { cat: 'quiet', by: 'C-lu', n: '{who} goes silent', slots: { who: 'person' }, pre: [['here', 'who']],
+      run: (S, W, x) => { const q = S.question && S.question.to === x.who ? S.question : null, mh = q && q.betrays.map((t) => W.motive(x.who, 'hide', t)).find(Boolean), J = mh ? MOTIVES[mh.m].play : null;
+        return [B1(x.who, J ? { sil: J.sil, how: J.how, face: J.face, look: J.look } : { sil: 1400, how: 'says nothing', face: 'neutral' })]; } },
+    dodges: { cat: 'quiet', by: 'C-lu', n: '{who} dodges: {dodge}', slots: { who: 'person', dodge: 'dodge', ...TONE }, opt: ['tone'], pre: [['asked', 'who'], ['dodgeOk', 'dodge']],
+      run: (S, W, x, ctx) => { const m = dodgeOf(W, x), A = S.act && W.act(S.act.k), a = anx(S, x.who), mh = S.question.betrays.map((t) => W.motive(x.who, 'hide', t)).find(Boolean), J = mh ? MOTIVES[mh.m].play : { how: 'looks at the game', face: 'neutral' };
+        S.question = null; ctx.dodge = m;
+        if (m === 'cut') return [B1(x.who, { t: 'It’s…', how: 'starts', face: 'embarrassed', look: 'away' }), B1(x.who, { sil: 900, how: 'stops', face: 'embarrassed', look: 'away' }), B1(x.who, { t: 'Forget it.', face: 'sad', look: 'away' })];
+        if (m === 'turn') return [B1(x.who, { t: 'What about you?', how: 'right away', face: 'smile' })];
+        if (!A || !A.nudge) return [B1(x.who, { t: (a ? 'Uh… ' : '') + 'Let’s talk about something else.', face: J.face, look: 'away' })];
+        return [B1(x.who, { t: (a ? 'Uh… ' : '') + A.nudge, how: a ? 'looks at the game' : J.how, face: J.face, look: a ? 'away' : J.look })]; } },
+    looks: { cat: 'body', by: 'C', n: '{who} looks at {to}', slots: { who: 'person', to: 'person' }, pre: [['here', 'who'], ['here', 'to']],
+      run: (S, W, x) => [B1(x.who, { sil: 900, how: `looks at ${W.name(x.to)}`, face: (EMOTIONS[S.mood[x.who]] || {}).face || 'neutral', to: x.to })] },
+    touches: { cat: 'body', by: 'C', n: '{who} touches {to}', slots: { who: 'person', to: 'person' }, pre: [['here', 'who'], ['here', 'to'], ['touch']],
+      run: (S, W, x) => [{ n: `${W.name(x.who)} puts a hand on ${W.name(x.to)}’s arm.`, gw: x.who }] },
+    feels: { cat: 'body', by: 'C', n: '{who} feels: {emotion}', slots: { who: 'person', emotion: 'emotion' }, pre: [['here', 'who'], ['otherMood', 'who', 'emotion']],
+      run: (S, W, x) => { S.mood[x.who] = x.emotion; const E = EMOTIONS[x.emotion] || {}; return [B1(x.who, { sil: 800, how: E.shows || x.emotion, face: E.face || 'neutral', look: E.look, by: 'emo' })]; } },
+    sees: { cat: 'show', by: 'C', n: '{who} sees {fact}', lab: { fact: 'what we show' }, slots: { who: 'witness', fact: 'fact' }, pre: [['showable', 'fact']],
+      run: (S, W, x) => { const E = W.evt(x.fact), I = W.info(x.fact), add = [x.fact, ...(E ? E.betrays || [] : [])];
+        for (const t of add) { if (!S.public.includes(t)) S.public.push(t); if (x.who !== 'public') learn(S, x.who, t); }
+        return [E ? { ins: up(E.trace) } : { n: I.shows || `We see: ${I.v}.` }]; } },
+  };
+  const learn = (S, p, x) => { if (!p || p === 'public') return; (S.knows[p] = S.knows[p] || []); if (!S.knows[p].includes(x)) S.knows[p].push(x); };
+  const anx = (S, p) => !!(S.mood && S.mood[p] === 'anxious');
+  const dodgeOf = (W, x) => { if (x.dodge && x.dodge !== 'auto') return x.dodge; const ml = W.motive(x.who, 'leak'); return (ml && MOTIVES[ml.m].exit) || 'back'; };
+  // emotion and tone change how it's played (not the state): silence length, face, voice
+  function moodBeat(S, j) {
+    if (!j.w || j.by === 'J' || j.by === 'emo') return j;
+    const E = EMOTIONS[S.mood[j.w]]; if (!E) return j;
+    const o = { ...j };
+    if (o.sil && E.sil && E.sil !== 1) o.sil = Math.max(300, Math.round((o.sil * E.sil) / 100) * 100);
+    if ((!o.face || o.face === 'neutral') && E.face) o.face = E.face;
+    if (o.t && E.voice && !o.how) o.how = E.voice;
+    if (E.look && o.look == null && !o.t) o.look = E.look;
+    return o;
+  }
+  function toneBeats(beats, tone) {
+    const T = TONES[tone]; if (!T) return beats;
+    const k = beats.findIndex((j) => j.t != null); if (k < 0) return beats;
+    const o = [...beats]; o[k] = { ...o[k], how: T.how, ...(T.face ? { face: T.face } : {}), ...(T.look !== undefined ? { look: T.look || undefined } : {}), tone }; return o;
+  }
+
+  // ===================================================================== 6. THE AUDIENCE RULES (read on what changes)
+  // Each rule: what it looks at, what it does. None belongs to a technique. A technique can add one (R11 came with the source
+  // that raises a question).
+  const RULES = {
+    R1: { by: 'C', n: 'Exposition', t: 'an info enters what the audience knows → they learn it' },
+    R2: { by: 'C', n: 'Unexplained knowledge', t: 'P lets on they know X, and the audience saw no event that taught it → 🔎 « how does P know X? » opens (or comes back). If the audience saw it: irony (the audience knows how; Q doesn’t)' },
+    R3: { by: 'C', n: 'The held-back answer', t: 'a question stays unanswered (dodge, leave, the scene cuts) → what the real answer would betray: ❓ opens if the audience doesn’t know it, ⏳ « will it come out? » if they do. Q senses something is hidden' },
+    R4: { by: 'C', n: 'Q flinches', t: 'Q learns that P knows something about them → tension rises; Q is unsettled' },
+    R5: { by: 'C', n: 'Attachment', t: 'they don’t answer, AND they hide out of shame or to protect someone, AND the audience knows what they hide, AND we see the effort → we care (otherwise, says why not)' },
+    R6: { by: 'C', n: 'The reveal', t: 'the audience sees the event → 🔎 closes; what it betrays, the audience knows: ❓ closes, and becomes ⏳ if the person it touches doesn’t know' },
+    R7: { by: 'C', n: 'The person it touches finds out', t: 'the person X touches learns it → ⏳ closes' },
+    R8: { by: 'C', n: 'Irony', t: 'the audience knows something that touches someone present who doesn’t → tension stays up while they don’t' },
+    R9: { by: 'C', n: 'Witnesses', t: 'someone else is there when something is said → they hear it: they learn it (unless it’s said low). If it touches them, tension rises' },
+    R10: { by: 'C', n: 'The stolen answer', t: 'someone answers for the one who was silent → what they hid is said without them: they lose control (a debt between them)' },
+    R11: { by: 'C', n: 'The answer raises a question', from: 'Justin, 07/12: « "Votre soeur me l’as dit". Puis ça lance la convo sur la soeur et on apprend que Claire frequentai la soeur. »', t: 'how P knew comes out, and it brings in someone new → ❓ opens on what that link hides (who is P to them?)' },
+  };
+  const LOOP_IC = { source: '🔎', secret: '❓', issue: '⏳' };
+  function loopQ(W, S, b) {
+    if (b.kind === 'source') return S.public.includes(b.info) ? `How does ${W.name(b.who)} know ${thatOf(W, b.info)}?` : `What does ${W.name(b.who)} know about ${W.name(b.to)}?`;
+    const I = W.info(b.info); return b.kind === 'secret' ? I.q || `What is ${W.name(b.who)} hiding?` : I.next || `Will ${W.name(I.touches || b.to)} find out?`;
+  }
+  function opens(S, W, kind, o, at, rule, eff) {
+    const b0 = S.loops.find((b) => !b.closed && b.kind === kind && b.info === o.info && (kind !== 'source' || b.who === o.who));
+    if (b0) { b0.signs.push({ scene: S.scene, at, r: rule }); eff.push({ r: rule, mv: 'relaunch', b: b0.id, t: `${LOOP_IC[kind]} comes back: ${b0.q}` }); return b0; }
+    const b = { id: `b${S.loops.length + 1}`, kind, ...o, opened: { scene: S.scene, at, r: rule }, signs: [], closed: null };
+    b.q = loopQ(W, S, b); S.loops.push(b); eff.push({ r: rule, mv: 'opens', b: b.id, t: `${LOOP_IC[kind]} opens: ${b.q}` }); return b;
+  }
+  const closes = (S, b, at, rule, why, eff) => { b.closed = { scene: S.scene, at, r: rule, why }; eff.push({ r: rule, mv: 'closes', b: b.id, t: `${LOOP_IC[b.kind]} closes: ${b.q} → ${why}` }); };
+  const feel = (S, p, t, at) => { if (!p || p === 'public') return; (S.inner[p] = S.inner[p] || []); if (!S.inner[p].some((x) => x.t === t)) S.inner[p].push({ t, at }); };
+  // the held-back answer (R3), and the attachment (R5) that depends on it
+  function held(S, W, q, at, ctx, eff) {
+    for (const t of q.betrays) {
+      if (W.evt(t)) { if (!S.public.includes(t)) opens(S, W, 'source', { who: q.to, to: q.from, info: q.on, evt: t }, at, 'R3', eff); continue; }
+      const I = W.info(t); if (!I) continue;
+      if (S.public.includes(t)) { if (I.next && !(S.knows[I.touches || q.from] || []).includes(t)) opens(S, W, 'issue', { who: q.to, to: q.from, info: t }, at, 'R3', eff); }
+      else opens(S, W, 'secret', { who: q.to, to: q.from, info: t }, at, 'R3', eff);
+      if (!S.doubts.includes(`${q.from}|${q.to}|${t}`)) { S.doubts.push(`${q.from}|${q.to}|${t}`); eff.push({ r: 'R3', t: `${W.name(q.from)} senses ${W.name(q.to)} is hiding something` }); feel(S, q.from, `senses ${W.name(q.to)} is hiding something`, at); }
+      // R5: attachment
+      const mh = W.motive(q.to, 'hide', t);
+      if (mh) {
+        const prev = ctx.steps.filter((s) => s.ok && s.x.who === q.to && s.i < at).pop();
+        const effort = ctx.dodge === 'cut' ? 'starts, then stops' : prev && prev.b === 'silent' && prev.beats[0] && prev.beats[0].sil >= 1500 && prev.beats[0].look === 'away' ? prev.beats[0].how : null;
+        const conds = [[!!MOTIVES[mh.m].attach, `hides out of ${MOTIVES[mh.m].n}${MOTIVES[mh.m].attach ? '' : ' (not shame or protecting someone)'}`], [S.public.includes(t), S.public.includes(t) ? 'the audience knows what is hidden' : 'the audience doesn’t know what is hidden'], [!!effort, effort ? `we see the effort: ${effort}` : 'we don’t see any effort']];
+        const ok = conds.every((c) => c[0]);
+        eff.push({ r: 'R5', ok, conds, t: ok ? 'we care: they want to and can’t' : mh.m === 'strategy' ? 'no attachment: hiding out of strategy, eyes on the other → the silence reads as a threat' : `no attachment: ${conds.filter((c) => !c[0]).map((c) => c[1]).join('; ')}` });
+      }
+    }
+  }
+  // R9: the witnesses hear what is said (unless it's low)
+  function witnesses(S0, S, W, bid, x, ctx, eff) {
+    const talk = ['letsSlip', 'tells', 'answers', 'answersFor', 'asks', 'asksHow', 'says'];
+    if (!talk.includes(bid)) return;
+    const around = S.present.filter((z) => ![x.who, x.to, x.instead].includes(z) && !(bid === 'answers' && S0.question && z === S0.question.from));
+    for (const z of around) {
+      if (x.tone === 'low') { eff.push({ r: 'R9', t: `${W.name(z)} doesn’t hear: it’s said low` }); continue; }
+      const learnt = [];
+      const hear = (t) => { if (!(S.knows[z] || []).includes(t)) { learn(S, z, t); learnt.push(t); } };
+      const tell = (t) => { const I = W.info(t), touch = !!(I && (I.touches === z || I.about === z));
+        eff.push({ r: 'R9', t: `${W.name(z)} hears it, and learns ${thatOf(W, t)}${touch ? ` — it touches ${W.name(z)}: tension rises` : ''}`, touch });
+        if (touch) feel(S, z, `shaken: ${thatOf(W, t)}`, ctx.i); };
+      if (bid === 'letsSlip') {
+        const p = ctx.extra.bridge;
+        if (p && p.kind !== 'echo') hear(x.info); else if (!(S.knows[z] || []).includes(x.info)) eff.push({ r: 'R9', t: `${W.name(z)} hears « ${p ? p.line : '…'} », without understanding` });
+        learnt.splice(0).forEach(tell);
+        if ((S.knows[z] || []).includes(x.info) && !S.knowsThat.includes(`${z}|${x.who}|${x.info}`)) { S.knowsThat.push(`${z}|${x.who}|${x.info}`); eff.push({ r: 'R9', t: `${W.name(z)} understands that ${W.name(x.who)} knows ${thatOf(W, x.info)}` }); }
+      }
+      if (bid === 'tells') hear(x.info);
+      if ((bid === 'answers' || bid === 'answersFor') && S0.question) { const q = S0.question; (q.how ? q.betrays : [q.on, ...q.betrays]).forEach((t) => hear(t)); }
+      learnt.forEach(tell);
+    }
+  }
+  function rules(S0, S, W, bid, x, ctx) {
+    const eff = [], at = ctx.i, fresh = S.public.filter((t) => !S0.public.includes(t));
+    for (const t of fresh) eff.push({ r: 'R1', t: W.info(t) ? `the audience learns: ${W.info(t).v}` : `the audience sees: ${nameOf(W, t)}` });
+    if (bid === 'letsSlip') {
+      const e = W.source(x.who, x.info);
+      if (e && S.public.includes(e.id)) eff.push({ r: 'R2', t: `irony: the audience knows how (${W.name(e.who)} ${e.did}); ${W.name(x.to)} doesn’t` });
+      else opens(S, W, 'source', { who: x.who, to: x.to, info: x.info, evt: e ? e.id : null }, at, 'R2', eff);
+      if (e) for (const r of e.betrays || []) { const b = S.loops.find((y) => !y.closed && y.info === r && y.kind !== 'source'); if (b) { b.signs.push({ scene: S.scene, at, r: 'R2' }); eff.push({ r: 'R2', mv: 'relaunch', b: b.id, t: `${LOOP_IC[b.kind]} comes back: ${b.q}` }); } }
+      eff.push({ r: 'R4', t: `${W.name(x.to)} flinches: ${W.name(x.who)} knows ${thatOf(W, x.info)}` });
+      feel(S, x.to, `unsettled: ${W.name(x.who)} knows ${thatOf(W, x.info)}`, at);
+    }
+    if ((bid === 'dodges' || bid === 'leaves') && S0.question && S0.question.to === x.who) held(S, W, S0.question, at, ctx, eff);
+    if (bid === 'answers') eff.push({ r: 'R7', t: `${W.name(S0.question.from)} has the answer: the question is closed` });
+    if (bid === 'answersFor') { eff.push({ r: 'R10', t: `${W.name(x.who)} answers instead of ${W.name(x.instead)}: what they kept quiet is said without them` }); feel(S, x.instead, `robbed: ${W.name(x.who)} said it for them`, at); }
+    witnesses(S0, S, W, bid, x, ctx, eff);
+    // R6: what becomes public closes · R11: a source that comes out can bring in a new question
+    for (const t of fresh) {
+      const E = W.evt(t);
+      if (E) {
+        for (const b of S.loops.filter((y) => !y.closed && y.kind === 'source' && (y.evt === E.id || (y.who === E.who && (E.gives || []).includes(y.info))))) closes(S, b, at, 'R6', `${W.name(E.who)} ${E.did}`, eff);
+        for (const r of E.raises || []) { const I = W.info(r); if (I && !S.public.includes(r)) opens(S, W, 'secret', { who: I.about, to: x.from || (S0.question && S0.question.from) || null, info: r }, at, 'R11', eff); }
+      }
+      const I = W.info(t);
+      if (I) for (const b of S.loops.filter((y) => !y.closed && y.kind === 'secret' && y.info === t)) {
+        closes(S, b, at, 'R6', 'the audience knows', eff);
+        const tou = I.touches || b.to; if (I.next && tou && !(S.knows[tou] || []).includes(t)) opens(S, W, 'issue', { who: b.who, to: tou, info: t }, at, 'R6', eff);
+      }
+    }
+    // R7: the person it touches finds out
+    for (const b of S.loops.filter((y) => !y.closed && y.kind === 'issue')) { const I = W.info(b.info), tou = I.touches || b.to; if ((S.knows[tou] || []).includes(b.info)) { closes(S, b, at, 'R7', `${W.name(tou)} knows`, eff); feel(S, tou, `hit: ${thatOf(W, b.info)}`, at); } }
+    return eff;
+  }
+  // what the audience holds at each moment: irony (R8), the waiting question, Q who flinched → the tension
+  function reading(S, W) {
+    const irony = W.infos.filter((I) => S.public.includes(I.id) && I.touches && S.present.includes(I.touches) && !(S.knows[I.touches] || []).includes(I.id)).map((I) => `the audience knows ${I.that || 'that ' + I.v}; ${W.name(I.touches)} doesn’t`);
+    const fl = S.knowsThat.filter((k) => { const [q, p] = k.split('|'); return S.present.includes(q) && S.present.includes(p) && S.flinched.includes(k); }).length;
+    return { irony, tension: (S.question ? 1 : 0) + irony.length + fl, open: S.loops.filter((b) => !b.closed).map((b) => b.id) };
+  }
+
+  // ===================================================================== 7. THE TECHNIQUES (from bank.js) and the history rules
+  const TECHS = (BANK && BANK.TECHS) || {};
+  const HIST = {
+    h1: { by: 'C', t: 'the same technique, by the same person, not two scenes in a row', test: (hist, sc, prevId, tech, r) => !!prevId && hist.some((h) => h.scene === prevId && h.tech === tech && h.P === r.P) },
+    h4: { by: 'C', t: 'a reputation (a job + a trait) serves once per story', test: (hist, sc, prevId, tech, r) => !!r.ref && hist.some((h) => h.ref === r.ref && h.scene !== sc) },
+  };
+  function recognize(W, sc, steps, S0s, hist, prevId, end) {
+    const out = [];
+    const cond = (c, roles, S) => { const [id, ...a] = c; const r = CONDS[id].test(S, W, ...a.map((k) => roles[k] || k)); return { ok: r[0], t: r[1] || '', c: id }; };
+    for (const [id, T] of Object.entries(TECHS)) {
+      const find = BANK.FIND && BANK.FIND[id]; if (!find) continue;
+      for (const m of find({ W, sc, steps, S0s, end, cond, T })) {
+        const hs = (T.history || []).filter((h) => HIST[h].test(hist, sc.id, prevId, id, { P: m.roles.P, ref: m.ref })).map((h) => ({ ok: false, c: h, t: HIST[h].t, n: `history ${h}` }));
+        out.push({ tech: id, ...m, conds: [...m.conds, ...hs], ok: m.conds.every((c) => c.ok) && !hs.length });
+      }
+    }
+    // the pretext (a track, C): the activity started, joined, gone back to
+    const pre = steps.filter((s) => s.ok && (['starts', 'joins', 'accepts'].includes(s.b) || (s.b === 'dodges' && s.dodge === 'back') || s.b === 'plays')).map((s) => s.i);
+    if (pre.length && steps.some((s) => s.ok && (s.b === 'joins' || (s.b === 'dodges' && s.dodge === 'back')))) out.push({ tech: 'pretext', at: pre, roles: {}, conds: [], ok: true, track: true });
+    return out;
+  }
+
+  // ===================================================================== 8. THE SCENE OBJECTIVES (the hat) and THE PEOPLE'S GOALS
+  // Scene: { k: 'show' | 'open' | 'tease' | 'reveal', info, loop? }: checked on the loops and the audience, at the end of the scene.
+  const OBJECTIVES = {
+    show: { by: 'C', n: 'show', t: (W, o) => `the audience learns ${thatOf(W, o.info)}`, test: (S, W, o) => S.public.includes(o.info) },
+    open: { by: 'J', n: 'open', t: (W, o) => `${LOOP_IC[o.loop || 'secret']} open ${o.loop === 'source' ? `« how do they know ${thatOf(W, o.info)}? »` : `a loop on ${thatOf(W, o.info)}`}`,
+      test: (S, W, o, sid) => S.loops.some((b) => b.info === o.info && (!o.loop || b.kind === o.loop) && b.opened.scene === sid) },
+    tease: { by: 'J', n: 'tease', t: (W, o) => `tease ${thatOf(W, o.info)}`,
+      test: (S, W, o, sid) => S.loops.some((b) => b.info === o.info && b.kind !== 'source' && (b.opened.scene === sid || b.signs.some((x) => x.scene === sid))) },
+    reveal: { by: 'J', n: 'reveal', t: (W, o) => `reveal ${o.loop === 'source' ? `how they know ${thatOf(W, o.info)}` : thatOf(W, o.info)}`,
+      test: (S, W, o, sid) => S.loops.some((b) => b.info === o.info && (!o.loop || b.kind === o.loop) && b.closed && b.closed.scene === sid) || (!o.loop && S.public.includes(o.info) && Object.values(S.knows).some((L) => L.includes(o.info))) },
+  };
+  const forObjective = (o) => Object.entries(TECHS).filter(([, T]) => T.useWhen && T.useWhen.story.some((h) => h.goal === o.k && (!h.loop || !o.loop || h.loop === o.loop))).map(([k]) => k);
+  // Each person's goal in the scene (Justin, 07/12: « et L'objectif de la personne dans la scène »). Typed, so its status is read
+  // on the state at every block: ⏳ open · 🛡 holding (so far so good) · ✓ done · ✗ lost. When a scene gives none, it comes from
+  // their reason to hide (keep it from the person it touches), marked « from their motive ».
+  const GOALS = {
+    learn: { by: 'C', n: 'find out', ic: '🔍', t: (W, g) => `find out ${thatOf(W, g.info)}`, st: (S, W, g, p) => ((S.knows[p] || []).includes(g.info) ? 'done' : 'open') },
+    source: { by: 'C', n: 'find out how they know', ic: '🔎', t: (W, g) => `find out how ${W.name(g.from)} knows ${thatOf(W, g.info)}`,
+      st: (S, W, g, p) => { const e = W.source(g.from, g.info); return e && (S.knows[p] || []).includes(e.id) ? 'done' : 'open'; } },
+    hide: { by: 'C', n: 'keep it hidden', ic: '🤐', t: (W, g) => `keep ${g.from ? W.name(g.from) : 'everyone'} from learning ${thatOf(W, g.info)}`,
+      st: (S, W, g) => ((g.from ? (S.knows[g.from] || []).includes(g.info) : S.public.includes(g.info)) ? 'lost' : 'holding') },
+    unsettle: { by: 'C', n: 'get under their skin', ic: '🎯', t: (W, g) => `get under ${W.name(g.who)}’s skin`,
+      st: (S, W, g, p) => (S.flinched.some((k) => k.startsWith(`${g.who}|${p}|`)) || S.doubts.some((k) => k.startsWith(`${g.who}|${p}|`)) ? 'done' : 'open') },
+    keep: { by: 'C', n: 'keep it going', ic: '♟️', t: (W, g) => `keep ${W.act(g.act) ? W.act(g.act).n : g.act} going, nobody leaves`,
+      st: (S, W, g) => (S.left.length ? 'lost' : S.act && S.act.k === g.act ? 'holding' : 'open') },
+  };
+  const GOAL_IC = { open: '⏳', holding: '🛡', done: '✓', lost: '✗' };
+  // derived: only against someone in the scene who doesn't know it yet (the person it touches first); nobody → no goal
+  function goalsOf(W, sc, S) {
+    const out = {}, cast = uniq([...(sc.here || []), ...(sc.blocks || []).filter((b) => b.b === 'arrives').map((b) => b.s && b.s.who)].filter(Boolean));
+    const unaware = (z, x) => !(S.knows[z] || []).includes(x);
+    for (const p of cast) {
+      const g = (sc.goals || {})[p]; if (g && GOALS[g.k]) { out[p] = { ...g }; continue; }
+      for (const mh of (W.person(p).motives || []).filter((m) => MOTIVES[m.m] && MOTIVES[m.m].side === 'hide' && m.on && W.info(m.on))) {
+        const I = W.info(mh.on), from = [I.touches, I.about, ...cast].find((z) => z && z !== p && cast.includes(z) && unaware(z, mh.on));
+        if (from) { out[p] = { k: 'hide', info: mh.on, from, derived: true }; break; }
+      }
+    }
+    return out;
+  }
+  // what each one really wants: their reason to hide (and what), against their reason to let it slip
+  function deepOf(W, p) {
+    const P = W.person(p), L = [];
+    if (P.deep) L.push(P.deep);
+    for (const m of P.motives || []) { const Mo = MOTIVES[m.m]; if (!Mo) continue;
+      if (Mo.side === 'hide') L.push(`keep hidden: ${m.on && W.info(m.on) ? W.info(m.on).v : 'it'} (${Mo.n})`); else L.push(Mo.deep); }
+    return L.join(' · against: ') || '—';
+  }
+  // the beat-by-beat tracking: for each person there, what they do, their goal, what they really want, what they feel
+  function trackOf(W, S, S0, st, goals) {
+    const out = {}, cast = uniq([...S.present, ...(S0 ? S0.present : []), ...st.beats.map((j) => j.w).filter(Boolean)]).filter((p) => p !== 'public');
+    const spoke = st.beats.find((j) => j.t && j.w), low = st.x.tone === 'low';
+    for (const p of cast) {
+      const mine = st.beats.filter((j) => j.w === p || j.gw === p);
+      let does = mine.map((j) => (j.t ? `says « ${j.t} »${j.how ? ` (${j.how})` : ''}` : j.sil ? `silence ${(j.sil / 1000).toFixed(1)} s${j.how ? `, ${j.how}` : ''}` : j.n ? j.n.replace(`${W.name(p)} `, '') : '')).filter(Boolean).join(' · ');
+      if (!st.ok && st.x.who === p) does = '✗ (the block doesn’t hold)';
+      else if (!does) does = !S.present.includes(p) ? (S0 && S0.present.includes(p) ? 'gone' : 'not here') : spoke && spoke.w !== p ? (low && ![st.x.to, st.x.who].includes(p) ? 'doesn’t hear (low)' : 'listens') : '—';
+      const g = goals[p], gs = g ? { t: GOALS[g.k].t(W, g), st: GOALS[g.k].st(S, W, g, p), derived: !!g.derived } : null;
+      const inner = (S.inner[p] || []).map((x) => x.t), was = S0 ? (S0.inner[p] || []).map((x) => x.t) : [];
+      out[p] = { does, goal: gs, deep: deepOf(W, p), mood: S.mood[p], moodNew: !!(S0 && S0.mood[p] !== S.mood[p]), inner, innerNew: inner.filter((t) => !was.includes(t)) };
+    }
+    return out;
+  }
+
+  // ===================================================================== 9. PLAY: linked scenes, in order, on the same world
+  // scenes: [{ id, n, place, here: [already there], moods?: { person: emotion }, objectives: [...], goals?: { person: goal },
+  //            blocks: [{ b, s: { slot: value }, t?: a line written by hand, j?: how it's played, written by hand, by? }] }]
+  function play(seed, scenes) {
+    const W = world(seed); let P = state0(W); const out = [];
+    scenes.forEach((sc, si) => {
+      const mood = {}; for (const p of W.people) mood[p.id] = p.mood || 'relaxed'; Object.assign(mood, sc.moods || {});
+      const S = { ...clone(P), scene: sc.id, place: sc.place, act: null, present: [...(sc.here || [])], offer: null, question: null, said: [], flinched: [], mood, inner: {}, left: [] };
+      const goals = goalsOf(W, sc, S);
+      const steps = [], S0s = [];
+      (sc.blocks || []).forEach((bl, i) => {
+        const B = BLOCKS[bl.b], x = { ...(bl.s || {}) }; S0s[i] = clone(S);
+        const base = { i, b: bl.b, x, ok: false, fails: [], beats: [], effects: [], extra: {}, q0: S.question ? clone(S.question) : null, t: bl.t };
+        const done = (o) => { const st = { ...base, ...o, S: snap(S, W) }; st.track = trackOf(W, st.S, i > 0 ? steps[i - 1].S : null, st, goals); steps.push(st); };
+        if (!B) { done({ fails: [{ c: '?', why: `unknown block: ${bl.b}` }] }); return; }
+        const miss = Object.keys(B.slots).filter((k) => !(B.opt || []).includes(k) && (x[k] == null || x[k] === ''));
+        if (miss.length) { done({ fails: [{ c: 'slot', why: `to fill: ${miss.map((k) => `${TYPES[B.slots[k]].ic} ${(B.lab && B.lab[k]) || k}`).join(', ')}` }] }); return; }
+        const ctx = { i, steps, extra: {}, sc, x };
+        const pre = B.pre.map(([c, ...a]) => { const r = CONDS[c].test(S, W, ...a.map((k) => (k === '@' ? ctx : x[k]))); if (r[2]) Object.assign(ctx.extra, r[2]); return { c, a: a.filter((k) => k !== '@').map((k) => x[k]), ok: r[0], why: r[1] || '' }; });
+        const fails = pre.filter((r) => !r.ok);
+        if (fails.length) { done({ fails, pre, extra: ctx.extra }); return; }
+        const S0 = clone(S); let beats = B.run(S, W, x, ctx);
+        if (bl.b === 'letsSlip') S.flinched.push(`${x.to}|${x.who}|${x.info}`);
+        beats = beats.map((j) => moodBeat(S, j));
+        if (x.tone) beats = toneBeats(beats, x.tone);
+        if (bl.t) { const by = bl.by || 'J', k = beats.findIndex((j) => j.t != null); if (k >= 0) beats[k] = { ...beats[k], t: bl.t, by }; else if (beats[0] && beats[0].n) beats[0] = { ...beats[0], n: bl.t, by }; else if (beats[0] && beats[0].ins) beats[0] = { ...beats[0], ins: bl.t, by }; }
+        if (bl.j) beats[0] = { ...beats[0], ...bl.j, by: bl.by || 'J' };   // how it's played, written by hand (face, manner, silence)
+        beats = beats.map((j) => ({ ...j, ...(j.n ? { n: up(j.n) } : {}), ...(j.ins ? { ins: up(j.ins) } : {}) }));
+        const effects = rules(S0, S, W, bl.b, x, ctx).map((e) => ({ ...e, t: up(e.t) }));
+        done({ ok: true, pre, beats, effects, extra: ctx.extra, dodge: ctx.dodge });
+      });
+      // the scene cuts: a waiting question stays unanswered (R3)
+      const end = { q: S.question ? clone(S.question) : null, effects: [] };
+      if (S.question) { held(S, W, S.question, steps.length, { steps, dodge: 'scene-cut' }, end.effects); end.effects.unshift({ r: 'R3', t: `the scene cuts: « ${S.question.t} » stays unanswered` }); end.effects = end.effects.map((e) => ({ ...e, t: up(e.t) })); S.question = null; }
+      const techs = recognize(W, sc, steps, S0s, S.hist, si > 0 ? scenes[si - 1].id : null, end);
+      for (const t of techs.filter((x) => !x.track)) S.hist.push({ n: S.hist.length + 1, scene: sc.id, tech: t.tech, P: t.roles.P, Q: t.roles.Q, X: t.roles.X, at: t.at, ok: t.ok, ref: t.ref || null, line: t.line || '' });
+      const objectives = (sc.objectives || []).map((o) => ({ ...o, ok: !!(OBJECTIVES[o.k] && OBJECTIVES[o.k].test(S, W, o, sc.id)), t: OBJECTIVES[o.k] ? OBJECTIVES[o.k].t(W, o) : o.k, by: forObjective(o) }));
+      const fS = snap(S, W), gl = Object.entries(goals).map(([p, g]) => ({ p, ...g, t: GOALS[g.k].t(W, g), st: GOALS[g.k].st(fS, W, g, p) }));
+      out.push({ id: sc.id, n: sc.n, place: sc.place, steps, end, techs, objectives, goals: gl, S: fS });
+      P = {}; for (const k of PERSIST) P[k] = clone(S[k]);
+    });
+    return { W, scenes: out, final: P };
+  }
+  function snap(S, W) { const s = clone({ present: S.present, act: S.act, question: S.question, knows: S.knows, knowsThat: S.knowsThat, doubts: S.doubts, public: S.public, loops: S.loops, flinched: S.flinched, mood: S.mood, inner: S.inner, left: S.left }); return { ...s, ...reading(S, W) }; }
+
+  // ===================================================================== 10. WHAT A SLOT ACCEPTS, HERE (for the editor)
+  // For a block at position i of a scene: each possible value of the slot, ✓ or ✗ with the reason (the chain is replayed with it).
+  function trySlot(seed, scenes, si, bi, slot, value) {
+    const sc2 = clone(scenes); const bl = sc2[si].blocks[bi]; bl.s = { ...(bl.s || {}), [slot]: value };
+    const before = play(seed, scenes.slice(0, si + 1)).scenes[si].steps, r = play(seed, sc2.slice(0, si + 1)), st = r.scenes[si].steps[bi];
+    const breaks = r.scenes[si].steps.filter((x) => x.i > bi && !x.ok && before[x.i] && before[x.i].ok).map((x) => ({ i: x.i, why: x.fails.map((f) => f.why).join(' · ') }));
+    if (st.ok) return { ok: true, why: (st.pre || []).filter((p) => p.why).map((p) => p.why).join(' · '), breaks };
+    const f = st.fails.filter((x) => x.c !== 'slot'); return f.length ? { ok: false, why: f.map((x) => x.why).join(' · '), breaks } : { ok: true, why: 'the other slots are still to fill', breaks };
+  }
+
+  // ===================================================================== 11. THE ENGINE PROPOSES (the technique planner)
+  // d: { place, act, P, Q, Z?: [witnesses there from the start], together?: everyone there at the start, X (info about Q, for
+  //      Knows too much), H (what P hides, for Don't answer), techs, move?, line?, dodge?, exit?: 'dodge' | 'leaves' | 'cut',
+  //      answersFor?: who answers instead, tone?: { block: tone }, feel?: [{ who, emotion, after: block }], moods?, objectives?, goals? }
+  // It builds the chain, has the core play it, and says what's missing if it can't.
+  function build(seed, d, before) {
+    const W = world(seed), blocks = [], why = [], A = W.act(d.act);
+    const wants = (t) => (d.techs || ['knowsTooMuch', 'dontAnswer']).includes(t);
+    const Z = d.Z || [], here = [d.Q, ...Z];
+    if (A && A.invite && !d.together) blocks.push({ b: 'starts', s: { who: d.Q, act: d.act } }, { b: 'arrives', s: { who: d.P } }, { b: 'joins', s: { who: d.P, to: d.Q } }, { b: 'accepts', s: { who: d.Q } });
+    else { here.push(d.P); if (d.act) blocks.push({ b: 'starts', s: { who: d.Q, act: d.act } }); }
+    let kt = false;
+    if (wants('knowsTooMuch') && d.X) {
+      const I = W.info(d.X);
+      if (I.kind === 'identity') {
+        const gs = Object.keys((A && A.moves) || {}).map((g) => [g, bridgeOf(W, { info: d.X, act: d.act, move: g, P: d.P, noAlts: true })]).filter(([, p]) => p.ok && !(d.refsUsed || []).includes(p.ref)).sort((a, b) => (a[1].kind === 'contrast' ? 0 : 1) - (b[1].kind === 'contrast' ? 0 : 1));
+        const g = d.move && d.move !== 'auto' ? d.move : gs[0] && gs[0][0];
+        if (!g) why.push(`Knows too much: no move in ${A ? A.n : 'this scene'} links to « ${W.role(I.role).noun} » (it takes a trait people say about them)`);
+        else { blocks.push({ b: 'plays', s: { who: d.Q, move: g } }); kt = true; }
+      } else if (KINDS[I.kind] && KINDS[I.kind].bridges.length) {
+        const L2 = { ...LINES, ...W.lines }, rk = d.line || Object.keys(L2).find((k) => L2[k].touches.some((a) => I.detail && I.detail[a]));
+        if (!rk) why.push(`Knows too much: no vague line touches what ${W.name(d.P)} knows (${Object.keys(I.detail || {}).join(', ') || 'no detail'})`);
+        else { blocks.push({ b: 'says', s: { who: d.Q, to: d.P, line: rk } }); kt = true; }
+      } else why.push(`Knows too much: « ${I.v} » is a secret, it doesn’t come out through a detail`);
+      if (kt) blocks.push({ b: 'letsSlip', s: { who: d.P, to: d.Q, info: d.X } }, { b: 'asksHow', s: { who: d.Q, to: d.P, info: d.X } });
+    }
+    if ((wants('dontAnswer') || wants('answersFor')) && d.H) {
+      if (!kt) blocks.push({ b: 'asks', s: { who: d.Q, to: d.P, info: d.H } });
+      blocks.push({ b: 'silent', s: { who: d.P } });
+      if (d.answersFor) blocks.push({ b: 'answersFor', s: { who: d.answersFor, instead: d.P } });
+      else if (d.exit === 'leaves') blocks.push({ b: 'leaves', s: { who: d.P } });
+      else if (d.exit !== 'cut') blocks.push({ b: 'dodges', s: { who: d.P, dodge: d.dodge || 'auto' } });
+    }
+    if (d.tone) for (const bl of blocks) if (d.tone[bl.b]) bl.s.tone = d.tone[bl.b];
+    for (const r of d.feel || []) { const k = blocks.findIndex((bl) => bl.b === r.after); blocks.splice(k < 0 ? blocks.length : k + 1, 0, { b: 'feels', s: { who: r.who, emotion: r.emotion } }); }
+    const sc = { id: d.id || 'try', n: d.n || W.place(d.place).n, place: d.place, here, moods: d.moods, blocks, objectives: d.objectives || [], goals: d.goals };
+    return finish(seed, sc, before, why);
+  }
+  // play a scene and say what doesn't hold (shared by build and the hand-made chains of the bench)
+  function finish(seed, sc, before, why0) {
+    const why = [...(why0 || [])], r = play(seed, [...(before || []), sc]), rs = r.scenes[r.scenes.length - 1];
+    rs.steps.filter((s) => !s.ok).forEach((s) => why.push(`block ${s.i + 1} (${BLOCKS[s.b] ? BLOCKS[s.b].n.replace(/\{\w+\}/g, '…') : s.b}): ${s.fails.map((f) => f.why).join(' · ')}`));
+    rs.techs.filter((t) => !t.track && !t.ok).forEach((t) => why.push(`${TECHS[t.tech].name}: ${t.conds.filter((c) => !c.ok).map((c) => c.t).join(' · ')}`));
+    return { ok: !why.length && rs.techs.some((t) => !t.track && t.ok), why, scene: sc, r: rs, W: r.W };
+  }
+
+  // ===================================================================== 12. ISOLATE: the technique alone, as text (format B), to test elsewhere
+  function isolate(id) {
+    const T = TECHS[id], L = [];
+    L.push(`TECHNIQUE: ${T.name} (category: ${T.category})`, `ROLES: ${Object.entries(T.roles).map(([k, [ty, n]]) => `${k} = ${n} (${TYPES[ty] ? TYPES[ty].n : ty})`).join(' · ')}.`, '');
+    L.push('USE WHEN', ...T.useWhen.story.map((h) => `- Story: you want to ${h.t}.`), ...T.useWhen.person.map((p) => `- Person: ${p.t}.`), '');
+    L.push('REQUIRES (all of them; otherwise, don’t use it)');
+    T.requires.forEach(([c, ...a], k) => L.push(`${k + 1}. ${up(condLabel(c, a.map((r) => `[${r}]`)))}.`));
+    if (T.requires.some((r) => r[0] === 'bridge')) {
+      L.push('   THE BRIDGE: what, just before, makes the line logical.',
+        '   - If X is their job: Q just made a move that shows a trait, and people say the OPPOSITE about that job (contrast, the strongest) or the SAME (match, weaker).',
+        '     The link must be STRONG: the trait is what people say FIRST about that job (★★ below), AND the move shows it clearly (not « stops »: they might be tired). Otherwise it’s a weak link: don’t do it.',
+        '     If the move shows no trait (« plays well », « is lucky »), or nothing is said about that job on that trait: no bridge, don’t do it.',
+        '   - If X is a habit, a link, a past: Q just said something vague (a time, a place, a person); P gives the exact detail Q didn’t say (the echo).',
+        '   - If X is a secret: it doesn’t come out through a detail. Don’t do it.',
+        `   Reputations (★★ = what people say first, ★ = too): ${Object.values(ROLES).map((r) => `${r.noun} = ${Object.entries(r.rep).map(([t, s]) => `${TRAITS[t][s > 0 ? 0 : 1]} ${Math.abs(s) >= 2 ? '★★' : '★'}`).join(', ') || 'nothing'}`).join('; ')}.`);
+    }
+    L.push('', 'STEPS (the blocks, in order)');
+    T.steps.forEach((e, k) => L.push(`${k + 1}. ${e.n}${e.optional ? ' (optional)' : ''}${e.key ? ' ← the key block' : ''}`));
+    (T.play || []).forEach((t) => L.push(`   ${t}`));
+    if (id === 'knowsTooMuch') L.push(...Object.entries(MOTIVES).filter(([, m]) => m.side === 'leak').map(([k, m]) => `   - ${m.n} (${(m.say && m.say.how) || ''}): against « ${FORMS.contrast[k].f('You bet big', ROLES.accountant)} » · like « ${FORMS.match[k].f('You count fast', ROLES.accountant)} »`));
+    L.push('   Each one’s emotion changes how it’s played: angry, silences are shorter (×0.6) and the voice sharp; sad, longer (×1.4), looking away; exhausted ×1.5.');
+    L.push('', 'EFFECTS (what the audience gets; never written, they happen if the blocks are there)', ...T.effects.map((r) => `- ${RULES[r].n}: ${RULES[r].t}.`), '');
+    L.push('DON’T', ...(T.history || []).map((h) => `- ${HIST[h].t}.`), ...(T.dont || []).map((t) => `- ${t}`));
+    return L.join('\n');
+  }
+  // the context of a scene, as text (what is given with the technique, and nothing else)
+  function context(seed, d, before, extra) {
+    const W = world(seed), S = before && before.length ? play(seed, before).final : state0(W), L = [], A = d.act && W.act(d.act);
+    if (extra && extra.context) L.push(`WHY HERE, WHY NOW: ${extra.context}`);
+    const people = [d.P, d.Q, ...(d.Z || [])].map((id) => { const p = W.person(id), h = (d.moods && d.moods[id]) || p.mood || 'relaxed', ag = extra && extra.agenda && extra.agenda[id];
+      return `- ${p.name}${p.role ? ` (${W.role(p.role).noun})` : ''}, ${h}${p.captive ? ', held (can’t leave)' : ''}${p.side ? `, side ${p.side}` : ''}.${ag ? ` Wants here: ${ag}.` : ''} Reasons: ${(p.motives || []).map((m) => `${MOTIVES[m.m].side === 'hide' ? 'to hide' : 'to let it slip'}: ${MOTIVES[m.m].n}${m.on && W.info(m.on) ? ` (about: ${W.info(m.on).v})` : ''}${because(m.because)}`).join('; ') || 'none'}.`; });
+    L.push(`PLACE: ${W.place(d.place).n}${A ? ` · activity: ${A.n}` : ''}.`, 'PEOPLE:', ...people, 'WHAT IS TRUE:');
+    for (const i of W.infos) L.push(`- ${i.v} (kind: ${i.kind}${i.detail ? `; exact detail: ${Object.values(i.detail).join(' / ')}` : ''}) — who knows: ${Object.keys(S.knows).filter((p) => S.knows[p].includes(i.id)).map((p) => W.name(p)).join(', ') || 'nobody'}; the audience: ${S.public.includes(i.id) ? 'knows' : 'doesn’t know'}.`);
+    for (const e of W.events) L.push(`- Event: ${W.name(e.who)} ${e.did}${e.when ? ` (${e.when})` : ''}${e.trace ? `; trace: ${e.trace}` : ''} — the audience: ${S.public.includes(e.id) ? 'saw it' : 'didn’t see it'}.`);
+    if (S.knowsThat.length) L.push('ALREADY HAPPENED:', ...S.knowsThat.map((k) => { const [q, p, x] = k.split('|'); return `- ${W.name(q)} knows that ${W.name(p)} knows ${thatOf(W, x)}.`; }));
+    if (d.objectives && d.objectives.length) L.push('WHAT THE SCENE MUST DO:', ...d.objectives.map((o) => `- ${OBJECTIVES[o.k].t(W, o)}`));
+    if (A && Object.keys(A.moves || {}).length) L.push(`POSSIBLE MOVES IN ${A.n.toUpperCase()}: ${Object.values(A.moves).map((c) => `« ${c.say} »${c.trait ? ` (${W.trait(c.trait[0])[c.trait[1] > 0 ? 0 : 1]}${c.clear === 1 ? ', but ambiguous' : ''})` : ' (no trait)'}`).join(', ')}.`);
+    return L.join('\n');
+  }
+  const TASK = 'YOUR TASK: write the scene (8 to 12 beats) using this technique, if it applies here. One beat per line: [who] line or action · (silence in seconds, look, face). Short, natural lines. Then, in 2 lines: which REQUIRES condition holds, and why. If the technique doesn’t apply here, don’t write it: say which condition is missing and what would make it work.';
+  function prompt(id, seed, d, before, extra) { return `${isolate(id)}\n\n—— THE SCENE ——\n${context(seed, d, before, extra)}\n\n${TASK}`; }
+
+  const api = { version: 'core · 07/12 (English; was noyau v2)', TYPES, CATS, BLOCKS, CONDS, RULES, TECHS, HIST, OBJECTIVES, GOALS, GOAL_IC, PLACES, ACTS, ROLES, TRAITS, LINES, DODGES, FACES, EMOTIONS, TONES, FORMS, BRIDGE_N,
+    KINDS, MOTIVES, LOOP_IC, accepts, line, condLabel, world, state0, bridgeOf, play, trySlot, build, finish, isolate, context, prompt, TASK, sayOf, thatOf, deepOf };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CORE = api;
+})(typeof window !== 'undefined' ? window : globalThis);
