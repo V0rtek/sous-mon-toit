@@ -492,7 +492,7 @@ class State  { … string CharTint; }   // the tint on the people: fire from bel
       first: 'Click a block, a condition or a technique → its card on the map. The right panel shows each one’s Mind and Beliefs when they are logic; the planner’s chains next to yours.' },
     { t: 'Technique bank and Revue: one place', cards: ['technique'],
       why: 'Revue des techniques (05/12) reviewed the older format (steps, SI / SINON rules, 10 examples). The bank (07/12) holds the 3 made techniques, format B, with ✓ / ✗ pairs.',
-      first: 'Revue moves to 🗂 Old (kept); its ✓ ~ ✗ + 💬 per item comes into the bank.', his: 'OK to move Revue to Old?' },
+      first: 'Done 07/12: Revue is in 🗂 Old (« yes »). Left: its ✓ ~ ✗ + 💬 per item comes into the bank.' },
     { t: 'Reputation of anything', cards: ['reputation'], why: '✓ 07/12, not built.', first: 'Rep on a person and a place; one ✓ / ✗ pair each.' },
     { t: 'Still open from before', cards: [],
       why: 'Asked earlier, no answer yet.',
