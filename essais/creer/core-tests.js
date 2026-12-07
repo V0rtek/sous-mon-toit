@@ -94,6 +94,10 @@
     const pre = x.pre && (b.why || []).some((w) => w.startsWith(`${C.TECHS[k].name}:`));
     return C.CONDS[x.cond] && ok(a) && !ok(b) && (x.pre ? pre : named); })));
 
+  t('07/12 · the system map is coherent: 33 cards, numbered 1…33, every link and phase exists, each has its one line and a class or an idea box', () => {
+    const SY = root.SYSTEM || require('../../system.js'), ids = new Set(SY.D.map((d) => d.id));
+    return SY.D.length === 33 && SY.D.every((d, i) => d.no === i + 1 && d.line && SY.CATS[d.cat] && d.links.every((l) => ids.has(l)) && d.phases.every((p) => SY.PHASES[p]) && (d.logic || d.ideas.length)); });
+
   const run = () => T.map(({ n, f }) => { try { return { n, ok: !!f() }; } catch (e) { return { n, ok: false, err: String(e && e.stack || e) }; } });
   const api = { run, T };
   if (typeof module !== 'undefined' && module.exports && require.main === module) { const R = run(); R.forEach((r) => console.log(`${r.ok ? '✓' : '✗'} ${r.n}${r.err ? '\n   ' + r.err : ''}`)); console.log(`${R.filter((r) => r.ok).length}/${R.length}`); process.exitCode = R.every((r) => r.ok) ? 0 : 1; }

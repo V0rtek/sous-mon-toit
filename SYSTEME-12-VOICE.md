@@ -1,6 +1,6 @@
 # Card 12 — Voice (07/12) · status: C, waiting for his corrections
 
-Part of `SYSTEME.md` (domain 12, touches 1 Person, 4 Link, 11 Wound, 18 Technique). Nothing is coded yet: this is step 2 of the method (the class, no code).
+The long version of card 12 in `system.js` (Écrire › 🗺️ System map › 🗣️ Voice); the card is the registry, keep both in step. Touches 1 Person, 4 Link, 11 Wound, 17 Mind, 18 Technique. Nothing is coded yet.
 
 His message (07/12, word for word):
 > voices should be bringed back. How do our system construct characters?

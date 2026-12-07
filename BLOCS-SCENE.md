@@ -973,3 +973,62 @@ The face says what they feel; the mouth is open only where a cell says so. Keep 
   - The high-level doc: probably `FORGE-ORCHESTRATION.md` (§ 1, the 9 responsibilities; § 3, the 3 levels). Or `FORGE-CAP.md` § 1 (the layers, 0 to 6).
   - Objectives alone → a scene without AI: not yet. `build()` needs who, what, where and which technique already filled in. Nothing chooses them from the objectives: that is domain 33, the planner.
 - Tests: core 40/40, pilot 15/15, noyau 31, sous-texte 12, blocs 21.
+
+## His answer on the system map (07/12, later — kept as is)
+
+> I like the FORGE-ORCHESTRATION.md phases
+>
+> "Scene from objectives alone, without AI: not yet. The system needs you to say who, what, where and which technique. Nothing picks those from the objectives yet." well maybe our system isnt compete enough yet then?
+>
+> SYSTEME.md
+> point 1 doesnt seem realistic as of rn. Not sure. Dont u think it would severly downgrade our system, use logic to think end to end. Cause maybe it can be a good idea. What I think is that in order to run our system could be partially text/some pure logic. But the goal is to shift more & more toward pure logic. Top = logic part c# like class (box) : below what still runs with texts / in other ways.
+>
+> u should know that u cant make all those 30+ in one shot rn, multiple chats needed.
+>
+> At the bottom, bottom, bottom, put an idea box for those that we won't generate yet (we click on em and some only has the idea box) (or just for those that we haven't finished yet), you put down some ideas like how would do it.
+>
+> ig for now ull like spread the prompt & then construct it from text u pull from each. Looking at the 33 shits, can you actually rebase our system without breaking it and keeping it functional like it is right now? Can you rebase our system on the basis of almost only using those 33 shits?
+>
+> Also, before, are there some things in these 33 that you think should be merged, should be removed, or should be twisted in a way? If so, which one? Also, ask me questions about those that you are unsure about, because some of them seem good, and some of them maybe not.
+>
+> Can you put all of those things that are from point 2 into one small paragraph, using almost only logic, no filler words, and explaining end to end how the system works using those, and making it clear about how they interact with each other's.
+>
+> point 2. Ok so those become draggable blocs into the scene blocs? And conditions become clear.
+> in 1 Person would be crazy (I see uve putted in reasons) if we constantly had what they have in mind (conflicted between x and y, pure anger (binded by it), tries to find out x without y suspecting that she does, more examples...)
+> inside a person, all infos they "know" are actually belief they can doubt that x is true they can be sure to know for sure.
+> sure - that nico didnt kill marc
+> suspects - that lily killed marc
+> I see people knowledge seem to be spread between info, person, and event, so just probably going to be links to be done, like databases do.
+>
+> ur "One line" is banger and should be top text for every 33 shits.
+>
+> and in x/y/z or blocs [where ther's things in brackets like those] actually put stuff
+>
+> 3. place example is sick
+>
+> you think the navigation should be that we have a grid of 33 squares? If u do that make sure to link stuff, put categories
+>
+> Our iteration format :
+>
+> * "07/12 · the method: examples as the unit of agreement, ✓ green next to ✗ red, with a criterion. (Technique bank › ✓ / ✗ Examples.)"
+> * ^that's what you said. What it is is that you give me examples. I validate them and then maybe tell you why I can say they are wrong, and then maybe tell you why. After I've done maybe three examples or more, I can then tell you, and then you do more examples from what you've learned. You try to keep what I just said, and then we iterate again. I tell you why it's wrong, why it's right, then we iterate.
+>
+> another chat says that about the places, do what makes sense : [the other chat's edits of the Place class: Name without state, Forces, Covers, Exit per role, States, Plates, Layers, Prop → Object; its answers to the 3 questions. Merged into card #5, see `SYSTEME.md` § 7]
+
+**What is done (07/12, later)**:
+- **`system.js`**: the registry, 33 cards. Each card has: one line (on top) · 🟦 the logic (the class, fields marked ✓ core / C / 🗄️) · 📝 what still runs as text · links · 🗄️ the old engines · ❓ · 📜 his words · 💡 the idea box (at the bottom).
+- **Écrire › 🗺️ System map** (`essais/creer/systeme.html`):
+  - the grid of 33 squares by category; clicking one opens its card, and the linked squares light up;
+  - the end-to-end paragraph, with every card as a chip;
+  - the questions (merge / twist);
+  - the phases A–G of FORGE-ORCHESTRATION.md, with the cards each one uses.
+- **The brackets are gone** (bank, editor). Conditions and blocks are filled with real values, e.g. « Hugo doesn't know yet that Nora knows « Hugo is a pharmacist » ». In a technique's card, its roles, requires and steps use its first example's people (Victor, Justin, « Justin is an accountant »).
+- **Person / Mind / Beliefs**: his « what they have in mind » and « sure / suspects » are written as classes (C) on cards #17 and #21.
+- **Place**: the other chat's edits are merged into card #5 (`SYSTEME.md` § 7).
+- **`SYSTEME.md`** rewritten:
+  - logic on top, text below; the shift toward logic;
+  - the paragraph;
+  - his iteration format;
+  - merges and twists, with questions;
+  - « draggable blocks? » → verbs vs nouns;
+  - the rebase: yes, one card per chat, tests green at each step.

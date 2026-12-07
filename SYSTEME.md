@@ -1,129 +1,134 @@
 # The system map (07/12) — read this first
 
+- **The cards**: `system.js`, one card per domain. It is the only list; this file doesn't copy it.
+- **The page**: Écrire › 🗺️ System map (`essais/creer/systeme.html`). 33 squares by category; click one to open its card.
+
 Justin, 07/12:
 - « J'ai l'impression qu'au final, on crée des choses et ils sont oubliés. »
-- « Like hella fucking clear system working and iterable that covers like everything. »
 - « when u create stuff do it like its a C# class less like its a text hulabaloo from AI »
-- « Maybe we should work through micro systems… And maybe I should let you build less and put more effort into claryfing? »
+- « in order to run our system could be partially text/some pure logic. But the goal is to shift more & more toward pure logic. Top = logic part c# like class (box) : below what still runs with texts / in other ways. »
+- « u cant make all those 30+ in one shot rn, multiple chats needed. »
 
-This is the only entry point. Each domain of the system gets one **card** (§ 2), and each card has the same fields.
-Nothing gets built without a card. Nothing from an old engine gets dropped without a line on its card.
+## 1. How it runs: logic on top, text below
 
-## 1. The method: one domain at a time
+Every card has the same order:
+1. **one line**: what it is;
+2. **🟦 logic**: the class, what the code decides;
+3. **📝 still runs as text**: what a prompt or the AI does instead, today;
+4. **🔗 links**, **🗄️ what the old engines had**, **❓ questions**, **📜 your words**;
+5. **💡 idea box**: how it would become logic.
 
-1. **You pick** a domain from the list (§ 2).
-2. **I show its class** (like § 3), with no code yet:
-   - each field, its type, who decided it (J / C), what reads it, and whether it is in the core;
-   - what the old engines had for it, with `file:line`.
-3. **You correct the class**: keep, drop, rename, add.
-4. **I give ✓ / ✗ pairs**: the same situation with ONE field changed, plus the criterion (the condition that refuses it). You mark 👍 or 👎.
-   - Already live: Technique bank › ✓ / ✗ Examples.
-5. **Then code**: the class goes into `core.js` with its conditions, and the pairs become tests.
-6. **The card logs your decision** (your words, the date). Status → validated.
+Today: 14 ✓ in the core, 8 ~ partly, 11 ✗ not yet.
 
-Rules that keep it logical:
-- **A concept exists only as one of these**: a field, a condition, an audience rule, or a test. If I can't write it as one, I write « not representable yet ». No paragraph instead.
-- **Every condition has a ✓ example and a ✗ example**, and a test that passes on both.
-- **C = my proposal.** Only J is final.
-- **In the chat**: at most 5 lines, plus where to look.
+A card only moves one way: from text to logic. Nothing gets downgraded: where there is no logic yet, the text keeps running.
 
-## 2. The domains (everything, by level)
+The earlier version of this § (no code before validated examples) would have frozen the 11 ✗ cards; you were right. The examples apply when a card moves from text to logic, not to running the system.
 
-Status:
-- ✓ = in the core, tested
-- ~ = partly
-- ✗ = not in the core
-- 🗄️ = an old engine had it
+## 2. End to end (pure logic)
 
-| # | Domain | One line | Core today | Old engines had (🗄️) |
-|---|---|---|---|---|
-| | **WORLD: what is true** | | | |
-| 1 | Person | who they are, their mood, their job, their reasons | ~ `people` | forge `PILLARS` `FLAWS` · fils `TRAITS` `VOICE` `GROW` · blocs `PERSOS` |
-| 2 | Info | something true, and who knows it | ✓ `infos` | forge `INFO_K` · fils `SECRET` · soustexte `SORTES` |
-| 3 | Event | what happened, and how someone knows | ✓ `events` | forge `EVK` · orch `TRACE` `SEED` · fils `MOMENTS` |
-| 4 | Link | what two people are to each other | ✗ | forge `RELS` · fils `LINK` `ENDS` · blocs `LIENS` |
-| 5 | **Place** | where it happens: what's there, who can leave | ~ `PLACES` | blocs `LIEUX` (entrances, spots, things, idle, events) · orch `SPOTS` `PROP` · fils `PLACES` |
-| 6 | Activity & moves | what people do there, and the trait each move shows | ✓ `ACTS` | blocs `ACTS.suivi` (what the audience follows: whose turn, the full glass) · soustexte `ACTIVITES` |
-| 7 | Job & reputation | what people say about a job, trait by trait | ✓ `ROLES` `TRAITS` | soustexte `ROLES` |
-| 8 | Object | a thing with a history and a charge | ✗ | fils `THINGS` · forge `OBJ` · orch `PROP` (« a gun on the wall fires ») |
-| | **INSIDE A PERSON** | | | |
-| 9 | Reasons | why they hide, why it slips out | ✓ `MOTIVES` | soustexte `MOTIFS` · orch `MOTIVE` |
-| 10 | Emotion & tone | how they feel, and how it changes silences and face | ✓ `EMOTIONS` `TONES` | |
-| 11 | Wound / belief / need | the event before, the belief it made, what triggers it | ✗ | FORGE-CAP § 6 « Blessures » · orch `FLAW` · fils `BASCULE` |
-| 12 | Voice | how they talk, and what they reach for (« with Shiv: … ») · **card: `SYSTEME-12-VOICE.md`** (07/12, waiting for him) | ✗ | fils `VOICE` `FLAWV` `PTRAITS` · forge `voiceOf` · blocs `PERSOS` · FORGE-CAP § 8 (the laws of dialogue) |
-| | **THE SCENE** | | | |
-| 13 | Block | one action, its holes, its conditions | ✓ `BLOCKS` | blocs `ACTS` (the 12) · soustexte `BLOCS` |
-| 14 | Condition | what must be true for a block | ✓ `CONDS` | |
-| 15 | Audience rule | what a block does to the audience | ✓ `RULES` R1–R11 | |
-| 16 | Scene objective | what the story wants from the scene | ✓ `OBJECTIVES` | orch `JOB` (a scene's jobs) |
-| 17 | Person's goal | what each one wants in the scene | ✓ `GOALS` | blocs `INTENTIONS` |
-| 18 | Technique | a pattern on the chain of blocks | ✓ `techniques-bank.js` (3) | `techniques.js` (yours, J) · soustexte `TECHS` · blocs `TECHS` `ESQUIVES` |
-| 19 | Beat tracking | does / wants / feels, block by block | ✓ `track` | |
-| | **THE AUDIENCE** | | | |
-| 20 | Loops | the questions the audience keeps | ✓ `loops` | soustexte `BOUCLES` `FERMETURES` · orch `WAIT` |
-| 21 | Knowledge & irony | who knows what; what the audience knows that a character doesn't | ✓ `knows` `knowsThat` `public` `irony` | orch `GLIMPSE` |
-| 22 | Engagement | is it understood, is it engaging | ~ `tension` 0–4 | forge `LED` (attached, curious, stakes, moving) |
-| | **THE STORY / THE EPISODE** | | | |
-| 23 | Philosophical conflict | belief against belief | ✗ | REFERENCE-THEORIE § 1 · FORGE-CAP « Thèmes » |
-| 24 | Episode / act | the story circle, the main choice | ✗ | orch `CIRCLE` · act.js `ARC` `MAIN` · FORGE-ORCHESTRATION phases A–G |
-| 25 | Threads & payoffs | plant → comes back → pays (long techniques) | ✗ | fils `KIND` `FORMS` `RAISE` · forge `MVD` (« a payoff never comes cold ») · blocs `later` `PAIES` |
-| 26 | Choices | who decides, A or B, what it costs | ✗ | orch `CHOICE_ORDER` `FLAWCH` `ALT` |
-| 27 | Forces | rival, culprit, keeper, clock… what each does next | ✗ | orch `KIND_OF` `ATTEMPT` `HIDE` |
-| 28 | Reversals & surprises | what must be planted, when it turns | ✗ | FORGE-CAP « Retournements » · `histoire/_ Banks/Surprises.md` |
-| | **PRODUCTION** | | | |
-| 29 | Staging | silences, timing, who looks at whom | ✓ `minivid.js` | `mise.js` `mise-data.js` |
-| 30 | Faces & poses | the pose sheets, the expressions | ~ pilot | forge `PILLARS.faces` · mise `FACES` |
-| 31 | Backgrounds | the images of the places | ✓ `PLACES.bg` | |
-| | **MAKING IT** | | | |
-| 32 | AI in the loop | what the AI fills, from which data | ~ `pilote.js` | `plan.js` · `gen.js` · orch prompts |
-| 33 | Planner | scene objectives → a scene, without AI | ✗ | |
+- **World** = tables:
+  - Person;
+  - Info: a sentence, true or false;
+  - Event: who did what; it gives infos to whoever saw it and leaves a trace;
+  - Link, Place;
+  - Activity: moves → traits;
+  - Reputation: thing → traits;
+  - Object.
+- **Belief** = person × info × how sure × source event. The audience is one more person.
+- **A person** also has Reasons (to hide, to let slip), a Wound, a Voice, and a Mind that changes block by block.
+- **Story** = a philosophical conflict (belief A against belief B, carried by people).
+  - Forces push; choices cost.
+  - Threads: plant → return → pay. A reversal flips a belief.
+  - The story is cut into episodes. Each scene gets objectives (open, tease, reveal), and each person there gets a goal (Mind).
+- **Scene** = a place + who is there + a chain of Blocks.
+  - A block is placed only if its Conditions hold on the world + the current state.
+  - The block then changes the state: beliefs, mood, who is here, the question waiting.
+  - The Audience rules compute the effects: loops open, come back, close; irony; tension.
+  - A Technique = a pattern of blocks on the chain, serving objectives.
+  - Tracking = the state after each block.
+- **Out**: Staging + Faces + Images turn the chain into silences, faces and plates.
+- **In**: the holes are filled three ways:
+  - by hand (the editor);
+  - by the AI (text, where logic doesn't exist yet);
+  - by the Planner (a search: candidates × conditions × objectives).
 
-## 3. A worked example: Place, as a class
+## 3. How we iterate (your words, 07/12)
 
-Each field shows who decided it, what reads it, and whether it is in the core.
+> What it is is that you give me examples. I validate them and then maybe tell you why I can say they are wrong, and then maybe tell you why. After I've done maybe three examples or more, I can then tell you, and then you do more examples from what you've learned. You try to keep what I just said, and then we iterate again.
 
-```csharp
-class Place {                                // a location of the world (core.js PLACES, world.places)
-  string        Name;                        // "The tavern"                          C  ✓ core · the scene's title
-  Background    Bg;                          // image, framing, filter, or a gradient C  ✓ core · minivid
-  List<Activity> Activities;                 // what people do here                   C  ✓ core · condition actHere (refuses « starts chess » in a car)
-  bool          CanLeave;  string WhyNot;    // can someone walk out?                 C  ✓ core · condition canLeave (refuses « leaves » in a moving car)
-  bool          CanTouch;  string WhyNot;    // glass between them?                   C  ✓ core · condition touch (refuses « touches » in the visiting room)
+So:
+1. I give examples.
+2. You mark them ✓ or ✗, and say why when you can.
+3. After three or more, I make new ones from what you said, and keep your reasons on the card (📜) as a criterion.
+4. Repeat.
 
-  // in v4 (blocs.js LIEUX, 05/12), NOT in the core:
-  List<Entrance> Entrances;                  // the door → outside, the stairs → upstairs   C  🗄️ who can arrive, and from where
-  List<Spot>    Spots;                       // at a table, at the counter: who can be where, doing what   C  🗄️
-  List<Thing>   Things;                      // the stairs, the door, the till: what a scene can use        C  🗄️
-  Dictionary<Thing, Fact> Ordinary;          // what is normal here (the stairs → someone lives upstairs)   C  🗄️
-  Dictionary<Spot, List<Gesture>> Idle;      // what hands do when nobody talks (turns a coin)              C  🗄️
-  List<Interruption> Events;                 // the door opens and the cold comes in; a glass breaks        C  🗄️
-  Stage         Stage;                       // where each one stands in the played scene                   C  🗄️
+The ✓ / ✗ pairs in Technique bank › ✓ / ✗ Examples are this, for techniques.
 
-  // in orch.js (23/11), NOT in the core:
-  List<string>  OffScreen;                   // the cellar, the yard: where things happen, said, never shown   C  🗄️
-  Thing         Prop;                        // the object a debate turns around (a candle burning down)       C  🗄️
-}
-```
+## 4. Merge, remove, twist (my proposals, C: your answers decide)
 
-Three questions for you (the class isn't final until you answer):
-1. What is a Place **for**?
-   - My reading (C): it says what can happen here (activities), who can leave or touch (conditions), and what is lying around for a scene to use (things, interruptions).
-   - Is anything missing, or wrong?
-2. Which 🗄️ fields come back?
-   - My suggestion: **Things** and **Interruptions** first. They give the scene objects and events from the place, so not from the AI.
-3. Is it the place that knows « nobody leaves a moving car »?
-   - Or is it the activity (« driving »)?
-   - Today it is the place.
+1. **#21 Beliefs**: knowledge = rows of person × info × certainty (sure / suspects / doubts) × source.
+   - The audience is one more mind, and irony = two rows that disagree on the same info.
+   - From your « sure that Nico didn't kill Marc · suspects that Lily killed Marc » and « links… like databases ».
+2. **#17 + #19 + « what they have in mind » → Mind**: goals, torn between two, bound by an emotion, covert (hunting without being seen).
+   - Tracking = the mind's snapshot after each block.
+3. **#28 → #25**: a reversal = a thread whose payoff flips a belief the audience held « sure ».
+4. **#13, #14, #15 (block, condition, rule)** are the language every other card is written in, not story domains: put them in the middle.
+5. **#7 → Reputation of anything**: a job, a family, a place, a person (« Victor never loses »).
+6. **#30 + #31 → Images**: poses, plates, layers, tints.
 
-## 4. Order of work (my proposal, C)
+Nothing to remove. Unsure:
+- **#22 Engagement**: a score can turn into a validator, which CLAUDE.md forbids. Keep it as a view only?
+- **#12 Voice**: its own card, or a field of Person?
+- **#32 AI and #33 Planner**: they are two ways to fill the same holes. Keep them separate?
 
-1. **Place** (§ 3): small, half done, and it proves the method.
-2. **Threads & payoffs** (25). Your long technique 2, « the question that comes back », lives there. The core has nothing for it yet: first its class, then the technique.
-3. **Planner** (33), to answer « can I drop the objectives and get a scene without AI? ».
+## 5. « Those become draggable blocks? »
 
-## 5. Decisions (his words, the date)
+No: only actions are blocks (#13). The other cards are **nouns**: they fill a block's holes (a person, an info, a place, a move), and the conditions read them.
 
-- 07/12 · long technique: **2**, « the question that comes back »: a question dodged early comes back, word for word, later, when the answer costs more.
-- 07/12 · the method: examples as the unit of agreement, ✓ green next to ✗ red, with a criterion. (Technique bank › ✓ / ✗ Examples.)
-- 07/12 · « voices should be bringed back »: card 12 written (`SYSTEME-12-VOICE.md`), his questions A–F to answer.
-- 07/12 · « l'intention(s) de base » = the characters' intentions AND the story's intention. Both are shown above each example.
+Some cards bring new blocks with them:
+- Place → « Hugo comes in through the back door », « the power cuts out »;
+- Object → « Nora shows the receipt ».
+
+In the editor, the verbs are on the left and the nouns are the values you drop into the holes.
+
+## 6. Rebase the system on the 33, without breaking it?
+
+Yes, one card per chat:
+1. **Done (07/12)**: the registry, `system.js`. Each card points to its code.
+2. **Per card**: its table moves out of `core.js` into `domains/<id>.js` (class + data + its conditions + its tests), and `core.js` assembles the files. The tests must stay green at every step: core 41, pilot 15, bench 44 situations.
+3. **A card with no logic runs as text.** The card holds its prompt lines, and the AI prompt is assembled from the cards a step needs (« spread the prompt »). When the card gets its logic, its text part shrinks.
+4. **The old engines are not touched** (forge, orch, act, fils, blocs v4, sous-texte, noyau): Créer and Créer v2 keep running. What they have is on the cards (🗄️).
+
+Order proposed:
+1. Place;
+2. Beliefs (#21);
+3. Mind (#17);
+4. Threads (#25), where the long technique 2 lives;
+5. Planner (#33).
+
+« Maybe our system isn't complete enough yet? » Yes. The Planner chooses from Beliefs, Mind and Place, so those three have to be logic first.
+
+## 7. Place (with the other chat's edits, 07/12)
+
+It's in the card (#5). What changed (all C):
+- **Name**: never the state (« The car, at night » becomes a state).
+- **New fields**:
+  - Forces: why they stay;
+  - Covers: which eras / worlds the image can show;
+  - States: full / empty / broken; parked / moving.
+- **Exit** replaces CanLeave: Free | Costly | Blocked, per role. It is resolved role → state → place; « nobody leaves a moving car » is the state.
+- **Plates** replace Bg, in #31.
+- **Prop** goes to Object (#8).
+- **Spots** stay: pharmacy + street = one place with two spots.
+
+Not representable yet: « the darkness hides the world ».
+
+## 8. Decisions (his words, the date)
+
+- 07/12 · long technique: **2**, « the question that comes back »: a question dodged early comes back, word for word, later, when the answer costs more. It lives in #25.
+- 07/12 · the iteration: § 3, in his words.
+- 07/12 · « l'intention(s) de base » = the characters' intentions AND the story's intention. Both are above each example.
+- 07/12 · « I like the FORGE-ORCHESTRATION.md phases »: the phases A–G are on the map, with the cards each phase uses.
+- 07/12 · the one line goes on top of every card; the idea box goes at the bottom; the grid has categories and links.
+- 07/12 · « place example is sick »: that validates the format; the content stays C.
+- 07/12 · logic on top, text below; shift toward logic (§ 1).
