@@ -1,17 +1,20 @@
-// ---- 🎬 La minivid (06/12) : une scène jouée par le noyau, à l'écran. Partagée par l'éditeur (blocs-v5), le banc d'essai et le
-// pilote. Jusqu'à 4 personnes (les camps à gauche / à droite), des silences qui se voient (la barre), le visage et la manière
-// écrits sur la personne. Justin (06/12) : « for missing poses ull just put a text over the character telling what he does » :
-// quand l'image de la pose manque, on garde son image de base (ou une silhouette) et le texte, en jaune, sur elle.
+// ---- 🎬 The minivid (06/12; English 07/12): a scene played by the core, on screen. Shared by the editor (blocs-v5), the bench and
+// the pilot. Up to 4 people (sides left / right), silences you can see (the bar), the face and the manner written on the person.
+// Justin (06/12): « for missing poses ull just put a text over the character telling what he does »: when the pose image is
+// missing, we keep their base image (or a silhouette) and the text, in yellow, on them.
+// Justin (07/12): « sur la minivid ça montre le bon moment (en pause) »: opt.at = a block index → the clip opens paused on the
+// first beat of that block (MINIVID.seek(id, at) does it on a clip already on screen).
 //
-// MINIVID.clip(rs, sc, W, look) → un clip   (rs = une scène rendue par NOYAU.jouer, sc = sa définition, W = le monde)
-//   look = { img(pid, pose) → url | null, has(pid, pose) → la pose existe ?, nom(pid), bg(lieu) → { url?, grad?, pos?, filter? } }
-// MINIVID.html(clip, id, { onEnd, auto }) → le HTML (scène + frise + bouton). Un seul clip joue à la fois.
+// MINIVID.clip(rs, sc, W, look, extra) → a clip   (rs = a scene played by CORE.play, sc = its definition, W = the world)
+//   look = { img(pid, pose) → url | null, has(pid, pose) → the pose exists?, name(pid), bg(place) → { url?, grad?, pos?, filter? } }
+//   extra = { before: [{ title, over }] } (title cards before the scene)
+// MINIVID.html(clip, id, { onEnd, at }) → the HTML (scene + timeline + button). One clip plays at a time.
 (function (root) {
   'use strict';
-  const POSE = { froid: 'cold', sourire: 'smirk', doute: 'think', 'soupçonneux': 'think', 'gêné': 'down', triste: 'down', peur: 'scared', 'colère': 'angry' };
+  const POSE = { cold: 'cold', smile: 'smirk', doubt: 'think', suspicious: 'think', embarrassed: 'down', sad: 'down', afraid: 'scared', angry: 'angry' };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const sec = (ms) => (ms / 1000).toFixed(1).replace('.', ',');
-  const dur = (b) => b.ms || (b.sil ? b.sil : b.ins ? 2600 : b.titre ? 2200 : b.n ? Math.min(3400, 1500 + 28 * b.n.length) : Math.max(1200, Math.min(4200, 800 + 62 * String(b.t || '').length)));
+  const sec = (ms) => (ms / 1000).toFixed(1);
+  const dur = (b) => b.ms || (b.sil ? b.sil : b.ins ? 2600 : b.title ? 2200 : b.n ? Math.min(3400, 1500 + 28 * b.n.length) : Math.max(1200, Math.min(4200, 800 + 62 * String(b.t || '').length)));
   const POS = [[50], [24, 76], [17, 50, 83], [11, 34, 66, 89]];
   const STYLE = `
 .mv-box{display:flex;flex-direction:column;gap:5px}
@@ -52,23 +55,23 @@
   function css() { if (typeof document === 'undefined' || document.getElementById('mv-css')) return; const s = document.createElement('style'); s.id = 'mv-css'; s.textContent = STYLE; document.head.appendChild(s); }
   const SIL = '<svg viewBox="0 0 42 100" aria-hidden="true"><circle cx="21" cy="14" r="10" fill="#2c3242" stroke="#59627a" stroke-width="1.2"/><path d="M4 100 L6 44 Q7 30 21 29 Q35 30 36 44 L38 100 Z" fill="#2c3242" stroke="#59627a" stroke-width="1.2"/></svg>';
 
-  // ---- le clip
+  // ---- the clip
   function clip(rs, sc, W, look, extra) {
     const cast = [], add = (p) => { if (p && p !== 'public' && !cast.includes(p)) cast.push(p); };
-    (sc.la || []).forEach(add);
-    for (const s of rs.steps) if (s.ok) { if (s.b === 'arrive') add(s.x.qui); for (const j of s.jeu) add(j.w); }
-    const camp = (p) => (W.perso(p).camp || '');
-    if (cast.some((p) => camp(p))) cast.sort((a, b) => camp(a).localeCompare(camp(b)));
-    const beats = [...((extra && extra.avant) || [])];
-    for (const s of rs.steps) if (s.ok) s.jeu.forEach((j, k) => { const b = { ...j, i: s.i }; if (k === 0 && s.b === 'arrive') b.enter = s.x.qui; if (k === 0 && s.b === 'part') b.exit = s.x.qui; beats.push(b); });
+    (sc.here || []).forEach(add);
+    for (const s of rs.steps) if (s.ok) { if (s.b === 'arrives') add(s.x.who); for (const j of s.beats) add(j.w); }
+    const side = (p) => (W.person(p).side || '');
+    if (cast.some((p) => side(p))) cast.sort((a, b) => side(a).localeCompare(side(b)));
+    const beats = [...((extra && extra.before) || [])];
+    for (const s of rs.steps) if (s.ok) s.beats.forEach((j, k) => { const b = { ...j, i: s.i }; if (k === 0 && s.b === 'arrives') b.enter = s.x.who; if (k === 0 && s.b === 'leaves') b.exit = s.x.who; beats.push(b); });
     let acc = 0; const st = beats.map((b) => { const t0 = acc; acc += dur(b); return t0; });
-    const C4 = cast.slice(0, 4), lieu = W.lieu ? W.lieu(sc.lieu) : { n: sc.lieu };
-    return { cast: C4, beats, st, total: acc, lieu, la: sc.la || [], look: look || {}, nom: (p) => (look && look.nom ? look.nom(p) : W.nom(p)) };
+    const C4 = cast.slice(0, 4), place = W.place ? W.place(sc.place) : { n: sc.place };
+    return { cast: C4, beats, st, total: acc, place, here: sc.here || [], look: look || {}, name: (p) => (look && look.name ? look.name(p) : W.name(p)) };
   }
   function presentAt(c, k) {
-    const set = new Set(c.la.filter((p) => c.cast.includes(p)));
-    const entrent = new Set(c.beats.filter((b) => b.enter).map((b) => b.enter));
-    for (const p of c.cast) if (!entrent.has(p)) set.add(p);   // ceux qui parlent sans arriver sont là
+    const set = new Set(c.here.filter((p) => c.cast.includes(p)));
+    const enter = new Set(c.beats.filter((b) => b.enter).map((b) => b.enter));
+    for (const p of c.cast) if (!enter.has(p)) set.add(p);   // those who speak without arriving are there
     for (let j = 0; j <= k; j++) { const b = c.beats[j]; if (b.enter) set.add(b.enter); if (b.exit) set.delete(b.exit); }
     return set;
   }
@@ -78,7 +81,7 @@
     return s;
   }
   function frame(c, k, live) {
-    const b = c.beats[k] || {}, n = c.cast.length, xs = {}, pres = presentAt(c, k), s = stateAt(c, k), L = c.lieu || {};
+    const b = c.beats[k] || {}, n = c.cast.length, xs = {}, pres = presentAt(c, k), s = stateAt(c, k), L = c.place || {};
     c.cast.forEach((p, i) => { xs[p] = POS[Math.max(0, n - 1)][i]; });
     const BG = c.look.bg ? c.look.bg(L) : null;
     const bg = BG && BG.url ? `background-image:url('${BG.url}');${BG.pos ? `background-position:${BG.pos};` : ''}${BG.filter ? `filter:${BG.filter};` : 'filter:brightness(.55) saturate(.85);'}` : `background:${(BG && BG.grad) || L.grad || 'linear-gradient(#262b36,#121419)'}`;
@@ -90,32 +93,35 @@
       const x = xs[p], right = x > 50, face = s[p].face, talk = who === p && b.t;
       const pose = POSE[face] || (talk ? 'talk' : ''), url = c.look.img ? c.look.img(p, pose) : null, dim = who && who !== p ? ' dim' : '';
       const flip = right !== s[p].away;
-      if (url) spr += `<img class="mv-spr${flip ? ' flip' : ''}${dim}" style="left:${x}%" src="${esc(url)}" alt="${esc(c.nom(p))}" onerror="this.style.visibility='hidden'">`;
-      else spr += `<div class="mv-sil${dim}" style="left:${x}%">${SIL}<b>${esc(c.nom(p))}</b></div>`;
+      if (url) spr += `<img class="mv-spr${flip ? ' flip' : ''}${dim}" style="left:${x}%" src="${esc(url)}" alt="${esc(c.name(p))}" onerror="this.style.visibility='hidden'">`;
+      else spr += `<div class="mv-sil${dim}" style="left:${x}%">${SIL}<b>${esc(c.name(p))}</b></div>`;
     }
     let h = `<div class="mv-bg" style="${bg}"></div><div class="mv-world" style="${cam}">${spr}</div>`;
-    if (b.titre) h += `<div class="mv-tit"><div><small>${esc(b.sur || 'SCÈNE')}</small>${esc(b.titre)}</div></div>`;
-    else if (b.ins) h += `<div class="mv-ins"><div><small>GROS PLAN</small>${esc(b.ins)}</div></div>`;
+    if (b.title) h += `<div class="mv-tit"><div><small>${esc(b.over || 'SCENE')}</small>${esc(b.title)}</div></div>`;
+    else if (b.ins) h += `<div class="mv-ins"><div><small>CLOSE-UP</small>${esc(b.ins)}</div></div>`;
     else if (b.n) h += `<div class="mv-nar">${esc(b.n)}</div>`;
-    else if (b.t && who) { const x = xs[who]; h += `<div class="mv-b${x <= 50 ? ' l' : ''}" style="${x <= 50 ? `left:${Math.max(2, x - 12)}%` : `right:${Math.max(2, 100 - x - 12)}%`}"><small>${esc(c.nom(who))}</small>${esc(b.t)}</div>`; }
+    else if (b.t && who) { const x = xs[who]; h += `<div class="mv-b${x <= 50 ? ' l' : ''}" style="${x <= 50 ? `left:${Math.max(2, x - 12)}%` : `right:${Math.max(2, 100 - x - 12)}%`}"><small>${esc(c.name(who))}</small>${esc(b.t)}</div>`; }
     if (b.sil) h += `<div class="mv-sb">silence ${sec(b.sil)} s<u class="${live ? 'go' : ''}" style="animation-duration:${b.sil}ms"></u></div>`;
-    if (who && (b.how || (b.face && b.face !== 'neutre')) && !b.ins && !b.titre) {
+    if (who && (b.how || (b.face && b.face !== 'neutral')) && !b.ins && !b.title) {
       const pose = POSE[b.face], miss = !!pose && !(c.look.has && c.look.has(who, pose));
-      h += `<div class="mv-chip${miss ? ' miss' : ''}" style="left:${xs[who]}%" title="${miss ? 'pas d’image pour cette pose : le texte la remplace' : ''}">${b.face && b.face !== 'neutre' ? `<i>${esc(b.face)}</i>` : ''}${esc(b.how || '')}</div>`;
+      h += `<div class="mv-chip${miss ? ' miss' : ''}" style="left:${xs[who]}%" title="${miss ? 'no image for this pose: the text replaces it' : ''}">${b.face && b.face !== 'neutral' ? `<i>${esc(b.face)}</i>` : ''}${esc(b.how || '')}</div>`;
     }
     return h;
   }
 
-  // ---- le lecteur (un seul joue à la fois)
+  // ---- the player (one plays at a time)
   const CLIPS = new Map(); let PLAY = null;
   function html(c, id, opt) {
     css(); CLIPS.set(id, { c, opt: opt || {} });
-    if (!c.beats.length) return '<div style="color:#8b8f98;font-size:12px">rien à jouer</div>';
-    const ci = (b) => (b.sil ? 'sil' : b.ins || b.titre ? 'ins' : b.w ? `p${Math.max(0, c.cast.indexOf(b.w))}` : 'n');
-    return `<div class="mv-box" data-mv="${esc(id)}"><div class="mv-stage" role="button" aria-label="jouer">${frame(c, 0, false)}<div class="mv-po"><span>▶</span></div></div>
-      <div class="mv-tl">${c.beats.map((b, k) => `<i class="${ci(b)}" data-k="${k}" style="flex:${dur(b)}"></i>`).join('')}</div>
-      <div class="mv-bar"><button type="button" class="mv-play">▶ jouer</button><span class="mv-t">${sec(c.total)} s</span></div></div>`;
+    if (!c.beats.length) return '<div style="color:#8b8f98;font-size:12px">nothing to play</div>';
+    const ci = (b) => (b.sil ? 'sil' : b.ins || b.title ? 'ins' : b.w ? `p${Math.max(0, c.cast.indexOf(b.w))}` : 'n');
+    const k0 = beatOf(c, opt && opt.at);
+    return `<div class="mv-box" data-mv="${esc(id)}"${k0 ? ` data-at="${c.st[k0]}"` : ''}><div class="mv-stage" role="button" aria-label="play">${frame(c, k0, false)}<div class="mv-po"><span>▶</span></div></div>
+      <div class="mv-tl">${c.beats.map((b, k) => `<i class="${ci(b)}${k0 && k === k0 ? ' now' : ''}" data-k="${k}" style="flex:${dur(b)}"></i>`).join('')}</div>
+      <div class="mv-bar"><button type="button" class="mv-play">${k0 ? '▶ play from here' : '▶ play'}</button><span class="mv-t">${k0 ? `${sec(c.st[k0])} / ` : ''}${sec(c.total)} s</span></div></div>`;
   }
+  // the first beat of a block (its index in the scene), or 0
+  function beatOf(c, at) { if (at == null) return 0; const k = c.beats.findIndex((b) => b.i === at); if (k >= 0) return k; const n = c.beats.findIndex((b) => b.i > at); return n >= 0 ? n : 0; }
   const box = (id) => (typeof document !== 'undefined' ? document.querySelector(`.mv-box[data-mv="${String(id).replace(/"/g, '')}"]`) : null);
   function paint(id, k, live) { const el = box(id), e = CLIPS.get(id); if (!el || !e) return; const stg = el.querySelector('.mv-stage'), po = stg.querySelector('.mv-po'); stg.innerHTML = frame(e.c, k, live); stg.appendChild(po); el.querySelectorAll('.mv-tl i').forEach((x) => x.classList.toggle('now', +x.dataset.k === k)); }
   function tick() {
@@ -126,9 +132,12 @@
     el.querySelector('.mv-t').textContent = `${sec(t)} / ${sec(e.c.total)} s`; PLAY.raf = requestAnimationFrame(tick);
   }
   function play(id, from) { if (PLAY) stop(false); const el = box(id); if (!el) return; PLAY = { id, t0: performance.now() - (from || 0), k: -1 }; el.classList.add('playing'); el.querySelector('.mv-play').textContent = '❚❚ pause'; tick(); }
+  // show a clip paused on a block (the editor: « le bon moment, en pause »)
+  function seek(id, at) { if (PLAY && PLAY.id === id) stop(false); const el = box(id), e = CLIPS.get(id); if (!el || !e) return; const k = beatOf(e.c, at); paint(id, k, false);
+    el.dataset.at = String(e.c.st[k]); el.querySelector('.mv-play').textContent = k ? '▶ play from here' : '▶ play'; el.querySelector('.mv-t').textContent = `${sec(e.c.st[k])} / ${sec(e.c.total)} s`; }
   function stop(ended) {
     if (!PLAY) return; cancelAnimationFrame(PLAY.raf); const { id } = PLAY, t = performance.now() - PLAY.t0; PLAY = null;
-    const el = box(id), e = CLIPS.get(id); if (!el) return; el.classList.remove('playing'); el.querySelector('.mv-play').textContent = ended ? '↺ rejouer' : '▶ reprendre'; el.dataset.at = ended ? '' : String(t);
+    const el = box(id), e = CLIPS.get(id); if (!el) return; el.classList.remove('playing'); el.querySelector('.mv-play').textContent = ended ? '↺ replay' : '▶ resume'; el.dataset.at = ended ? '' : String(t);
     if (ended && e && e.opt.onEnd) e.opt.onEnd();
   }
   function bind() {
@@ -140,6 +149,6 @@
     });
   }
   bind();
-  const api = { POSE, clip, html, frame, play, stop, dur, playing: () => (PLAY ? PLAY.id : null), STYLE };
+  const api = { POSE, clip, html, frame, play, stop, seek, beatOf, dur, playing: () => (PLAY ? PLAY.id : null), STYLE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MINIVID = api;
 })(typeof window !== 'undefined' ? window : globalThis);

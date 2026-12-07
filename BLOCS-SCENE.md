@@ -832,3 +832,88 @@ Avec une capture de l'en-tête de la v5 : des flèches sur « 📄 Les technique
   - quoi ramener de la v3 en premier (je dirais le suivi temps par temps) ;
   - le pilote écrit en français (le noyau écrit en français) : ou en anglais ?
   - Haiku 5.5 pour le pilote (le reste du jeu est encore sur Haiku 4.5) : on passe tout à 5.5 ?
+
+
+## 07/12 — His message (word for word) and the major switch to English
+
+With the image of his green base pose sheet (kept as `essais/creer/style-reference.webp`).
+
+```text
+B pour le moment
+
+quand je disais "j’imagine que on va créer des blocs supplémentaires" je voulai dire au fur et a mesure qu'on créer des techniques, genre selon ce que les techniques requierts. Je parlais aussi des "Les blocs (actions génériques)", "Les règles du public" et "conditions".
+
+Ton processus en 5 étapes pour la technique est très bien.
+
+Tu as ramener 
+
+* Le suivi temps par temps (ce que chacun fait / veut vraiment / ressent? jaimerai bien quils soit la je pense.
+* Les techniques longues (on embarque sur une technique longue après, suggère selon ce qu'on as deja)
+* et L’objectif de la personne dans la scène
+
+
+La on as une organisation très messy et surtout polluée de tout.
+Possible de garder purement l'infos de technique faites qqpart? Une banque actually clean?
+
+Dans l'editeur v5, clic sur un event montre strictement ce qui est lié avec ce bloc a droite (la ya trop d'infos). État de chaque perso. Et sur la minivid ça montre le bon moment (en pause). Si boucle ouverte ça le dit, si boucle fermé.
+
+Dans ce cas, dans le banc d'essai, jsp comment te dire que c mauvais mais en vrai j'aimerai que l'intention(s) de base soit dite au dessu des exemples (des exemples qui peuve vraiment arriver). La on dirait que je vois pas comment le systeme arriverait a ça. Et la partie texte devrait par defaut tjrs etre unfolded. Dans ça quel agenda ferai en sorte qu'il dise "Vous serrez chaque vis au quart de tour. Normal, pour un ingénieur.", c'est étrange, pt une blague/tease du genre "Ingenior hands do wonders eh?"...
+"(Éli ouvre le panneau. Des fils, partout.)
+(Éli serre chaque vis, une par une, au même couple.)
+Claire : « Vous serrez chaque vis au quart de tour. Normal, pour un ingénieur. » (vite, sans réfléchir)
+(Claire, silence 0,6 s, il se rend compte)
+(Éli, silence 1,2 s, il s’arrête)
+Éli : « Je vous ai dit que j’étais ingénieur ? »"
+Par exemple dans "L’écho · un passé" le contexte pourrait etre que claire fais le lien parce que il as eu une conversation avec la soeur de l'autre avant. "Votre soeur me l'as dit". Puis ça lance la convo sur la soeur et on apprend que Claire frequentai la soeur.
+
+moyen de choisir entre haiku/sonnet/opus possible un ti dropdown par defaut a haiku?
+5.5 oui.
+
+Jaimerai un major switch en anglais honnetement. La plupart des choses en anglais.
+
+Conditions et règles du public on sait que les techniques peuve en ajouter right?
+
+for pose sheet you didnt get it, dont gen 2 imgs (pas d'image de reference pour le moment). The first image is the pose sheet. Always give artstyle reference (justin base posesheet with green background I gave u). 
+
+Prompt (unperfect) I putted in  (it worked tho) :
+"the given img is an artstyle reference.
+
+The EXACT character is : Marc, 61 years old, for a 2D story game. Chef cuisinier, grand, ventre rond, barbe blanche courte, veste de cuisine blanche tachée, torchon sur l’épaule.
+
+Create a character pose sheet of THIS EXACT character, full body. Image 1 is the reference: it is the character AND the art style. Copy both exactly: face, hair, body, outfit, colors, line, shading. Nothing added, nothing removed.
+
+WHO THEY ARE: Marc. Chef cuisinier, grand, ventre rond, barbe blanche courte, veste de cuisine blanche tachée, torchon sur l’épaule. They want: que la soirée des trente ans soit parfaite.
+
+Format: portrait image, 2:3. An invisible grid of 6 equal cells, 3 columns × 2 rows, exactly the same size. NO lines, NO borders, NO frames between them.
+
+Background: one flat, pure chroma-key green (#00FF00) everywhere, the same green in every cell. No gradient, no shadow, no glow. The character wears nothing green.
+
+In every cell: the same character, full body from head to feet, centered, same size, feet at the same height, with a clear margin of green on all sides. No text, no labels, no props.
+
+Angle, the same in all 6 cells: three-quarter view, turned slightly toward the right, like image 1. Camera at chest height.
+
+Row 1, left to right:
+1. neutral, standing, listening
+2. talking, mouth open, one hand slightly raised
+3. a small one-sided smile, confident
+
+Row 2, left to right:
+4. doubtful: eyes narrowed, a hand near the chin
+5. cold and closed: arms crossed, flat stare
+6. ashamed: eyes down, shoulders in
+
+The face says what they feel; the mouth is open only where a cell says so. Keep it natural, like the reference."
+```
+
+**What is done (07/12)** (everything below is in English now):
+- **`core.js`**: the core (was `noyau.js` v2), in English. It adds each person's **goal in the scene** (typed: find out, find out how they know, keep it hidden, get under their skin, keep the activity going; ⏳ open · 🛡 holding · ✓ done · ✗ lost, read on the state at every block) and the **beat-by-beat tracking** of « Les piles » on every block (does · really wants · feels · what it does to them inside).
+- **`techniques-bank.js`**: the clean bank. Only the 3 techniques that are made (Knows too much, Don't answer, Someone answers for them), format B, each with his words, its status (draft), what it added to the core, where it is tested. Écrire › 📚 Technique bank.
+- **Yes, techniques add** blocks, conditions and audience rules as they need them. Example: the source that raises a question (« Your sister told me. ») added the rule **R11**: how P knew comes out, and it brings in someone new → ❓ opens on that link (bench case e3: « You know my sister? » / « We were seeing each other. For a year. »).
+- **The tease**: a reason to let it slip, « teasing » (C-lu, his line): « Engineer hands do wonders, eh? » (bench case k12).
+- **The editor** (`blocs-v5.html`): click a block → the right panel shows only what is linked to it: the minivid paused on it, its conditions, what it does, the loops it opens / brings back / closes (and what is open at that moment), the techniques it is part of, each person after it (does, goal, really wants, feels, knows; new = green), the audience. Under the stack: 📈 beat by beat.
+- **The bench**: each case says first the situation (why here, why now · what each one wants here · the intent behind the technique), then the minivid, then the scene in text, unfolded.
+- **The pilot**: model dropdown (Haiku 5.5 by default, Sonnet 5.5, Opus 5.5); one image per person (the pose sheet), his prompt as the base, always with his art-style reference to download and give.
+- Tests: core 39/39, pilot 15/15 (and the old ones still pass: noyau 31, sous-texte 12, blocs 21).
+- **A mistake, caught**: the bank was first written into `bank.js`, which is the media bank (sounds, guides, prompts). Restored from git before anything was pushed; the technique bank is `techniques-bank.js`.
+
+**Questions for him**: the long technique to build next (my suggestion: « the tell »); may the old engines (`noyau.js`, `soustexte.js` and their cases and tests) be deleted; the rest of the site in English too?

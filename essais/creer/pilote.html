@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Le pilote</title>
+<title>The pilot</title>
 <style>
 :root{--bg:#121419;--pane:#1b1e25;--pane2:#23272f;--line:#30343d;--txt:#eef0f3;--mut:#8b8f98;--acc:#ffd60a;--ok:#3ecf7a;--bad:#ff6b5b}
 *{box-sizing:border-box}
@@ -61,6 +61,8 @@ textarea{min-height:110px;resize:vertical}
 .slide .tx h4{margin:2px 0 6px;font-size:clamp(18px,5.4cqi,30px)}
 .slide .tx p{font-size:clamp(12px,3.4cqi,17px);background:rgba(0,0,0,.5);padding:6px 10px;border-radius:8px;max-width:760px}
 .slide .tx .g{font-style:italic;color:#f5e6c8}
+.ref{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ref img{width:120px;border-radius:8px;border:1px solid var(--line);background:#00ff00}
+.goals{margin-top:6px}.goals span{display:inline-block;margin:2px 8px 2px 0}
 .snav{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px}
 .edit{width:100%;height:calc(100vh - var(--top,110px));border:0;display:block;background:var(--bg)}
 .copyarea{width:100%;min-height:220px;font:12px ui-monospace,Menlo,monospace}
@@ -68,222 +70,230 @@ textarea{min-height:110px;resize:vertical}
 </style>
 </head>
 <body>
-<header><b class="t">🎬 Le pilote</b><span class="steps" id="steps"></span><span class="grow"></span><span id="hd"></span><a class="btn sm" href="blocs-v5.html">🧩 Blocs</a></header>
+<header><b class="t">🎬 The pilot</b><span class="steps" id="steps"></span><span class="grow"></span><span id="hd"></span><a class="btn sm" href="blocs-v5.html">🧩 Blocks</a></header>
 <div id="app"></div>
 <script src="../../chars.js"></script>
-<script src="../../soustexte.js?v=20261206150000"></script>
-<script src="../../noyau.js?v=20261206150000"></script>
-<script src="minivid.js?v=20261206150000"></script>
-<script src="pilote.js?v=20261206150000"></script>
-<script src="pilote-exemple.js?v=20261206150000"></script>
+<script src="../../techniques-bank.js?v=20261207120000"></script>
+<script src="../../core.js?v=20261207120000"></script>
+<script src="minivid.js?v=20261207120000"></script>
+<script src="pilote.js?v=20261207120000"></script>
+<script src="pilote-exemple.js?v=20261207120000"></script>
 <script>
-// L'écran (06/12) : 1. l'idée · 2. la clé (si elle manque) · 3. Claude écrit (l'histoire, puis les 2 scènes en blocs) · 4. les
-// visages et les décors (facultatif : sans image, une silhouette et ce qu'il fait écrit sur lui) · 5. voir : ▶ jouer (scène 1,
-// scène 2, puis la suite en diapos) ou 🧩 l'éditeur (le même que Blocs de scène) · 6. on passe de l'un à l'autre.
-const N = window.NOYAU, PL = window.PILOTE, EX = window.PILOTE_EXEMPLE, SPR = window.SPRITES || {};
+// The screen (06/12; English 07/12): 1. the idea (and the model: Haiku 5.5 by default) · 2. the key (if missing) · 3. Claude writes
+// (the story, then the 2 scenes in blocks) · 4. the faces and the backgrounds (optional: without an image, a silhouette and what
+// they do written on them) · 5. see: ▶ play (scene 1, scene 2, then the rest as slides) or 🧩 the editor (the same as Scene
+// blocks) · 6. switch between them.
+const C = window.CORE, PL = window.PILOTE, EX = window.PILOTE_EXEMPLE, SPR = window.SPRITES || {};
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* fenêtre privée */ } return ''; };
-const KEY = 'smt-pilote', ED = 'smt-blocs-v5';
-let P = (() => { try { return JSON.parse(ls(KEY)) || null; } catch (e) { return null; } })() || { step: 'idee', idee: '' };
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private window */ } return ''; };
+const KEY = 'smt-pilot', ED = 'smt-scenes-v6';
+let P = (() => { try { return JSON.parse(ls(KEY)) || null; } catch (e) { return null; } })() || { step: 'idea', idea: '' };
 const save = () => ls(KEY, JSON.stringify(P));
+const model = () => (PL.MODELS.some((m) => m[0] === ls('smt-model')) ? ls('smt-model') : PL.MODEL);
 let IM = {}, ctl = null, prog = null, msg = '';
 const SIL = '<svg viewBox="0 0 42 100" aria-hidden="true"><circle cx="21" cy="14" r="10" fill="#2c3242" stroke="#59627a" stroke-width="1.2"/><path d="M4 100 L6 44 Q7 30 21 29 Q35 30 36 44 L38 100 Z" fill="#2c3242" stroke="#59627a" stroke-width="1.2"/></svg>';
 
-// ---- l'histoire jouée : la version de l'éditeur si on l'a changée là-bas, sinon celle de Claude
-const hidOf = () => `pilote-${P.id}`;
-function histoire() {
-  try { const s = JSON.parse(ls(ED) || 'null'); const h = s && s.h && s.h[hidOf()]; if (h && h.scenes && h.scenes.length) return h; } catch (e) { /* rien */ }
-  return PL.histoire(P.rec);
+// ---- the story played: the editor's version if it was changed there, otherwise Claude's
+const hidOf = () => `pilot-${P.id}`;
+function story() {
+  try { const s = JSON.parse(ls(ED) || 'null'); const h = s && s.h && s.h[hidOf()]; if (h && h.scenes && h.scenes.length) return h; } catch (e) { /* nothing */ }
+  return PL.story(P.rec);
 }
 let R = null, HH = null;
-function rejouer() { HH = histoire(); R = N.jouer(HH.monde, HH.scenes); return R; }
-async function chargerImages() { IM = P.id ? await PL.IMG.all(`${P.id}|`).catch(() => ({})) : {}; }
+function replay() { HH = story(); R = C.play(HH.world, HH.scenes); return R; }
+async function loadImages() { IM = P.id ? await PL.IMG.all(`${P.id}|`).catch(() => ({})) : {}; }
 
-// ---- ce que la minivid voit
-function lieuId(L) { const W = R.W; return Object.keys(W.lieux).find((k) => W.lieux[k] === L) || ''; }
+// ---- what the minivid sees
+function placeId(L) { const W = R.W; return Object.keys(W.places).find((k) => W.places[k] === L) || ''; }
 const LOOK = {
   img(pid, pose) { pose = pose || ''; if (IM[`${pid}|${pose}`]) return IM[`${pid}|${pose}`]; const s = P.sprites && P.sprites[pid];
     if (s) { const sp = PL.spritePose(SPR, s, pose) || PL.spritePose(SPR, s, ''); if (sp) return `../../chars/${s}/${sp}.webp`; }
     return IM[`${pid}|`] || null; },
   has(pid, pose) { if (IM[`${pid}|${pose}`]) return true; const s = P.sprites && P.sprites[pid]; return !!(s && PL.spritePose(SPR, s, pose)); },
-  nom: (pid) => R.W.nom(pid),
-  bg(L) { const k = lieuId(L); if (IM[`lieu|${k}`]) return { url: IM[`lieu|${k}`], filter: 'brightness(.6)' }; return { url: L.bg ? `../../bg/${L.bg}` : null, pos: L.bgp, filter: L.bgf, grad: L.grad }; },
+  name: (pid) => R.W.name(pid),
+  bg(L) { const k = placeId(L); if (IM[`place|${k}`]) return { url: IM[`place|${k}`], filter: 'brightness(.6)' }; return { url: L.bg ? `../../bg/${L.bg}` : null, pos: L.bgp, filter: L.bgf, grad: L.grad }; },
 };
 
-// ================================================================== LES ÉCRANS
-const STEPS = [['idee', '1 · L’idée'], ['gen', '2 · Claude écrit'], ['poses', '3 · Les visages'], ['voir', '4 · Voir']];
+// ================================================================== THE SCREENS
+const STEPS = [['idea', '1 · The idea'], ['gen', '2 · Claude writes'], ['poses', '3 · The faces'], ['see', '4 · See']];
 function render() {
   if (window.MINIVID) MINIVID.stop(false);
-  const at = P.step === 'cle' ? 0 : STEPS.findIndex(([k]) => k === P.step);
+  const at = P.step === 'key' ? 0 : STEPS.findIndex(([k]) => k === P.step);
   $('#steps').innerHTML = STEPS.map(([k, n], i) => `<span class="${i === at ? 'on' : i < at ? 'done' : ''}">${n}</span>`).join('');
-  $('#hd').innerHTML = P.rec ? `<button class="btn sm" data-a="nouvelle" type="button">✨ Nouvelle idée</button> <button class="btn sm" data-a="copier" type="button">📋 Tout copier</button>` : '';
+  $('#hd').innerHTML = P.rec ? `<button class="btn sm" data-a="new" type="button">✨ New idea</button> <button class="btn sm" data-a="copy" type="button">📋 Copy all</button>` : '';
   const app = $('#app');
-  if (P.step === 'idee') app.innerHTML = `<main>${idee()}</main>`;
-  else if (P.step === 'cle') app.innerHTML = `<main>${cle()}</main>`;
+  if (P.step === 'idea') app.innerHTML = `<main>${idea()}</main>`;
+  else if (P.step === 'key') app.innerHTML = `<main>${key()}</main>`;
   else if (P.step === 'gen') app.innerHTML = `<main>${gen()}</main>`;
   else if (P.step === 'poses') app.innerHTML = `<main>${poses()}</main>`;
-  else app.innerHTML = voir();
-  if (P.step === 'voir') apresVoir();
+  else app.innerHTML = see();
+  if (P.step === 'see') afterSee();
 }
-function idee() {
-  return `<h2>Une idée</h2><p class="mut">Une phrase ou dix. Claude écrit l’histoire, puis les 2 premières scènes en blocs ; le noyau les joue.</p>
-    <textarea id="idee" placeholder="« Le soir des trente ans de son restaurant, la fille du chef revient… »">${esc(P.idee)}</textarea>
-    <div class="row"><button class="btn go" data-a="go" type="button">✨ Écrire l’histoire</button></div>
-    <div class="row"><button class="btn sm" data-a="exemple" type="button">📄 Voir un exemple (sans clé)</button><span class="mut sm">écrit par Claude (Opus) dans le chat, pas par le système : pour voir le chemin.</span></div>
+const modelSelect = () => `<label class="sm mut">Model <select id="model" aria-label="the model">${PL.MODELS.map(([id, n]) => `<option value="${id}"${id === model() ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
+function idea() {
+  return `<h2>An idea</h2><p class="mut">One sentence or ten. Claude writes the story, then the first 2 scenes in blocks; the core plays them.</p>
+    <textarea id="idea" placeholder="« On the night of his restaurant’s thirtieth anniversary, the chef’s daughter comes back… »">${esc(P.idea)}</textarea>
+    <div class="row"><button class="btn go" data-a="go" type="button">✨ Write the story</button>${modelSelect()}</div>
+    <div class="row"><button class="btn sm" data-a="example" type="button">📄 See an example (no key)</button><span class="mut sm">written by Claude (Opus) in the chat, not by the system: to see the path.</span></div>
     ${msg ? `<div class="err">${esc(msg)}</div>` : ''}`;
 }
-function cle() {
-  return `<h2>Ta clé Claude</h2><p class="mut">Une seule fois : elle reste dans ce navigateur, et ne part qu’à api.anthropic.com. Le modèle : Haiku (${esc(PL.MODEL)}), ta règle.</p>
-    <input id="cle" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…">
-    <div class="row"><button class="btn go" data-a="cleok" type="button">OK, écrire</button><button class="btn" data-a="retour" type="button">‹ Retour</button></div>${msg ? `<div class="err">${esc(msg)}</div>` : ''}`;
+function key() {
+  return `<h2>Your Claude key</h2><p class="mut">Once: it stays in this browser, and only goes to api.anthropic.com.</p>
+    <input id="key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…">
+    <div class="row"><button class="btn go" data-a="keyok" type="button">OK, write</button>${modelSelect()}<button class="btn" data-a="back" type="button">‹ Back</button></div>${msg ? `<div class="err">${esc(msg)}</div>` : ''}`;
 }
 function gen() {
-  const ph = prog ? prog.phase : (P.rec ? 2 : 1);
-  return `<h2>Claude écrit<span class="dots"></span></h2>
-    <p class="big">${ph === 1 ? '1/2 · L’histoire : le conflit, les personnes, le monde, les scènes' : '2/2 · Les 2 premières scènes, en blocs'}</p>
-    <p class="mut" id="pn">${prog ? `${prog.n} caractères reçus` : 'on attend la première ligne…'}</p>
+  const ph = prog ? prog.phase : (P.rec ? 2 : 1), mn = (PL.MODELS.find((m) => m[0] === (P.model || model())) || [])[1] || '';
+  return `<h2>Claude writes<span class="dots"></span></h2>
+    <p class="big">${ph === 1 ? '1/2 · The story: the conflict, the people, the world, the scenes' : '2/2 · The first 2 scenes, in blocks'}</p>
+    <p class="mut" id="pn">${prog ? `${prog.n} characters received` : `${esc(mn)} thinks first, then writes: waiting for the first line…`}</p>
     <div class="prog" id="pt">${esc(prog ? prog.tail : '')}</div>
-    ${P.err ? `<div class="err">Ça n’a pas marché : ${esc(P.err)}</div><div class="row"><button class="btn go" data-a="go" type="button">↻ Réessayer${P.rec && !P.rec.scenes ? ' (les scènes seulement)' : ''}</button><button class="btn" data-a="retour" type="button">‹ L’idée</button></div>`
-    : '<div class="row"><button class="btn" data-a="stop" type="button">■ Arrêter</button></div>'}`;
+    ${P.err ? `<div class="err">It didn’t work: ${esc(P.err)}</div><div class="row"><button class="btn go" data-a="go" type="button">↻ Try again${P.rec && !P.rec.scenes ? ' (the scenes only)' : ''}</button>${modelSelect()}<button class="btn" data-a="back" type="button">‹ The idea</button></div>`
+    : '<div class="row"><button class="btn" data-a="stop" type="button">■ Stop</button></div>'}`;
 }
-function paintProg() { const a = $('#pn'), b = $('#pt'); if (a && prog) a.textContent = `${prog.n} caractères reçus`; if (b && prog) b.textContent = prog.tail; }
+function paintProg() { const a = $('#pn'), b = $('#pt'); if (a && prog) a.textContent = `${prog.n} characters received`; if (b && prog) b.textContent = prog.tail; }
 function bibleHtml() {
-  const b = P.rec.bible, W = R.W, nm = (id) => (id ? W.nom(id) : '');
-  return `<div class="card bible"><h2 style="margin-top:0">${esc(b.titre)}</h2><p>${esc(b.logline)}</p>
-    ${b.conflit.a ? `<div class="c"><div><b>${esc(nm(b.conflit.qui_a) || 'A')}</b> : ${esc(b.conflit.a)}</div><div><b>${esc(nm(b.conflit.qui_b) || 'B')}</b> : ${esc(b.conflit.b)}</div></div>` : ''}
-    <details style="margin-top:8px"><summary class="mut sm">les personnes, ce qu’elles veulent et cachent</summary>${W.persos.map((p) => `<p class="sm"><b>${esc(p.n)}</b>${p.age ? `, ${esc(p.age)} ans` : ''} — veut : ${esc(p.veut || '—')} · cache : ${esc(p.cache || '—')}</p>`).join('')}</details></div>
-    ${P.exemple ? `<div class="note">Exemple : ${esc(EX.by)}. Avec ta clé, « ✨ Nouvelle idée » le fait faire par le système (Haiku).</div>` : ''}`;
+  const b = P.rec.bible, W = R.W, nm = (id) => (id ? W.name(id) : '');
+  return `<div class="card bible"><h2 style="margin-top:0">${esc(b.title)}</h2><p>${esc(b.logline)}</p>
+    ${b.conflict.a ? `<div class="c"><div><b>${esc(nm(b.conflict.who_a) || 'A')}</b>: ${esc(b.conflict.a)}</div><div><b>${esc(nm(b.conflict.who_b) || 'B')}</b>: ${esc(b.conflict.b)}</div></div>` : ''}
+    <details style="margin-top:8px"><summary class="mut sm">the people, what they want and hide</summary>${W.people.map((p) => `<p class="sm"><b>${esc(p.name)}</b>${p.age ? `, ${esc(p.age)}` : ''} — wants: ${esc(p.wants || '—')} · hides: ${esc(p.hides || '—')}</p>`).join('')}</details></div>
+    ${P.example ? `<div class="note">Example: ${esc(EX.by)}. With your key, « ✨ New idea » has the system do it (${esc((PL.MODELS.find((m) => m[0] === model()) || [])[1])}).</div>` : ''}`;
 }
 function poses() {
-  rejouer(); const W = R.W, need = PL.posesDe(P.rec, R);
-  const sprOpts = (pid) => `<option value="">🎭 un visage du jeu…</option>${Object.keys(SPR).sort().map((s) => `<option value="${s}"${P.sprites && P.sprites[pid] === s ? ' selected' : ''}>${s}</option>`).join('')}`;
-  const cards = W.persos.map((p) => { const n = need[p.id] || { planche: ['', 'talk'], utilisees: [] };
-    const cells = n.planche.map((k) => { const u = LOOK.img(p.id, k), has = !!IM[`${p.id}|${k}`] || LOOK.has(p.id, k) || (k === '' && !!u);
-      return `<button class="pz${has ? ' has' : ' miss'}${n.utilisees.includes(k) ? ' used' : ''}" data-pose="${esc(p.id)}|${k}" type="button" title="${has ? 'remplacer cette pose' : 'ajouter cette pose (une image)'}">${u ? `<img src="${esc(u)}" alt="">` : ''}<small>${esc(PL.POSE_FR[k] || k)}</small></button>`; }).join('');
-    return `<div class="card pc"><div class="ph"><b style="font-size:17px">${esc(p.n)}</b><span class="mut sm">${p.age ? `${esc(p.age)} ans · ` : ''}${esc(p.veut || '')}</span></div>
-      <div class="ap">${esc(p.apparence || '')}</div><div class="poses">${cells}</div>
-      <div class="row" style="margin:6px 0 0"><button class="btn sm" data-copy="ref|${esc(p.id)}" type="button">📋 Prompt : l’image de référence</button><button class="btn sm" data-copy="planche|${esc(p.id)}" type="button">📋 Prompt : la planche (6 poses)</button>
-        <button class="btn sm" data-up="planche|${esc(p.id)}" type="button">⬆ La planche</button><select data-spr="${esc(p.id)}" aria-label="un visage du jeu">${sprOpts(p.id)}</select><button class="btn sm" data-clr="${esc(p.id)}" type="button" title="enlever ses images">✕</button></div></div>`; }).join('');
-  const lids = [...new Set([...(P.rec.bible.scenes || []).map((s) => s.lieu), ...HH.scenes.map((s) => s.lieu)])].filter(Boolean);
-  const lz = lids.map((k) => { const L = W.lieu(k), B = LOOK.bg(L);
+  replay(); const W = R.W, need = PL.posesOf(P.rec, R);
+  const sprOpts = (pid) => `<option value="">🎭 a face from the game…</option>${Object.keys(SPR).sort().map((s) => `<option value="${s}"${P.sprites && P.sprites[pid] === s ? ' selected' : ''}>${s}</option>`).join('')}`;
+  const cards = W.people.map((p) => { const n = need[p.id] || { sheet: ['', 'talk'], used: [] };
+    const cells = n.sheet.map((k) => { const u = LOOK.img(p.id, k), has = !!IM[`${p.id}|${k}`] || LOOK.has(p.id, k) || (k === '' && !!u);
+      return `<button class="pz${has ? ' has' : ' miss'}${n.used.includes(k) ? ' used' : ''}" data-pose="${esc(p.id)}|${k}" type="button" title="${has ? 'replace this pose' : 'add this pose (one image)'}">${u ? `<img src="${esc(u)}" alt="">` : ''}<small>${esc(PL.POSE_N[k] || k)}</small></button>`; }).join('');
+    return `<div class="card pc"><div class="ph"><b style="font-size:17px">${esc(p.name)}</b><span class="mut sm">${p.age ? `${esc(p.age)} · ` : ''}${esc(p.wants || '')}</span></div>
+      <div class="ap">${esc(p.look || '')}</div><div class="poses">${cells}</div>
+      <div class="row" style="margin:6px 0 0"><button class="btn sm" data-copy="sheet|${esc(p.id)}" type="button">📋 The sheet prompt</button>
+        <button class="btn sm" data-up="sheet|${esc(p.id)}" type="button">⬆ The sheet</button><select data-spr="${esc(p.id)}" aria-label="a face from the game">${sprOpts(p.id)}</select><button class="btn sm" data-clr="${esc(p.id)}" type="button" title="remove their images">✕</button></div></div>`; }).join('');
+  const lids = [...new Set([...(P.rec.bible.scenes || []).map((s) => s.place), ...HH.scenes.map((s) => s.place)])].filter(Boolean);
+  const lz = lids.map((k) => { const L = W.place(k), B = LOOK.bg(L);
     const st = B.url ? `background-image:url('${esc(B.url)}')` : `background:${esc(B.grad || 'linear-gradient(#262b36,#121419)')}`;
-    return `<div class="lz"><div class="im" style="${st}">${esc(L.n)}</div><div class="rw"><button class="btn sm" data-copy="decor|${esc(k)}" type="button">📋 Prompt du décor</button><button class="btn sm" data-up="lieu|${esc(k)}" type="button">⬆ Le décor</button></div></div>`; }).join('');
+    return `<div class="lz"><div class="im" style="${st}">${esc(L.n)}</div><div class="rw"><button class="btn sm" data-copy="decor|${esc(k)}" type="button">📋 Background prompt</button><button class="btn sm" data-up="place|${esc(k)}" type="button">⬆ The background</button></div></div>`; }).join('');
   return `${bibleHtml()}
-    <h3>Les visages <span class="mut sm">(facultatif)</span></h3>
-    <p class="sm mut">Les poses que les 2 scènes demandent (★ = utilisée). Dans ChatGPT : le 1er prompt donne l’image de référence ; puis cette image + le 2e prompt donnent la planche (fond vert, 3 × 2). ⬆ La planche la découpe ici. Touche une case pour une pose seule. Sans image : une silhouette, et ce qu’il fait écrit en jaune sur lui.</p>
+    <h3>The faces <span class="mut sm">(optional)</span></h3>
+    <div class="card ref"><img src="${esc(PL.STYLE_REF)}" alt="the art-style reference: Justin’s base pose sheet, green background"><div style="flex:1;min-width:220px">
+      <p class="sm" style="margin-top:0"><b>One image per person: the sheet.</b> In ChatGPT, give it this art-style reference (always the same) + the person’s 📋 prompt. What comes back is the sheet (green, 3 × 2): ⬆ The sheet cuts it here.</p>
+      <a class="btn sm" href="${esc(PL.STYLE_REF)}" download="style-reference.webp">⬇ The art-style reference</a></div></div>
+    <p class="sm mut">The poses the 2 scenes ask for (★ = used). Tap a cell for a single pose. No image: a silhouette, and what they do written in yellow on them.</p>
     ${cards}
-    <h3>Les décors <span class="mut sm">(facultatif)</span></h3><div class="lieux">${lz}</div>
+    <h3>The backgrounds <span class="mut sm">(optional)</span></h3><div class="lieux">${lz}</div>
     ${msg ? `<div class="note">${esc(msg)}</div>` : ''}
-    <div class="row" style="margin-top:18px"><button class="btn go" data-a="voir" type="button">▶ Voir les scènes</button></div>
+    <div class="row" style="margin-top:18px"><button class="btn go" data-a="see" type="button">▶ See the scenes</button></div>
     <input type="file" id="file" accept="image/*" hidden>`;
 }
-// ---- voir : ▶ jouer (scène 1 → scène 2 → la suite en diapos) ou 🧩 l'éditeur
-function voir() {
-  const mode = P.mode || 'jouer';
-  const tabs = `<div class="tabs"><button class="btn${mode === 'jouer' ? ' on' : ''}" data-mode="jouer" type="button">▶ Jouer</button><button class="btn${mode === 'editeur' ? ' on' : ''}" data-mode="editeur" type="button">🧩 L’éditeur</button><span class="grow"></span><button class="btn sm" data-a="poses" type="button">🖼 Visages et décors</button></div>`;
-  if (mode === 'editeur') return `${tabs}<iframe class="edit" id="edf" src="blocs-v5.html?h=${encodeURIComponent(hidOf())}&v=${Date.now()}" title="l’éditeur"></iframe>`;
-  rejouer(); const ch = P.chap || 0, nS = R.scenes.length, outline = P.rec.bible.scenes || [];
+// ---- see: ▶ play (scene 1 → scene 2 → the rest as slides) or 🧩 the editor
+function see() {
+  const mode = P.mode || 'play';
+  const tabs = `<div class="tabs"><button class="btn${mode === 'play' ? ' on' : ''}" data-mode="play" type="button">▶ Play</button><button class="btn${mode === 'editor' ? ' on' : ''}" data-mode="editor" type="button">🧩 The editor</button><span class="grow"></span><button class="btn sm" data-a="poses" type="button">🖼 Faces and backgrounds</button></div>`;
+  if (mode === 'editor') return `${tabs}<iframe class="edit" id="edf" src="blocs-v5.html?h=${encodeURIComponent(hidOf())}&v=${Date.now()}" title="the editor"></iframe>`;
+  replay(); const ch = P.chap || 0, nS = R.scenes.length, outline = P.rec.bible.scenes || [];
   const chaps = R.scenes.map((sc, i) => `<button class="btn${ch === i ? ' on' : ''}" data-chap="${i}" type="button">${i + 1} · ${esc(sc.n)}</button>`).join('')
-    + (outline.length > nS ? `<button class="btn${ch >= nS ? ' on' : ''}" data-chap="${nS}" type="button">${nS + 1}–${outline.length} · la suite (diapos)</button>` : '');
+    + (outline.length > nS ? `<button class="btn${ch >= nS ? ' on' : ''}" data-chap="${nS}" type="button">${nS + 1}–${outline.length} · the rest (slides)</button>` : '');
   let body;
   if (ch < nS) {
-    const rs = R.scenes[ch], sc = HH.scenes[ch], refus = rs.steps.filter((s) => !s.ok);
-    const clip = MINIVID.clip(rs, sc, R.W, LOOK, { avant: [{ titre: sc.n, sur: `SCÈNE ${ch + 1}` }] });
-    const techs = rs.techs.filter((t) => !t.piste).map((t) => `<span class="okb ${t.ok ? 'y' : 'p'}">${esc(N.TECHS[t.tech].n)} ${t.ok ? '✓' : '· presque'}</span>`).join(' ');
+    const rs = R.scenes[ch], sc = HH.scenes[ch], refused = rs.steps.filter((s) => !s.ok);
+    const clip = MINIVID.clip(rs, sc, R.W, LOOK, { before: [{ title: sc.n, over: `SCENE ${ch + 1}` }] });
+    const techs = rs.techs.filter((t) => !t.track).map((t) => `<span class="okb ${t.ok ? 'y' : 'p'}">${esc(C.TECHS[t.tech].name)} ${t.ok ? '✓' : '· almost'}</span>`).join(' ');
+    const goals = rs.goals.map((g) => `<span>${C.GOAL_IC[g.st]} <b>${esc(R.W.name(g.p))}</b>: ${esc(g.t)}</span>`).join('');
     body = `${MINIVID.html(clip, 'pil', { onEnd: () => { P.chap = ch + 1; save(); render(); } })}
-      <div class="meta">${rs.objectifs.length ? `<span class="k">Ce que la scène devait faire : ${rs.objectifs.map((o) => `${o.ok ? '✓' : '✗'} ${esc(o.t)}`).join(' · ')}</span>` : ''}${techs ? `<span class="k">${techs}</span>` : ''}
-        ${refus.length ? `<div class="k" style="color:#f0b4ad">✗ ${refus.length} bloc${refus.length > 1 ? 's' : ''} refusé${refus.length > 1 ? 's' : ''} par le noyau (sautés ici) : ${refus.map((s) => `${s.i + 1} (${esc(s.fails.map((f) => f.why).join(' · '))})`).join(' ; ')} — à voir dans 🧩 l’éditeur.</div>` : ''}</div>`;
+      <div class="meta">${rs.objectives.length ? `<span class="k">What the scene had to do: ${rs.objectives.map((o) => `${o.ok ? '✓' : '✗'} ${esc(o.t)}`).join(' · ')}</span>` : ''}${techs ? `<span class="k">${techs}</span>` : ''}
+        ${goals ? `<div class="goals">What each one wants: ${goals}</div>` : ''}
+        ${refused.length ? `<div class="k" style="color:#f0b4ad">✗ ${refused.length} block${refused.length > 1 ? 's' : ''} refused by the core (skipped here): ${refused.map((s) => `${s.i + 1} (${esc(s.fails.map((f) => f.why).join(' · '))})`).join('; ')} — see them in 🧩 the editor.</div>` : ''}</div>`;
   } else if (outline.length <= nS) {
-    body = `<div class="card">Fin des scènes écrites. <button class="btn sm" data-chap="0" type="button">↺ depuis le début</button></div>`;
+    body = `<div class="card">End of the written scenes. <button class="btn sm" data-chap="0" type="button">↺ from the start</button></div>`;
   } else {
-    const k = Math.max(nS, Math.min(P.slide == null ? nS : P.slide, outline.length - 1)), o = outline[k] || {}, W = R.W, L = W.lieu(o.lieu), B = LOOK.bg(L);
-    const faces = (o.qui || []).slice(0, 4).map((pid) => { const u = LOOK.img(pid, ''); return u ? `<img src="${esc(u)}" alt="${esc(W.nom(pid))}">` : `<div class="sil">${SIL}<b>${esc(W.nom(pid))}</b></div>`; }).join('');
+    const k = Math.max(nS, Math.min(P.slide == null ? nS : P.slide, outline.length - 1)), o = outline[k] || {}, W = R.W, L = W.place(o.place), B = LOOK.bg(L);
+    const faces = (o.who || []).slice(0, 4).map((pid) => { const u = LOOK.img(pid, ''); return u ? `<img src="${esc(u)}" alt="${esc(W.name(pid))}">` : `<div class="sil">${SIL}<b>${esc(W.name(pid))}</b></div>`; }).join('');
     body = `<div class="slide"><div class="bg" style="${B.url ? `background-image:url('${esc(B.url)}')` : `background:${esc(B.grad || L.grad || 'linear-gradient(#262b36,#121419)')}`}"></div><div class="faces">${faces}</div>
-      <div class="tx"><small>SCÈNE ${k + 1} / ${outline.length} · ${esc(L.n)}</small><h4>${esc(o.n)}</h4><p>${esc(o.resume)}</p>${o.garde ? `<p class="g">Le public garde : ${esc(o.garde)}</p>` : ''}</div></div>
+      <div class="tx"><small>SCENE ${k + 1} / ${outline.length} · ${esc(L.n)}</small><h4>${esc(o.n)}</h4><p>${esc(o.summary)}</p>${o.keeps ? `<p class="g">The audience keeps: ${esc(o.keeps)}</p>` : ''}</div></div>
       <div class="snav"><button class="btn" data-slide="${k - 1}" type="button"${k <= nS ? ' disabled' : ''}>‹</button><span class="mut sm">${k + 1} / ${outline.length}</span><button class="btn" data-slide="${k + 1}" type="button"${k >= outline.length - 1 ? ' disabled' : ''}>›</button></div>`;
   }
   const bb = P.rec.bible;
-  return `${tabs}<div class="player"><details class="card bible" style="padding:8px 12px"><summary><b>${esc(bb.titre)}</b> <span class="mut sm">— ${esc(bb.logline)}</span></summary>${bibleHtml().replace(/^<div class="card bible">/, '<div>')}</details>
-    ${P.exemple ? `<div class="note" style="margin:6px 0">Exemple : ${esc(EX.by)}.</div>` : ''}<div class="chap">${chaps}</div>${body}</div>`;
+  return `${tabs}<div class="player"><details class="card bible" style="padding:8px 12px"><summary><b>${esc(bb.title)}</b> <span class="mut sm">— ${esc(bb.logline)}</span></summary>${bibleHtml().replace(/^<div class="card bible">/, '<div>')}</details>
+    ${P.example ? `<div class="note" style="margin:6px 0">Example: ${esc(EX.by)}.</div>` : ''}<div class="chap">${chaps}</div>${body}</div>`;
 }
-function apresVoir() {
+function afterSee() {
   const f = $('#edf'); if (f) document.documentElement.style.setProperty('--top', `${$('header').offsetHeight + $('.tabs').offsetHeight}px`);
-  if ((P.mode || 'jouer') === 'jouer' && (P.chap || 0) < R.scenes.length && voir.auto) { voir.auto = false; setTimeout(() => MINIVID.play('pil'), 250); }
+  if ((P.mode || 'play') === 'play' && (P.chap || 0) < R.scenes.length && see.auto) { see.auto = false; setTimeout(() => MINIVID.play('pil'), 250); }
 }
 
 // ================================================================== CLAUDE
-async function generer() {
-  const key = ls('smt-key'); if (!key) { P.step = 'cle'; save(); render(); return; }
-  if (!P.id || !P.rec || P.rec.scenes) { P.id = Date.now().toString(36); P.rec = null; P.r1 = ''; P.r2 = ''; P.sprites = {}; P.exemple = false; IM = {}; }
-  P.step = 'gen'; P.err = ''; P.chap = 0; P.slide = null; P.mode = 'jouer'; save(); ctl = new AbortController(); prog = null; render();
+async function generate() {
+  const k = ls('smt-key'); if (!k) { P.step = 'key'; save(); render(); return; }
+  if (!P.id || !P.rec || P.rec.scenes) { P.id = Date.now().toString(36); P.rec = null; P.r1 = ''; P.r2 = ''; P.sprites = {}; P.example = false; IM = {}; }
+  P.model = model(); P.step = 'gen'; P.err = ''; P.chap = 0; P.slide = null; P.mode = 'play'; save(); ctl = new AbortController(); prog = null; render();
   const onText = (t) => { prog.n = t.length; prog.tail = t.slice(-400); paintProg(); };
   try {
     if (!P.rec) { prog = { phase: 1, n: 0, tail: '' }; render();
-      const a = await PL.ask(key, PL.SYS1, PL.prompt1(P.idee), 16000, onText, ctl.signal); P.r1 = a.text;
-      const rec = PL.normaliser(PL.lireJSON(a.text)); if (!rec.seed.persos.length) throw new Error('la réponse n’a pas de personnes');
+      const a = await PL.ask(k, P.model, PL.SYS1, PL.prompt1(P.idea), 32000, onText, ctl.signal); P.r1 = a.text;
+      const rec = PL.normalize(PL.readJSON(a.text)); if (!rec.seed.people.length) throw new Error('the answer has no people');
       P.rec = rec; save(); }
     prog = { phase: 2, n: 0, tail: '' }; render();
-    const b = await PL.ask(key, PL.SYS2, PL.prompt2(P.rec), 16000, onText, ctl.signal); P.r2 = b.text;
-    P.rec.scenes = PL.scenesDe(PL.lireJSON(b.text), P.rec); P.step = 'poses'; msg = ''; save(); render();
-  } catch (e) { P.err = e.name === 'AbortError' ? 'arrêté' : e.message || String(e); save(); render(); }
+    const b = await PL.ask(k, P.model, PL.SYS2, PL.prompt2(P.rec), 32000, onText, ctl.signal); P.r2 = b.text;
+    P.rec.scenes = PL.scenesOf(PL.readJSON(b.text), P.rec); P.step = 'poses'; msg = ''; save(); render();
+  } catch (e) { P.err = e.name === 'AbortError' ? 'stopped' : e.message || String(e); save(); render(); }
 }
-function exemple() {
-  P = { id: 'exemple', idee: EX.idee, r1: JSON.stringify(EX.r1, null, 1), r2: JSON.stringify(EX.r2, null, 1), exemple: true, sprites: {}, step: 'poses', mode: 'jouer', chap: 0 };
-  P.rec = PL.normaliser(EX.r1); P.rec.scenes = PL.scenesDe(EX.r2, P.rec); save();
-  chargerImages().then(render);
+function example() {
+  P = { id: 'example', idea: EX.idea, r1: JSON.stringify(EX.r1, null, 1), r2: JSON.stringify(EX.r2, null, 1), example: true, sprites: {}, step: 'poses', mode: 'play', chap: 0 };
+  P.rec = PL.normalize(PL.clone(EX.r1)); P.rec.scenes = PL.scenesOf(PL.clone(EX.r2), P.rec); save();
+  loadImages().then(render);
 }
-function toutCopier() {
-  rejouer(); const W = R.W;
-  const scenes = R.scenes.map((rs) => `SCÈNE · ${rs.n}\n${rs.steps.map((s) => (s.ok ? s.jeu.map((j) => (j.t ? `${W.nom(j.w)} : « ${j.t} »${j.how ? ` (${j.how})` : ''}` : j.sil ? `(${W.nom(j.w)}, silence ${(j.sil / 1000).toFixed(1)} s${j.how ? ', ' + j.how : ''})` : j.n ? `(${j.n})` : j.ins ? `(gros plan : ${j.ins})` : '')).join('\n') : `✗ bloc ${s.i + 1} refusé : ${s.fails.map((f) => f.why).join(' · ')}`)).join('\n')}`).join('\n\n');
-  return `L’IDÉE\n${P.idee}\n\n${scenes}\n\nLA RÉPONSE 1 (l’histoire)\n${P.r1}\n\nLA RÉPONSE 2 (les scènes en blocs)\n${P.r2}`;
+function copyAll() {
+  replay(); const W = R.W;
+  const scenes = R.scenes.map((rs) => `SCENE · ${rs.n}\n${rs.steps.map((s) => (s.ok ? s.beats.map((j) => (j.t ? `${W.name(j.w)}: « ${j.t} »${j.how ? ` (${j.how})` : ''}` : j.sil ? `(${W.name(j.w)}, silence ${(j.sil / 1000).toFixed(1)} s${j.how ? ', ' + j.how : ''})` : j.n ? `(${j.n})` : j.ins ? `(close-up: ${j.ins})` : '')).join('\n') : `✗ block ${s.i + 1} refused: ${s.fails.map((f) => f.why).join(' · ')}`)).join('\n')}`).join('\n\n');
+  return `THE IDEA\n${P.idea}\n\nTHE MODEL\n${P.model || model()}\n\n${scenes}\n\nANSWER 1 (the story)\n${P.r1}\n\nANSWER 2 (the scenes in blocks)\n${P.r2}`;
 }
-function copier(t, quoi) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { msg = `✓ ${quoi} copié.`; render(); }, () => { msg = 'Copie impossible ici.'; render(); }); }
+function copy(t, what) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { msg = `✓ ${what} copied.`; render(); }, () => { msg = 'Can’t copy here.'; render(); }); }
 
-// ================================================================== LES GESTES
+// ================================================================== THE GESTURES
 let upFor = null;
 document.addEventListener('click', async (ev) => {
   const q = (s) => ev.target.closest(s); let x;
   if ((x = q('[data-a]'))) { const a = x.dataset.a;
-    if (a === 'go') { const t = $('#idee'); if (t) P.idee = t.value.trim(); msg = ''; save(); generer(); return; }
-    if (a === 'cleok') { const v = $('#cle').value.trim(); if (!/^sk-ant-/.test(v)) { msg = 'Une clé Claude commence par sk-ant-.'; render(); return; } ls('smt-key', v); msg = ''; generer(); return; }
-    if (a === 'retour') { if (ctl) ctl.abort(); P.step = 'idee'; P.err = ''; save(); render(); return; }
+    if (a === 'go') { const t = $('#idea'); if (t) P.idea = t.value.trim(); msg = ''; save(); generate(); return; }
+    if (a === 'keyok') { const v = $('#key').value.trim(); if (!/^sk-ant-/.test(v)) { msg = 'A Claude key starts with sk-ant-.'; render(); return; } ls('smt-key', v); msg = ''; generate(); return; }
+    if (a === 'back') { if (ctl) ctl.abort(); P.step = 'idea'; P.err = ''; save(); render(); return; }
     if (a === 'stop') { if (ctl) ctl.abort(); return; }
-    if (a === 'exemple') { exemple(); return; }
-    if (a === 'nouvelle') { if (ctl) ctl.abort(); P = { step: 'idee', idee: P.exemple ? '' : P.idee }; msg = ''; save(); render(); return; }
-    if (a === 'copier') { copier(toutCopier(), 'Tout (l’idée, les scènes jouées, les deux réponses)'); return; }
-    if (a === 'voir') { P.step = 'voir'; P.mode = 'jouer'; P.chap = 0; msg = ''; voir.auto = true; save(); render(); return; }
+    if (a === 'example') { example(); return; }
+    if (a === 'new') { if (ctl) ctl.abort(); P = { step: 'idea', idea: P.example ? '' : P.idea }; msg = ''; save(); render(); return; }
+    if (a === 'copy') { copy(copyAll(), 'Everything (the idea, the played scenes, both answers)'); return; }
+    if (a === 'see') { P.step = 'see'; P.mode = 'play'; P.chap = 0; msg = ''; see.auto = true; save(); render(); return; }
     if (a === 'poses') { P.step = 'poses'; msg = ''; save(); render(); return; }
   }
-  if ((x = q('[data-copy]'))) { const [k, id] = x.dataset.copy.split('|'); rejouer(); const W = R.W;
-    if (k === 'ref') { copier(PL.promptRef(W.perso(id), P.rec), `Le prompt de référence de ${W.nom(id)}`); return; }
-    if (k === 'planche') { const n = PL.posesDe(P.rec, R)[id]; copier(PL.promptPlanche(W.perso(id), n.planche), `Le prompt de la planche de ${W.nom(id)}`); return; }
-    if (k === 'decor') { copier(PL.promptDecor(id, W.lieu(id), P.rec), `Le prompt du décor (${W.lieu(id).n})`); return; } }
+  if ((x = q('[data-copy]'))) { const [k, id] = x.dataset.copy.split('|'); replay(); const W = R.W;
+    if (k === 'sheet') { const n = PL.posesOf(P.rec, R)[id]; copy(PL.promptSheet(W.person(id), n.sheet), `${W.name(id)}’s sheet prompt`); return; }
+    if (k === 'decor') { copy(PL.promptDecor(id, W.place(id), P.rec), `The background prompt (${W.place(id).n})`); return; } }
   if ((x = q('[data-up]'))) { upFor = x.dataset.up; $('#file').click(); return; }
   if ((x = q('[data-pose]'))) { upFor = `pose|${x.dataset.pose}`; $('#file').click(); return; }
   if ((x = q('[data-clr]'))) { const pid = x.dataset.clr; for (const k of Object.keys(IM).filter((k2) => k2.startsWith(`${pid}|`))) { await PL.IMG.del(`${P.id}|${k}`); delete IM[k]; } if (P.sprites) delete P.sprites[pid]; save(); render(); return; }
-  if ((x = q('[data-mode]'))) { P.mode = x.dataset.mode; if (P.mode === 'jouer') voir.auto = true; save(); render(); return; }
-  if ((x = q('[data-chap]'))) { P.chap = +x.dataset.chap; P.slide = null; voir.auto = true; save(); render(); return; }
+  if ((x = q('[data-mode]'))) { P.mode = x.dataset.mode; if (P.mode === 'play') see.auto = true; save(); render(); return; }
+  if ((x = q('[data-chap]'))) { P.chap = +x.dataset.chap; P.slide = null; see.auto = true; save(); render(); return; }
   if ((x = q('[data-slide]'))) { P.slide = +x.dataset.slide; save(); render(); return; }
 });
 document.addEventListener('change', async (ev) => {
   const t = ev.target;
+  if (t.id === 'model') { ls('smt-model', t.value); return; }
   if (t.dataset && t.dataset.spr) { P.sprites = P.sprites || {}; if (t.value) P.sprites[t.dataset.spr] = t.value; else delete P.sprites[t.dataset.spr]; save(); render(); return; }
   if (t.id === 'file' && t.files && t.files[0] && upFor) {
     const f = t.files[0], parts = upFor.split('|'); t.value = '';
     try {
-      if (parts[0] === 'planche') { const pid = parts[1], cut = await PL.couperPlanche(f), L = PL.posesDe(P.rec, rejouer())[pid].planche; let n = 0;
+      if (parts[0] === 'sheet') { const pid = parts[1], cut = await PL.cutSheet(f), L = PL.posesOf(P.rec, replay())[pid].sheet; let n = 0;
         for (let i = 0; i < L.length; i++) if (cut[i]) { IM[`${pid}|${L[i]}`] = cut[i]; await PL.IMG.put(`${P.id}|${pid}|${L[i]}`, cut[i]); n++; }
-        msg = `✓ La planche de ${R.W.nom(pid)} : ${n} poses découpées.`; }
-      else if (parts[0] === 'pose') { const pid = parts[1], pose = parts[2] || '', d = await PL.unePose(f); if (d) { IM[`${pid}|${pose}`] = d; await PL.IMG.put(`${P.id}|${pid}|${pose}`, d); } msg = '✓ La pose est gardée.'; }
-      else if (parts[0] === 'lieu') { const d = await PL.unDecor(f); IM[`lieu|${parts[1]}`] = d; await PL.IMG.put(`${P.id}|lieu|${parts[1]}`, d); msg = '✓ Le décor est gardé.'; }
-    } catch (e) { msg = `L’image n’a pas marché : ${e.message}`; }
+        msg = `✓ ${R.W.name(pid)}’s sheet: ${n} poses cut.`; }
+      else if (parts[0] === 'pose') { const pid = parts[1], pose = parts[2] || '', d = await PL.onePose(f); if (d) { IM[`${pid}|${pose}`] = d; await PL.IMG.put(`${P.id}|${pid}|${pose}`, d); } msg = '✓ The pose is kept.'; }
+      else if (parts[0] === 'place') { const d = await PL.oneDecor(f); IM[`place|${parts[1]}`] = d; await PL.IMG.put(`${P.id}|place|${parts[1]}`, d); msg = '✓ The background is kept.'; }
+    } catch (e) { msg = `The image didn’t work: ${e.message}`; }
     render();
   }
 });
-if (P.step === 'gen' && !P.err) { P.err = 'la page a été rechargée pendant l’écriture'; save(); }
-if (P.step === 'voir') voir.auto = false;
-chargerImages().then(render);
+if (P.step === 'gen' && !P.err) { P.err = 'the page was reloaded while writing'; save(); }
+if (P.step === 'see') see.auto = false;
+loadImages().then(render);
 </script>
 </body>
 </html>
