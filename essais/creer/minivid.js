@@ -14,7 +14,9 @@
   const POSE = { cold: 'cold', smile: 'smirk', doubt: 'think', suspicious: 'think', embarrassed: 'down', sad: 'down', afraid: 'scared', angry: 'angry' };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const sec = (ms) => (ms / 1000).toFixed(1);
-  const dur = (b) => b.ms || (b.sil ? b.sil : b.ins ? 2600 : b.title ? 2200 : b.n ? Math.min(3400, 1500 + 28 * b.n.length) : Math.max(1200, Math.min(4200, 800 + 62 * String(b.t || '').length)));
+  // how long a beat stays (Justin, 07/12: « we don't have the time to read, some moments pass too fast »): reading time (~14 characters a second)
+  // plus a breath; a silence never goes under 1.4 s (its manner is written on the person and has to be read).
+  const dur = (b) => b.ms || (b.sil ? Math.max(1400, b.sil) : b.ins ? Math.max(3600, Math.min(7000, 2000 + 70 * String(b.ins).length)) : b.title ? 2600 : b.n ? Math.max(2200, Math.min(5500, 1500 + 65 * b.n.length)) : Math.max(1800, Math.min(6000, 900 + 75 * String(b.t || '').length)));
   const POS = [[50], [24, 76], [17, 50, 83], [11, 34, 66, 89]];
   const STYLE = `
 .mv-box{display:flex;flex-direction:column;gap:5px}
@@ -101,7 +103,7 @@
     else if (b.ins) h += `<div class="mv-ins"><div><small>CLOSE-UP</small>${esc(b.ins)}</div></div>`;
     else if (b.n) h += `<div class="mv-nar">${esc(b.n)}</div>`;
     else if (b.t && who) { const x = xs[who]; h += `<div class="mv-b${x <= 50 ? ' l' : ''}" style="${x <= 50 ? `left:${Math.max(2, x - 12)}%` : `right:${Math.max(2, 100 - x - 12)}%`}"><small>${esc(c.name(who))}</small>${esc(b.t)}</div>`; }
-    if (b.sil) h += `<div class="mv-sb">silence ${sec(b.sil)} s<u class="${live ? 'go' : ''}" style="animation-duration:${b.sil}ms"></u></div>`;
+    if (b.sil) h += `<div class="mv-sb">silence ${sec(b.sil)} s<u class="${live ? 'go' : ''}" style="animation-duration:${dur(b)}ms"></u></div>`;
     if (who && (b.how || (b.face && b.face !== 'neutral')) && !b.ins && !b.title) {
       const pose = POSE[b.face], miss = !!pose && !(c.look.has && c.look.has(who, pose));
       h += `<div class="mv-chip${miss ? ' miss' : ''}" style="left:${xs[who]}%" title="${miss ? 'no image for this pose: the text replaces it' : ''}">${b.face && b.face !== 'neutral' ? `<i>${esc(b.face)}</i>` : ''}${esc(b.how || '')}</div>`;

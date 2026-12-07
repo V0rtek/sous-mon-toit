@@ -338,6 +338,7 @@
     knows: { by: 'C', t: '{0} knows {1} (an event taught it, or it’s about them)', test: (S, W, p, x) => {
       if ((S.knows[p] || []).includes(x)) { const e = W.source(p, x); return [true, e ? `${W.name(p)} ${e.did}` : W.info(x) && W.info(x).about === p ? 'it’s about them' : 'they know it']; }
       return [false, `${W.name(p)} doesn’t know ${thatOf(W, x)}: nothing in the world taught it (➕ write a 📅 event: how they know)`]; } },
+    notKnows: { by: 'C', t: '{0} doesn’t know {1} yet (otherwise there is nothing to ask)', test: (S, W, p, x) => ((S.knows[p] || []).includes(x) ? [false, `${W.name(p)} already knows ${thatOf(W, x)}: they can’t ask about it`] : [true]) },
     about: { by: 'C', t: '{0} is about {1}', test: (S, W, x, q) => (W.info(x) && W.info(x).about === q ? [true] : [false, `${up(nameOf(W, x))}: it isn’t about ${W.name(q)}`]) },
     notYetKnowsThat: { by: 'C', t: '{0} doesn’t know yet that {1} knows {2}', from: 'replaces history rule h2: it is now a fact of the state',
       test: (S, W, q, p, x) => (!S.knowsThat.includes(`${q}|${p}|${x}`) ? [true] : [false, `${W.name(q)} already knows that ${W.name(p)} knows: it doesn’t surprise anymore (it happened before)`]) },
@@ -424,7 +425,7 @@
       run: (S, W, x) => { const I = W.info(x.info); learn(S, x.to, x.info); S.said.push(x.info); if (!S.public.includes(x.info)) S.public.push(x.info);
         if (I.about !== x.to && !S.knowsThat.includes(`${x.to}|${x.who}|${x.info}`)) S.knowsThat.push(`${x.to}|${x.who}|${x.info}`);
         return [B1(x.who, { t: I.clear || `(says it: ${I.v})`, face: 'neutral' })]; } },
-    asks: { cat: 'talk', by: 'J', n: '{who} asks {to} about {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to']],
+    asks: { cat: 'talk', by: 'J', n: '{who} asks {to} about {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['notKnows', 'who', 'info'], ['knows', 'to', 'info']],
       run: (S, W, x) => { const I = W.info(x.info), A = S.act && S.act.with.includes(x.who) && W.act(S.act.k), t = questionOf(W, I);
         S.question = { from: x.who, to: x.to, on: x.info, betrays: [x.info], t, names: false };
         return [B1(x.who, { t: (anx(S, x.who) ? '… ' : '') + t, how: (A && A.askHow) || 'light', face: 'neutral', look: A && A.askHow ? 'away' : undefined })]; } },

@@ -139,6 +139,9 @@ WHAT YOU RETURN (exactly this format)
 ${FORMAT2}
 
 - 10 to 16 blocks per scene. The people not in "here" come in with « arrives ».
+- Who is in a scene: the people of its outline ("who"), no one else, and every block speaks to someone who is there. Don't put in a scene someone who has no reason to be in it.
+- « asks »: the one who asks does NOT know the info yet (see "known" and the events: who learned it), and the one asked DOES know it. A question about someone (« Is Teo your real name? ») goes to that someone, or to someone who can answer, never to a person who already knows the answer.
+- Their goals match what they know: « learn » is for someone who doesn't know yet.
 - j (optional): how a line is played. sil = the silence before, in ms (0 to 2500); face = ${FACES.join(' | ')}.
 - Scene 2 has at least one of the techniques, with the right people: P knows X through an event of the world.
 - The objectives say what the scene must do; the goals, what each person wants in it (the engine checks both at the end).`;
