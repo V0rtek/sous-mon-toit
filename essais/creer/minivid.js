@@ -167,7 +167,7 @@
     const mw = b.w && where[b.w] ? b.w : null;
     if (mw && !b.title && !b.ins && (b.how || where[mw].miss)) {
       const miss = !!where[mw].miss;
-      h += `<div class="mv-chip${miss ? ' miss' : ''}" style="left:${Math.min(80, Math.max(20, sx(mw)))}%;top:${Math.min(70, Math.max(30, sy(mw) + 8))}%" title="${miss ? `no image for ${esc(where[mw].miss)}: the text says it` : ''}">${b.face && b.face !== 'neutral' ? `<i>${esc(b.face)}</i>` : ''}${esc(b.how || (miss ? where[mw].miss : ''))}</div>`;
+      h += `<div class="mv-chip${miss ? ' miss' : ''}" style="left:${Math.min(80, Math.max(20, sx(mw)))}%;top:${Math.min(70, Math.max(30, sy(mw) + 8))}%" title="${miss ? `no image for ${esc(where[mw].miss)}: the text says it` : ''}">${(b.face && b.face !== 'neutral') || b.under ? `<i>${esc(b.face || 'neutral')}${b.under ? ` + ${esc(b.under)}` : ''}</i>` : ''}${esc(b.how || (miss ? where[mw].miss : ''))}</div>`;
     }
     return h;
   }
@@ -194,9 +194,9 @@
     else if (b.n) h += `<div class="mv-nar">${esc(b.n)}</div>`;
     else if (b.t && who) { const x = xs[who]; h += `<div class="mv-b${x <= 50 ? ' l' : ''}" style="${x <= 50 ? `left:${Math.max(2, x - 12)}%` : `right:${Math.max(2, 100 - x - 12)}%`}"><small>${esc(c.name(who))}</small>${esc(b.t)}</div>`; }
     if (b.sil) h += `<div class="mv-sb">silence ${sec(b.sil)} s<u class="${live ? 'go' : ''}" style="animation-duration:${dur(b)}ms"></u></div>`;
-    if (who && (b.how || (b.face && b.face !== 'neutral')) && !b.ins && !b.title) {
+    if (who && (b.how || b.under || (b.face && b.face !== 'neutral')) && !b.ins && !b.title) {
       const pose = POSE[b.face], miss = !!pose && !(c.look.has && c.look.has(who, pose));
-      h += `<div class="mv-chip${miss ? ' miss' : ''}" style="left:${xs[who]}%" title="${miss ? 'no image for this pose: the text replaces it' : ''}">${b.face && b.face !== 'neutral' ? `<i>${esc(b.face)}</i>` : ''}${esc(b.how || '')}</div>`;
+      h += `<div class="mv-chip${miss ? ' miss' : ''}" style="left:${xs[who]}%" title="${miss ? 'no image for this pose: the text replaces it' : ''}">${(b.face && b.face !== 'neutral') || b.under ? `<i>${esc(b.face || 'neutral')}${b.under ? ` + ${esc(b.under)}` : ''}</i>` : ''}${esc(b.how || '')}</div>`;
     }
     return h;
   }

@@ -98,7 +98,22 @@
     return C.CONDS[x.cond] && ok(a) && !ok(b) && (x.pre ? pre : named); })));
 
   t('07/12 · « goes silent » variants: each of the 8 examples on the bank page gets the variant it expects (personality > feeling > reason to hide)', () => B.SIL_EX.length === 8
-    && B.SIL_EX.every((e) => B.silOf(B.silRun(e)) === e.expect) && Object.values(C.SILENCES).every((V) => V.sil && V.how && V.face && V.by));
+    && B.SIL_EX.every((e) => B.silOf(B.silRun(e)) === e.expect) && Object.values(C.SILENCES).every((V) => V.sil && C.GAZES[V.gaze] && C.FACES.includes(V.face) && V.by && !V.how && !V.t && !V.start));
+
+  // 08/12 (his: « we must avoid free text as much as we can, unless it's the final output »): a silence is enums
+  t('08/12 · a silence is types only: manner, gaze, face (+ the feeling under it), length; the on-screen words come from the gaze', () => B.SIL_EX.every((x) => {
+    const st = B.silRun(x).r.steps.find((y) => y.b === 'silent'), j = st.beats[st.beats.length - 1], V = C.SILENCES[j.manner];
+    return V && j.gaze === V.gaze && j.face === V.face && j.how === C.GAZES[V.gaze].out && j.from && j.from.by; }));
+  t('08/12 · two emotions mixed: Theo sad AND confident → his face neutral, sad UNDER it; anxious + nervous → nothing under (the same face)', () => {
+    const j = (id) => { const st = B.silRun(B.SIL_EX.find((x) => x.id === id)).r.steps.find((y) => y.b === 'silent'); return st.beats[st.beats.length - 1]; };
+    return j('sv-sad-conf').face === 'neutral' && j('sv-sad-conf').under === 'sad' && j('sv-anx').manner === 'nervous' && !j('sv-anx').under; });
+  t('08/12 · the manner is an optional slot of « goes silent »: set by hand, it beats the personality; a behavior « only » for another block is ignored', () => {
+    const sc = clone(K.PARK_SCENES), at = sc.map((s, i) => [i, s.blocks.findIndex((b) => b.b === 'silent')]).find(([, k]) => k >= 0);
+    if (!at) return false; const [si, bi] = at, who = sc[si].blocks[bi].s.who, seed = clone(K.PARK);
+    seed.people = seed.people.map((p) => (p.id === who ? { ...p, behaviors: [{ manner: 'threatening', only: 'says' }] } : p));
+    const last = (r) => { const b = r.scenes[si].steps[bi].beats; return b[b.length - 1]; };
+    const a = last(C.play(seed, sc)); sc[si].blocks[bi].s.manner = 'playful'; const b = last(C.play(seed, sc));
+    return a.manner !== 'threatening' && b.manner === 'playful' && b.from.by === 'hand' && b.why === 'set by hand'; });
 
   t('07/12 · the system map is coherent: 33 cards, numbered 1…33, every link and phase exists, each has its one line and a class or an idea box (or the card it was merged into), the pack points to real cards', () => {
     const SY = root.SYSTEM || require('../../system.js'), ids = new Set(SY.D.map((d) => d.id));

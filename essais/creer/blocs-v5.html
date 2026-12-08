@@ -94,6 +94,8 @@ body.picking .herezone.can{border-color:var(--ok);background:rgba(62,207,122,.12
 .nar{font-style:italic;font-size:12.5px}
 .silj{font:700 11px ui-monospace,Menlo,monospace;background:rgba(0,0,0,.28);color:#fff;border-radius:999px;padding:1px 7px}
 .how{font-size:11px;opacity:.8}
+.chp{display:inline-flex;gap:3px;align-items:center;font-size:11px;background:rgba(0,0,0,.22);color:#fff;border-radius:999px;padding:1px 7px;margin-left:4px}
+.chp i{font-style:normal;opacity:.75}
 .why{margin-top:5px;background:#fff;color:#a0170f;border-radius:6px;padding:3px 7px;font-size:12px;font-weight:600}
 .effs{margin-top:4px;display:flex;flex-direction:column;gap:2px}
 .ef{font-size:11.5px;background:rgba(0,0,0,.24);color:#fff;border-radius:5px;padding:1px 6px;align-self:flex-start}
@@ -267,6 +269,7 @@ function valLabel(t, v) {
   if (t === 'move') { const acts = [...W().place(H.scenes[cur] && H.scenes[cur].place).acts.map((a) => W().act(a)).filter(Boolean), ...Object.values(W().acts)];
     for (const a of acts) if (a.moves && a.moves[v]) return `« ${a.moves[v].say} »`; return v; }
   if (t === 'tone') return C.TONES[v] ? C.TONES[v].n : v;
+  if (t === 'manner') return C.SILENCES[v] ? C.SILENCES[v].n : v;
   if (t === 'line') return `« ${C.line(W(), v).t} »`;
   if (t === 'dodge') return C.DODGES[v] ? C.DODGES[v].n : v;
   if (t === 'action' || t === 'sound') { const L = W().place(H.scenes[cur] && H.scenes[cur].place) || {}, A = t === 'action' ? L.actions : L.events;
@@ -284,7 +287,7 @@ function argLabel(x) {
   const m = valLabel('move', x); return m || x;
 }
 const typeOfVal = (t, v) => (t === 'person' && v === 'public' ? 'public' : t);
-const valIcon = (t, v) => (t === 'person' || t === 'witness' ? (v === 'public' ? '<span class="ic">🎥</span>' : `<img src="${esc(img(v) || '')}" alt="" onerror="this.style.visibility='hidden'">`) : `<span class="ic">${(C.TYPES[t] || {}).ic || ''}</span>`);
+const valIcon = (t, v) => (t === 'manner' && C.SILENCES[v] ? `<span class="ic">${C.SILENCES[v].ic}</span>` : t === 'person' || t === 'witness' ? (v === 'public' ? '<span class="ic">🎥</span>' : `<img src="${esc(img(v) || '')}" alt="" onerror="this.style.visibility='hidden'">`) : `<span class="ic">${(C.TYPES[t] || {}).ic || ''}</span>`);
 const blockLabel = (B) => B.n.replace(/\{\w+\}/g, '…');
 const stepBlock = (b) => (C.BLOCKS[b] ? blockLabel(C.BLOCKS[b]) : b === '⟂' ? '⟂ the scene cuts' : b);
 
@@ -319,6 +322,7 @@ function palHtml(sc) {
   const tones = Object.entries(C.TONES).map(([k, T]) => V('tone', k, T.n, `${T.how}${T.effect ? ' · ' + T.effect : ''}${T.from ? ' · ' + T.from : ''}`)).join('');
   const emos = Object.entries(C.EMOTIONS).map(([k, E]) => V('emotion', k, k, `${E.shows} · silences ×${E.sil}${E.voice ? ' · voice ' + E.voice : ''}`)).join('');
   const lines = Object.entries({ ...C.LINES, ...(H.world.lines || {}) }).map(([k, r]) => V('line', k, `« ${r.t} »`, `touches: ${(r.touches || []).join(', ') || 'nothing'}`)).join('');
+  const manners = Object.entries(C.SILENCES).map(([k, M]) => V('manner', k, M.n, `${C.GAZES[M.gaze].ic} ${M.gaze} · face ${M.face} · ${(M.sil / 1000).toFixed(1)} s${M.starts ? ' · starts, stops' : ''}`)).join('');
   const dodges = Object.entries(C.DODGES).map(([k, m]) => V('dodge', k, m.n, m.t)).join('');
   const pacts = Object.entries(L.actions || {}).map(([k, A]) => V('action', k, A.n.replace('{to}', '…'), `${A.n}${A.seat ? ` · ${L.seats[A.seat]} only` : ''}${A.needs ? ` · when ${L.states[A.needs].n}` : ''}${A.sets ? ` → ${L.states[A.sets].n}` : ''}${A.sfx ? ` · [${A.sfx}]` : ''}`)).join('');
   const sounds = Object.entries(L.events || {}).map(([k, e]) => V('sound', k, e, `heard: ${e} (no audio yet: a gray subtitle)`)).join('');
@@ -333,6 +337,7 @@ function palHtml(sc) {
     <h4>💬 Vague lines <button class="add" data-add="line" type="button">＋</button></h4><div class="vals">${lines}</div>
     <h4>↩️ Dodge</h4><div class="vals">${dodges}</div>
     <h4>🎭 Tones <small>(optional, on what is said)</small></h4><div class="vals">${tones}</div>
+    <h4>🙂 Manners <small>(optional, on « goes silent »: else their personality, then their feeling)</small></h4><div class="vals">${manners}</div>
     <h4>🌡️ Emotions <small>(for « feels »)</small></h4><div class="vals">${emos}</div>
     <div id="form"></div>`;
 }
@@ -350,6 +355,10 @@ function laneCells(lanes, i) {
 function beatHtml(j) {
   if (j.ins) return `<span class="nar">🎥 close-up: ${esc(j.ins)}</span>`;
   if (j.n) return `<span class="nar">${esc(j.n)}</span>`;
+  if (j.gaze) { const M = j.manner && C.SILENCES[j.manner], G = C.GAZES[j.gaze];
+    const chips = [M ? `<span class="chp" title="manner (${esc(j.why || '')})">${M.ic} ${esc(M.n)}</span>` : '', j.face ? `<span class="chp" title="face${j.under ? ': two emotions mixed' : ''}">🙂 ${esc(j.face)}${j.under ? ` <i>+ ${esc(j.under)}</i>` : ''}</span>` : '', G ? `<span class="chp" title="gaze">${G.ic} ${esc(G.n)}</span>` : ''].join('');
+    if (j.sil) return `<span class="silj">… ${sec(j.sil)} s</span>${chips}`;
+    return `<span class="bub${j.by === 'J' ? ' j' : ''}">« ${esc(j.t)} »</span>${chips}`; }
   const h = [j.face, j.how].filter(Boolean).join(' · ');
   if (j.sil) return `<span class="silj">… ${sec(j.sil)} s</span>${h ? `<span class="how">${esc(h)}</span>` : ''}`;
   return `<span class="bub${j.by === 'J' ? ' j' : ''}">« ${esc(j.t)} »</span>${h ? `<span class="how">${esc(h)}</span>` : ''}`;
@@ -426,9 +435,9 @@ function editHtml(bl, s, lw) {
   return `<div class="edit" style="--lw:${lw}px"><span>✎</span><input class="tx" id="ed_t" value="${esc(bl.t || j.t || j.n || j.ins || '')}" placeholder="the line (empty = the system’s)">
     <select id="ed_f"><option value="">face: the system’s</option>${C.FACES.map((f) => `<option${bl.j && bl.j.face === f ? ' selected' : ''}>${f}</option>`).join('')}</select>
     <input id="ed_s" type="number" min="0" step="100" style="width:100px" placeholder="silence ms" value="${bl.j && bl.j.sil ? bl.j.sil : ''}">
-    <input id="ed_h" style="width:170px" placeholder="how (« stops moving »)" value="${esc(bl.j && bl.j.how ? bl.j.how : '')}">
+    <select id="ed_h"><option value="">gaze: the system’s</option>${Object.entries(C.GAZES).map(([k, G]) => `<option value="${k}"${bl.j && bl.j.gaze === k ? ' selected' : ''}>${G.ic} ${G.n}</option>`).join('')}</select>
     <button class="btn y" data-edok type="button">OK</button><button class="btn" data-edrz type="button" title="back to what the system writes">↺</button><button class="btn" data-edx type="button">close</button>
-    <span class="sn" style="flex-basis:100%">What you write here is marked J and kept. The system writes the line from the types (the bridge, the info’s kind, the activity).</span></div>`;
+    <span class="sn" style="flex-basis:100%">What you set here is marked J and kept. The system writes the line from the types (the bridge, the info’s kind, the activity). No free « how »: a face and a gaze (08/12).</span></div>`;
 }
 
 // ---------------------------------------------------------------- the right panel: strictly what is linked to the clicked block
@@ -563,7 +572,7 @@ function exNotes() {
   return sil.concat(Object.entries(BK.TECHS).flatMap(([k, T]) => (T.examples || []).filter((x) => EXV[x.id] && (EXV[x.id].v || EXV[x.id].note)).map((x) => `${T.name} · ${x.id} · ${x.what}\n  criterion: ${x.crit}\n  Justin: ${EXV[x.id].v === 'up' ? '👍 right' : EXV[x.id].v === 'down' ? '👎 wrong' : '—'}${EXV[x.id].note ? ` — ${EXV[x.id].note}` : ''}`))).join('\n\n') || '(no verdict yet)';
 }
 // examples instead of placeholders (Justin, 07/12: « in x/y/z or blocs [where ther's things in brackets like those] actually put stuff »)
-const EXT = { activity: 'chess', move: '« brings the queen out on move three »', line: '« Haven’t been here in a long time. »', dodge: '« Your move. »', tone: 'dryly', emotion: 'angry' };
+const EXT = { manner: 'nervous', activity: 'chess', move: '« brings the queen out on move three »', line: '« Haven’t been here in a long time. »', dodge: '« Your move. »', tone: 'dryly', emotion: 'angry' };
 const EXP = { who: 'Nora', to: 'Hugo', instead: 'Hugo' };   // the people, by slot name
 const INFO_ABOUT = { letsSlip: 'to', asks: 'to', tells: 'to', asksHow: 'who' };   // whom the example info is about, per block
 // a block's label or a condition's arguments, filled with examples by slot name (vals = a technique's own people, if given)
@@ -598,7 +607,7 @@ function techRoles(k) {
 function silHtml() {
   if (!BE.SIL_EX) return '';
   const S0 = C.SILENCES, sec = (ms) => (ms / 1000).toFixed(1).replace(/\.0$/, '');
-  const table = `<table class="svt"><tr><th>Variant</th><th>How it plays</th><th>On screen</th></tr>${Object.entries(S0).map(([k, V]) => `<tr><td><b>${esc(V.n)}</b><br>${byb(V.by)}</td><td>${esc(V.t)}</td><td class="sn">${V.start ? `« ${esc(V.start)} », then ` : ''}${sec(V.sil)} s · ${esc(V.how)} · face ${esc(V.face)}${V.look ? ` · looks ${esc(V.look)}` : ''}</td></tr>`).join('')}</table>`;
+  const table = `<table class="svt"><tr><th>Manner</th><th>Gaze</th><th>Face</th><th>Length</th><th>Starts, stops</th></tr>${Object.entries(S0).map(([k, V]) => `<tr><td>${V.ic} <b>${esc(V.n)}</b> ${byb(V.by)}</td><td>${C.GAZES[V.gaze].ic} ${esc(V.gaze)}</td><td>${esc(V.face)}</td><td>${sec(V.sil)} s</td><td>${V.starts ? `✓ <span class="sn">« ${esc(C.CUTOFF)} »</span>` : ''}</td></tr>`).join('')}</table>`;
   const side = (e, id, label) => { const W2 = e.W || C.world(e.seed);
     return `<div class="exb g"><div class="hd"><b>${esc(label)}</b></div><div class="lines">${caseLines(e, W2).map(esc).join('<br>')}</div>
       <div class="mvw">${MINIVID.html(MINIVID.clip(e.r, e.scene, W2, lookCase('sil0', W2)), id)}</div></div>`; };
@@ -875,9 +884,9 @@ document.addEventListener('click', (e) => {
   if ((x = q('[data-ed]'))) { editAt = editAt === +x.dataset.ed ? -1 : +x.dataset.ed; sel = editAt >= 0 ? editAt : sel; render(); return; }
   if (q('[data-edx]')) { editAt = -1; render(); return; }
   if (q('[data-edrz]')) { const bl = H.scenes[cur].blocks[editAt]; delete bl.t; delete bl.j; delete bl.by; editAt = -1; rerun(true); render(); return; }
-  if (q('[data-edok]')) { const bl = H.scenes[cur].blocks[editAt], s = R.scenes[cur].steps[editAt], t = $('#ed_t').value.trim(), f = $('#ed_f').value, si = +$('#ed_s').value, hw = $('#ed_h').value.trim();
+  if (q('[data-edok]')) { const bl = H.scenes[cur].blocks[editAt], s = R.scenes[cur].steps[editAt], t = $('#ed_t').value.trim(), f = $('#ed_f').value, si = +$('#ed_s').value, hw = $('#ed_h').value;
     const sys = (s.beats.find((j) => j.t != null) || s.beats[0] || {}); if (t && t !== (sys.t || sys.n || sys.ins)) { bl.t = t; bl.by = 'J'; } else if (!t) delete bl.t;
-    const j = {}; if (f) j.face = f; if (si) j.sil = si; if (hw) j.how = hw; if (Object.keys(j).length) { bl.j = j; bl.by = 'J'; } else delete bl.j; editAt = -1; rerun(true); render(); return; }
+    const j = {}; if (f) j.face = f; if (si) j.sil = si; if (hw) j.gaze = hw; if (Object.keys(j).length) { bl.j = j; bl.by = 'J'; } else delete bl.j; editAt = -1; rerun(true); render(); return; }
   if ((x = q('[data-sc]'))) { cur = +x.dataset.sc; sel = -1; editAt = -1; saveUi(); render(); return; }
   if (q('[data-newsc]')) { const last = H.scenes[H.scenes.length - 1]; H.scenes.push({ id: `sc${H.scenes.length + 1}_${Date.now() % 1000}`, n: 'A new scene', place: last ? last.place : 'park', here: [], objectives: [], blocks: [] }); cur = H.scenes.length - 1; sel = -1; rerun(true); render(); return; }
   if (q('[data-delsc]')) { if (!confirm(`Remove scene ${cur + 1} (« ${H.scenes[cur].n} »)?`)) return; H.scenes.splice(cur, 1); cur = Math.max(0, cur - 1); sel = -1; rerun(true); render(); return; }

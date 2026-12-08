@@ -10,6 +10,9 @@
 3. **Block** (#13) = one action (« goes silent »). **How** it comes out depends on the person: a confident silence, a nervous « Uh… ». A **technique** (#18) is a pattern of blocks (« Don't answer » = asked → goes silent → dodges); it gets the variants of its blocks.
 4. **Wound** (#11) is split (his yes): the past event → an Event · the belief it left → a Belief · what it makes them do → behaviors in Personality, with that event as source.
 5. Next, one thing at a time: the variants of the « goes silent » block, picked by personality × mind × link. Then ✓ / ✗ examples.
+6. **08/12: types, not text** (« we must avoid free text as much as we can, unless it's the final output that we see on screen »). The classes are at the top of card 12 in `system.js`; his answers are in its log.
+   - **Done:** « goes silent » is enums only: manner, gaze, face, the feeling **under** it when the two differ (his emotion-mix reference), length, and whether it starts then stops. A behavior is `{ manner, when, only }`. The manner is also an optional slot of the block (🙂 in the editor; set by hand, it wins). The editor shows chips, not a sentence.
+   - **Decided, not built:** Trait = two Values (what each protects, what each sacrifices) + a weight + the events that moved it. A trauma moves it to the far end. Torn (35–64) = Nervous + a hesitation, to test. The editor refuses a block the person wouldn't do. Truth is not a stake. A conflict has lists of carriers. Next: the pack line « Traits + the Would gate ».
 
 Everything below is the history of how we got here. You don't need it.
 
