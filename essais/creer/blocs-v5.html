@@ -163,6 +163,11 @@ pre.iso{white-space:pre-wrap;background:#101216;border:1px solid var(--line);bor
 .exb .hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.exb .lines{font-size:12.5px;color:#d9dbe0;margin-top:4px}
 .exv{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}.exv .btn.on{outline:2px solid var(--acc)}.exn{flex:1;min-width:140px;background:var(--pane);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
 @media (max-width:720px){.expr{grid-template-columns:1fr}}
+/* his format (08/12): one neutral box; he marks it ✓ (green) or ✗ (red), a reason if he wants */
+.vb{margin:10px 0;padding:9px 10px;background:#1b1e24;border:2px solid #3a3f4a;border-radius:10px}.vb.up{border-color:var(--ok);background:#15261c}.vb.down{border-color:var(--bad);background:#2a1716}
+.vb .vbr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}.vb .vbr .btn.on{outline:2px solid var(--acc)}.vb .his{font-size:12px;color:var(--mut)}
+.exb.n{border-color:#3a3f4a;background:transparent}.vb h5{margin:0 0 6px;font-size:14px}
+.svi{height:92px;display:block;margin:auto}.svi.flip{transform:scaleX(-1)}.svi.miss{opacity:.45}.svt td{border-top:1px solid var(--line)}
 .bul{margin:4px 0;padding-left:18px}.bul li{margin:3px 0}
 .tk{background:var(--pane2);border-radius:12px;padding:10px 12px;margin:10px 0;border-left:5px solid var(--c)}
 .tk .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -193,15 +198,15 @@ table.tcond td{font-size:12.5px}table.tcond tr.no td{background:#3b1a17;color:#f
 </header>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
-<script src="../../techniques-bank.js?v=20261207190000"></script>
-<script src="../../core.js?v=20261207190000"></script>
-<script src="core-cases.js?v=20261207190000"></script>
-<script src="bench.js?v=20261207190000"></script>
-<script src="core-tests.js?v=20261207190000"></script>
-<script src="minivid.js?v=20261207190000"></script>
+<script src="../../techniques-bank.js?v=20261208100000"></script>
+<script src="../../core.js?v=20261208100000"></script>
+<script src="core-cases.js?v=20261208100000"></script>
+<script src="bench.js?v=20261208100000"></script>
+<script src="core-tests.js?v=20261208100000"></script>
+<script src="minivid.js?v=20261208100000"></script>
 <script src="../../chars.js"></script>
-<script src="pilote.js?v=20261207190000"></script>
-<script src="../../system.js?v=20261207d"></script>
+<script src="pilote.js?v=20261208100000"></script>
+<script src="../../system.js?v=20261208a"></script>
 <script>
 'use strict';
 const C = window.CORE, K = window.CORE_CASES, BK = window.TECHBANK, BE = window.BENCH;
@@ -525,30 +530,38 @@ function techCard(t, rs) {
 const EXK = 'smt-bank-ex';
 let EXV = (() => { try { return JSON.parse(localStorage.getItem(EXK) || '{}'); } catch (e) { return {}; } })();
 const exOpen = {};
+// His format for anything he judges (08/12): « tu me donne qqchose (1 box neutre) je te dit si bon ou pas (rouge/vert) et ajoute
+// la raison/texte si je veux ». One neutral box; ✓ / ✗ colors the whole box; the note is optional. What he already said in the
+// chat comes pre-marked (his), until he marks it himself here.
+const VBQ = {};   // box id → what it asks (for 📋 copy my verdicts)
+function vbox(id, label, inner, his) {
+  VBQ[id] = label; const v = EXV[id] || {}, st = v.v || (his && his.v) || '';
+  return `<div class="vb ${st}" data-vb="${id}">${inner}<div class="vbr"><button class="btn${st === 'up' ? ' on' : ''}" data-exv="${id}:up" type="button">✓ good</button><button class="btn${st === 'down' ? ' on' : ''}" data-exv="${id}:down" type="button">✗ not</button><input class="exn" data-exn="${id}" value="${esc(v.note || '')}" placeholder="why (optional)">${his && !v.v ? `<span class="his">your verdict in the chat (${esc(his.when)}): ${esc(his.q)}</span>` : ''}</div></div>`;
+}
 const saveEx = () => { try { localStorage.setItem(EXK, JSON.stringify(EXV)); } catch (e) { /* private window */ } };
 function exSide(tech, e, good, x) {
   const W2 = e.W || C.world(e.seed), t = e.r.techs.find((y) => y.tech === tech), ok = !!(t && t.ok);
   const refused = e.r.steps.some((st) => !st.ok), why = refused ? [] : (e.why || []);
   const st = (e.r.objectives || []).map((o) => `${o.ok ? '✓' : '✗'} ${esc(o.t)}`).join(' · ');
-  return `<div class="exb ${good ? 'g' : 'b'}"><div class="hd"><span class="okb ${ok ? 'y' : 'n'}">${ok ? '✓ works' : '✗ doesn’t'}</span> <b>${esc(good ? 'As it is' : 'Changed: ' + x.what)}</b></div>
+  return `<div class="exb n"><div class="hd"><b>${esc(good ? 'As it is' : 'Changed: ' + x.what)}</b> <span class="sn">· the core: ${ok ? 'the technique works' : 'it doesn’t'}</span></div>
     ${st ? `<div class="sn" style="margin-top:3px">The story: ${st}</div>` : ''}
     <div class="lines">${caseLines(e, W2).map(esc).join('<br>')}</div>
-    ${why.length ? `<div class="sn" style="margin-top:4px;color:#f0b4ad">The core: ${esc(why.join(' · '))}</div>` : ''}</div>`;
+    ${why.length ? `<div class="sn" style="margin-top:4px">Why, says the core: ${esc(why.join(' · '))}</div>` : ''}</div>`;
 }
 function exPair(tech, x) {
   const o = BE.SIT.find((y) => y.id === x.good); if (!o) return `<div class="sn">✗ the situation ${esc(x.good)} is missing from the bench</div>`;
   const a = BE.run({ ...o, expect: {} }), b = BE.run({ ...o, ...x.change, id: `${o.id}-${x.id}`, expect: {} });
-  const v = EXV[x.id] || {}, W2 = a.W || C.world(a.seed);
+  const W2 = a.W || C.world(a.seed), T = BK.TECHS[tech];
   const ag = Object.entries(a.agenda || {}).map(([p, t]) => `<b>${esc(W2.name(p))}</b>: ${esc(t)}`).join(' · ');
-  return `<div class="exp"><div class="crit"><b>${esc(x.what)}</b> ${byb(x.by)} <span class="sn">— condition « ${esc(x.cond)} »${x.pre ? ' (checked before the block is placed: the core doesn’t even try it)' : ''}</span><br>${esc(x.crit)}</div>
+  return vbox(x.id, `${T.name} · ${x.id} · ${x.what}\n  criterion: ${x.crit}`, `<div class="crit"><b>${esc(x.what)}</b> ${byb(x.by)} <span class="sn">— condition « ${esc(x.cond)} »${x.pre ? ' (checked before the block is placed: the core doesn’t even try it)' : ''}</span><br>${esc(x.crit)}</div>
     <div class="sit"><div><span class="h">The situation (${esc(o.n)})</span>${esc(a.context || '')}</div>${ag ? `<div><span class="h">What each one wants</span>${ag}</div>` : ''}${a.intent ? `<div><span class="h">The intent</span>${esc(a.intent)}</div>` : ''}</div>
     <div class="expr">${exSide(tech, a, true, x)}${exSide(tech, b, false, x)}</div>
-    <div class="lk"><button class="mch ed" data-exed="${tech}|${x.id}|g" type="button">▶ ✓ in the editor</button><button class="mch ed" data-exed="${tech}|${x.id}|b" type="button">▶ ✗ in the editor</button><span class="sn">play it, move a block, see what breaks</span></div>
-    <div class="exv"><span class="sn">Your verdict:</span><button class="btn${v.v === 'up' ? ' on' : ''}" data-exv="${x.id}:up" type="button">👍 right</button><button class="btn${v.v === 'down' ? ' on' : ''}" data-exv="${x.id}:down" type="button">👎 wrong</button><input class="exn" data-exn="${x.id}" value="${esc(v.note || '')}" placeholder="why (optional)…"></div></div>`;
+    <div class="lk"><button class="mch ed" data-exed="${tech}|${x.id}|g" type="button">▶ as it is, in the editor</button><button class="mch ed" data-exed="${tech}|${x.id}|b" type="button">▶ changed, in the editor</button><span class="sn">play it, move a block, see what breaks</span></div>`);
 }
 function exNotes() {
-  const sil = (BE.SIL_EX || []).filter((x) => EXV[x.id] && (EXV[x.id].v || EXV[x.id].note)).map((x) => `goes silent · ${x.id} · ${x.what} → ${x.expect}\n  criterion: ${x.crit}\n  Justin: ${EXV[x.id].v === 'up' ? '👍 right' : EXV[x.id].v === 'down' ? '👎 wrong' : ''}${EXV[x.id].note ? ' — ' + EXV[x.id].note : ''}`);
-  return sil.concat(Object.entries(BK.TECHS).flatMap(([k, T]) => (T.examples || []).filter((x) => EXV[x.id] && (EXV[x.id].v || EXV[x.id].note)).map((x) => `${T.name} · ${x.id} · ${x.what}\n  criterion: ${x.crit}\n  Justin: ${EXV[x.id].v === 'up' ? '👍 right' : EXV[x.id].v === 'down' ? '👎 wrong' : '—'}${EXV[x.id].note ? ` — ${EXV[x.id].note}` : ''}`))).join('\n\n') || '(no verdict yet)';
+  for (const T of Object.values(BK.TECHS)) for (const x of T.examples || []) if (!VBQ[x.id]) VBQ[x.id] = `${T.name} · ${x.id} · ${x.what}\n  criterion: ${x.crit}`;
+  const L = Object.entries(EXV).filter(([id, v]) => VBQ[id] && (v.v || v.note)).map(([id, v]) => `${VBQ[id]}\n  Justin: ${v.v === 'up' ? '✓ good' : v.v === 'down' ? '✗ not' : '—'}${v.note ? ` — ${v.note}` : ''}`);
+  return L.join('\n\n') || '(no verdict yet)';
 }
 // examples instead of placeholders (Justin, 07/12: « in x/y/z or blocs [where ther's things in brackets like those] actually put stuff »)
 const EXT = { activity: 'chess', move: '« brings the queen out on move three »', line: '« Haven’t been here in a long time. »', dodge: '« Your move. »', tone: 'dryly', emotion: 'angry' };
@@ -581,29 +594,70 @@ function techRoles(k) {
     const mv = pl && A && A.moves && A.moves[pl.x.move]; if (mv) out.move = `« ${(mv.see || mv.say).replace(/\{Q\}\s*/, '').replace(/\.$/, '')} »`; }
   return (ROLEX[k] = out);
 }
-// ---------------------------------------------------------------- 🤐 « goes silent »: its variants (07/12, his GO)
+// ---------------------------------------------------------------- 🤐 « goes silent »: its variants (07/12, his GO · 08/12 « all good »)
 // Justin: « You can leave a confident silence, and you can give a "uh.." nervous silence. » The block says WHAT, the variant HOW.
+// 08/12: « define how r u gonna implement it cause it seems to be part of "dont" answer but then u say its a bloc… Show me the
+// bloc » → 1. the block · « to see what it does when we go for pose generation » → 3. the images, today, and 2 ways to mark.
+// The cells of way A are C (a proposal); cells written as THAT person = later (his, 07/12).
+const SIL_CELLS = { confident: 'chin up, holds the gaze, shoulders loose', nervous: 'mouth half open, eyes away, a hand at the back of the neck',
+  threatening: 'head slightly down, eyes locked, completely still', playful: 'a small smile, head tilted, waiting', dismissive: 'half turned away, eyes elsewhere',
+  judgmental: 'eyebrows raised, a long look down at them', hurt: 'lips pressed, eyes down and wet, shoulders in', contemplative: 'eyes up and away, a hand on the jaw' };
 function silHtml() {
   if (!BE.SIL_EX) return '';
-  const S0 = C.SILENCES, sec = (ms) => (ms / 1000).toFixed(1).replace(/\.0$/, '');
-  const table = `<table class="svt"><tr><th>Variant</th><th>How it plays</th><th>On screen</th></tr>${Object.entries(S0).map(([k, V]) => `<tr><td><b>${esc(V.n)}</b><br>${byb(V.by)}</td><td>${esc(V.t)}</td><td class="sn">${V.start ? `« ${esc(V.start)} », then ` : ''}${sec(V.sil)} s · ${esc(V.how)} · face ${esc(V.face)}${V.look ? ` · looks ${esc(V.look)}` : ''}</td></tr>`).join('')}</table>`;
-  const side = (e, id, label) => { const W2 = e.W || C.world(e.seed);
-    return `<div class="exb g"><div class="hd"><b>${esc(label)}</b></div><div class="lines">${caseLines(e, W2).map(esc).join('<br>')}</div>
-      <div class="mvw">${MINIVID.html(MINIVID.clip(e.r, e.scene, W2, lookCase('sil0', W2)), id)}</div></div>`; };
+  const S0 = C.SILENCES, sec = (ms) => (ms / 1000).toFixed(1).replace(/\.0$/, ''), PO = MINIVID.POSE, PIL = window.PILOTE || {}, PN = PIL.POSE_N || {}, PT = PIL.POSES || {};
   const base = BE.silRun(), W0 = base.W || C.world(base.seed);
+  const GJ = K.G.husband, cellImg = (c) => { const k = poseKey(GJ, c); return { src: `../../chars/${(k && GJ.poses[k]) || GJ.img}.webp`, miss: !!c && !k }; };
+  const st0 = base.r.steps.find((y) => y.b === 'silent'), P = st0 ? st0.x.who : 'p', Pn = W0.name(P);
+  const r5 = (e) => { const f = [...e.r.steps.flatMap((y) => y.effects || []), ...((e.r.end && e.r.end.effects) || [])].find((z) => z.r === 'R5'); return f ? `${f.ok ? '✓' : '✗'} ${f.t}` : ''; };
+  const side = (e, id, label) => { const W2 = e.W || C.world(e.seed);
+    return `<div class="exb n">${label ? `<div class="hd"><b>${esc(label)}</b></div>` : ''}<div class="lines">${caseLines(e, W2).map(esc).join('<br>')}</div>
+      <div class="mvw">${MINIVID.html(MINIVID.clip(e.r, e.scene, W2, lookCase('sil0', W2)), id)}</div></div>`; };
+
+  // 1. the block, as the core has it
+  const B = C.BLOCKS.silent, users = Object.values(BK.TECHS).filter((T) => T.steps.some((y) => y.blocks.includes('silent')));
+  const RX = { P: 'Theo', Q: 'Ines', Z: 'Sam', X: '« where the money went »' };
+  const chain = (T) => T.steps.map((y) => y.blocks.map((b) => (b === 'silent' ? '<b>🤐 Theo goes silent</b>' : b === '⟂' ? 'the scene cuts' : esc(exBlock(b, { who: RX[y.who], to: RX[y.to] || 'Theo', instead: RX[y.instead], info: RX.X })))).join(' or ')).join(' → ');
+  const blockBox = vbox('sv-block', 'goes silent · 1. the block: keep it a block (in the core), used by the techniques, not merged into « Don’t answer »', `<h5>🧩 The block « Theo goes silent » <span class="sn">— it already exists (core.js, BLOCKS.silent). I keep it a block; I don’t merge it into a technique.</span></h5>
+    <ul class="bul"><li><b>Its hole</b>: who (a person)</li>
+    <li><b>Possible when</b>: ${B.pre.map(([c]) => esc(C.condLabel(c, ['Theo']))).join('; ')}</li>
+    <li><b>What it changes</b>: nothing by itself. If a question waits for him, it keeps waiting: the next block decides (he dodges, leaves, someone answers for him), or the scene cuts on it (R3: « she senses he hides something »).</li>
+    <li><b>How it comes out</b>: one of the 8 variants (2.), picked by his personality › his feeling › his reason to hide.</li>
+    <li><b>What the audience gets depends on the variant</b>: « we care » (R5) needs to see the effort. Hurt or nervous: ✓. Confident, threatening, playful, dismissive: ✗ (4. shows it on each example).</li>
+    <li><b>Who uses it</b>: ${users.map((T) => `<b>${esc(T.name)}</b> = ${chain(T)}`).join('<br>')}<br>and alone, anywhere in a scene: after bad news, when nobody asked anything.</li>
+    <li><b>Why not inside « Don’t answer »</b>: « Someone answers for them » would need its own copy of the 8 silences, and a silence with no question would have no home. The technique says the chain; the block says how the silence looks.</li></ul>`);
+
+  // 2. the variants
+  const table = `<table class="svt"><tr><th>Variant</th><th>How it plays</th><th>On screen</th></tr>${Object.entries(S0).map(([k, V]) => `<tr><td><b>${esc(V.n)}</b><br>${byb(V.by)}</td><td>${esc(V.t)}</td><td class="sn">${V.start ? `« ${esc(V.start)} », then ` : ''}${sec(V.sil)} s · ${esc(V.how)} · face ${esc(V.face)}${V.look ? ` · looks ${esc(V.look)}` : ''}</td></tr>`).join('')}</table>`;
+
+  // 3. the images: what each variant gives today (the minivid's pose, the pose sheet's cell: the same map), then 2 ways
+  const byCell = {}; for (const [k, V] of Object.entries(S0)) { const c = PO[V.face] || ''; (byCell[c] = byCell[c] || []).push(k); }
+  const rows = Object.entries(S0).map(([k, V]) => { const c = PO[V.face] || '', same = byCell[c].filter((z) => z !== k).map((z) => S0[z].n);
+    return `<tr><td><b>${esc(V.n)}</b></td><td>${(() => { const I = cellImg(c); return `<img class="svi${V.look ? ' flip' : ''}${I.miss ? ' miss' : ''}" src="${esc(I.src)}" alt="">${I.miss ? '<div class="sn" style="color:#f0b4ad;text-align:center">no image for this cell: the base + the caption</div>' : ''}`; })()}</td><td><b>${esc(PN[c] || c || 'base')}</b><br><span class="sn">« ${esc(PT[c] || '')} »</span></td>
+      <td class="sn">${same.length ? `<b style="color:#f0b4ad">the same image as ${esc(same.join(', '))}</b><br>` : ''}${V.look ? 'turned away · ' : ''}the rest is a caption over him: « ${esc(V.how)} »${V.start ? ` · a bubble « ${esc(V.start)} »` : ''}</td></tr>`; }).join('');
+  const imgs = `<p class="sn">Today a variant only gives a <b>face</b>. The minivid turns it into a pose, and the pilot’s pose sheet into a cell, with the same map. Shown with the game’s Julian (he has the most cells: base, cold, half smile); in the pilot, each person gets their own sheet.</p>
+    <table class="svt"><tr><th>Variant</th><th>The image</th><th>Pose-sheet cell <span class="sn">(its text in the prompt)</span></th><th>What is lost</th></tr>${rows}</table>
+    <p><b>8 variants → ${Object.keys(byCell).length} images.</b> <span class="sn">The sheet has 6 cells: base, talking, and the 4 faces the scenes use most.</span></p>
+    ${vbox('sv-pose-a', 'goes silent · 3. images, way A: each variant brings its own cell, written as that silence', `<h5>A. Each variant brings its own cell ${byb('C')}</h5><span class="sn">The pilot counts the variants the scenes use, like the faces: the sheet gets those. Later (yours): each cell written as THAT person.</span>
+      <ul class="bul">${Object.entries(SIL_CELLS).map(([k, t]) => `<li><b>${esc(S0[k].n)}</b>: « ${esc(t)} »</li>`).join('')}</ul><span class="sn">Cost: up to 8 more candidates for the same 4 free cells.</span>`)}
+    ${vbox('sv-pose-b', 'goes silent · 3. images, way B: keep the 6 cells, the variant takes the closest one', `<h5>B. Keep the 6 cells; the variant takes the closest one ${byb('C')}</h5><span class="sn">As today: the rest is the turn and a caption. Cost: confident looks like no reaction; nervous = hurt; threatening = judgmental (the table).</span>`)}`;
+
+  // 4. the examples: his verdict (08/12) pre-marked
+  const ex = BE.SIL_EX.map((x) => { const e = BE.silRun(x), got = BE.silOf(e), ok = got === x.expect;
+    const st = e.r.steps.find((y) => y.b === 'silent'), j = st && st.beats[st.beats.length - 1], au = r5(e);
+    return vbox(x.id, `goes silent · ${x.id} · ${x.what} → ${x.expect}\n  criterion: ${x.crit}`, `<div class="crit"><b>Changed: ${esc(x.what)}</b> ${byb(x.by)} → <b>${esc(got ? S0[got].n : 'the old way')} silence</b>${ok ? '' : ` (expected ${esc(x.expect)})`}<br>${esc(x.crit)}${j && j.why ? `<br><span class="sn">Why, says the core: ${esc(j.why)}</span>` : ''}${au ? `<br><span class="sn">What the audience gets: ${esc(au)}</span>` : ''}</div>
+      ${side(e, 'sv-' + x.id)}`, BE.SIL_HIS); }).join('');
   const ag = Object.entries(base.agenda || {}).map(([pp, t]) => `<b>${esc(W0.name(pp))}</b>: ${esc(t)}`).join(' · ');
-  const ex = BE.SIL_EX.map((x) => { const e = BE.silRun(x), got = BE.silOf(e), v = EXV[x.id] || {}, ok = got === x.expect;
-    const st = e.r.steps.find((y) => y.b === 'silent'), j = st && st.beats[st.beats.length - 1];
-    return `<div class="exp"><div class="crit"><b>Changed: ${esc(x.what)}</b> ${byb(x.by)} → <b>${esc(got ? S0[got].n : 'the old way')} silence</b>${ok ? '' : ` <span style="color:#f0b4ad">(expected ${esc(x.expect)})</span>`}<br>${esc(x.crit)}${j && j.why ? `<br><span class="sn">Why, says the core: ${esc(j.why)}</span>` : ''}</div>
-      ${side(e, 'sv-' + x.id, 'Changed: ' + x.what)}
-      <div class="exv"><span class="sn">Your verdict:</span><button class="btn${v.v === 'up' ? ' on' : ''}" data-exv="${x.id}:up" type="button">👍 right</button><button class="btn${v.v === 'down' ? ' on' : ''}" data-exv="${x.id}:down" type="button">👎 wrong</button><input class="exn" data-exn="${x.id}" placeholder="why (optional)" value="${esc(v.note || '')}"></div></div>`; }).join('');
-  return `<div class="tk" id="tk-silent" style="--c:#8e8e93"><div class="hd"><b class="nm">🤐 « goes silent »: its variants</b> <span class="okb p">draft</span></div>
+
+  return `<div class="tk" id="tk-silent" style="--c:#8e8e93"><div class="hd"><b class="nm">🤐 « goes silent »: its variants</b> <span class="grow"></span><button class="btn y" data-copy="exv" type="button">📋 copy my verdicts</button></div>
     <div class="quote">« You can leave a confident silence, and you can give a "uh.." nervous silence. » (07/12)</div>
-    <p class="sn">A silence is a <b>block</b>, not a technique. « Don’t answer » and « Someone answers for them » use it, so they get its variants. Which one: <b>1.</b> their personality (the most specific behavior that holds: with the one asking › a feeling › their reason to hide › always) · <b>2.</b> else a strong feeling (anxious → nervous, angry → threatening, sad → hurt, elated → playful) · <b>3.</b> else the old way, by the reason to hide (shame: looks down, 1.8 s).</p>
+    <h4 style="margin:10px 0 4px">1. The block</h4>${blockBox}
+    <h4 style="margin:12px 0 4px">2. Its 8 variants</h4>
+    <p class="sn">Which one: <b>1.</b> his personality (the narrowest behavior that holds: with the one asking › a feeling › his reason to hide › always) · <b>2.</b> else a strong feeling (anxious → nervous, angry → threatening, sad → hurt, elated → playful) · <b>3.</b> else the old way, by the reason to hide (shame: looks down, 1.8 s).</p>
     ${table}
+    <h4 style="margin:12px 0 4px">3. What it gives in the images (today)</h4>${imgs}
+    <h4 style="margin:12px 0 4px">4. The 8 examples: ONE thing changed each time</h4>
     <div class="sit"><div><span class="h">The situation (the same for all 8)</span>${esc(base.context || '')}</div>${ag ? `<div><span class="h">What each one wants</span>${ag}</div>` : ''}<div><span class="h">The intent</span>${esc(base.intent || '')}</div></div>
     ${side(base, 'sv-base', 'As it is: nothing picks a variant (relaxed, no personality)')}
-    <h4 style="margin:12px 0 4px">8 examples: ONE thing changed each time. Mark each 👍 / 👎 <button class="btn y" data-copy="exv" type="button">📋 copy my verdicts</button></h4>
     ${ex}</div>`;
 }
 function bankHtml() {
@@ -630,15 +684,17 @@ function bankHtml() {
     return `<div class="tk" id="tk-${k}" style="--c:${T.color}"><div class="hd"><b class="nm">${esc(T.name)}</b>${byb(T.nameBy)}<span class="sn">${esc(T.fr)} · ${esc(T.category)}</span><span class="okb ${T.status === 'validated' ? 'y' : 'p'}">${esc(T.status)}</span><span class="grow"></span><button class="btn y" data-copy="iso:${k}" type="button">📋 copy it alone</button></div>
       ${links}${fld('Where it comes from', src)}${fld('Roles', roles)}${fld('Use when', use)}${fld('Requires', req)}${fld('Steps', steps)}${fld('Effects', eff)}${fld('Don’t', dont)}${vars}
       ${fld('What it added to the core', adds)}${fld('Where it is tested', `<ul>${(T.tests || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`)}
-      ${(T.examples || []).length ? `<details class="exs"${exOpen[k] ? ' open' : ''} data-exs="${k}"><summary>✓ / ✗ Examples <small>(${T.examples.length} pairs: the same situation, ONE thing changed)</small></summary>${exOpen[k] ? T.examples.map((x) => exPair(k, x)).join('') : ''}</details>` : ''}</div>`; }).join('');
+      ${(T.examples || []).length ? `<details class="exs"${exOpen[k] ? ' open' : ''} data-exs="${k}"><summary>Examples <small>(${T.examples.length}: the same situation, ONE thing changed)</small></summary>${exOpen[k] ? T.examples.map((x) => exPair(k, x)).join('') : ''}</details>` : ''}</div>`; }).join('');
   const blocksL = Object.entries(C.BLOCKS).map(([k, B]) => `<li><b>${esc(exBlock(k))}</b> ${byb(B.by)} <span class="sn">— ${B.pre.map(([c]) => esc(c)).join(', ') || 'always'}</span></li>`).join('');
   const CT = condEx();
   const condsL = Object.entries(C.CONDS).map(([k, c]) => `<li><b>${esc(k)}</b>: ${esc(C.condLabel(k, CT[k] || []))} ${byb(c.by)}</li>`).join('');
   const rulesL = Object.entries(C.RULES).map(([k, r]) => `<li><b>${k} · ${esc(r.n)}</b> ${byb(r.by)}: ${esc(r.t)}</li>`).join('');
-  return `<div class="doc"><h2>📚 The technique bank</h2>
+  const G = BK.GOAL, goal = G ? `<div class="quote" style="font-size:17px;font-weight:700">« ${esc(G.t)} » <span class="sn">(${esc(G.when)})</span></div>
+    <div class="sit"><span class="h">Is it true yet? (read on the code, ${esc(G.when)})</span><ul class="bul">${G.status.map(([m, n, t]) => `<li><b>${m} ${esc(n)}</b>: ${esc(t)}</li>`).join('')}</ul></div>` : '';
+  return `<div class="doc"><h2>📚 The technique bank</h2>${goal}
     <div class="quote">« Possible de garder purement l’infos de technique faites qqpart? Une banque actually clean? »</div>
     <p>Only the techniques that are made, in one file: <code>techniques-bank.js</code>. Nothing else in it. Each field names things that exist in the core (blocks, conditions, rules). <b>draft</b> = my reading, not validated by you yet.</p>
-    <p class="sn">Each card ends with <b>✓ / ✗ Examples</b>: open it, mark each pair 👍 or 👎, then <button class="btn y" data-copy="exv" type="button">📋 copy my verdicts</button></p>
+    <p class="sn">Each card ends with its <b>Examples</b>: open it, mark each box ✓ or ✗ (a reason if you want), then <button class="btn y" data-copy="exv" type="button">📋 copy my verdicts</button></p>
     ${cards}
     ${silHtml()}
     <h3>The format (B, your choice: ${esc(F.chosen.q)})</h3><div class="gab">${fields}</div>
@@ -883,7 +939,8 @@ document.addEventListener('click', (e) => {
   if ((x = q('[data-fok]'))) { formOk(x.dataset.fok); return; }
   if (q('[data-fx]')) { $('#form').innerHTML = ''; return; }
   if ((x = q('[data-copy]'))) { copyThing(x.dataset.copy); return; }
-  if ((x = q('[data-exv]'))) { const [id, v] = x.dataset.exv.split(':'); EXV[id] = { ...(EXV[id] || {}), v: (EXV[id] || {}).v === v ? '' : v }; saveEx(); x.parentNode.querySelectorAll('[data-exv]').forEach((b) => b.classList.toggle('on', b.dataset.exv === `${id}:${EXV[id].v}`)); return; }
+  if ((x = q('[data-exv]'))) { const [id, v] = x.dataset.exv.split(':'); EXV[id] = { ...(EXV[id] || {}), v: (EXV[id] || {}).v === v ? '' : v }; saveEx(); x.parentNode.querySelectorAll('[data-exv]').forEach((b) => b.classList.toggle('on', b.dataset.exv === `${id}:${EXV[id].v}`));
+    const vb = x.closest('.vb'); if (vb) { vb.classList.remove('up', 'down'); if (EXV[id].v) vb.classList.add(EXV[id].v); const h = vb.querySelector('.his'); if (h) h.remove(); } return; }
   if ((x = q('[data-trv]'))) { trv = x.dataset.trv; render(); return; }
   if ((x = q('[data-bg]'))) { bench.g = x.dataset.bg; SAVED.bg = bench.g; saveUi(); render(); return; }
   if (q('[data-bnew]')) { bench.seed = (+$('#b_g').value || 1) + 1; render(); return; }

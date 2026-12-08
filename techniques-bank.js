@@ -9,6 +9,13 @@
 // The FIND part at the bottom is how the core recognizes each technique on any chain (code, not info: the page doesn't show it).
 (function (root) {
   'use strict';
+  // What a technique is for: his sentence, at the top of the techniques (08/12). « Is it true yet? »: STATUS, read on the code.
+  const GOAL = { by: 'J', when: '08/12', t: 'A technique goal is to deliver a scene objective by being aligned with how characters behave (while being engaging).',
+    status: [
+      ['~', 'delivers a scene objective', 'the core checks each scene objective at the end (✓ / ✗) and lists the techniques that serve it (use when › story); but nothing CHOOSES a technique for an objective: the AI (the pilot, call 2) or the hand does.'],
+      ['✗', 'aligned with how characters behave', 'a technique checks facts (who is here, who knows what and how they learned it, the job ↔ trait link) and the reasons to hide or let slip; never the personality. Only « goes silent » reads it (its variants), and the pilot makes no personality yet.'],
+      ['~', 'while being engaging', 'the audience rules compute what the audience gets (irony, a question left open, « we care »); there is no measure beyond that.'],
+    ] };
   const FORMAT = {
     chosen: { by: 'J', when: '07/12', q: '« B pour le moment »' },
     fields: [
@@ -18,7 +25,7 @@
       ['Steps', 'the blocks, in order, each with its roles (who does it, to whom, about what); one key block (where the core finds it); optional ones.'],
       ['Effects', 'the audience rules expected (R1…). What they do is computed: the technique writes no effect.'],
       ['Don’t', 'the style rules that remain (h1, h4), and what to avoid.'],
-      ['Examples', 'pairs: a bench situation where it works (✓ green) and the SAME situation with ONE thing changed where it doesn’t (✗ red). The criterion = the condition that refuses it. Mine are C until you mark them 👍 or 👎 (Justin, 07/12: « keep good examples & especially bad examples next to good examples »).'],
+      ['Examples', 'pairs: a bench situation where it works and the SAME situation with ONE thing changed where it doesn’t, in one neutral box (his format, 08/12): you mark it ✓ (green) or ✗ (red), a reason if you want. The criterion = the condition that refuses it. Mine are C until you mark them (Justin, 07/12: « keep good examples & especially bad examples next to good examples »).'],
     ],
     process: { by: 'J', when: '07/12', q: '« Ton processus en 5 étapes pour la technique est très bien. »', steps: [
       'You describe what you see in a real scene (your breakdown).',
@@ -198,6 +205,6 @@
     },
   };
 
-  const api = { FORMAT, TECHS, FIND, version: 'bank · 07/12' };
+  const api = { GOAL, FORMAT, TECHS, FIND, version: 'bank · 08/12' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TECHBANK = api;
 })(typeof window !== 'undefined' ? window : globalThis);

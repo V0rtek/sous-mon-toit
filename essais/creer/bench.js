@@ -441,7 +441,8 @@
   }
 
   // « goes silent »: its variants (07/12, his GO). The same situation (sil0), ONE thing changed, and the silence it should give.
-  // expect = the variant (null = none: the old way, by the reason to hide). All C: he marks each one 👍 / 👎.
+  // expect = the variant (null = none: the old way, by the reason to hide). All C; his verdict (08/12): all 8 good (SIL_HIS).
+  const SIL_HIS = { when: '08/12', v: 'up', q: '« all ur silences examples are good »' };
   const P0 = { name: 'Theo', hide: 'shame', leak: 'doubt' };
   const SIL_EX = [
     { id: 'sv-anx', change: { P: { ...P0, mood: 'anxious' } }, what: 'Theo is anxious', expect: 'nervous', by: 'C',
@@ -464,6 +465,6 @@
   const silRun = (x) => { const o = SIT.find((y) => y.id === 'sil0'); return run({ ...o, ...(x ? x.change : {}), id: x ? `sil0-${x.id}` : 'sil0', expect: {} }); };
   const silOf = (e) => { const st = e.r.steps.find((y) => y.b === 'silent'); const j = st && st.ok ? st.beats[st.beats.length - 1] : null; return j ? (j.var || null) : undefined; };
 
-  const api = { GROUPS, SIT, sit, run, all, TRAPS, cases, up, SIL_EX, silRun, silOf };
+  const api = { GROUPS, SIT, sit, run, all, TRAPS, cases, up, SIL_EX, SIL_HIS, silRun, silOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BENCH = api;
 })(typeof window !== 'undefined' ? window : globalThis);
