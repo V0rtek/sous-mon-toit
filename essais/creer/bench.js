@@ -338,7 +338,7 @@
   function sit(o) {
     const Zs = (o.Z || []).map((z, k) => ({ ...z, id: `z${k + 1}` }));
     const mot = (p, withH) => [...(p.hide && withH ? [{ m: p.hide, on: 'h', because: p.because || 'they can’t say it' }] : []), ...(p.leak ? [{ m: p.leak, because: p.becauseLeak || 'it comes out' }] : [])];
-    const per = (id, p, withH) => ({ id, name: p.name, mood: p.mood || 'relaxed', role: p.role, captive: p.captive, side: p.side, motives: mot(p, withH), ...(p.behaviors ? { behaviors: p.behaviors } : {}) });
+    const per = (id, p, withH) => ({ id, name: p.name, mood: p.mood || 'relaxed', role: p.role, captive: p.captive, side: p.side, motives: mot(p, withH), ...(p.behaviors ? { behaviors: p.behaviors } : {}), ...(p.traits ? { traits: p.traits } : {}) });
     const X = o.X ? { id: 'x', about: 'q', ...o.X, that: `that ${o.X.v}` } : null;
     const H = o.H ? { id: 'h', about: 'p', kind: 'secret', touches: 'q', ...o.H, that: `that ${o.H.v}`, known: Zs.filter((z) => (z.knows || []).includes('h')).map((z) => z.id) } : null;
     if (H && (o.public || []).includes('h')) H.public = true;
@@ -465,6 +465,20 @@
   const silRun = (x) => { const o = SIT.find((y) => y.id === 'sil0'); return run({ ...o, ...(x ? x.change : {}), id: x ? `sil0-${x.id}` : 'sil0', expect: {} }); };
   const silOf = (e) => { const st = e.r.steps.find((y) => y.b === 'silent'); const j = st && st.ok ? st.beats[st.beats.length - 1] : null; return j ? (j.var || null) : undefined; };
 
-  const api = { GROUPS, SIT, sit, run, all, TRAPS, cases, up, SIL_EX, SIL_HIS, silRun, silOf };
+  // 08/12 · Traits and the Would gate (his ✓: a Value = what it protects / sacrifices · « refuse » · torn = nervous + a
+  // hesitation, « maybe we should test it and see »). The same dinner: Theo went silent and dodged; Ines asks AGAIN (pressing:
+  // her goal against his feelings). ONE thing changed: her trait, kind | direct. All C: he marks each one ✓ / ✗.
+  const WOULD_EX = [
+    { id: 'wd-kind', w: 78, what: 'Ines is kind 78% · direct 22%', expect: 'no', by: 'C',
+      crit: 'Kind wins: pressing would hurt Theo for her own goal, so she doesn’t ask again. In the editor the block is refused, with why.' },
+    { id: 'wd-direct', w: 20, what: 'Ines is kind 20% · direct 80%', expect: 'yes', by: 'C',
+      crit: 'Direct wins: she asks again, plainly, the same words.' },
+    { id: 'wd-torn', w: 50, what: 'Ines is kind 50% · direct 50% (torn)', expect: 'torn', by: 'C',
+      crit: 'Torn: she asks, but first a 0.9 s hesitation (looks away), and the question comes out nervous. Is that enough to see she is torn?' },
+  ];
+  const wouldRun = (x) => { const o = SIT.find((y) => y.id === 'sil0'), base = silRun().scene.blocks;
+    return run({ ...o, id: x.id, Q: { ...o.Q, traits: [{ a: 'kind', b: 'direct', w: x.w }] }, chain: [...base, { b: 'asks', s: { who: 'q', to: 'p', info: 'h' } }], expect: x.expect === 'no' ? { breaks: 'would' } : {} }); };
+  const wouldOf = (e) => { const s = e.r.steps[e.r.steps.length - 1]; return !s.ok ? 'no' : s.beats.some((j) => j.torn) ? 'torn' : 'yes'; };
+  const api = { GROUPS, SIT, sit, run, all, TRAPS, cases, up, SIL_EX, SIL_HIS, silRun, silOf, WOULD_EX, wouldRun, wouldOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BENCH = api;
 })(typeof window !== 'undefined' ? window : globalThis);

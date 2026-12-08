@@ -112,8 +112,8 @@
     return set;
   }
   function stateAt(c, k) {
-    const s = {}; for (const p of c.cast) s[p] = { face: '', away: false, how: '' };
-    for (let j = 0; j <= k; j++) { const b = c.beats[j]; if (!b.w || !s[b.w]) continue; s[b.w] = { face: b.face || '', away: !!b.look, how: b.how || '' }; }
+    const s = {}; for (const p of c.cast) s[p] = { face: '', under: '', away: false, how: '' };
+    for (let j = 0; j <= k; j++) { const b = c.beats[j]; if (!b.w || !s[b.w]) continue; s[b.w] = { face: b.face || '', under: b.under || '', away: !!b.look, how: b.how || '' }; }
     return s;
   }
   // ---- a finished place: the set, drawn in its own pixels (% of its size), the camera on the one who acts
@@ -186,7 +186,7 @@
     for (const p of c.cast) {
       if (!pres.has(p)) continue;
       const x = xs[p], right = x > 50, face = s[p].face, talk = who === p && b.t;
-      const pose = POSE[face] || (talk ? 'talk' : ''), url = c.look.img ? c.look.img(p, pose) : null, dim = who && who !== p ? ' dim' : '';
+      const mix = s[p].under ? `${face || 'neutral'}+${s[p].under}` : '', pose = (mix && c.look.has && c.look.has(p, mix) ? mix : '') || POSE[face] || (talk ? 'talk' : ''), url = c.look.img ? c.look.img(p, pose) : null, dim = who && who !== p ? ' dim' : '';
       const flip = right !== s[p].away;
       if (url) spr += `<img class="mv-spr${flip ? ' flip' : ''}${dim}" style="left:${x}%" src="${esc(url)}" alt="${esc(c.name(p))}" onerror="this.style.visibility='hidden'">`;
       else spr += `<div class="mv-sil${dim}" style="left:${x}%">${SIL}<b>${esc(c.name(p))}</b></div>`;

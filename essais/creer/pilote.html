@@ -182,7 +182,7 @@ function poses() {
   const sprOpts = (pid) => `<option value="">🎭 use a character of the game…</option>${Object.keys(SPR).sort().map((s) => `<option value="${s}"${P.sprites && P.sprites[pid] === s ? ' selected' : ''}>${s}</option>`).join('')}`;
   const cards = W.people.map((p) => { const n = need[p.id] || { sheet: ['', 'talk'], used: [] }, game = P.sprites && P.sprites[p.id];
     const cells = n.sheet.map((k) => { const u = LOOK.img(p.id, k), has = !!IM[`${p.id}|${k}`] || LOOK.has(p.id, k) || (k === '' && !!u);
-      return `<button class="pz${has ? ' has' : ' miss'}${n.used.includes(k) ? ' used' : ''}" data-pose="${esc(p.id)}|${k}" type="button" title="${has ? 'replace this pose (one image)' : 'add this pose alone (one image)'}">${u ? `<img src="${esc(u)}" alt="">` : ''}<small>${esc(PL.POSE_N[k] || k)}</small></button>`; }).join('');
+      return `<button class="pz${has ? ' has' : ' miss'}${n.used.includes(k) ? ' used' : ''}" data-pose="${esc(p.id)}|${k}" type="button" title="${has ? 'replace this pose (one image)' : 'add this pose alone (one image)'}">${u ? `<img src="${esc(u)}" alt="">` : ''}<small>${esc(PL.poseName(k))}</small></button>`; }).join('');
     const pl = sheets[p.id] || [];
     const one = `<div class="stp"><div class="sh"><b>① Full body</b><span class="mut sm">${pl.length ? 'first: it fixes their face and clothes for ②' : ''}</span></div>
       ${give([{ url: PL.STYLE_REF, n: 'the art style', file: 'style-reference.webp' }], `sheet|${p.id}`, `${p.name}’s full-body prompt`)}

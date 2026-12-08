@@ -243,6 +243,33 @@
     if (f.by === 'reason') return MOTIVES[f.motive] ? MOTIVES[f.motive].n : f.motive;
     return 'nothing says how';
   }
+  // ===== 08/12 · TRAITS and THE WOULD GATE (his ✓: « Trait: Be kind 78% vs Be direct 22% » · a Value = what it protects, what
+  // it sacrifices · the editor refuses a block the person wouldn't do · torn = nervous + a hesitation, to test).
+  // A person: traits: [{ a: 'kind', b: 'direct', w: 78 }] (w = % of a). Only 2 stakes and 2 values so far, on purpose:
+  // TRAITS-EXAMPLES.md checks his 88 conflicts and proposes 12 stakes × whose.
+  const STAKES = { myGoal: { by: 'C', n: 'their own goal' }, theirFeelings: { by: 'C', n: 'the other’s feelings' } };
+  const VALUES = {
+    kind: { by: 'J', n: 'kind', protects: 'theirFeelings', sacrifices: 'myGoal', from: '« Be kind even if it means losing progress on personal goal »' },
+    direct: { by: 'J', n: 'direct', protects: 'myGoal', sacrifices: 'theirFeelings', from: '« Be direct to move forward on personal goal even tho it means hurting people »' },
+  };
+  const SURE = 65, TORN = 35;   // C: ≥ 65 the pole decides · 35–64 torn · < 35 they wouldn't
+  // What a block costs, when (C): pressing a question they already sense is hidden = their goal over the other's feelings.
+  const COSTS = {
+    asks: (S, W, x) => (S.doubts.includes(`${x.who}|${x.to}|${x.info}`) ? { protects: 'myGoal', sacrifices: 'theirFeelings', on: x.to, why: `they already sense ${W.name(x.to)} is hiding it, so asking again is pressing` } : null),
+    asksHow: (S, W, x) => (S.doubts.includes(`${x.who}|${x.to}|${x.info}`) ? { protects: 'myGoal', sacrifices: 'theirFeelings', on: x.to, why: `they already sense ${W.name(x.to)} is hiding it, so asking again is pressing` } : null),
+  };
+  // the pole of their traits that this cost acts on, and how much of them it is
+  function poleOf(W, who, c) {
+    for (const T of W.person(who).traits || []) for (const k of ['a', 'b']) { const V = VALUES[T[k]];
+      if (V && V.protects === c.protects && V.sacrifices === c.sacrifices) return { pole: T[k], other: T[k === 'a' ? 'b' : 'a'], w: k === 'a' ? T.w : 100 - T.w }; }
+    return null;
+  }
+  function wouldOf(S, W, b, x) {
+    const c = COSTS[b] && COSTS[b](S, W, x); if (!c) return null;
+    const P = poleOf(W, x.who, c); if (!P) return null;
+    return { ...P, cost: c, k: P.w >= SURE ? 'yes' : P.w >= TORN ? 'torn' : 'no' };
+  }
+
   // The face of a beat = the variant's face; what they feel shows UNDER it when it differs (his reference, 08/12: two emotions
   // mix into a third face, « emotion-mixes » on Faces & poses). Typed: { face, under }.
   const underOf = (S, who, face) => { const E = EMOTIONS[S.mood && S.mood[who]], f = E && E.face; return f && f !== face && f !== 'neutral' ? f : undefined; };
@@ -457,6 +484,13 @@
       const I = W.info(x), E = W.evt(x);
       if (I) return I.kind !== 'secret' ? [true] : [false, 'a secret can’t be seen: show the 📅 event that betrays it'];
       return E && E.trace ? [true, `the trace: ${E.trace}`] : [false, 'this event leaves no trace to show (a flashback? to decide)']; } },
+    // 08/12 (his: « refuse »): the person's traits allow it
+    would: { by: 'J', t: '{0} would do it (their traits)', from: 'Justin, 08/12: a block the person wouldn’t do is refused in the editor',
+      test: (S, W, p, ctx) => { const v = wouldOf(S, W, ctx.b, ctx.x); if (!v) return [true];
+        const V = VALUES[v.pole], O = VALUES[v.other], n = W.name(p);
+        if (v.k === 'yes') return [true, `${n} is ${V.n} ${v.w}%. ${up(v.cost.why)}, and they do it`];
+        if (v.k === 'torn') return [true, `${n} is torn (${V.n} ${v.w}% · ${O.n} ${100 - v.w}%). ${up(v.cost.why)}: they do it, hesitating`, { torn: { pole: v.pole, other: v.other, w: v.w } }];
+        return [false, `${n} is ${O.n} ${100 - v.w}%. ${up(v.cost.why)}: it would hurt ${W.name(v.cost.on)} for their own goal. They wouldn’t.`]; } },
     otherMood: { by: 'C', t: '{0} doesn’t already feel {1}', test: (S, W, p, e) => (S.mood[p] !== e ? [true] : [false, `${W.name(p)} is already ${e}`]) },
     // technique conditions (the meaning), not block conditions (the possible)
     motive: { by: 'J', t: '{0} has a reason to {1}', test: (S, W, p, side, x) => { const m = W.motive(p, side, x);
@@ -507,11 +541,11 @@
       run: (S, W, x) => { const I = W.info(x.info); learn(S, x.to, x.info); S.said.push(x.info); if (!S.public.includes(x.info)) S.public.push(x.info);
         if (I.about !== x.to && !S.knowsThat.includes(`${x.to}|${x.who}|${x.info}`)) S.knowsThat.push(`${x.to}|${x.who}|${x.info}`);
         return [B1(x.who, { t: I.clear || `(says it: ${I.v})`, face: 'neutral' })]; } },
-    asks: { cat: 'talk', by: 'J', n: '{who} asks {to} about {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['notKnows', 'who', 'info'], ['knows', 'to', 'info']],
+    asks: { cat: 'talk', by: 'J', n: '{who} asks {to} about {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['notKnows', 'who', 'info'], ['knows', 'to', 'info'], ['would', 'who', '@']],
       run: (S, W, x) => { const I = W.info(x.info), A = S.act && S.act.with.includes(x.who) && W.act(S.act.k), t = questionOf(W, I);
         S.question = { from: x.who, to: x.to, on: x.info, betrays: [x.info], t, names: false };
         return [B1(x.who, { t: (anx(S, x.who) ? '… ' : '') + t, how: (A && A.askHow) || 'light', face: 'neutral', look: A && A.askHow ? 'away' : undefined })]; } },
-    asksHow: { cat: 'talk', by: 'C-lu', n: '{who} asks {to} how they know {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['knowsThat', 'who', 'to', 'info']],
+    asksHow: { cat: 'talk', by: 'C-lu', n: '{who} asks {to} how they know {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['knowsThat', 'who', 'to', 'info'], ['would', 'who', '@']],
       run: (S, W, x) => { const I = W.info(x.info), e = W.source(x.to, x.info), t = noticeOf(W, I);
         S.question = { from: x.who, to: x.to, on: x.info, how: true, betrays: e ? [e.id, ...(e.betrays || [])] : [], t, names: I.kind === 'identity' };
         return [B1(x.who, { sil: anx(S, x.who) ? 1500 : 1200, how: 'stops', face: 'doubt' }), B1(x.who, { t: (anx(S, x.who) ? '… ' : '') + t, face: 'suspicious' })]; } },
@@ -798,12 +832,16 @@
         if (!B) { done({ fails: [{ c: '?', why: `unknown block: ${bl.b}` }] }); return; }
         const miss = Object.keys(B.slots).filter((k) => !(B.opt || []).includes(k) && (x[k] == null || x[k] === ''));
         if (miss.length) { done({ fails: [{ c: 'slot', why: `to fill: ${miss.map((k) => `${TYPES[B.slots[k]].ic} ${(B.lab && B.lab[k]) || k}`).join(', ')}` }] }); return; }
-        const ctx = { i, steps, extra: {}, sc, x };
+        const ctx = { i, steps, extra: {}, sc, x, b: bl.b };
         const pre = B.pre.map(([c, ...a]) => { const r = CONDS[c].test(S, W, ...a.map((k) => (k === '@' ? ctx : x[k]))); if (r[2]) Object.assign(ctx.extra, r[2]); return { c, a: a.filter((k) => k !== '@').map((k) => x[k]), ok: r[0], why: r[1] || '' }; });
         const fails = pre.filter((r) => !r.ok);
         if (fails.length) { done({ fails, pre, extra: ctx.extra }); return; }
         const S0 = clone(S); let beats = B.run(S, W, x, ctx);
         if (bl.b === 'letsSlip') S.flinched.push(`${x.to}|${x.who}|${x.info}`);
+        // torn (08/12, his: « maybe show hesitation too »): a hesitation first, then what they say comes out nervous. To test.
+        if (ctx.extra.torn) { const N = SILENCES.nervous;
+          beats = [B1(x.who, { sil: 900, gaze: 'away', look: 'away', face: N.face, manner: 'nervous', how: GAZES.away.out, by: 'var', torn: ctx.extra.torn, why: `torn: ${VALUES[ctx.extra.torn.pole].n} ${ctx.extra.torn.w}% · ${VALUES[ctx.extra.torn.other].n} ${100 - ctx.extra.torn.w}%` }),
+            ...beats.map((j) => (j.w === x.who && j.t ? { ...j, manner: 'nervous', face: N.face, under: j.face && j.face !== N.face && j.face !== 'neutral' ? j.face : undefined, by: 'var' } : j))]; }
         beats = beats.map((j) => moodBeat(S, j));
         if (x.tone) beats = toneBeats(beats, x.tone);
         if (bl.t) { const by = bl.by || 'J', k = beats.findIndex((j) => j.t != null); if (k >= 0) beats[k] = { ...beats[k], t: bl.t, by }; else if (beats[0] && beats[0].n) beats[0] = { ...beats[0], n: bl.t, by }; else if (beats[0] && beats[0].ins) beats[0] = { ...beats[0], ins: bl.t, by }; }
@@ -925,7 +963,7 @@
   const TASK = 'YOUR TASK: write the scene (8 to 12 beats) using this technique, if it applies here. One beat per line: [who] line or action · (silence in seconds, look, face). Short, natural lines. Then, in 2 lines: which REQUIRES condition holds, and why. If the technique doesn’t apply here, don’t write it: say which condition is missing and what would make it work.';
   function prompt(id, seed, d, before, extra) { return `${isolate(id)}\n\n—— THE SCENE ——\n${context(seed, d, before, extra)}\n\n${TASK}`; }
 
-  const api = { version: 'core · 07/12 (English; was noyau v2)', SILENCES, SILENCE_BY_FEELING, silenceOf, whyOf, GAZES, CUTOFF, TYPES, CATS, BLOCKS, CONDS, RULES, TECHS, HIST, OBJECTIVES, GOALS, GOAL_IC, PLACES, ACTS, ROLES, TRAITS, LINES, DODGES, FACES, EMOTIONS, TONES, FORMS, BRIDGE_N,
+  const api = { version: 'core · 07/12 (English; was noyau v2)', SILENCES, SILENCE_BY_FEELING, silenceOf, whyOf, GAZES, CUTOFF, STAKES, VALUES, COSTS, wouldOf, SURE, TORN, TYPES, CATS, BLOCKS, CONDS, RULES, TECHS, HIST, OBJECTIVES, GOALS, GOAL_IC, PLACES, ACTS, ROLES, TRAITS, LINES, DODGES, FACES, EMOTIONS, TONES, FORMS, BRIDGE_N,
     KINDS, MOTIVES, LOOP_IC, accepts, line, condLabel, world, state0, bridgeOf, play, trySlot, build, finish, isolate, context, prompt, TASK, sayOf, thatOf, deepOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

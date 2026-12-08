@@ -96,6 +96,9 @@ body.picking .herezone.can{border-color:var(--ok);background:rgba(62,207,122,.12
 .how{font-size:11px;opacity:.8}
 .chp{display:inline-flex;gap:3px;align-items:center;font-size:11px;background:rgba(0,0,0,.22);color:#fff;border-radius:999px;padding:1px 7px;margin-left:4px}
 .chp i{font-style:normal;opacity:.75}
+.trb{display:inline-flex;width:220px;height:18px;border-radius:999px;overflow:hidden;vertical-align:middle;margin-left:6px;font:600 10.5px system-ui;background:#c0743a;color:#fff}
+.trb i{font-style:normal;background:#3a8f6a;display:flex;align-items:center;padding-left:6px;white-space:nowrap}
+.trb b{flex:1;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;white-space:nowrap}
 .why{margin-top:5px;background:#fff;color:#a0170f;border-radius:6px;padding:3px 7px;font-size:12px;font-weight:600}
 .effs{margin-top:4px;display:flex;flex-direction:column;gap:2px}
 .ef{font-size:11.5px;background:rgba(0,0,0,.24);color:#fff;border-radius:5px;padding:1px 6px;align-self:flex-start}
@@ -682,6 +685,21 @@ function silHtml() {
     ${side(base, 'sv-base', 'As it is: nothing picks a variant (relaxed, no personality)')}
     ${ex}</div>`;
 }
+// ---------------------------------------------------------------- 🎭 Traits and the Would gate (08/12, his ✓ · « go »)
+function wouldHtml() {
+  if (!BE.WOULD_EX) return '';
+  const V = C.VALUES, ex = BE.WOULD_EX.map((x) => { const e = BE.wouldRun(x), W2 = e.W || C.world(e.seed), got = BE.wouldOf(e), last = e.r.steps[e.r.steps.length - 1];
+    const g = (last.pre || []).find((y) => y.c === 'would'), why = last.ok ? (g && g.why) : last.fails.map((f) => f.why).join(' · ');
+    const bar = `<span class="trb"><i style="width:${x.w}%">${esc(V.kind.n)} ${x.w}%</i><b>${esc(V.direct.n)} ${100 - x.w}%</b></span>`;
+    return vbox(x.id, `traits · ${x.id} · ${x.what} → ${x.expect}\n  criterion: ${x.crit}`, `<div class="crit"><b>Changed: ${esc(x.what)}</b> ${byb(x.by)} ${bar}<br>→ <b>${got === 'no' ? '✕ she doesn’t ask again (refused)' : got === 'torn' ? 'she asks, torn' : 'she asks again'}</b>${got === x.expect ? '' : ` (expected ${esc(x.expect)})`}<br>${esc(x.crit)}${why ? `<br><span class="sn">Why, says the core: ${esc(why)}</span>` : ''}</div>
+      <div class="exb n"><div class="lines">${caseLines(e, W2).map(esc).join('<br>')}</div>
+      <div class="mvw">${MINIVID.html(MINIVID.clip(e.r, e.scene, W2, lookCase('sil0', W2)), 'wd-' + x.id)}</div></div>`); }).join('');
+  return `<div class="tk" id="tk-would" style="--c:#8e8e93"><div class="hd"><b class="nm">🎭 Traits: would they do it?</b> <span class="okb p">draft</span><span class="grow"></span><button class="btn y" data-copy="exv" type="button">📋 copy my verdicts</button></div>
+    <div class="quote">« Trait: Be kind 78% vs Be direct 22% » · « [Be kind even if it means losing progress on personal goal] [Be direct to move forward on personal goal even tho it means hurting people] » (08/12)</div>
+    <p class="sn">A trait = two values; a value = what it <b>protects</b> and what it <b>sacrifices</b> (kind: protects the other’s feelings, sacrifices her goal · direct: the reverse). A block that costs something says what. Here: asking again what he hides = her goal against his feelings. Her trait decides: ≥ ${C.SURE}% the pole wins · ${C.TORN}–${C.SURE - 1}% torn · below, refused (your « refuse », in the editor too). Your list of 88 conflicts and the check: <code>TRAITS-EXAMPLES.md</code>.</p>
+    <div class="sit"><div><span class="h">The situation (the same for all 3)</span>Dinner. Ines asked where the money went; Theo went silent and dodged. Will she ask again?</div></div>
+    ${ex}</div>`;
+}
 function bankHtml() {
   const F = BK.FORMAT;
   const fields = F.fields.map(([n, t]) => `<div class="f" style="--c:#3b6fb5"><b>${esc(n)}</b>${esc(t)}</div>`).join('');
@@ -719,6 +737,7 @@ function bankHtml() {
     <p class="sn">Each card ends with its <b>Examples</b>: open it, mark each box ✓ or ✗ (a reason if you want), then <button class="btn y" data-copy="exv" type="button">📋 copy my verdicts</button></p>
     ${cards}
     ${silHtml()}
+    ${wouldHtml()}
     <h3>The format (B, your choice: ${esc(F.chosen.q)})</h3><div class="gab">${fields}</div>
     <h3>How a technique is made (the 5 steps)</h3><div class="quote">${esc(F.process.q)}</div><ol class="bul">${F.process.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
     <p class="sn">A technique can add blocks, conditions and audience rules when it needs them (each card says what it added). A new one is a reusable object: the next technique can name it.</p>

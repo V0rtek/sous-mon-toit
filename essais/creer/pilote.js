@@ -244,11 +244,24 @@ ${FORMAT2}
   const POSES = { '': 'neutral, standing, listening', talk: 'talking, mouth open, one hand slightly raised', cold: 'cold and closed: arms crossed, flat stare', smirk: 'a small one-sided smile, confident',
     think: 'doubtful: eyes narrowed, a hand near the chin', down: 'ashamed: eyes down, shoulders in', scared: 'afraid: a step back, eyes wide', angry: 'angry: jaw tight, leaning forward' };
   const POSE_N = { '': 'base (listening)', talk: 'talking', cold: 'cold', smirk: 'half smile', think: 'doubting', down: 'embarrassed / sad', scared: 'afraid', angry: 'angry' };
+  // 08/12 (his: « now in pose sheets generation dans Le pilote, tu demande les expressions précises comme ça »): a beat can carry
+  // two emotions, its face and the feeling UNDER it (core.js, the silent block). That is its own cell, keyed « face+under »
+  // (« smile+embarrassed »), asked precisely: the main face, then what shows under it. His reference (Faces & poses, McCloud
+  // p. 85) names some mixes; joy = smile, sadness = sad, fear = afraid, anger = angry.
+  const FACE_POSE = { cold: 'cold', smile: 'smirk', doubt: 'think', suspicious: 'think', embarrassed: 'down', sad: 'down', afraid: 'scared', angry: 'angry' };
+  const UNDER = { embarrassed: 'embarrassment under it: cheeks a little flushed, the eyes slipping away for a moment', sad: 'sadness under it: heavy, wet eyes the face doesn’t hide',
+    afraid: 'fear under it: shoulders slightly up, hands tense', angry: 'anger under it: the jaw set, one fist closed', cold: 'coldness under it: the eyes don’t warm up',
+    doubt: 'doubt under it: one eyebrow slightly raised', suspicious: 'suspicion under it: the eyes checking the other', smile: 'amusement under it: a corner of the mouth twitching' };
+  const MIX_NAMES = { 'afraid+angry': 'caged animal', 'angry+smile': 'cruelty', 'angry+sad': 'betrayal', 'afraid+smile': 'desperation', 'afraid+sad': 'devastation', 'sad+smile': 'faint hope' };
+  const mixOf = (k) => { const m = /^([a-z]+)\+([a-z]+)$/.exec(k || ''); return m && UNDER[m[2]] ? { face: m[1], under: m[2], name: MIX_NAMES[[m[1], m[2]].sort().join('+')] } : null; };
+  const poseText = (k) => { const M = mixOf(k); if (!M) return POSES[k] || k;
+    return `${POSES[FACE_POSE[M.face] || ''] || M.face}, with ${UNDER[M.under]}${M.name ? ` (two emotions mixed: « ${M.name} »)` : ''}`; };
+  const poseName = (k) => { const M = mixOf(k); return M ? `${M.face} + ${M.under}${M.name ? ` (${M.name})` : ''}` : POSE_N[k] || k; };
   // what the 2 scenes ask for, per person (the most used first), for a sheet of 6
   function posesOf(rec, R) {
     const POSE = (root.MINIVID && root.MINIVID.POSE) || { cold: 'cold', smile: 'smirk', doubt: 'think', suspicious: 'think', embarrassed: 'down', sad: 'down', afraid: 'scared', angry: 'angry' };
     const n = {}; for (const p of rec.seed.people) n[p.id] = {};
-    for (const sc of (R && R.scenes) || []) for (const s of sc.steps) if (s.ok) for (const j of s.beats) { if (!n[j.w]) continue; const k = POSE[j.face] || (j.t ? 'talk' : ''); n[j.w][k] = (n[j.w][k] || 0) + 1; }
+    for (const sc of (R && R.scenes) || []) for (const s of sc.steps) if (s.ok) for (const j of s.beats) { if (!n[j.w]) continue; const k = j.under && UNDER[j.under] ? `${j.face || 'neutral'}+${j.under}` : POSE[j.face] || (j.t ? 'talk' : ''); n[j.w][k] = (n[j.w][k] || 0) + 1; }
     const out = {}; for (const [p, c] of Object.entries(n)) {
       const used = Object.entries(c).filter(([k]) => k && k !== 'talk').sort((a, b) => b[1] - a[1]).map(([k]) => k);
       const L = ['', 'talk', ...used]; for (const k of ['smirk', 'think', 'cold', 'down', 'scared', 'angry']) if (L.length < 6 && !L.includes(k)) L.push(k);
@@ -259,7 +272,7 @@ ${FORMAT2}
   // His prompt (07/12, « it worked tho »), kept in his order; the contradiction removed (« Image 1 is the reference: it is the
   // character AND the art style » — the reference is the style only; the character is the one written here).
   function promptSheet(p, poses) {
-    const cells = poses.map((k) => POSES[k] || k);
+    const cells = poses.map(poseText);
     return `The given image is an art-style reference.
 
 The EXACT character is: ${p.name}${p.age ? `, ${p.age} years old` : ''}, for a 2D story game. ${p.look || ''}
@@ -360,7 +373,7 @@ The face says what they feel; the mouth is open only where a cell says so. Keep 
     think: ['thinking', 'think', 'worried'], down: ['down', 'sad', 'worried', 'awkward', 'drunk_sad'], scared: ['surprised', 'scared', 'worried', 'nervous'], angry: ['angry', 'cu_anger'] };
   function spritePose(S, name, pose) { const P = (S && S[name] && S[name].poses) || {}; return (NEAR[pose] || [pose]).find((k) => P[k]) || null; }
 
-  const api = { MODELS, MODEL, VERSION, STYLE_REF, SYS1, SYS2, FACES, POSES, POSE_N, catalog, prompt1, prompt2, blocksRef, readJSON, normalize, scenesOf, story, posesOf, promptSheet, promptDecor,
+  const api = { MODELS, MODEL, VERSION, STYLE_REF, SYS1, SYS2, FACES, POSES, POSE_N, mixOf, poseText, poseName, catalog, prompt1, prompt2, blocksRef, readJSON, normalize, scenesOf, story, posesOf, promptSheet, promptDecor,
     ask, IMG, cutSheet, cutPlaceSheet, onePose, oneDecor, spritePose, slug, clone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PILOTE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

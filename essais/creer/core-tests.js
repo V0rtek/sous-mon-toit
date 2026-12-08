@@ -115,6 +115,12 @@
     const a = last(C.play(seed, sc)); sc[si].blocks[bi].s.manner = 'playful'; const b = last(C.play(seed, sc));
     return a.manner !== 'threatening' && b.manner === 'playful' && b.from.by === 'hand' && b.why === 'set by hand'; });
 
+  // 08/12 · Traits and the Would gate (his ✓)
+  t('08/12 · the Would gate: Ines kind 78 doesn’t press (refused, with why) · direct 80 presses · 50/50 torn: a hesitation, then a nervous question', () => B.WOULD_EX.every((x) => B.wouldOf(B.wouldRun(x)) === x.expect)
+    && (() => { const e = B.wouldRun(B.WOULD_EX[0]), s = e.r.steps[e.r.steps.length - 1]; return s.fails.some((f) => f.c === 'would' && /kind 78%.*They wouldn’t/.test(f.why)); })());
+  t('08/12 · no traits, or nothing at stake: the gate says nothing (the first question costs nothing; the bench and the pilot are unchanged)', () => {
+    const e = B.silRun(), s = e.r.steps.find((y) => y.b === 'asks'); return s.ok && (s.pre || []).some((p) => p.c === 'would' && p.ok && !p.why); });
+
   t('07/12 · the system map is coherent: 33 cards, numbered 1…33, every link and phase exists, each has its one line and a class or an idea box (or the card it was merged into), the pack points to real cards', () => {
     const SY = root.SYSTEM || require('../../system.js'), ids = new Set(SY.D.map((d) => d.id));
     return SY.D.length === 33 && SY.D.every((d, i) => d.no === i + 1 && d.line && SY.CATS[d.cat] && d.links.every((l) => ids.has(l)) && d.phases.every((p) => SY.PHASES[p])

@@ -55,6 +55,13 @@
       && !st[3].ok && st[3].fails.some((f) => /moving/.test(f.why)) && st[4].ok && st[5].ok; });
   t('A place sheet is cut cell by cell with where the body is cut (the cell’s bottom edge = the place’s belt line)', () => typeof P.cutPlaceSheet === 'function');
 
+  // 08/12 (his: « tu demande les expressions précises comme ça »): a beat with a feeling under its face = its own cell, asked precisely
+  t('08/12 · pose sheets: a face with a feeling under it is its own cell (« smile+embarrassed »), asked as the face + what shows under it', () => {
+    const r = rec(), sc = r.scenes[1], k = sc.blocks.findIndex((b) => b.b === 'silent'); if (k < 0) return false;
+    const pid = sc.blocks[k].s.who; sc.blocks[k].s.manner = 'playful'; sc.moods = { ...(sc.moods || {}), [pid]: 'anxious' };
+    const R = play(r), need = P.posesOf(r, R)[pid], txt = P.promptSheet(r.seed.people.find((p) => p.id === pid), need.sheet);
+    return need.sheet.includes('smile+embarrassed') && /a small one-sided smile, confident, with embarrassment under it/.test(txt) && P.poseName('sad+smile') === 'sad + smile (faint hope)'; });
+
   const run = () => T.map(({ n, f }) => { try { return { n, ok: !!f() }; } catch (e) { return { n, ok: false, err: String(e && e.stack || e) }; } });
   const api = { run, T };
   if (typeof module !== 'undefined' && module.exports && require.main === module) { const R = run(); R.forEach((r) => console.log(`${r.ok ? '✓' : '✗'} ${r.n}${r.err ? '\n   ' + r.err : ''}`)); console.log(`${R.filter((r) => r.ok).length}/${R.length}`); process.exitCode = R.every((r) => r.ok) ? 0 : 1; }
