@@ -40,6 +40,15 @@ textarea{min-height:110px;resize:vertical}
 .pz small{position:relative;z-index:1;font-size:11px;line-height:1.15;padding:3px 4px;text-align:center;background:rgba(10,12,16,.8);width:100%}
 .pz.has{border-style:solid;border-color:#2f8f57}.pz.used small::before{content:'★ ';color:var(--acc)}
 .pz.miss small{color:#f3dc8a}
+.stp{margin-top:10px;padding:10px;border:1px solid #2b303a;border-radius:10px;background:#171a20}.stp .sh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.stp .poses .pz:not(button){cursor:default;aspect-ratio:1}
+.give{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}
+.give .gv{display:flex;flex-direction:column;align-items:center;width:92px;text-decoration:none;color:var(--txt)}
+.give .gv img,.give .gv i{width:92px;height:62px;object-fit:cover;border-radius:7px;border:1px solid var(--line);background:#0c0e12}
+.give .gv i{display:grid;place-items:center;font-style:normal;font-size:22px;color:var(--mut);border-style:dashed}
+.give .gv small{font-size:11px;line-height:1.2;text-align:center;margin-top:2px;color:#c9ccd3}.give .gv.none small{color:#f3dc8a}
+.give .arr{color:var(--mut)}.give .go2{background:#1f4f33;border-color:#2f8f57}
+.how ol{margin:6px 0 6px 18px;padding:0}.how li{margin:2px 0}
 .lieux{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .lz{border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--pane)}
 .lz .im{aspect-ratio:16/10;background-size:cover;background-position:center;display:grid;place-items:end start;padding:6px 8px;font-weight:700;text-shadow:0 1px 3px #000}
@@ -73,17 +82,19 @@ textarea{min-height:110px;resize:vertical}
 <header><b class="t">🎬 The pilot</b><span class="steps" id="steps"></span><span class="grow"></span><span id="hd"></span><a class="btn sm" href="blocs-v5.html">🧩 Blocks</a></header>
 <div id="app"></div>
 <script src="../../chars.js"></script>
-<script src="../../techniques-bank.js?v=20261208100000"></script>
-<script src="../../core.js?v=20261208100000"></script>
-<script src="minivid.js?v=20261207120000"></script>
-<script src="pilote.js?v=20261207120000"></script>
-<script src="pilote-exemple.js?v=20261207120000"></script>
+<script src="../../techniques-bank.js?v=20261208120000"></script>
+<script src="../../places/places.js?v=20261208010000"></script>
+<script src="../../core.js?v=20261208120000"></script>
+<script src="minivid.js?v=20261208120000"></script>
+<script src="pilote.js?v=20261208120000"></script>
+<script src="pilote-exemple.js?v=20261208120000"></script>
 <script>
 // The screen (06/12; English 07/12): 1. the idea (and the model: Haiku 5.5 by default) · 2. the key (if missing) · 3. Claude writes
 // (the story, then the 2 scenes in blocks) · 4. the faces and the backgrounds (optional: without an image, a silhouette and what
 // they do written on them) · 5. see: ▶ play (scene 1, scene 2, then the rest as slides) or 🧩 the editor (the same as Scene
 // blocks) · 6. switch between them.
-const C = window.CORE, PL = window.PILOTE, EX = window.PILOTE_EXEMPLE, SPR = window.SPRITES || {};
+const C = window.CORE, PL = window.PILOTE, EX = window.PILOTE_EXEMPLE, SPR = window.SPRITES || {}, SET = window.PLACES_SET;
+let MADE = {};   // the game's imported sheets (places.js loadImports): Justin's car poses are there
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private window */ } return ''; };
@@ -91,7 +102,7 @@ const KEY = 'smt-pilot', ED = 'smt-scenes-v6';
 let P = (() => { try { return JSON.parse(ls(KEY)) || null; } catch (e) { return null; } })() || { step: 'idea', idea: '' };
 const save = () => ls(KEY, JSON.stringify(P));
 const model = () => (PL.MODELS.some((m) => m[0] === ls('smt-model')) ? ls('smt-model') : PL.MODEL);
-let IM = {}, ctl = null, prog = null, msg = '';
+let IM = {}, ctl = null, prog = null, msg = '', msgFor = '', copyFail = '';
 const SIL = '<svg viewBox="0 0 42 100" aria-hidden="true"><circle cx="21" cy="14" r="10" fill="#2c3242" stroke="#59627a" stroke-width="1.2"/><path d="M4 100 L6 44 Q7 30 21 29 Q35 30 36 44 L38 100 Z" fill="#2c3242" stroke="#59627a" stroke-width="1.2"/></svg>';
 
 // ---- the story played: the editor's version if it was changed there, otherwise Claude's
@@ -112,6 +123,9 @@ const LOOK = {
     return IM[`${pid}|`] || null; },
   has(pid, pose) { if (IM[`${pid}|${pose}`]) return true; const s = P.sprites && P.sprites[pid]; return !!(s && PL.spritePose(SPR, s, pose)); },
   name: (pid) => R.W.name(pid),
+  // 07/12, a finished place (the car, the counter): its pose, from the person's place sheet (⬆ below) or a face of the game
+  sprite(pid, pose) { const o = IM[`${pid}|@${pose}`]; if (o && o.url) return o; const s = P.sprites && P.sprites[pid]; return s && SET ? SET.gameSprite(SPR, MADE, '../../', s, pose) : null; },
+  asset: (u) => `../../${u}`,
   bg(L) { const k = placeId(L); if (IM[`place|${k}`]) return { url: IM[`place|${k}`], filter: 'brightness(.6)' }; return { url: L.bg ? `../../bg/${L.bg}` : null, pos: L.bgp, filter: L.bgf, grad: L.grad }; },
 };
 
@@ -164,30 +178,54 @@ function bibleHtml() {
     ${P.example ? `<div class="note">Example: ${esc(EX.by)}. With your key, « ✨ New idea » has the system do it (${esc((PL.MODELS.find((m) => m[0] === model()) || [])[1])}).</div>` : ''}`;
 }
 function poses() {
-  replay(); const W = R.W, need = PL.posesOf(P.rec, R);
-  const sprOpts = (pid) => `<option value="">🎭 a face from the game…</option>${Object.keys(SPR).sort().map((s) => `<option value="${s}"${P.sprites && P.sprites[pid] === s ? ' selected' : ''}>${s}</option>`).join('')}`;
-  const cards = W.people.map((p) => { const n = need[p.id] || { sheet: ['', 'talk'], used: [] };
+  replay(); const W = R.W, need = PL.posesOf(P.rec, R), sheets = placeSheets();
+  const sprOpts = (pid) => `<option value="">🎭 use a character of the game…</option>${Object.keys(SPR).sort().map((s) => `<option value="${s}"${P.sprites && P.sprites[pid] === s ? ' selected' : ''}>${s}</option>`).join('')}`;
+  const cards = W.people.map((p) => { const n = need[p.id] || { sheet: ['', 'talk'], used: [] }, game = P.sprites && P.sprites[p.id];
     const cells = n.sheet.map((k) => { const u = LOOK.img(p.id, k), has = !!IM[`${p.id}|${k}`] || LOOK.has(p.id, k) || (k === '' && !!u);
-      return `<button class="pz${has ? ' has' : ' miss'}${n.used.includes(k) ? ' used' : ''}" data-pose="${esc(p.id)}|${k}" type="button" title="${has ? 'replace this pose' : 'add this pose (one image)'}">${u ? `<img src="${esc(u)}" alt="">` : ''}<small>${esc(PL.POSE_N[k] || k)}</small></button>`; }).join('');
-    return `<div class="card pc"><div class="ph"><b style="font-size:17px">${esc(p.name)}</b><span class="mut sm">${p.age ? `${esc(p.age)} · ` : ''}${esc(p.wants || '')}</span></div>
-      <div class="ap">${esc(p.look || '')}</div><div class="poses">${cells}</div>
-      <div class="row" style="margin:6px 0 0"><button class="btn sm" data-copy="sheet|${esc(p.id)}" type="button">📋 The sheet prompt</button>
-        <button class="btn sm" data-up="sheet|${esc(p.id)}" type="button">⬆ The sheet</button><select data-spr="${esc(p.id)}" aria-label="a face from the game">${sprOpts(p.id)}</select><button class="btn sm" data-clr="${esc(p.id)}" type="button" title="remove their images">✕</button></div></div>`; }).join('');
-  const lids = [...new Set([...(P.rec.bible.scenes || []).map((s) => s.place), ...HH.scenes.map((s) => s.place)])].filter(Boolean);
+      return `<button class="pz${has ? ' has' : ' miss'}${n.used.includes(k) ? ' used' : ''}" data-pose="${esc(p.id)}|${k}" type="button" title="${has ? 'replace this pose (one image)' : 'add this pose alone (one image)'}">${u ? `<img src="${esc(u)}" alt="">` : ''}<small>${esc(PL.POSE_N[k] || k)}</small></button>`; }).join('');
+    const pl = sheets[p.id] || [];
+    const one = `<div class="stp"><div class="sh"><b>① Full body</b><span class="mut sm">${pl.length ? 'first: it fixes their face and clothes for ②' : ''}</span></div>
+      ${give([{ url: PL.STYLE_REF, n: 'the art style', file: 'style-reference.webp' }], `sheet|${p.id}`, `${p.name}’s full-body prompt`)}
+      <div class="poses">${cells}</div></div>`;
+    return `<div class="card pc" id="pc-${esc(p.id)}"><div class="ph"><b style="font-size:17px">${esc(p.name)}</b><span class="mut sm">${p.age ? `${esc(p.age)} · ` : ''}${esc(p.wants || '')}</span></div>
+      <div class="ap">${esc(p.look || '')}</div>
+      ${game ? `<div class="note" style="margin:6px 0">Played by the game’s <b>${esc(game)}</b>: nothing to make. <button class="btn sm" data-nospr="${esc(p.id)}" type="button">make their own instead</button></div>` : `${one}${pl.map((x, i) => placeSheetHtml(p, x, i)).join('')}`}
+      ${msgFor === p.id && msg ? `<div class="note">${esc(msg)}</div>` : ''}${msgFor === p.id && copyFail ? copyBox() : ''}
+      <div class="row sm mut" style="margin:8px 0 0">${game ? '' : 'Or, no images: '}<select data-spr="${esc(p.id)}" aria-label="a character of the game">${sprOpts(p.id)}</select><button class="btn sm" data-clr="${esc(p.id)}" type="button" title="remove all their images">✕ clear their images</button></div></div>`; }).join('');
+  const lids = [...new Set([...(P.rec.bible.scenes || []).map((s) => s.place), ...HH.scenes.map((s) => s.place)])].filter((k) => k && !(SET && SET.PLACES[k]));
   const lz = lids.map((k) => { const L = W.place(k), B = LOOK.bg(L);
     const st = B.url ? `background-image:url('${esc(B.url)}')` : `background:${esc(B.grad || 'linear-gradient(#262b36,#121419)')}`;
     return `<div class="lz"><div class="im" style="${st}">${esc(L.n)}</div><div class="rw"><button class="btn sm" data-copy="decor|${esc(k)}" type="button">📋 Background prompt</button><button class="btn sm" data-up="place|${esc(k)}" type="button">⬆ The background</button></div></div>`; }).join('');
   return `${bibleHtml()}
-    <h3>The faces <span class="mut sm">(optional)</span></h3>
-    <div class="card ref"><img src="${esc(PL.STYLE_REF)}" alt="the art-style reference: Justin’s base pose sheet, green background"><div style="flex:1;min-width:220px">
-      <p class="sm" style="margin-top:0"><b>One image per person: the sheet.</b> In ChatGPT, give it this art-style reference (always the same) + the person’s 📋 prompt. What comes back is the sheet (green, 3 × 2): ⬆ The sheet cuts it here.</p>
-      <a class="btn sm" href="${esc(PL.STYLE_REF)}" download="style-reference.webp">⬇ The art-style reference</a></div></div>
-    <p class="sm mut">The poses the 2 scenes ask for (★ = used). Tap a cell for a single pose. No image: a silhouette, and what they do written in yellow on them.</p>
+    <h3>The faces <span class="mut sm">(optional: with no image, a silhouette and what they do written in yellow)</span></h3>
+    <div class="card how"><b>For each step, in ChatGPT:</b><ol><li><b>Attach the images</b> shown in the step, in their order (tap one to save it).</li><li><b>📋 Copy the prompt</b> and paste it.</li><li>ChatGPT gives back one image: a green sheet of 6 poses. <b>⬆ Upload it</b> in the same step: it is cut into the 6 cells below.</li></ol>
+      <span class="mut sm">Do ① before ②: ② gives ChatGPT the sheet from ①, so it is the same person. ★ = a pose the scenes use. Tap a cell of ① to put one pose alone.</span></div>
     ${cards}
     <h3>The backgrounds <span class="mut sm">(optional)</span></h3><div class="lieux">${lz}</div>
-    ${msg ? `<div class="note">${esc(msg)}</div>` : ''}
+    ${msg && !W.people.some((p) => p.id === msgFor) ? `<div class="note">${esc(msg)}</div>` : ''}${copyFail && !W.people.some((p) => p.id === msgFor) ? copyBox() : ''}
     <div class="row" style="margin-top:18px"><button class="btn go" data-a="see" type="button">▶ See the scenes</button></div>
     <input type="file" id="file" accept="image/*" hidden>`;
+}
+// ---- the finished places (places/places.js): the sheets each person needs, for the places of the 2 scenes they're in
+function placeSheets() {
+  const out = {}; if (!SET) return out;
+  for (const sc of HH.scenes) { const Pl = SET.PLACES[sc.place]; if (!Pl) continue;
+    const who = new Set([...(sc.here || []), ...Object.values(sc.seats || {}), ...sc.blocks.map((b) => b.s && b.s.who)].filter((x) => x && x !== 'public'));
+    for (const pid of who) for (const S of Pl.sheets) { const L = out[pid] = out[pid] || []; if (!L.some((x) => x.place === Pl.id && x.S.id === S.id)) L.push({ place: Pl.id, S }); } }
+  return out;
+}
+// a step: the images to give ChatGPT (numbered, tap = save), the prompt, the upload
+function give(imgs, key, what) {
+  const im = imgs.map((g, i) => (g.url ? `<a class="gv" href="${esc(g.url)}" download="${esc(g.file || '')}" target="_blank" rel="noopener"><img src="${esc(g.url)}" alt=""><small>Image ${i + 1}<br>${esc(g.n)}</small></a>`
+    : `<span class="gv none"><i>?</i><small>Image ${i + 1}<br>${esc(g.n)}</small></span>`)).join('');
+  return `<div class="give">${im}<span class="arr">→</span><button class="btn sm" data-copy="${esc(key)}" type="button">📋 Copy the prompt</button><span class="arr">→</span><button class="btn sm go2" data-up="${esc(key)}" type="button">⬆ Upload what ChatGPT gave back</button></div>`;
+}
+function placeSheetHtml(p, x, i) {
+  const Pl = SET.PLACES[x.place], S = x.S, k = `psheet|${p.id}|${x.place}|${S.id}`, full = IM[`${p.id}|#sheet`];
+  const cells = S.poses.map((q) => { const sp = LOOK.sprite(p.id, q); return `<span class="pz${sp ? ' has' : ' miss'}" title="${esc(S.cells[q])}">${sp ? `<img src="${esc(sp.url)}" alt="">` : ''}<small>${esc(q.replace(/^(car|bar)_/, '').replace(/_/g, ' '))}</small></span>`; }).join('');
+  const refs = SET.sheetRefs(x.place, S.id, { character: true }).map((r, j) => (j === 0 ? { url: full || null, n: full ? 'their sheet from ①' : 'their sheet from ① (upload ① first)', file: `${p.id}-sheet.jpg` } : { url: `../../${r.src}`, n: r.n.replace(/^the layout: .*/, 'the layout'), file: r.src.split('/').pop() }));
+  return `<div class="stp"><div class="sh"><b>${'②③④⑤'[i] || '②'} ${Pl.ic} ${esc(S.n)}</b><span class="mut sm">the close angle, for ${esc(Pl.n.toLowerCase())}${S.prop ? ' · everyone gets the same mug (image 3)' : ''}</span></div>
+    ${give(refs, k, `${p.name} · ${S.n}`)}<div class="poses">${cells}</div></div>`;
 }
 // ---- see: ▶ play (scene 1 → scene 2 → the rest as slides) or 🧩 the editor
 function see() {
@@ -255,7 +293,9 @@ function copyAll() {
   const refused = `REFUSED BLOCKS (${bad.length})\n${bad.length ? bad.join('\n') : 'none'}`;
   return `THE IDEA\n${P.idea}\n\nTHE MODEL\n${P.model || model()}\n\n${scenes}\n\n${refused}\n\nANSWER 1 (the story)\n${P.r1}\n\nANSWER 2 (the scenes in blocks)\n${P.r2}`;
 }
-function copy(t, what) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { msg = `✓ ${what} copied.`; render(); }, () => { msg = 'Can’t copy here.'; render(); }); }
+function copy(t, what) { copyFail = ''; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { msg = /^The prompt/.test(what) ? `✓ Copied. ${what.replace(/^The prompt \((.*?)\)\. /, '')}.` : `✓ ${what} copied.`; render(); }, () => { msg = 'The browser won’t copy here: select all the text below and copy it.'; copyFail = t; render(); }); }
+// when the browser refuses to copy: the text, selected
+const copyBox = () => `<textarea class="copyarea" readonly onfocus="this.select()">${esc(copyFail)}</textarea>`;
 
 // ================================================================== THE GESTURES
 let upFor = null;
@@ -270,15 +310,18 @@ document.addEventListener('click', async (ev) => {
     if (a === 'stop') { if (ctl) ctl.abort(); return; }
     if (a === 'example') { example(); return; }
     if (a === 'new') { if (ctl) ctl.abort(); P = { step: 'idea', idea: P.example ? '' : P.idea }; msg = ''; save(); render(); return; }
-    if (a === 'copy') { copy(copyAll(), 'Everything (the idea, the played scenes, both answers)'); return; }
+    if (a === 'copy') { msgFor = ''; copy(copyAll(), 'Everything (the idea, the played scenes, both answers)'); return; }
     if (a === 'see') { P.step = 'see'; P.mode = 'play'; P.chap = 0; msg = ''; see.auto = true; save(); render(); return; }
     if (a === 'poses') { P.step = 'poses'; msg = ''; save(); render(); return; }
   }
-  if ((x = q('[data-copy]'))) { const [k, id] = x.dataset.copy.split('|'); replay(); const W = R.W;
-    if (k === 'sheet') { const n = PL.posesOf(P.rec, R)[id]; copy(PL.promptSheet(W.person(id), n.sheet), `${W.name(id)}’s sheet prompt`); return; }
+  if ((x = q('[data-copy]'))) { const [k, id, pl, sh] = x.dataset.copy.split('|'); replay(); const W = R.W;
+    msgFor = k === 'sheet' || k === 'psheet' ? id : '';
+    if (k === 'psheet') { const S = SET.PLACES[pl].sheets.find((z) => z.id === sh); copy(SET.sheetPrompt(pl, sh, W.person(id), { character: true }), `The prompt (${S.n}). In ChatGPT: attach the ${SET.sheetRefs(pl, sh).length} images of this step, in order, then paste it`); return; }
+    if (k === 'sheet') { const n = PL.posesOf(P.rec, R)[id]; copy(PL.promptSheet(W.person(id), n.sheet), 'The prompt (full body). In ChatGPT: attach image 1 (the art style), then paste it'); return; }
     if (k === 'decor') { copy(PL.promptDecor(id, W.place(id), P.rec), `The background prompt (${W.place(id).n})`); return; } }
-  if ((x = q('[data-up]'))) { upFor = x.dataset.up; $('#file').click(); return; }
-  if ((x = q('[data-pose]'))) { upFor = `pose|${x.dataset.pose}`; $('#file').click(); return; }
+  if ((x = q('[data-up]'))) { upFor = x.dataset.up; msgFor = upFor.split('|')[1] || ''; $('#file').click(); return; }
+  if ((x = q('[data-nospr]'))) { if (P.sprites) delete P.sprites[x.dataset.nospr]; save(); render(); return; }
+  if ((x = q('[data-pose]'))) { upFor = `pose|${x.dataset.pose}`; msgFor = x.dataset.pose.split('|')[0]; $('#file').click(); return; }
   if ((x = q('[data-clr]'))) { const pid = x.dataset.clr; for (const k of Object.keys(IM).filter((k2) => k2.startsWith(`${pid}|`))) { await PL.IMG.del(`${P.id}|${k}`); delete IM[k]; } if (P.sprites) delete P.sprites[pid]; save(); render(); return; }
   if ((x = q('[data-mode]'))) { P.mode = x.dataset.mode; if (P.mode === 'play') see.auto = true; save(); render(); return; }
   if ((x = q('[data-chap]'))) { P.chap = +x.dataset.chap; P.slide = null; see.auto = true; save(); render(); return; }
@@ -289,11 +332,15 @@ document.addEventListener('change', async (ev) => {
   if (t.id === 'model') { ls('smt-model', t.value); return; }
   if (t.dataset && t.dataset.spr) { P.sprites = P.sprites || {}; if (t.value) P.sprites[t.dataset.spr] = t.value; else delete P.sprites[t.dataset.spr]; save(); render(); return; }
   if (t.id === 'file' && t.files && t.files[0] && upFor) {
-    const f = t.files[0], parts = upFor.split('|'); t.value = '';
+    const f = t.files[0], parts = upFor.split('|'); t.value = ''; copyFail = '';
     try {
       if (parts[0] === 'sheet') { const pid = parts[1], cut = await PL.cutSheet(f), L = PL.posesOf(P.rec, replay())[pid].sheet; let n = 0;
         for (let i = 0; i < L.length; i++) if (cut[i]) { IM[`${pid}|${L[i]}`] = cut[i]; await PL.IMG.put(`${P.id}|${pid}|${L[i]}`, cut[i]); n++; }
-        msg = `✓ ${R.W.name(pid)}’s sheet: ${n} poses cut.`; }
+        const whole = await PL.oneDecor(f); IM[`${pid}|#sheet`] = whole; await PL.IMG.put(`${P.id}|${pid}|#sheet`, whole);
+        msg = n ? `✓ ① ${R.W.name(pid)}: ${n} poses cut.${placeSheets()[pid] ? ' Now ②: its image 1 is this sheet.' : ''}` : '✗ Nothing found in the image: is it the green sheet (3 × 2)?'; }
+      else if (parts[0] === 'psheet') { const [, pid, pl, sh] = parts, S = SET.PLACES[pl].sheets.find((z) => z.id === sh), cut = await PL.cutPlaceSheet(f, S); let n = 0;
+        for (const [q, o] of Object.entries(cut)) { IM[`${pid}|@${q}`] = o; await PL.IMG.put(`${P.id}|${pid}|@${q}`, o); n++; }
+        replay(); msg = n ? `✓ ${R.W.name(pid)} · ${S.n}: ${n} poses cut. ▶ See the scenes to watch them in the car.` : '✗ Nothing found in the image: is it the green sheet (3 × 2)?'; }
       else if (parts[0] === 'pose') { const pid = parts[1], pose = parts[2] || '', d = await PL.onePose(f); if (d) { IM[`${pid}|${pose}`] = d; await PL.IMG.put(`${P.id}|${pid}|${pose}`, d); } msg = '✓ The pose is kept.'; }
       else if (parts[0] === 'place') { const d = await PL.oneDecor(f); IM[`place|${parts[1]}`] = d; await PL.IMG.put(`${P.id}|place|${parts[1]}`, d); msg = '✓ The background is kept.'; }
     } catch (e) { msg = `The image didn’t work: ${e.message}`; }
@@ -302,7 +349,7 @@ document.addEventListener('change', async (ev) => {
 });
 if (P.step === 'gen' && !P.err) { P.err = 'the page was reloaded while writing'; save(); }
 if (P.step === 'see') see.auto = false;
-loadImages().then(render);
+Promise.all([loadImages(), SET ? SET.loadImports('../../', SPR).then((m) => { MADE = m; }) : null]).then(render);
 </script>
 </body>
 </html>

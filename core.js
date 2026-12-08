@@ -21,6 +21,9 @@
 (function (root) {
   'use strict';
   const BANK = root.TECHBANK || (typeof require !== 'undefined' ? require('./techniques-bank.js') : null);
+  // the finished places (places/places.js, 07/12): their actions, states and seats come from there (a page that doesn't load it
+  // keeps the old car: one bool, nobody leaves)
+  const SET = root.PLACES_SET || (typeof require !== 'undefined' ? (() => { try { return require('./places/places.js'); } catch (e) { return null; } })() : null);
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const up = (s) => (s ? String(s).charAt(0).toUpperCase() + String(s).slice(1) : '');
   const uniq = (L) => [...new Set(L)];
@@ -127,6 +130,7 @@
         hand: M('You put your hand on the glass', '{Q} puts a hand on the glass.', null, 0),
       } },
     ride: { by: 'C', n: 'a car ride (passenger)', askHow: 'light, eyes on the road', setup: '{Q} drives. It’s night.', nudge: 'Eyes on the road.', plays: '{Q} drives.', moves: {} },
+    ...(SET ? SET.ACTIVITIES : {}),
     counter: { by: 'C', n: 'serving at the counter', setup: '{Q} stacks boxes behind the counter.', nudge: 'Will that be all?', plays: '{Q} serves.', moves: {} },
     wait: { by: 'C', n: 'waiting', setup: '{Q} waits, hands in pockets.', nudge: 'They’re late.', plays: '{Q} waits.', moves: {} },
   };
@@ -135,7 +139,9 @@
   const PLACES = {
     park: { by: 'C', n: 'The park', bg: 'terrasse.jpg', bgp: '30% 60%', acts: ['chess'], canLeave: true },
     tavern: { by: 'C', n: 'The tavern', bg: 'taverne_bar.webp', acts: ['dice', 'pool', 'cards'], canLeave: true },
-    car: { by: 'C', n: 'The car, at night', bg: 'voiture_ville.webp', acts: ['ride', 'driving'], canLeave: false, noLeave: 'the car is moving: nobody leaves (it would have to stop first)' },
+    // 07/12: « The car, at night » → the car (its name never says the state); « nobody leaves » is its state « moving » (places/places.js)
+    car: SET ? { ...SET.forCore('car'), bg: 'voiture_ville.webp' } : { by: 'C', n: 'The car', bg: 'voiture_ville.webp', acts: ['ride', 'driving'], canLeave: false, noLeave: 'the car is moving: nobody leaves (it would have to stop first)' },
+    ...(SET ? { bar: { ...SET.forCore('bar'), bg: 'taverne_bar.webp' } } : {}),
     pharmacy: { by: 'C', n: 'The pharmacy', bg: 'galerie.webp', bgf: 'brightness(.55) hue-rotate(140deg)', acts: ['counter'], canLeave: true },
     street: { by: 'C', n: 'The street, outside the pharmacy', bg: 'lobby_wide.webp', bgf: 'brightness(.45) saturate(.6)', acts: ['wait'], canLeave: true },
     table: { by: 'C', n: 'The table, at home', bg: 'salon.jpg', acts: ['meal'], canLeave: true },
@@ -275,6 +281,8 @@
     dodge: { ic: '↩️', n: 'a way to dodge' },
     tone: { ic: '🎭', n: 'a tone (optional)' },
     emotion: { ic: '🌡️', n: 'an emotion' },
+    action: { ic: '🎬', n: 'an action the place offers (pulls over, drinks…)' },
+    sound: { ic: '🔊', n: 'something heard here (a horn, a glass breaks)' },
   };
   const accepts = (slotType, valType) => slotType === valType || (TYPES[slotType] && (TYPES[slotType].any || []).includes(valType));
 
@@ -358,7 +366,22 @@
     notHere: { by: 'C', t: '{0} isn’t here yet', test: (S, W, p) => (!S.present.includes(p) ? [true] : [false, `${W.name(p)} is already here`]) },
     canLeave: { by: 'C', t: '{0} can leave', test: (S, W, p) => {
       if (p && W.person(p).captive) return [false, `${W.name(p)} is held: they can’t leave (the guard decides)`];
-      const L = W.place(S.place); return L.canLeave !== false ? [true] : [false, L.noLeave || 'nobody leaves from here']; } },
+      const L = W.place(S.place), st = L.states && S.pstate && L.states[S.pstate];
+      if (st && st.exit) return [false, st.exit];
+      return L.canLeave !== false ? [true] : [false, L.noLeave || 'nobody leaves from here']; } },
+    // 07/12: a state can close the place both ways (a moving car: nobody gets in either)
+    canEnter: { by: 'C', t: 'someone can come in', test: (S, W) => { const L = W.place(S.place), st = L.states && S.pstate && L.states[S.pstate]; return st && st.exit ? [false, st.exit] : [true]; } },
+    // 07/12: an action of the place (places/places.js): the place offers it, in this state, from this seat, to someone here
+    actionOk: { by: 'C', t: '{0} can do {1} here', test: (S, W, p, a, to) => {
+      const L = W.place(S.place), A = L.actions && L.actions[a];
+      if (!A) return [false, `${L.n} doesn’t offer that${L.actions ? ` (here: ${Object.values(L.actions).map((x) => x.n.replace(' {to}', '')).join(', ')})` : ' (no action here)'}`];
+      const there = S.present.includes(p);
+      if (A.arrives ? there : !there) return [false, A.arrives ? `${W.name(p)} is already here` : `${W.name(p)} isn’t here`];
+      if (A.needs && S.pstate !== A.needs) return [false, `« ${A.n.replace(' {to}', '')} » needs the place ${L.states[A.needs].n} (it is ${L.states[S.pstate] ? L.states[S.pstate].n : '?'})`];
+      if (A.seat && (S.seats || {})[A.seat] !== p) return [false, `only ${L.seats[A.seat]} can: ${W.name(p)} isn’t ${L.seats[A.seat]}`];
+      if (A.to && (!to || !S.present.includes(to))) return [false, `« ${A.n.replace(' {to}', '')} » needs someone here to do it to`];
+      return [true]; } },
+    soundHere: { by: 'C', t: '{0} can be heard here', test: (S, W, e) => { const L = W.place(S.place); return L.events && L.events[e] ? [true] : [false, `not something heard in ${L.n}`]; } },
     touch: { by: 'C', t: 'people can touch here', test: (S, W) => { const L = W.place(S.place); return L.touch !== false ? [true] : [false, L.noTouch || 'no touching here']; } },
     actHere: { by: 'C', t: '{0} exists in this place', test: (S, W, k) => { const L = W.place(S.place); return L.acts.includes(k) ? [true] : [false, `no ${W.act(k) ? W.act(k).n : k} here (${L.n}: ${L.acts.map((a) => (W.act(a) || { n: a }).n).join(', ') || 'nothing'})`]; } },
     noAct: { by: 'C', t: 'no activity going on', test: (S, W) => (!S.act ? [true] : [false, `${W.act(S.act.k).n} is already going on`]) },
@@ -429,7 +452,7 @@
   const B1 = (p, o) => ({ w: p, ...o });
   const TONE = { tone: 'tone' };
   const BLOCKS = {
-    arrives: { cat: 'move', by: 'C', n: '{who} arrives', slots: { who: 'person' }, pre: [['notHere', 'who']],
+    arrives: { cat: 'move', by: 'C', n: '{who} arrives', slots: { who: 'person' }, pre: [['notHere', 'who'], ['canEnter']],
       run: (S, W, x) => { S.present.push(x.who); return [{ n: `${W.name(x.who)} arrives.` }]; } },
     leaves: { cat: 'move', by: 'C', n: '{who} leaves', slots: { who: 'person' }, pre: [['here', 'who'], ['canLeave', 'who']],
       run: (S, W, x) => { S.present = S.present.filter((p) => p !== x.who); S.left.push(x.who); if (S.act) S.act.with = S.act.with.filter((p) => p !== x.who); if (S.question && S.question.to === x.who) S.question = null; return [{ n: `${W.name(x.who)} gets up and leaves.` }]; } },
@@ -496,6 +519,15 @@
       run: (S, W, x) => [{ n: `${W.name(x.who)} puts a hand on ${W.name(x.to)}’s arm.`, gw: x.who }] },
     feels: { cat: 'body', by: 'C', n: '{who} feels: {emotion}', slots: { who: 'person', emotion: 'emotion' }, pre: [['here', 'who'], ['otherMood', 'who', 'emotion']],
       run: (S, W, x) => { S.mood[x.who] = x.emotion; const E = EMOTIONS[x.emotion] || {}; return [B1(x.who, { sil: 800, how: E.shows || x.emotion, face: E.face || 'neutral', look: E.look, by: 'emo' })]; } },
+    // 07/12 (places/places.js): what the place lets the body do. The place gives the pose, the sound, the state it changes.
+    does: { cat: 'body', by: 'C', n: '{who} does: {action}', slots: { who: 'person', action: 'action', to: 'person' }, opt: ['to'], pre: [['actionOk', 'who', 'action', 'to']],
+      run: (S, W, x) => { const L = W.place(S.place), A = L.actions[x.action];
+        if (A.sets) S.pstate = A.sets;
+        if (A.arrives) S.present.push(x.who);
+        if (A.leaves) { S.present = S.present.filter((p) => p !== x.who); S.left.push(x.who); if (S.act) S.act.with = S.act.with.filter((p) => p !== x.who); if (S.question && S.question.to === x.who) S.question = null; }
+        return [B1(x.who, { how: A.n.replace('{to}', x.to ? W.name(x.to) : 'them'), act: x.action, ...(x.to ? { to: x.to } : {}), ...(A.sfx ? { sfx: A.sfx } : {}), ...(A.leaves ? { exit: x.who } : {}), ...(A.arrives ? { enter: x.who } : {}) })]; } },
+    happens: { cat: 'show', by: 'C', n: 'heard: {sound}', slots: { sound: 'sound' }, pre: [['soundHere', 'sound']],
+      run: (S, W, x) => [{ sfx: W.place(S.place).events[x.sound] }] },
     sees: { cat: 'show', by: 'C', n: '{who} sees {fact}', lab: { fact: 'what we show' }, slots: { who: 'witness', fact: 'fact' }, pre: [['showable', 'fact']],
       run: (S, W, x) => { const E = W.evt(x.fact), I = W.info(x.fact), add = [x.fact, ...(E ? E.betrays || [] : [])];
         for (const t of add) { if (!S.public.includes(t)) S.public.push(t); if (x.who !== 'public') learn(S, x.who, t); }
@@ -727,6 +759,8 @@
     scenes.forEach((sc, si) => {
       const mood = {}; for (const p of W.people) mood[p.id] = p.mood || 'relaxed'; Object.assign(mood, sc.moods || {});
       const S = { ...clone(P), scene: sc.id, place: sc.place, act: null, present: [...(sc.here || [])], offer: null, question: null, said: [], flinched: [], mood, inner: {}, left: [] };
+      // the place's state (a moving car) and who sits where (places/places.js): what the scene says, else its start and seats in order
+      { const L = W.place(sc.place); S.pstate = sc.state || (L.states ? L.start : null); S.seats = SET && SET.PLACES[L.set || sc.place] ? SET.autoSeats(L.set || sc.place, sc) : { ...(sc.seats || {}) }; }
       const goals = goalsOf(W, sc, S);
       const steps = [], S0s = [];
       (sc.blocks || []).forEach((bl, i) => {

@@ -2360,6 +2360,7 @@ body.watch #choices button, body.watch .looks button { pointer-events: none; }
     <div class="strips">
       <button type="button" id="piloteBtn"><span class="art" style="--g:#c99a1a"><img src="chars/julian/smirk.webp" alt=""></span><b>🎬 The pilot</b></button>
       <button type="button" id="blocsBtn"><span class="art" style="--g:#3b78c4"><img src="chars/leo/listen.webp" alt=""></span><b>🧩 Scene blocks</b></button>
+      <button type="button" id="placesBtn"><span class="art" style="--g:#7a3b2e"><img src="chars/pirate/bar_toast.webp" alt=""></span><b>📍 Places</b></button>
       <button type="button" id="sysMapBtn"><span class="art" style="--g:#2f6d55"><img src="chars/leo/thinking.webp" alt=""></span><b>🗺️ System map</b></button>
       <button type="button" id="techBankBtn"><span class="art" style="--g:#9a7b12"><img src="chars/brooke/thinking.webp" alt=""></span><b>📚 Technique bank</b></button>
       <button type="button" id="archBtn"><span class="art" style="--g:#c8473f"><img src="chars/kai/listen.webp" alt=""></span><b>Choice game architecture</b></button>
@@ -6046,11 +6047,13 @@ function wFull(title, inner) {
   let el = document.getElementById('wFull'); if (!el) { el = document.createElement('div'); el.id = 'wFull'; document.body.appendChild(el);
     el.onclick = (e) => { if (e.target.closest('[data-x]')) { el.hidden = true; el.innerHTML = ''; } }; }
   el.innerHTML = `<header><button type="button" data-x="1">‹ Écrire</button><h2>${title}</h2></header>${inner}`; el.hidden = false; }
-$('#piloteBtn').onclick = (e) => { e.stopPropagation(); wFull('🎬 The pilot', '<iframe src="essais/creer/pilote.html?v=20261208a" title="The pilot"></iframe>'); };
-$('#blocsBtn').onclick = (e) => { e.stopPropagation(); wFull('🧩 Scene blocks', '<iframe src="essais/creer/blocs-v5.html?view=ed&v=20261208a" title="Scene blocks"></iframe>'); };
+$('#piloteBtn').onclick = (e) => { e.stopPropagation(); wFull('🎬 The pilot', '<iframe src="essais/creer/pilote.html?v=20261208b" title="The pilot"></iframe>'); };
+// 📍 the finished places (07/12, places/): their seats, look rule, actions, sheets, and the test of all they can do
+$('#placesBtn').onclick = (e) => { e.stopPropagation(); wFull('📍 Places', '<iframe src="places/index.html?v=20261207" title="Places"></iframe>'); };
+$('#blocsBtn').onclick = (e) => { e.stopPropagation(); wFull('🧩 Scene blocks', '<iframe src="essais/creer/blocs-v5.html?view=ed&v=20261208b" title="Scene blocks"></iframe>'); };
 // 📚 the technique bank (07/12): only the techniques that are made (techniques-bank.js), shown by the editor's « bank » view
-$('#sysMapBtn').onclick = (e) => { e.stopPropagation(); wFull('🗺️ System map', '<iframe src="essais/creer/systeme.html?v=20261208a" title="System map"></iframe>'); };
-$('#techBankBtn').onclick = (e) => { e.stopPropagation(); wFull('📚 Technique bank', '<iframe src="essais/creer/blocs-v5.html?view=bank&v=20261208a" title="Technique bank"></iframe>'); };
+$('#sysMapBtn').onclick = (e) => { e.stopPropagation(); wFull('🗺️ System map', '<iframe src="essais/creer/systeme.html?v=20261208b" title="System map"></iframe>'); };
+$('#techBankBtn').onclick = (e) => { e.stopPropagation(); wFull('📚 Technique bank', '<iframe src="essais/creer/blocs-v5.html?view=bank&v=20261208b" title="Technique bank"></iframe>'); };
 $('#revueBtn').onclick = (e) => { e.stopPropagation(); wFull('🔬 Revue des techniques', '<iframe src="essais/creer/revue-techniques.html?v=20261206" title="Revue des techniques"></iframe>'); };
 $('#archBtn').onclick = (e) => { e.stopPropagation(); wFull('Choice game architecture', '<div class="wImg"><img src="essais/creer/choice-game-architecture.png" alt="Player choices split in procedural manner"></div>'); };
 // from Créer's ⓘ: a technique's card, and ‹ goes back to Créer

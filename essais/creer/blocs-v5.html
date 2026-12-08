@@ -198,15 +198,16 @@ table.tcond td{font-size:12.5px}table.tcond tr.no td{background:#3b1a17;color:#f
 </header>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
-<script src="../../techniques-bank.js?v=20261208100000"></script>
-<script src="../../core.js?v=20261208100000"></script>
-<script src="core-cases.js?v=20261208100000"></script>
-<script src="bench.js?v=20261208100000"></script>
-<script src="core-tests.js?v=20261208100000"></script>
-<script src="minivid.js?v=20261208100000"></script>
+<script src="../../techniques-bank.js?v=20261208120000"></script>
+<script src="../../places/places.js?v=20261208010000"></script>
+<script src="../../core.js?v=20261208120000"></script>
+<script src="core-cases.js?v=20261208120000"></script>
+<script src="bench.js?v=20261208120000"></script>
+<script src="core-tests.js?v=20261208120000"></script>
+<script src="minivid.js?v=20261208120000"></script>
 <script src="../../chars.js"></script>
-<script src="pilote.js?v=20261208100000"></script>
-<script src="../../system.js?v=20261208a"></script>
+<script src="pilote.js?v=20261208120000"></script>
+<script src="../../system.js?v=20261208b"></script>
 <script>
 'use strict';
 const C = window.CORE, K = window.CORE_CASES, BK = window.TECHBANK, BE = window.BENCH;
@@ -254,7 +255,12 @@ function pilImg(id, pose) { pose = pose || ''; if (PIM[`${id}|${pose}`]) return 
 const pilHas = (id, pose) => !!PIM[`${id}|${pose}`] || !!(PIL.sprites && PIL.sprites[id] && window.PILOTE && window.SPRITES && PILOTE.spritePose(SPRITES, PIL.sprites[id], pose));
 const img = (id, pose) => { if (isPil()) return pilImg(id, pose); const g = faceOf(id), k = poseKey(g, pose); return `../../chars/${(k && g.poses[k]) || g.img}.webp`; };
 // what the minivid sees: the repo's images, the place's background
-const LOOK = { img: (id, pose) => img(id, pose), has: (id, pose) => (isPil() ? pilHas(id, pose) : !!poseKey(faceOf(id), pose)), name: (id) => nm(id),
+let MADE = {};   // the game's imported sheets (places.js loadImports)
+const SET = window.PLACES_SET;
+const spriteOf = (id) => { const s = isPil() ? PIL.sprites && PIL.sprites[id] : String(faceOf(id).img || '').split('/')[0]; return s || null; };
+const LOOK = { img: (id, pose) => img(id, pose),
+  sprite: (id, pose) => { const o = isPil() && PIM[`${id}|@${pose}`]; if (o && o.url) return o; const s = spriteOf(id); return s && SET ? SET.gameSprite(window.SPRITES || {}, MADE, '../../', s, pose) : null; },
+  asset: (u) => `../../${u}`, has: (id, pose) => (isPil() ? pilHas(id, pose) : !!poseKey(faceOf(id), pose)), name: (id) => nm(id),
   bg: (L) => { const k = isPil() && Object.keys(W().places).find((x) => W().places[x] === L); if (k && PIM[`place|${k}`]) return { url: PIM[`place|${k}`], filter: 'brightness(.6)' }; return { url: L.bg ? `../../bg/${L.bg}` : null, pos: L.bgp, filter: L.bgf, grad: L.grad }; } };
 const evLabel = (E) => `${W().name(E.who)} ${E.did}`;
 const traitOf = (c) => (Array.isArray(c.trait) ? c.trait : c.trait ? [c.trait, c.sign || 1] : null);
@@ -268,6 +274,8 @@ function valLabel(t, v) {
   if (t === 'tone') return C.TONES[v] ? C.TONES[v].n : v;
   if (t === 'line') return `« ${C.line(W(), v).t} »`;
   if (t === 'dodge') return C.DODGES[v] ? C.DODGES[v].n : v;
+  if (t === 'action' || t === 'sound') { const L = W().place(H.scenes[cur] && H.scenes[cur].place) || {}, A = t === 'action' ? L.actions : L.events;
+    const x = A && A[v]; return x ? (t === 'action' ? x.n.replace('{to}', '…') : x) : v; }
   return v;
 }
 // a condition's argument, whatever it is (a person, an info or event, an activity, a move, a dodge, an emotion)
@@ -317,12 +325,16 @@ function palHtml(sc) {
   const emos = Object.entries(C.EMOTIONS).map(([k, E]) => V('emotion', k, k, `${E.shows} · silences ×${E.sil}${E.voice ? ' · voice ' + E.voice : ''}`)).join('');
   const lines = Object.entries({ ...C.LINES, ...(H.world.lines || {}) }).map(([k, r]) => V('line', k, `« ${r.t} »`, `touches: ${(r.touches || []).join(', ') || 'nothing'}`)).join('');
   const dodges = Object.entries(C.DODGES).map(([k, m]) => V('dodge', k, m.n, m.t)).join('');
+  const pacts = Object.entries(L.actions || {}).map(([k, A]) => V('action', k, A.n.replace('{to}', '…'), `${A.n}${A.seat ? ` · ${L.seats[A.seat]} only` : ''}${A.needs ? ` · when ${L.states[A.needs].n}` : ''}${A.sets ? ` → ${L.states[A.sets].n}` : ''}${A.sfx ? ` · [${A.sfx}]` : ''}`)).join('');
+  const sounds = Object.entries(L.events || {}).map(([k, e]) => V('sound', k, e, `heard: ${e} (no audio yet: a gray subtitle)`)).join('');
   return `<div class="sn">Drag a block between two blocks, a value into a slot. On a phone: tap, then tap the spot.</div>${blocks}
     <h4>👤 People <button class="add" data-add="person" type="button">＋</button></h4><div class="vals">${people}</div>
     <h4>ℹ️ Infos <button class="add" data-add="info" type="button">＋</button></h4><div class="vals">${infos}</div>
     <h4>📅 Events <small>(how one knows)</small> <button class="add" data-add="event" type="button">＋</button></h4><div class="vals">${evts}</div>
     <h4>♟️ Here: ${esc(L.n)}</h4><div class="vals">${actV}</div>
     <h4>🎲 Moves <small>(what they show)</small></h4><div class="vals">${moves}</div>
+    ${pacts ? `<h4>🎬 Actions here <small>(« does »: the place gives the pose)</small></h4><div class="vals">${pacts}</div>` : ''}
+    ${sounds ? `<h4>🔊 Sounds here <small>(« heard »)</small></h4><div class="vals">${sounds}</div>` : ''}
     <h4>💬 Vague lines <button class="add" data-add="line" type="button">＋</button></h4><div class="vals">${lines}</div>
     <h4>↩️ Dodge</h4><div class="vals">${dodges}</div>
     <h4>🎭 Tones <small>(optional, on what is said)</small></h4><div class="vals">${tones}</div>
@@ -713,7 +725,8 @@ const POOL = ['husband', 'j', 'sophia', 'justin', 'theo', 'sam', 'ray'];
 const hashS = (t) => [...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 function lookCase(id, W2) {
   const ids = W2.people.map((p) => p.id), off = hashS(id) % POOL.length, G = (pid) => K.G[POOL[(off + Math.max(0, ids.indexOf(pid))) % POOL.length]];
-  return { img: (pid, pose) => { const g = G(pid), k = poseKey(g, pose); return `../../chars/${(k && g.poses[k]) || g.img}.webp`; }, has: (pid, pose) => !!poseKey(G(pid), pose), name: (pid) => W2.name(pid), bg: (L) => ({ url: L.bg ? `../../bg/${L.bg}` : null, pos: L.bgp, filter: L.bgf, grad: L.grad }) };
+  return { img: (pid, pose) => { const g = G(pid), k = poseKey(g, pose); return `../../chars/${(k && g.poses[k]) || g.img}.webp`; }, has: (pid, pose) => !!poseKey(G(pid), pose), name: (pid) => W2.name(pid),
+    sprite: (pid, pose) => (SET ? SET.gameSprite(window.SPRITES || {}, MADE, '../../', String(G(pid).img).split('/')[0], pose) : null), asset: (u) => `../../${u}`, bg: (L) => ({ url: L.bg ? `../../bg/${L.bg}` : null, pos: L.bgp, filter: L.bgf, grad: L.grad }) };
 }
 const techsOf = (e) => ['knowsTooMuch', 'dontAnswer', 'answersFor'].filter((k) => (e.d.techs || []).includes(k));
 function caseLines(e, W2) { return e.r.steps.flatMap((s) => (s.ok ? s.beats.map((j) => (j.t ? `${W2.name(j.w)}: « ${j.t} »${j.how ? ` (${j.how})` : ''}` : j.sil ? `(${W2.name(j.w)}, silence ${sec(j.sil)} s${j.how ? ', ' + j.how : ''})` : j.n ? `(${j.n})` : j.ins ? `(close-up: ${j.ins})` : '')) : [`✗ block refused (${C.BLOCKS[s.b] ? blockLabel(C.BLOCKS[s.b]) : s.b}): ${s.fails.map((f) => f.why).join(' · ')}`])).filter(Boolean); }
@@ -998,6 +1011,7 @@ function formOk(k) {
 }
 
 rerun(); render();
+if (SET && window.SPRITES) SET.loadImports('../../', window.SPRITES).then((m) => { MADE = m; if (view === 'ed') render(); });
 if (PIL && window.PILOTE) PILOTE.IMG.all(`${PIL.id}|`).then((m) => { Object.assign(PIM, m); if (isPil() && view === 'ed') render(); }).catch(() => { /* no IndexedDB here */ });
 addEventListener('resize', () => document.documentElement.style.setProperty('--hh', `${$('header').offsetHeight}px`));
 </script>

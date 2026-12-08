@@ -25,18 +25,22 @@
   const str = (v, n) => (v == null ? '' : String(v).trim().slice(0, n || 400));
   const arr = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]);
   const FACES = C.FACES;
+  // the finished places (places/places.js, 07/12): drawn, seated, with their actions and their pose sheets
+  const SET = root.PLACES_SET || (typeof require !== 'undefined' ? (() => { try { return require('../../places/places.js'); } catch (e) { return null; } })() : null);
+  const done = (id) => !!(SET && SET.PLACES[id]);
 
   // ===================================================================== 1. THE CATALOG, as text (for the prompt)
   function catalog() {
     const W = C.world({}), T = W.traits;
     const tr = (t, s) => (T[t] ? T[t][s > 0 ? 0 : 1] : t);
-    const places = Object.entries(W.places).map(([k, L]) => `${k}: ${L.n} → ${L.acts.join(', ')}${L.canLeave === false ? ' (nobody leaves)' : ''}${L.touch === false ? ' (no touching)' : ''}`).join('\n');
+    const places = Object.entries(W.places).map(([k, L]) => `${k}: ${L.n} → ${L.acts.join(', ')}${done(k) ? ' · PLAYABLE (see below)' : ''}${L.canLeave === false ? ' (nobody leaves)' : ''}${L.touch === false ? ' (no touching)' : ''}`).join('\n');
     const acts = Object.entries(W.acts).map(([k, A]) => `${k}: ${A.n}${A.invite ? ' (one can ask to join)' : ''}\n${Object.entries(A.moves || {}).map(([g, M]) => `   - ${g} « ${M.say} » = ${M.trait ? tr(M.trait[0], M.trait[1]) + (M.clear === 1 ? ' (ambiguous)' : '') : 'no trait'}`).join('\n') || '   (no moves)'}`).join('\n');
     const roles = Object.entries(W.roles).map(([k, R]) => `${k}: ${Object.entries(R.rep || {}).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).map(([t, v]) => `${tr(t, v)} ${Math.abs(v) === 2 ? '★★' : '★'}`).join(', ')}`).join('\n');
     const traits = Object.entries(T).map(([k, [a, b]]) => `${k} (${a} / ${b})`).join(' · ');
     const mh = Object.entries(C.MOTIVES).filter(([, m]) => m.side === 'hide').map(([k, m]) => `${k} (${m.n})`).join(', ');
     const ml = Object.entries(C.MOTIVES).filter(([, m]) => m.side === 'leak').map(([k, m]) => `${k} (${m.n})`).join(', ');
-    return `PLACES (id: name → its activities)\n${places}\n\nACTIVITIES and their MOVES (id « what you'd say to them » = the trait the move shows)\n${acts}\n\nJOBS (what people say about them: ★★ = what they say first, ★ = they say it too)\n${roles}\n\nTRAITS (id (what you see / its opposite))\n${traits}\n\nREASONS to hide: ${mh}\nREASONS to let it slip: ${ml}\n\nEMOTIONS: ${Object.keys(C.EMOTIONS).join(', ')}`;
+    const playable = SET ? `\n\nPLAYABLE PLACES (finished: drawn, with seats, a camera and pose sheets; the scenes played in them are seen for real, the others are a colored background and silhouettes)\n${SET.catalogText()}` : '';
+    return `PLACES (id: name → its activities)\n${places}${playable}\n\nACTIVITIES and their MOVES (id « what you'd say to them » = the trait the move shows)\n${acts}\n\nJOBS (what people say about them: ★★ = what they say first, ★ = they say it too)\n${roles}\n\nTRAITS (id (what you see / its opposite))\n${traits}\n\nREASONS to hide: ${mh}\nREASONS to let it slip: ${ml}\n\nEMOTIONS: ${Object.keys(C.EMOTIONS).join(', ')}`;
   }
 
   // ===================================================================== 2. THE PROMPTS
@@ -69,7 +73,7 @@ The world is data an engine reads. Take what fits from the catalog; otherwise ad
       "known": ["ids who already know"], "shows": "what the camera would show to teach it to the audience", "q": "the question the audience asks (secret)", "next": "the question after (secret)", "touches": "id of the person it touches (secret)",
       "ask": "optional: the question someone would ask about it", "clear": "optional: the answer, said plainly" } ],
   "events": [ { "id": "e_…", "who": "id", "did": "kept the article about the trial", "when": "ten years ago", "gives": ["ids of infos they learn"], "betrays": ["ids of secrets it gives away"], "trace": "what one could see later that proves it", "says": "optional: how they'd say where they know it from (« Your sister told me. »)", "witnesses": [] } ],
-  "scenes": [ { "id": "sc1", "n": "short title", "place": "id", "who": ["ids"], "summary": "2 sentences: what happens, what changes", "keeps": "the question the audience keeps on leaving" } ]
+  "scenes": [ { "id": "sc1", "n": "short title", "place": "id", "variant": "for a PLAYABLE place: the variant id that fits the world", "who": ["ids"], "summary": "2 sentences: what happens, what changes", "keeps": "the question the audience keeps on leaving" } ]
 }`;
 
   function prompt1(idea) {
@@ -82,6 +86,7 @@ WHAT YOU RETURN (exactly this format; everything in English)
 ${FORMAT1}
 
 The engine's rules, so the first 2 scenes can be played:
+- Scenes 1 and 2 happen in a PLAYABLE place whenever the story allows it (almost any world has a car or a counter: a ride home, a bar, an inn, a cantina): pick its variant by the world. A playable place holds at most as many people as it has seats (the car: 2). The later scenes can be anywhere.
 - 3 to 5 people. 6 to 8 scenes: a real 5-minute pilot. Scene 1 sets up (the people in an activity, and the audience learns something another one doesn't know); scene 2 has subtext.
 - « Knows too much » through a job: Q makes a move (in an activity); P, who knows Q's real job through an event, lets it show. It only holds if the move's trait is what people say FIRST about the job (★★) and the move shows it clearly (clear 2). A weak link is refused (« You know when to stop », for an accountant: no).
 - « Knows too much » through the echo: Q says something vague (a time, a place, a person); P gives the exact detail (the info's detail field).
@@ -111,18 +116,22 @@ THE TECHNIQUES (chains of blocks; P, Q, Z = people, X = an info)
 ${techs}`;
   }
   const FORMAT2 = `{
-  "scenes": [ { "id": "sc1", "n": "the title", "place": "id", "here": ["ids already there at the start"], "moods": { "id": "emotion at the start" },
+  "scenes": [ { "id": "sc1", "n": "the title", "place": "id", "variant": "id (a playable place)", "seats": { "seat id": "person id (a playable place)" }, "here": ["ids already there at the start"], "moods": { "id": "emotion at the start" },
       "objectives": [ { "k": "show", "info": "id" }, { "k": "open", "loop": "source | secret", "info": "id" }, { "k": "tease", "info": "id" }, { "k": "reveal", "info": "id" } ],
       "goals": { "person id": { "k": "learn | source | hide | unsettle | keep", "info": "id (learn, source, hide)", "from": "id (source: who knows; hide: from whom)", "who": "id (unsettle)", "act": "id (keep)" } },
       "blocks": [ { "b": "starts", "s": { "who": "id", "act": "id" } },
-                  { "b": "says", "s": { "who": "id", "to": "id", "tone": "optional" }, "t": "the line", "touches": [], "j": { "sil": 0, "how": "how, in 3 to 6 words", "face": "neutral" } } ] } ]
+                  { "b": "says", "s": { "who": "id", "to": "id", "tone": "optional" }, "t": "the line", "touches": [], "j": { "sil": 0, "how": "how, in 3 to 6 words", "face": "neutral", "look": "away (optional: said without looking at them)" } },
+                  { "b": "does", "s": { "who": "id", "action": "an action of the place", "to": "id (if the action has one)" } },
+                  { "b": "happens", "s": { "sound": "a sound of the place" } } ] } ]
 }`;
 
   function prompt2(rec) {
     const b = rec.bible, w = rec.seed;
     const world = { people: w.people.map((p) => ({ id: p.id, name: p.name, role: p.role, mood: p.mood, wants: p.wants, hides: p.hides, motives: p.motives, side: p.side, captive: p.captive })),
       infos: w.infos, events: w.events, places: w.places, activities: w.activities, roles: w.roles, traits: w.traits };
-    const sc = b.scenes.slice(0, 2).map((s) => `${s.id} · ${s.n} (${s.place}) — ${s.summary}${s.keeps ? ` The audience keeps: ${s.keeps}` : ''}`).join('\n');
+    const sc = b.scenes.slice(0, 2).map((s) => `${s.id} · ${s.n} (${s.place}${s.variant ? `, ${s.variant}` : ''}) — ${s.summary}${s.keeps ? ` The audience keeps: ${s.keeps}` : ''}`).join('\n');
+    const ids = [...new Set(b.scenes.slice(0, 2).map((s) => s.place))].filter(done);
+    const here = SET && ids.length ? `\n\nTHE PLAYABLE PLACES OF THESE SCENES (their seats, actions and sounds)\n${SET.catalogText(ids)}` : '';
     return `THE STORY: ${b.title} — ${b.logline}
 The conflict: ${b.conflict.a} / ${b.conflict.b}
 
@@ -130,7 +139,7 @@ THE WORLD (its data; the engine's catalog adds to it)
 ${JSON.stringify(world)}
 
 THE 2 SCENES TO WRITE
-${sc}
+${sc}${here}
 
 THE BLOCKS
 ${blocksRef()}
@@ -142,7 +151,9 @@ ${FORMAT2}
 - Who is in a scene: the people of its outline ("who"), no one else, and every block speaks to someone who is there. Don't put in a scene someone who has no reason to be in it.
 - j (optional): how a line is played. sil = the silence before, in ms (0 to 2500); face = ${FACES.join(' | ')}.
 - Scene 2 has at least one of the techniques, with the right people: P knows X through an event of the world.
-- The objectives say what the scene must do; the goals, what each person wants in it (the engine checks both at the end).`;
+- The objectives say what the scene must do; the goals, what each person wants in it (the engine checks both at the end).
+- In a PLAYABLE place: say who sits where (seats). What the body does = « does » with one of the place's actions, « looks » (at someone), or j.look "away" on a line. You never write a pose, a camera or a side: the place picks them from who looks at whom. Its sounds = « happens » (shown as gray subtitles). An action the place doesn't have: write it in j.how (« wipes the glass »); it is shown as text on the person.
+- The place's states hold: in a moving car nobody gets out — the driver « does pullOver » first. The driver « starts » driving at the top of the scene.`;
   }
 
   // ===================================================================== 3. READING THE ANSWERS (lenient: what doesn't hold is left out)
@@ -188,8 +199,9 @@ ${FORMAT2}
     const events = arr(j.events).filter((e) => e && e.id && okP(e.who)).map((e) => ({ id: slug(e.id), who: slug(e.who), did: str(e.did, 160), when: str(e.when, 60),
       gives: arr(e.gives).filter(okI).map(slug), betrays: arr(e.betrays).filter(okI).map(slug), trace: str(e.trace, 200) || str(e.did, 160), ...(e.says ? { says: str(e.says, 120) } : {}), witnesses: arr(e.witnesses).filter(okP).map(slug), by: 'AI' }));
     people.forEach((p) => { p.motives = p.motives.filter((m) => !m.on || iids.has(m.on)); });
+    const variant = (pl, v) => (done(pl) && SET.PLACES[pl].variants[v] ? { variant: v } : {});
     const scenes = arr(j.scenes).filter(Boolean).slice(0, 10).map((s, k) => ({ id: `sc${k + 1}`, n: str(s.n, 60) || `Scene ${k + 1}`, place: okPlace(slug(s.place)) ? slug(s.place) : Object.keys(places)[0] || 'park',
-      who: arr(s.who).filter(okP).map(slug), summary: str(s.summary, 400), keeps: str(s.keeps, 200) }));
+      ...variant(slug(s.place), str(s.variant, 40)), who: arr(s.who).filter(okP).map(slug), summary: str(s.summary, 400), keeps: str(s.keeps, 200) }));
     const c = j.conflict || {};
     const bible = { title: str(j.title, 60) || 'The pilot', logline: str(j.logline, 300), conflict: { a: str(c.a, 200), b: str(c.b, 200), who_a: okP(c.who_a) ? slug(c.who_a) : '', who_b: okP(c.who_b) ? slug(c.who_b) : '' }, scenes };
     const seed = { people, infos, events, places, activities, roles, traits, lines: {} };
@@ -211,12 +223,15 @@ ${FORMAT2}
         const bl = { b: b.b, s: x };
         if (b.t && b.b !== 'says') { bl.t = str(b.t, 160); bl.by = 'AI'; }
         const jj = b.j || {}, jo = {};
-        if (+jj.sil > 0) jo.sil = Math.min(4000, Math.round(+jj.sil)); if (jj.how) jo.how = str(jj.how, 60); if (FACES.includes(jj.face)) jo.face = jj.face;
+        if (+jj.sil > 0) jo.sil = Math.min(4000, Math.round(+jj.sil)); if (jj.how) jo.how = str(jj.how, 60); if (FACES.includes(jj.face)) jo.face = jj.face; if (jj.look === 'away') jo.look = 'away';
         if (Object.keys(jo).length) { bl.j = jo; bl.by = 'AI'; }
         return bl; });
       const moods = {}; for (const [p, e] of Object.entries(s.moods || {})) if (ids.has(slug(p)) && C.EMOTIONS[e]) moods[slug(p)] = e;
       const goals = {}; for (const [p, g] of Object.entries(s.goals || {})) if (ids.has(slug(p)) && g && C.GOALS[g.k]) goals[slug(p)] = { k: g.k, ...['info', 'from', 'who', 'act'].reduce((a, f) => (g[f] ? { ...a, [f]: slug(g[f]) } : a), {}), by: 'AI' };
-      return { id: `sc${k + 1}`, n: str(s.n, 60) || o.n || `Scene ${k + 1}`, place, here: arr(s.here).filter((p) => ids.has(slug(p))).map(slug), ...(Object.keys(moods).length ? { moods } : {}),
+      const PL0 = done(place) ? SET.PLACES[place] : null, v = str(s.variant, 40) || o.variant, seats = {};
+      if (PL0) for (const [st, p] of Object.entries(s.seats || {})) if (PL0.seats[st] && ids.has(slug(p))) seats[st] = slug(p);
+      return { id: `sc${k + 1}`, n: str(s.n, 60) || o.n || `Scene ${k + 1}`, place, ...(PL0 && PL0.variants[v] ? { variant: v } : {}), ...(Object.keys(seats).length ? { seats } : {}),
+        ...(PL0 && s.state && PL0.states[s.state] ? { state: s.state } : {}), here: arr(s.here).filter((p) => ids.has(slug(p))).map(slug), ...(Object.keys(moods).length ? { moods } : {}),
         objectives: arr(s.objectives).filter((x) => x && C.OBJECTIVES[x.k] && x.info).map((x) => ({ k: x.k, info: slug(x.info), ...(x.loop && ['source', 'secret', 'issue'].includes(x.loop) ? { loop: x.loop } : {}) })),
         ...(Object.keys(goals).length ? { goals } : {}), blocks };
     });
@@ -310,7 +325,7 @@ The face says what they feel; the mouth is open only where a cell says so. Keep 
   // an image → (green removed, cropped, shrunk) as a dataURL
   function loadImg(file) { return new Promise((ok, ko) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { ok(im); URL.revokeObjectURL(u); }; im.onerror = () => ko(new Error('unreadable image')); im.src = u; }); }
   function green(d, i) { const r = d[i], g = d[i + 1], b = d[i + 2]; return g > 140 && g - Math.max(r, b) > 70; }   // the sheet's green (#00FF00), not a dark green piece of clothing
-  function cut(im, sx, sy, sw, sh, maxH, key) {
+  function cut(im, sx, sy, sw, sh, maxH, key, meta) {
     const c = document.createElement('canvas'); c.width = sw; c.height = sh; const x = c.getContext('2d'); x.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
     const D = x.getImageData(0, 0, sw, sh), d = D.data; let x0 = sw, y0 = sh, x1 = -1, y1 = -1;
     const k0 = key == null ? green(d, 0) && green(d, (sw - 1) * 4) : key;
@@ -319,11 +334,23 @@ The face says what they feel; the mouth is open only where a cell says so. Keep 
       if (k0) { const r = d[i], g = d[i + 1], b = d[i + 2]; if (g > r && g > b) d[i + 1] = Math.max(r, b); }   // the green spill on the edges
       if (d[i + 3] > 20) { if (k < x0) x0 = k; if (k > x1) x1 = k; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
     x.putImageData(D, 0, 0); if (x1 < 0) return null;
-    const w = x1 - x0 + 1, h = y1 - y0 + 1, s = Math.min(1, (maxH || 720) / h), o = document.createElement('canvas'); o.width = Math.round(w * s); o.height = Math.round(h * s);
+    const w = x1 - x0 + 1, h = y1 - y0 + 1; if (meta) Object.assign(meta, { x0, y0, w, h });
+    const s = Math.min(1, (maxH || 720) / h), o = document.createElement('canvas'); o.width = Math.round(w * s); o.height = Math.round(h * s);
     o.getContext('2d').drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height); return o.toDataURL('image/png');
   }
   async function cutSheet(file) { const im = await loadImg(file), w = Math.floor(im.naturalWidth / 3), h = Math.floor(im.naturalHeight / 2), out = [];
     for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) out.push(cut(im, c * w, r * h, w, h, 720)); return out; }
+  // a finished place's sheet (places.js: S.cellK = a cell's height in the person's full heights; the body is cut by the cell's
+  // bottom edge, on the place's belt line) → { pose: { url, hk, wk, axf, belt, rk } } for the minivid
+  async function cutPlaceSheet(file, S) {
+    const im = await loadImg(file), w = Math.floor(im.naturalWidth / 3), h = Math.floor(im.naturalHeight / 2), out = {};
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+      const q = S.poses[r * 3 + c], m = {}, url = q && cut(im, c * w, r * h, w, h, 720, null, m); if (!url) continue;
+      const K = S.cellK / h;
+      out[q] = { url, hk: m.h * K, wk: m.w * K, axf: 0.5, belt: S.belt, rk: (h - m.y0) * K };
+    }
+    return out;
+  }
   async function onePose(file) { const im = await loadImg(file); return cut(im, 0, 0, im.naturalWidth, im.naturalHeight, 720); }
   async function oneDecor(file) { const im = await loadImg(file), s = Math.min(1, 1600 / im.naturalWidth), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
     c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.86); }
@@ -334,6 +361,6 @@ The face says what they feel; the mouth is open only where a cell says so. Keep 
   function spritePose(S, name, pose) { const P = (S && S[name] && S[name].poses) || {}; return (NEAR[pose] || [pose]).find((k) => P[k]) || null; }
 
   const api = { MODELS, MODEL, VERSION, STYLE_REF, SYS1, SYS2, FACES, POSES, POSE_N, catalog, prompt1, prompt2, blocksRef, readJSON, normalize, scenesOf, story, posesOf, promptSheet, promptDecor,
-    ask, IMG, cutSheet, onePose, oneDecor, spritePose, slug, clone };
+    ask, IMG, cutSheet, cutPlaceSheet, onePose, oneDecor, spritePose, slug, clone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PILOTE = api;
 })(typeof window !== 'undefined' ? window : globalThis);
