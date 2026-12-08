@@ -622,7 +622,9 @@
       const mh = W.motive(q.to, 'hide', t);
       if (mh) {
         const prev = ctx.steps.filter((s) => s.ok && s.x.who === q.to && s.i < at).pop();
-        const effort = ctx.dodge === 'cut' ? 'starts, then stops' : prev && prev.b === 'silent' && prev.beats[0] && prev.beats[0].sil >= 1500 && prev.beats[0].look === 'away' ? prev.beats[0].how : null;
+        // the silence's own beat (a variant can start with « Uh… I— » first: that is the effort too, like the cut dodge)
+        const sb = prev && prev.b === 'silent' ? prev.beats.find((j) => j.sil) : null, started = !!(prev && prev.b === 'silent' && prev.beats.some((j) => j.t));
+        const effort = ctx.dodge === 'cut' || started ? 'starts, then stops' : sb && sb.sil >= 1500 && sb.look === 'away' ? sb.how : null;
         const conds = [[!!MOTIVES[mh.m].attach, `hides out of ${MOTIVES[mh.m].n}${MOTIVES[mh.m].attach ? '' : ' (not shame or protecting someone)'}`], [S.public.includes(t), S.public.includes(t) ? 'the audience knows what is hidden' : 'the audience doesn’t know what is hidden'], [!!effort, effort ? `we see the effort: ${effort}` : 'we don’t see any effort']];
         const ok = conds.every((c) => c[0]);
         eff.push({ r: 'R5', ok, conds, t: ok ? 'we care: they want to and can’t' : mh.m === 'strategy' ? 'no attachment: hiding out of strategy, eyes on the other → the silence reads as a threat' : `no attachment: ${conds.filter((c) => !c[0]).map((c) => c[1]).join('; ')}` });

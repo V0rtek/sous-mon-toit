@@ -19,9 +19,12 @@
   const POSE = { cold: 'cold', smile: 'smirk', doubt: 'think', suspicious: 'think', embarrassed: 'down', sad: 'down', afraid: 'scared', angry: 'angry' };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const sec = (ms) => (ms / 1000).toFixed(1);
-  // how long a beat stays (Justin, 07/12: « we don't have the time to read, some moments pass too fast »): reading time (~14 characters a second)
-  // plus a breath; a silence never goes under 1.4 s (its manner is written on the person and has to be read).
-  const dur = (b) => b.ms || (b.sfx && !b.t && !b.sil && !b.n && !b.how ? 1800 : b.sil ? Math.max(1400, b.sil) : b.ins ? Math.max(3600, Math.min(7000, 2000 + 70 * String(b.ins).length)) : b.title ? 2600 : b.n ? Math.max(2200, Math.min(5500, 1500 + 65 * b.n.length)) : Math.max(1800, Math.min(6000, 900 + 75 * String(b.t || '').length)));
+  // how long a beat stays (Justin, 07/12 then 08/12: « I don't have time to read, the text disappears too fast, longer text doesn't get longer »):
+  // reading time at ~9 characters a second (while also watching the picture) + a breath before and after, never under 2.4 s, up to 12 s for a long line;
+  // a silence never goes under 1.4 s (its manner is written on the person and has to be read). READ scales everything (1 = this pace, 1.3 = slower).
+  const READ = 1;
+  const rd = (txt, base, min, max) => Math.round(READ * Math.max(min, Math.min(max, base + 110 * String(txt || '').length)));
+  const dur = (b) => b.ms || (b.sfx && !b.t && !b.sil && !b.n && !b.how ? 1800 : b.sil ? Math.max(1400, b.sil) : b.ins ? rd(b.ins, 2200, 4200, 11000) : b.title ? 3000 : b.n ? rd(b.n, 1600, 3000, 11000) : rd(b.t, 1400, 2400, 12000));
   const POS = [[50], [24, 76], [17, 50, 83], [11, 34, 66, 89]];
   const STYLE = `
 .mv-box{display:flex;flex-direction:column;gap:5px}

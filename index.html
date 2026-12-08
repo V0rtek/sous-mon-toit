@@ -2357,7 +2357,6 @@ body.watch #choices button, body.watch .looks button { pointer-events: none; }
     </div>
   </div>
   <div id="secWrite" class="card menu sub" hidden>
-    <button type="button" id="histoireBtn" style="display:block;width:100%;margin:0 0 14px;padding:22px 18px;border-radius:16px;border:0;background:#30d158;color:#000;font:inherit;font-size:24px;font-weight:800;text-align:left;cursor:pointer">▶ Tester une histoire<span style="display:block;font-size:16px;font-weight:600;opacity:.75;margin-top:4px">Une idée → l’histoire → l’épisode 1 joué</span></button>
     <div class="strips">
       <button type="button" id="piloteBtn"><span class="art" style="--g:#c99a1a"><img src="chars/julian/smirk.webp" alt=""></span><b>🎬 The pilot</b></button>
       <button type="button" id="blocsBtn"><span class="art" style="--g:#3b78c4"><img src="chars/leo/listen.webp" alt=""></span><b>🧩 Scene blocks</b></button>
@@ -6048,13 +6047,13 @@ function wFull(title, inner) {
   let el = document.getElementById('wFull'); if (!el) { el = document.createElement('div'); el.id = 'wFull'; document.body.appendChild(el);
     el.onclick = (e) => { if (e.target.closest('[data-x]')) { el.hidden = true; el.innerHTML = ''; } }; }
   el.innerHTML = `<header><button type="button" data-x="1">‹ Écrire</button><h2>${title}</h2></header>${inner}`; el.hidden = false; }
-$('#piloteBtn').onclick = (e) => { e.stopPropagation(); wFull('🎬 The pilot', '<iframe src="essais/creer/pilote.html?v=20261208a" title="The pilot"></iframe>'); };
+$('#piloteBtn').onclick = (e) => { e.stopPropagation(); wFull('🎬 The pilot', '<iframe src="essais/creer/pilote.html?v=20261208b" title="The pilot"></iframe>'); };
 // 📍 the finished places (07/12, places/): their seats, look rule, actions, sheets, and the test of all they can do
 $('#placesBtn').onclick = (e) => { e.stopPropagation(); wFull('📍 Places', '<iframe src="places/index.html?v=20261207" title="Places"></iframe>'); };
-$('#blocsBtn').onclick = (e) => { e.stopPropagation(); wFull('🧩 Scene blocks', '<iframe src="essais/creer/blocs-v5.html?view=ed&v=20261207e" title="Scene blocks"></iframe>'); };
+$('#blocsBtn').onclick = (e) => { e.stopPropagation(); wFull('🧩 Scene blocks', '<iframe src="essais/creer/blocs-v5.html?view=ed&v=20261208b" title="Scene blocks"></iframe>'); };
 // 📚 the technique bank (07/12): only the techniques that are made (techniques-bank.js), shown by the editor's « bank » view
-$('#sysMapBtn').onclick = (e) => { e.stopPropagation(); wFull('🗺️ System map', '<iframe src="essais/creer/systeme.html?v=20261207g" title="System map"></iframe>'); };
-$('#techBankBtn').onclick = (e) => { e.stopPropagation(); wFull('📚 Technique bank', '<iframe src="essais/creer/blocs-v5.html?view=bank&v=20261207c" title="Technique bank"></iframe>'); };
+$('#sysMapBtn').onclick = (e) => { e.stopPropagation(); wFull('🗺️ System map', '<iframe src="essais/creer/systeme.html?v=20261208b" title="System map"></iframe>'); };
+$('#techBankBtn').onclick = (e) => { e.stopPropagation(); wFull('📚 Technique bank', '<iframe src="essais/creer/blocs-v5.html?view=bank&v=20261208b" title="Technique bank"></iframe>'); };
 $('#revueBtn').onclick = (e) => { e.stopPropagation(); wFull('🔬 Revue des techniques', '<iframe src="essais/creer/revue-techniques.html?v=20261206" title="Revue des techniques"></iframe>'); };
 $('#archBtn').onclick = (e) => { e.stopPropagation(); wFull('Choice game architecture', '<div class="wImg"><img src="essais/creer/choice-game-architecture.png" alt="Player choices split in procedural manner"></div>'); };
 // from Créer's ⓘ: a technique's card, and ‹ goes back to Créer
@@ -6064,9 +6063,9 @@ $('#planBtn').onclick = (e) => { e.stopPropagation(); UP['#plan'] = '#secWrite';
 // ---- Infos · Acte (act.js): one act of 5 episodes, each one's prompt 1 copied from its column ----
 $('#actBtn').onclick = (e) => { e.stopPropagation(); UP['#acte'] = '#secWrite'; show('#acte'); ACT.mount($('#acteBody')); };
 // ---- Écrire · Créer (forge.js): the story by taps, then ▶ (Haiku: act, plan, story) or 📋 (the act's prompt) ----
-// ▶ Tester une histoire (histoire.js): the simplest way, also by the direct link index.html#histoire
+// ▶ Tester une histoire (histoire.js): taken off the top of Écrire (his, 08/12: « en haut de écrire enlève Tester une histoire »);
+// still there by the direct link index.html#histoire
 const openHistoire = () => { show('#histoire'); $('#histoire').scrollTop = 0; HISTOIRE.mount($('#histoireBody')); };
-$('#histoireBtn').onclick = (e) => { e.stopPropagation(); openHistoire(); };
 if (location.hash === '#histoire' && unlocked()) setTimeout(openHistoire, 0);
 $('#creer2Btn').onclick = (e) => { e.stopPropagation(); show('#creer2'); $('#creer2').scrollTop = 0; CREER2.mount($('#creer2Body')); };
 window.C2_FORGE = () => { UP['#forge'] = '#creer2'; show('#forge'); $('#forge').scrollTop = 0; FORGE.mount($('#forgeBody')); };   // Créer v2 › Avancé: the old Créer, ‹ comes back
