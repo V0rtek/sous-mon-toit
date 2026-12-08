@@ -235,16 +235,18 @@
 
   // ===================================================================== 5. THE POSE SHEETS: the prompt and its references
   // Justin (07/12): « If its for the second angle it must be said because the image will be made in consequence. »
-  function sheetPrompt(placeId, sheetId, person) {
+  // opt.character: image 1 is the person's own full-body sheet (the pilot: made first, it fixes their face and clothes), not
+  // the art-style reference (the Places page, with no person)
+  function sheetPrompt(placeId, sheetId, person, opt) {
     const P = PLACES[placeId], S = P && P.sheets.find((s) => s.id === sheetId); if (!S) return '';
-    const p = person || {}, who = `${p.name || 'the character'}${p.age ? `, ${p.age} years old` : ''}`;
+    const p = person || {}, who = `${p.name || 'the character'}${p.age ? `, ${p.age} years old` : ''}`, ch = !!(opt && opt.character);
     const prop = S.prop && P.props.find((x) => x.id === S.prop);
     const rows = [S.poses.slice(0, 3), S.poses.slice(3)].map((r, i) => `Row ${i + 1}, left to right:\n${r.map((k, j) => `${i * 3 + j + 1}. ${S.cells[k]}`).join('\n')}`).join('\n\n');
-    return `Image 1 is the art-style reference. Image 2 is the LAYOUT reference: copy its 6 poses, its framing, its camera angle and where the body is cut, cell by cell. Not the person in it.${prop ? `\nImage 3 is ${prop.n.toUpperCase()}: every ${prop.n.replace(/^the /, '')} in the sheet is exactly this one (its shape, its material, its size in the hand). Nobody gets a different one.` : ''}
+    return `${ch ? `Image 1 is THE CHARACTER: ${p.name || 'their'}'s own pose sheet. Keep exactly this person (face, hair, body, clothes, colors) and this art style.` : 'Image 1 is the art-style reference.'} Image 2 is the LAYOUT reference: copy its 6 poses, its framing, its camera angle and where the body is cut, cell by cell. Not the person in it.${prop ? `\nImage 3 is ${prop.n.toUpperCase()}: every ${prop.n.replace(/^the /, '')} in the sheet is exactly this one (its shape, its material, its size in the hand). Nobody gets a different one.` : ''}
 
 The EXACT character is: ${who}, for a 2D story game. ${p.look || ''}
 
-Create a pose sheet of THIS EXACT character. From image 1, copy the art style only (line, shading, colors, proportions, level of detail). From image 2, copy the layout only.
+${ch ? 'Create a new pose sheet of THIS EXACT character, the one of image 1. From image 2, copy the layout only.' : 'Create a pose sheet of THIS EXACT character. From image 1, copy the art style only (line, shading, colors, proportions, level of detail). From image 2, copy the layout only.'}
 
 THE ANGLE: ${S.angle}. This is NOT full body.
 
@@ -259,10 +261,10 @@ ${rows}
 The face stays natural, like the reference; the mouth is open only where a cell says so.`;
   }
   // the images to give, in order (paths from the repo's root)
-  function sheetRefs(placeId, sheetId) {
+  function sheetRefs(placeId, sheetId, opt) {
     const P = PLACES[placeId], S = P && P.sheets.find((s) => s.id === sheetId); if (!S) return [];
     const prop = S.prop && P.props.find((x) => x.id === S.prop);
-    return [{ src: 'essais/creer/style-reference.webp', n: 'the art style (always the same)' }, { src: S.ref, n: `the layout: ${S.n}` }, ...(prop ? [{ src: prop.src, n: prop.n }] : [])];
+    return [opt && opt.character ? { src: null, n: 'their full-body sheet (step ①)' } : { src: 'essais/creer/style-reference.webp', n: 'the art style (always the same)' }, { src: S.ref, n: `the layout: ${S.n}` }, ...(prop ? [{ src: prop.src, n: prop.n }] : [])];
   }
 
   // ===================================================================== 6. FOR THE CORE AND THE AI

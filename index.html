@@ -6048,7 +6048,7 @@ function wFull(title, inner) {
   let el = document.getElementById('wFull'); if (!el) { el = document.createElement('div'); el.id = 'wFull'; document.body.appendChild(el);
     el.onclick = (e) => { if (e.target.closest('[data-x]')) { el.hidden = true; el.innerHTML = ''; } }; }
   el.innerHTML = `<header><button type="button" data-x="1">‹ Écrire</button><h2>${title}</h2></header>${inner}`; el.hidden = false; }
-$('#piloteBtn').onclick = (e) => { e.stopPropagation(); wFull('🎬 The pilot', '<iframe src="essais/creer/pilote.html?v=20261207e" title="The pilot"></iframe>'); };
+$('#piloteBtn').onclick = (e) => { e.stopPropagation(); wFull('🎬 The pilot', '<iframe src="essais/creer/pilote.html?v=20261208a" title="The pilot"></iframe>'); };
 // 📍 the finished places (07/12, places/): their seats, look rule, actions, sheets, and the test of all they can do
 $('#placesBtn').onclick = (e) => { e.stopPropagation(); wFull('📍 Places', '<iframe src="places/index.html?v=20261207" title="Places"></iframe>'); };
 $('#blocsBtn').onclick = (e) => { e.stopPropagation(); wFull('🧩 Scene blocks', '<iframe src="essais/creer/blocs-v5.html?view=ed&v=20261207e" title="Scene blocks"></iframe>'); };
