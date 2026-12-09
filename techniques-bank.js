@@ -47,7 +47,7 @@
       ],
       roles: { P: ['person', 'the one who knows'], Q: ['person', 'the other'], X: ['info', 'the info about Q'] },
       useWhen: {
-        story: [{ goal: 'open', loop: 'source', t: 'open 🔎 « how does P know X? »', by: 'C' }, { goal: 'tease', t: 'bring back what the source betrays (if it is open)', by: 'C' }],
+        story: [{ goal: 'open', loop: 'source', t: 'open 🔎 « how does P know X? »', by: 'C' }, { goal: 'tease', x: 'betrays', t: 'bring back what the source betrays (if it is open)', by: 'C' }],
         person: [{ c: ['motive', 'P', 'leak'], t: 'P has a reason to let it show (a slip, arrogance, sowing doubt, testing, deep down wants it known, teasing)', by: 'J' }],
       },
       requires: [['knows', 'P', 'X'], ['about', 'X', 'Q'], ['canSlip', 'X'], ['notYetKnowsThat', 'Q', 'P', 'X'], ['notSaid', 'X'], ['bridge', 'Q', 'X']],

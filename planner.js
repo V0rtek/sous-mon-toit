@@ -1,0 +1,258 @@
+// planner.js — THE PLANNER (card #33 « Planner » of system.js). 09/12.
+// Justin, 08/12: « Main goal = Planner functional with pure logical defined responsability classes. From scene objectives you get
+// blocks. Scene from objectives. … something like x does y because z which triggers a, where xyza are class from our system map. »
+//
+// A scene in:  { id, n, place, act?, here: [people there], objectives: [{ k, info, loop? }], goals?, moods? }
+// Blocks out:  the chain, played by the core, each block with WHY (typed) and WHAT IT TRIGGERS (typed).
+//
+// Seven parts, one job each (a class each, in C# terms). None writes a sentence except Explain, at the very end (the final output).
+//   Pick      objective  → the techniques that can do it                  (reads: Objective #objective, Technique #technique)
+//   Cast      technique  → who plays which role, or why nobody can        (reads: Person #person, Reasons #reasons, Condition #condition)
+//   Fill      a slot that isn't a role (the move, the line)               (reads: Activity #activity, Reputation #reputation, Info #info)
+//   Chain     technique + cast → its blocks, in order                     (reads: the technique's steps)
+//   Merge     several chains → one (a block one already has isn't redone) (reads: Block #block)
+//   Glue      a block refused → the block that makes its condition true   (reads: Condition #condition → Block #block)
+//   Judge     the scene played → a score (objectives done, techniques found, blocks refused)
+//   Explain   each played block → « x does y because z → triggers a »     (writes: typed links, then the words)
+(function (root) {
+  const C = (typeof require !== 'undefined') ? require('./core.js') : root.CORE;
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const uniq = (a) => [...new Set(a)];
+
+  // ============================================================ Pick: objective → techniques
+  // An objective that needs no technique: the audience SEES it (show an info; reveal a source = show the event that gave it)
+  const DIRECT = {
+    show: (W, o) => [{ b: 'sees', s: { who: 'public', fact: o.info } }],
+    reveal: (W, o, S) => { if (o.loop !== 'source') return null; const L = (S.loops || []).find((b) => b.info === o.info && b.kind === 'source' && !b.closed);
+      const e = L && W.source(L.from || L.who, o.info) || W.events.find((z) => (z.gives || []).includes(o.info)); return e ? [{ b: 'sees', s: { who: 'public', fact: e.id } }] : null; },
+  };
+  const Pick = {
+    direct: (W, o, S) => (DIRECT[o.k] ? DIRECT[o.k](W, o, S) : null),
+    // → [{ id, hint }]: the hint says how the technique's X relates to the objective's info (x: 'betrays' = X is an info whose
+    //   source event betrays it: Knows too much teases the husband's secret by letting slip what his following gave him)
+    techs: (o) => Object.entries(C.TECHS).flatMap(([id, T]) => T.useWhen.story.filter((h) => h.goal === o.k && (!h.loop || !o.loop || h.loop === o.loop)).map((hint) => ({ id, hint }))),
+    infos: (W, o, hint) => (hint && hint.x === 'betrays' ? uniq(W.events.filter((e) => (e.betrays || []).includes(o.info)).flatMap((e) => e.gives || [])) : [o.info]),
+  };
+
+  // ============================================================ Cast: who plays which role
+  // The conditions the chain itself makes true are not checked here (a question waiting, someone in the game, the bridge: Fill).
+  const MADE_BY_CHAIN = ['asked', 'knowsAnswer', 'inAct', 'offerTo', 'bridge'];
+  const Cast = {
+    // every way to give the technique's roles to the people here, the info role = the objective's info
+    all(W, S, id, o, here, hint) {
+      const T = C.TECHS[id], roles = Object.entries(T.roles), people = roles.filter(([, [ty]]) => ty === 'person').map(([k]) => k), infos = roles.filter(([, [ty]]) => ty === 'info').map(([k]) => k);
+      const out = [], refused = [];
+      const perm = (left, pool, acc) => { if (!left.length) { out.push({ ...acc }); return; } for (const p of pool) perm(left.slice(1), pool.filter((z) => z !== p), { ...acc, [left[0]]: p }); };
+      for (const xi of Pick.infos(W, o, hint)) { const base = {}; for (const k of infos) base[k] = xi; perm(people, here, base); }
+      const ok = [];
+      for (const R of out) {
+        const conds = [...T.useWhen.person.map((p) => ({ c: p.c, from: 'useWhen' })), ...T.requires.filter(([c]) => !MADE_BY_CHAIN.includes(c)).map((c) => ({ c, from: 'requires' }))];
+        const res = conds.map(({ c, from }) => { const [cid, ...a] = c; const r = C.CONDS[cid].test(S, W, ...a.map((k) => (R[k] !== undefined ? R[k] : k))); return { c: cid, args: a.map((k) => R[k] || k), from, ok: r[0], why: r[1] || '' }; });
+        const fails = res.filter((r) => !r.ok);
+        if (fails.length) refused.push({ tech: id, roles: R, fails }); else ok.push({ tech: id, roles: R, holds: res });
+      }
+      return { ok, refused };
+    },
+  };
+
+  // ============================================================ Fill: the slots that aren't roles
+  const Fill = {
+    // Knows too much, the trigger: a move that shows a trait people say about their job (contrast first), else a vague line the info's detail answers
+    trigger(W, x, act) {
+      const I = W.info(x), A = act && W.act(act);
+      if (I && I.kind === 'identity') {
+        const gs = Object.keys((A && A.moves) || {}).map((g) => [g, C.bridgeOf(W, { info: x, act, move: g, noAlts: true })]).filter(([, p]) => p.ok)
+          .sort((a, b) => (a[1].kind === 'contrast' ? 0 : 1) - (b[1].kind === 'contrast' ? 0 : 1) || (b[1].force || 0) - (a[1].force || 0));
+        return gs.length ? { b: 'plays', s: { move: gs[0][0] } } : { refused: { c: 'bridge', why: `no move in ${A ? A.n : 'this scene'} links to what is said about the job` } };
+      }
+      const L2 = { ...C.LINES, ...(W.lines || {}) }, rk = I && Object.keys(L2).find((k) => (L2[k].touches || []).some((a) => I.detail && I.detail[a]));
+      return rk ? { b: 'says', s: { line: rk } } : { refused: { c: 'bridge', why: 'no vague line touches what they know' } };
+    },
+  };
+
+  // ============================================================ Chain: technique + cast → blocks
+  // A step's options: the first that fits is the default; the last step's other options make other candidates (dodges / leaves / the cut).
+  const Chain = {
+    of(W, id, cast, sc, wayOut) {
+      const T = C.TECHS[id], R = cast.roles, blocks = [], other = (p) => (p === R.P ? R.Q : R.P);
+      for (const [n, st] of T.steps.entries()) {
+        const last = n === T.steps.length - 1;
+        let opts = st.blocks;
+        if (last && wayOut && opts.includes(wayOut)) opts = [wayOut];
+        const b0 = opts[0], who = R[st.who];
+        if (b0 === '⟂') break;   // the scene cuts here
+        const from = { tech: id, step: n, n: st.n, key: !!st.key, roles: R };
+        if (b0 === 'plays' || b0 === 'says') {
+          const f = Fill.trigger(W, R.X, sc.act);
+          if (f.refused) return { refused: { tech: id, roles: R, fails: [{ ...f.refused, ok: false }] } };
+          blocks.push({ b: f.b, s: { who, ...(f.b === 'says' ? { to: other(who) } : {}), ...f.s }, from }); continue;
+        }
+        const B = C.BLOCKS[b0], s = {};
+        for (const slot of Object.keys(B.slots)) {
+          if (st[slot]) s[slot] = R[st[slot]];
+          else if (slot === 'who') s.who = who;
+          else if (slot === 'to') s.to = other(who);
+          else if (slot === 'info') s.info = R.X;
+          else if (slot === 'dodge') s.dodge = 'auto';
+        }
+        blocks.push({ b: b0, s, from });
+      }
+      return { blocks };
+    },
+  };
+
+  // ============================================================ Merge: several chains → one
+  // A step is already done when an earlier block is one of its options, by the same person, to the same person
+  // (Knows too much's « How do you know? » IS Don't answer's question: his 06/12 merge).
+  const Merge = {
+    join(chains) {
+      const out = [];
+      for (const ch of chains) for (const bl of ch) {
+        if (!bl.from.tech) { out.push(clone(bl)); continue; }
+        const st = C.TECHS[bl.from.tech].steps[bl.from.step];
+        const done = out.find((y) => st.blocks.includes(y.b) && y.s.who === bl.s.who && (y.s.to || null) === (bl.s.to || null));
+        if (done && !bl.from.key) { done.also = [...(done.also || []), bl.from]; continue; }
+        out.push(clone(bl));
+      }
+      return out;
+    },
+  };
+
+  // ============================================================ Glue: a refused block → what makes its condition true
+  // Each fix: the condition that failed → the blocks to put just before (typed, from the place and the state).
+  const FIX = {
+    here: (S, W, x, sc, args) => { const p = args[0], A = S.act && W.act(S.act.k);
+      return { early: true, blocks: [{ b: 'arrives', s: { who: p } }, ...(A && A.invite && !S.act.with.includes(p) ? [{ b: 'joins', s: { who: p, to: S.act.with[0] } }, { b: 'accepts', s: { who: S.act.with[0] } }] : [])] }; },
+    inAct: (S, W, x, sc, args) => (S.act ? [{ b: 'joins', s: { who: args[0], to: S.act.with[0] } }, { b: 'accepts', s: { who: S.act.with[0] } }] : sc.act ? [{ b: 'starts', s: { who: args[0], act: sc.act } }] : null),
+  };
+  const Glue = {
+    MAX: 6,
+    run(seed, sc, before) {
+      let blocks = sc.blocks, r, rs, glued = [];
+      for (let k = 0; k <= this.MAX; k++) {
+        r = C.play(seed, [...(before || []), { ...sc, blocks }]); rs = r.scenes[r.scenes.length - 1];
+        const bad = rs.steps.find((s) => !s.ok); if (!bad) break;
+        const f = bad.fails.find((z) => FIX[z.c]); let add = f && FIX[f.c](bad.S, r.W, bad.x, sc, f.a || []);
+        if (!add) break;
+        const early = !Array.isArray(add) && add.early; if (!Array.isArray(add)) add = add.blocks;
+        const tagged = add.map((bl) => ({ ...bl, from: { glue: f.c, for: bad.b, args: f.a } }));
+        // early: right after the pretext (who comes, comes at the start of the action), else just before the refused block
+        const at = early ? Math.min(bad.i, blocks.findIndex((bl) => !(bl.from && bl.from.pretext)) < 0 ? 0 : blocks.findIndex((bl) => !(bl.from && bl.from.pretext))) : bad.i;
+        blocks = [...blocks.slice(0, at), ...tagged, ...blocks.slice(at)]; glued.push(...tagged);
+      }
+      return { blocks, r, rs, glued };
+    },
+  };
+
+  // ============================================================ Judge: the scene played → a score
+  const Judge = {
+    score(rs, wanted, ways) {
+      const obj = rs.objectives.filter((o) => o.ok).length, techs = wanted.filter((t) => rs.techs.some((x) => x.tech === t && x.ok)).length;
+      const refused = rs.steps.filter((s) => !s.ok).length;
+      return { n: obj * 10 + techs * 3 - refused * 5 - (ways || 0) * 0.5, obj, objOf: rs.objectives.length, techs, techsOf: wanted.length, refused };
+    },
+  };
+
+  // ============================================================ Explain: « x does y because z → triggers a »
+  // Each link is typed: { cls: a system-map card id, id, … }. The words come last (toText), from the types.
+  const Explain = {
+    step(W, rs, st, bl, prev, start) {
+      const because = [], triggers = [], x = st.x, P = W.person(x.who) || {};
+      const f = bl.from || {};
+      if (f.glue) because.push({ cls: 'condition', id: f.glue, for: f.for, args: f.args });
+      if (f.pretext) because.push({ cls: 'activity', id: f.pretext });
+      if (f.direct) because.push({ cls: 'objective', id: f.direct, info: f.obj.info, loop: f.obj.loop || null });
+      if (st.dodge) because.push({ cls: 'block', id: 'dodge', way: st.dodge });
+      if (f.tech) because.push({ cls: 'technique', id: f.tech, step: f.step, n: f.n });
+      for (const a of bl.also || []) because.push({ cls: 'technique', id: a.tech, step: a.step, n: a.n });
+      if (f.tech) for (const p of C.TECHS[f.tech].useWhen.person) {
+        const [c, role, side, xr] = p.c; if (c !== 'motive' || f.roles[role] !== x.who) continue;
+        const m = W.motive(x.who, side, xr ? f.roles[xr] : undefined); if (m) because.push({ cls: 'reasons', id: m.m, side, on: m.on || null });
+      }
+      if (st.extra && st.extra.choice) because.push({ cls: 'voice', id: 'trait', pole: st.extra.choice.pole, w: st.extra.choice.w });
+      if (st.extra && st.extra.torn) because.push({ cls: 'voice', id: 'torn', pole: st.extra.torn.pole, w: st.extra.torn.w });
+      for (const e of st.effects || []) {
+        if (e.r === 'Δ') triggers.push({ cls: 'voice', id: 'shift', who: e.shift && e.shift.who, t: e.t });
+        else if (e.mv) triggers.push({ cls: 'loops', id: e.r, mv: e.mv, t: e.t });
+        else triggers.push({ cls: 'rule', id: e.r, ok: e.ok !== false, t: e.t });
+      }
+      // one chip per rule: a rule that moved a loop says so; the same rule twice is said once
+      for (let k = triggers.length - 1; k >= 0; k--) { const l = triggers[k];
+        if ((l.cls === 'rule' && triggers.some((m) => m.cls === 'loops' && m.id === l.id)) || triggers.findIndex((m) => m.cls === l.cls && m.id === l.id && m.mv === l.mv) < k) triggers.splice(k, 1); }
+      const was = prev ? prev.S.knows : start.knows, now = st.S.knows;
+      for (const p of Object.keys(now)) for (const i of now[p]) if (!(was[p] || []).includes(i) && W.info(i)) triggers.push({ cls: 'knowledge', who: p, info: i });
+      for (const p of Object.keys(st.S.mood || {})) { const m0 = prev ? prev.S.mood[p] : start.mood[p]; if (m0 && m0 !== st.S.mood[p]) triggers.push({ cls: 'emotion', who: p, from: m0, to: st.S.mood[p] }); }
+      return { i: st.i, who: x.who, does: st.b, ok: st.ok, because, triggers, fails: st.ok ? [] : st.fails.map((z) => ({ cls: 'condition', id: z.c, why: z.why })) };
+    },
+    all(W, rs, blocks, start) { return rs.steps.map((st, k) => this.step(W, rs, st, blocks[k] || {}, k > 0 ? rs.steps[k - 1] : null, start)); },
+    // the words (the final output only)
+    link(W, l) {
+      const nm = (p) => (p ? W.name(p) : '?');
+      if (l.cls === 'technique') return `🧩 ${C.TECHS[l.id].name} · step ${l.step + 1} (${l.n})`;
+      if (l.cls === 'condition') return `🔒 ${l.for} needs « ${l.id} »`;
+      if (l.cls === 'activity') return `♟️ the pretext: ${W.act(l.id) ? W.act(l.id).n : l.id}`;
+      if (l.cls === 'objective') return `🎯 ${l.id}${l.loop ? ' ' + l.loop : ''} ${W.info(l.info) ? W.info(l.info).v : l.info}`;
+      if (l.cls === 'block') return `↪ ${l.way}`;
+      if (l.cls === 'reasons') return `💭 ${C.MOTIVES[l.id] ? C.MOTIVES[l.id].n : l.id}${l.on && W.info(l.on) ? ` (${W.info(l.on).v})` : ''}`;
+      if (l.cls === 'voice') return l.id === 'shift' ? `⚖️ ${l.t}` : `⚖️ ${l.id === 'torn' ? 'torn' : 'leans'} ${C.VALUES[l.pole] ? C.VALUES[l.pole].n : l.pole} ${l.w}%`;
+      if (l.cls === 'loops') return `${l.mv === 'opens' ? '🔓' : '🔐'} ${l.id} ${C.RULES[l.id] ? C.RULES[l.id].n : ''} (${l.mv})`;
+      if (l.cls === 'rule') return `📐 ${l.id} ${C.RULES[l.id] ? C.RULES[l.id].n : ''}${l.ok ? '' : ' ✗'}`;
+      if (l.cls === 'knowledge') return `🧠 ${nm(l.who)} learns ${W.info(l.info).v}`;
+      if (l.cls === 'emotion') return `🌡️ ${nm(l.who)} ${l.from} → ${l.to}`;
+      return l.cls;
+    },
+    toText(W, e) {
+      const B = C.BLOCKS[e.does];
+      return `${W.name(e.who)} · ${B ? e.does : e.does}${e.ok ? '' : ' ✗'}`
+        + (e.because.length ? `  ← ${e.because.map((l) => this.link(W, l)).join(' + ')}` : '')
+        + (e.triggers.length ? `  → ${e.triggers.map((l) => this.link(W, l)).join(' · ')}` : '')
+        + (e.fails.length ? `  ✗ ${e.fails.map((z) => z.why).join(' · ')}` : '');
+    },
+  };
+
+  // ============================================================ plan: the scene from its objectives
+  // Every technique for every objective × every cast × every way out → merged → glued → played → judged. Best first.
+  function startState(seed, sc, before) {
+    const r = C.play(seed, [...(before || []), { ...sc, blocks: [] }]), rs = r.scenes[r.scenes.length - 1];
+    return { W: r.W, S: { ...clone(rs.S), ...clone(r.final), said: [], present: [...(sc.here || [])], question: null } };
+  }
+  function plan(seed, sc, before, opt) {
+    const o2 = opt || {}, { W, S } = startState(seed, sc, before);
+    const refused = [], perObj = [];
+    for (const o of sc.objectives || []) {
+      const cands = [], dir = Pick.direct(W, o, S);
+      if (dir) { cands.push({ tech: null, direct: o.k, cast: { roles: {} }, way: null, blocks: dir.map((bl) => ({ ...bl, from: { direct: o.k, obj: o } })), obj: o }); perObj.push(cands); continue; }
+      for (const { id, hint } of Pick.techs(o)) {
+        const { ok, refused: rf } = Cast.all(W, S, id, o, uniq([...(sc.here || []), ...(sc.comes || [])]), hint); refused.push(...rf.map((x) => ({ ...x, obj: o })));
+        for (const cast of ok) {
+          const outs = (C.TECHS[id].steps[C.TECHS[id].steps.length - 1].blocks.length > 1 ? C.TECHS[id].steps[C.TECHS[id].steps.length - 1].blocks : [null]);
+          for (const w of outs) { const ch = Chain.of(W, id, cast, sc, w); if (ch.refused) refused.push({ ...ch.refused, obj: o }); else cands.push({ tech: id, cast, way: w, blocks: ch.blocks, obj: o }); }
+        }
+      }
+      perObj.push(cands);
+    }
+    // the combinations (one candidate per objective; an objective with none is left out and says why)
+    let combos = [[]];
+    for (const cands of perObj) { if (!cands.length) continue; combos = combos.flatMap((c) => cands.map((x) => [...c, x])).slice(0, o2.max || 200); }
+    const out = [];
+    for (const combo of combos) {
+      if (!combo.length) continue;
+      // a cut ends the scene: only the last chain may cut
+      if (combo.slice(0, -1).some((x) => x.way === '⟂')) continue;
+      const blocks0 = Merge.join(combo.map((x) => x.blocks));
+      const opener = (sc.here || []).find((p) => combo.some((x) => x.cast.roles.Q === p)) || (sc.here || [])[0];
+      const setup = sc.act && opener ? [{ b: 'starts', s: { who: opener, act: sc.act }, from: { pretext: sc.act } }] : [];
+      const g = Glue.run(seed, { ...sc, blocks: [...setup, ...blocks0] }, before);
+      const wanted = uniq(combo.map((x) => x.tech).filter(Boolean));
+      const ways = combo.filter((x) => x.tech).reduce((a, x) => { const L = C.TECHS[x.tech].steps[C.TECHS[x.tech].steps.length - 1].blocks; return a + (x.way ? L.indexOf(x.way) : 0); }, 0);
+      const score = Judge.score(g.rs, wanted, ways);
+      out.push({ combo: combo.map((x) => ({ tech: x.tech, roles: x.cast.roles, way: x.way, obj: x.obj })), blocks: g.blocks, glued: g.glued, r: g.rs, W: g.r.W, score, explain: Explain.all(g.r.W, g.rs, g.blocks, S) });
+    }
+    out.sort((a, b) => b.score.n - a.score.n);
+    const missing = (sc.objectives || []).filter((o, k) => !perObj[k].length);
+    return { best: out[0] || null, all: out, refused, missing, W };
+  }
+
+  const api = { DIRECT, Pick, Cast, Fill, Chain, Merge, FIX, Glue, Judge, Explain, MADE_BY_CHAIN, plan, startState, version: 'planner · 09/12' };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PLANNER = api;
+})(typeof window !== 'undefined' ? window : globalThis);

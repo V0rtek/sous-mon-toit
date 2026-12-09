@@ -282,8 +282,8 @@
     letsSlip: (S, W, x) => { const m = W.motive(x.who, 'leak'); return m && LEAK_AT.includes(m.m) ? { protects: 'myGoal', sacrifices: 'theirFeelings', on: x.to, why: `letting ${W.name(x.to)} see they know, to get under their skin` } : null; },
     answersFor: (S, W, x) => ({ protects: 'myGoal', sacrifices: 'theirFeelings', on: x.instead, why: `saying what ${W.name(x.instead)} keeps quiet, in front of them` }),
     dropsIt: (S, W, x) => ({ protects: 'theirFeelings', sacrifices: 'myGoal', on: x.to, why: `letting it go, so as not to push ${W.name(x.to)}` }),
-    asks: (S, W, x) => (S.doubts.includes(`${x.who}|${x.to}|${x.info}`) ? { protects: 'myGoal', sacrifices: 'theirFeelings', on: x.to, why: `they already sense ${W.name(x.to)} is hiding it, so asking again is pressing` } : null),
-    asksHow: (S, W, x) => (S.doubts.includes(`${x.who}|${x.to}|${x.info}`) ? { protects: 'myGoal', sacrifices: 'theirFeelings', on: x.to, why: `they already sense ${W.name(x.to)} is hiding it, so asking again is pressing` } : null),
+    asks: (S, W, x) => (S.doubts.includes(`${x.who}|${x.to}|${x.info}`) ? { protects: 'myGoal', sacrifices: 'theirFeelings', on: x.to, why: `they already sense ${W.name(x.to)} is hiding it, so asking again means pressing them` } : null),
+    asksHow: (S, W, x) => (S.doubts.includes(`${x.who}|${x.to}|${x.info}`) ? { protects: 'myGoal', sacrifices: 'theirFeelings', on: x.to, why: `they already sense ${W.name(x.to)} is hiding it, so asking again means pressing them` } : null),
   };
   // the pole of their traits that this cost acts on, and how much of them it is
   const traitsOf = (S, W, who) => (S && S.traits && S.traits[who]) || W.person(who).traits || [];
@@ -562,7 +562,7 @@
         const V = VALUES[v.pole], O = VALUES[v.other], n = W.name(p);
         if (v.k === 'yes') return [true, `${n} is ${V.n} ${v.w}%. ${up(v.cost.why)}, and they do it`, { choice: { pole: v.pole, other: v.other, w: v.w, on: v.cost.on } }];
         if (v.k === 'torn') return [true, `${n} is torn (${V.n} ${v.w}% · ${O.n} ${100 - v.w}%). ${up(v.cost.why)}: they do it, hesitating`, { torn: { pole: v.pole, other: v.other, w: v.w }, choice: { pole: v.pole, other: v.other, w: v.w, on: v.cost.on, torn: true } }];
-        return [false, `${n} is ${O.n} ${100 - v.w}%. ${up(v.cost.why)} would cost ${v.cost.sacrifices === 'myGoal' ? 'what they want' : `${W.name(v.cost.on)}’s feelings`}. They wouldn’t.`]; } },
+        return [false, `${n} is ${O.n} ${100 - v.w}%. ${up(v.cost.why)}: that would cost ${v.cost.sacrifices === 'myGoal' ? 'what they want' : `${W.name(v.cost.on)}’s feelings`}. They wouldn’t.`]; } },
     senses: { by: 'C', t: '{0} senses {1} is hiding something', test: (S, W, q, p) => (S.doubts.some((k) => k.startsWith(`${q}|${p}|`)) ? [true] : [false, `${W.name(q)} doesn’t sense ${W.name(p)} is hiding anything: there is nothing to let go`]) },
     otherMood: { by: 'C', t: '{0} doesn’t already feel {1}', test: (S, W, p, e) => (S.mood[p] !== e ? [true] : [false, `${W.name(p)} is already ${e}`]) },
     // technique conditions (the meaning), not block conditions (the possible)

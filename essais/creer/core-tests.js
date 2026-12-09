@@ -126,6 +126,17 @@
     return SY.D.length === 33 && SY.D.every((d, i) => d.no === i + 1 && d.line && SY.CATS[d.cat] && d.links.every((l) => ids.has(l)) && d.phases.every((p) => SY.PHASES[p])
       && (d.merged ? ids.has(d.merged) && !SY.byId[d.merged].merged : d.logic || d.ideas.length)) && SY.NEXT.every((n) => n.t && n.first && n.cards.every((c) => ids.has(c))); });
 
+  t('08/12 · the same moment, three people: every cell of kind / torn / direct gives what is expected (press, dodge, drop, answer for, let slip)', () =>
+    B.TRAIT_EX.every((x) => B.TRAIT_COLS.every((c) => B.traitOf(B.traitRun(x, c.w), x) === x.expect[c.k])));
+  t('08/12 · the dodge by trait: kind → back to the meal · torn → « It’s… / Forget it. » · direct → « What about you? »', () => { const x = B.TRAIT_EX.find((y) => y.id === 'tx-dodge');
+    const L = B.TRAIT_COLS.map((c) => B.traitRun(x, c.w).lines.join(' | ')); return /Eat/.test(L[0]) && /It’s…/.test(L[1]) && /What about you/.test(L[2]); });
+  t('08/12 · a trait shifts: receive (+5 ×3), cost (−5, −5), major (78 → 10), witness (60 → 55), each with its history; disprove not built', () => {
+    const T2 = (id) => { const x = B.SHIFT_EX.find((y) => y.id === id); return B.shiftTrack(B.shiftRun(x), x.who); };
+    const r = T2('sh-receive'), c = T2('sh-cost'), m = T2('sh-major'), w = T2('sh-witness');
+    return r.w.map((z) => z.w).join() === '25,30,35' && c.w.map((z) => z.w).join() === '72,67,62' && m.hist[0].size === 'major' && m.hist[0].to === 10 && w.hist[0].kind === 'witness' && w.hist[0].to === 55
+      && !B.shiftRun(B.SHIFT_EX.find((y) => y.id === 'sh-disprove')); });
+  t('08/12 · no free « how » left on a block: every beat says how in types, the words come from howOf only', () => {
+    const raw = Object.values(C.BLOCKS).map((b) => b.run.toString()).join('\n'); return !/how: ['`][a-z]/.test(raw); });
   const run = () => T.map(({ n, f }) => { try { return { n, ok: !!f() }; } catch (e) { return { n, ok: false, err: String(e && e.stack || e) }; } });
   const api = { run, T };
   if (typeof module !== 'undefined' && module.exports && require.main === module) { const R = run(); R.forEach((r) => console.log(`${r.ok ? '✓' : '✗'} ${r.n}${r.err ? '\n   ' + r.err : ''}`)); console.log(`${R.filter((r) => r.ok).length}/${R.length}`); process.exitCode = R.every((r) => r.ok) ? 0 : 1; }

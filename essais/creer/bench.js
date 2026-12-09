@@ -479,6 +479,59 @@
   const wouldRun = (x) => { const o = SIT.find((y) => y.id === 'sil0'), base = silRun().scene.blocks;
     return run({ ...o, id: x.id, Q: { ...o.Q, traits: [{ a: 'kind', b: 'direct', w: x.w }] }, chain: [...base, { b: 'asks', s: { who: 'q', to: 'p', info: 'h' } }], expect: x.expect === 'no' ? { breaks: 'would' } : {} }); };
   const wouldOf = (e) => { const s = e.r.steps[e.r.steps.length - 1]; return !s.ok ? 'no' : s.beats.some((j) => j.torn) ? 'torn' : 'yes'; };
-  const api = { GROUPS, SIT, sit, run, all, TRAPS, cases, up, SIL_EX, SIL_HIS, silRun, silOf, WOULD_EX, wouldRun, wouldOf };
+  // ---- ⚖️ The same moment, three people (08/12, his: « do more, give torn / kind / direct examples »)
+  // One trait, kind ↔ direct (w = % kind). Each moment = a chain played by the core; only the trait changes between the columns.
+  const TRAIT_COLS = [{ k: 'kind', w: 80 }, { k: 'torn', w: 50 }, { k: 'direct', w: 20 }];
+  const tr = (w) => [{ a: 'kind', b: 'direct', w }];
+  const TRAIT_EX = [
+    { id: 'tx-press', who: 'q', sit: 'sil0', what: 'Theo dodged. Ines asks again.', block: 'asks',
+      chain: (base) => [...base, { b: 'asks', s: { who: 'q', to: 'p', info: 'h' } }],
+      expect: { kind: 'no', torn: 'torn', direct: 'yes' }, by: 'C' },
+    { id: 'tx-dodge', who: 'p', sit: 'sil0', what: 'Ines asks where the money went. How Theo gets out of it.', block: 'dodges',
+      chain: (base) => base, expect: { kind: 'yes', torn: 'yes', direct: 'yes' }, by: 'C',
+      note: 'kind → back to the meal (keeps her from worrying) · torn → « It’s… / Forget it. » · direct → « What about you? » (turns it on her, it costs her feelings)' },
+    { id: 'tx-drop', who: 'q', sit: 'sil0', what: 'Theo dodged. Ines sees he’s hiding something: does she let it go?', block: 'dropsIt',
+      chain: (base) => [...base, { b: 'dropsIt', s: { who: 'q', to: 'p' } }], expect: { kind: 'yes', torn: 'torn', direct: 'no' }, by: 'C' },
+    { id: 'tx-answer', who: 'z1', sit: 'f2', what: 'Theo goes quiet. Jules knows the answer: does he say it for him?', block: 'answersFor',
+      chain: null, expect: { kind: 'no', torn: 'torn', direct: 'yes' }, by: 'C' },
+    { id: 'tx-slip', who: 'p', sit: 'k1', what: 'Nora knows Justin’s job, and wants him to feel watched: does she let it show?', block: 'letsSlip',
+      chain: null, expect: { kind: 'no', torn: 'torn', direct: 'yes' }, by: 'C' },
+  ];
+  const traitRun = (x, w) => { const o = SIT.find((y) => y.id === x.sit), who = x.who, set = (P) => ({ ...P, traits: tr(w) });
+    const o2 = { ...o, id: `${x.id}-${w}`, ...(who === 'p' ? { P: set(o.P) } : who === 'q' ? { Q: set(o.Q) } : { Z: o.Z.map((z, k) => (k === 0 ? set(z) : z)) }), expect: {} };
+    if (!x.chain) return run(o2);
+    const base = run({ ...o2 }).scene.blocks; return run({ ...o2, chain: x.chain(base) }); };
+  const traitOf = (e, x) => { const s = e.r.steps.filter((y) => y.b === x.block).pop(); return !s ? 'none' : !s.ok ? 'no' : s.beats.some((j) => j.torn) ? 'torn' : 'yes'; };
+
+  // ---- 📈 A trait that shifts (08/12, his list: small events shift it a little, one big event a lot; « keep the list of events »)
+  // Each: scenes played in a row on the same world; we read the trait before / after, and its history.
+  const SHIFT_EX = [
+    { id: 'sh-receive', kind: 'receive', who: 'p', what: 'Ines lets it go, three dinners in a row. Theo (direct 80%) receives kindness each time.', by: 'C' },
+    { id: 'sh-cost', kind: 'cost', who: 'q', what: 'Ines (kind 72%) lets it go, and each time Theo turns it on her: kindness costs her, a little each time.', by: 'C' },
+    { id: 'sh-major', kind: 'major', who: 'q', what: 'Ines (kind 78%) lets it go. Then Theo betrays her: one big event.', by: 'C' },
+    { id: 'sh-witness', kind: 'witness', who: 'z1', what: 'Jules (kind 60%) watches Ines (direct) press Theo until he answers: being direct worked.', by: 'C' },
+    { id: 'sh-disprove', kind: 'disprove', what: 'A belief proven wrong (« people don’t change »). Not built: it needs Belief traits (card 21).', notBuilt: true, by: 'C' },
+  ];
+  function shiftSeed(P, Q, Z) {
+    const o = SIT.find((x) => x.id === 'sil0'), { seed } = sit({ ...o, P: { ...o.P, ...P }, Q: { ...o.Q, ...Q }, Z: Z || [] }), h = seed.infos.find((i) => i.id === 'h');
+    seed.infos.push({ ...h, id: 'h2', v: 'Theo quit his job a month ago', ask: 'How was work today?', q: 'How was work today?', that: 'that Theo quit his job', public: true },
+      { ...h, id: 'h3', v: 'Theo sold his father’s watch', ask: 'Where is your father’s watch?', q: 'Where is your father’s watch?', that: 'that Theo sold the watch', public: true });
+    seed.people.find((p) => p.id === 'p').motives.push({ m: 'shame', on: 'h2' }, { m: 'shame', on: 'h3' });
+    return seed;
+  }
+  const shTurn = (info) => [{ b: 'asks', s: { who: 'q', to: 'p', info } }, { b: 'silent', s: { who: 'p' } }, { b: 'dodges', s: { who: 'p', dodge: 'auto' } }];
+  const shScene = (id, n, blocks, extra) => ({ id, n, place: 'table', here: ['p', 'q', ...((extra && extra.here) || [])], blocks: [{ b: 'starts', s: { who: 'q', act: 'meal' } }, ...blocks], objectives: [], goals: extra && extra.goals });
+  const drop = { b: 'dropsIt', s: { who: 'q', to: 'p' } };
+  function shiftRun(x) {
+    if (x.notBuilt) return null;
+    if (x.kind === 'receive' || x.kind === 'cost') return C.play(shiftSeed({ traits: tr(20) }, { traits: tr(72) }), [shScene('sc1', 'Dinner 1', [...shTurn('h'), drop]), shScene('sc2', 'Dinner 2', [...shTurn('h2'), drop]), shScene('sc3', 'Dinner 3', [...shTurn('h3'), drop])]);
+    if (x.kind === 'major') return C.play(shiftSeed({ traits: tr(20) }, { traits: tr(78) }), [shScene('sc1', 'Dinner', [...shTurn('h'), drop]), shScene('sc2', 'The betrayal', [{ b: 'betrays', s: { who: 'p', to: 'q' } }]), shScene('sc3', 'The dinner after', [{ b: 'asks', s: { who: 'q', to: 'p', info: 'h' } }])]);
+    if (x.kind === 'witness') return C.play(shiftSeed({ traits: tr(50) }, { traits: tr(20) }, [{ name: 'Jules', traits: tr(60) }]), [shScene('sc1', 'Dinner, Jules there', [...shTurn('h'), { b: 'asks', s: { who: 'q', to: 'p', info: 'h' } }, { b: 'answers', s: { who: 'p' } }], { here: ['z1'], goals: { q: { k: 'learn', info: 'h' } } })]);
+  }
+  // the trait of one person, scene by scene: [{ scene, w }] + its history (the events that moved it)
+  const shiftTrack = (r, who) => ({ w: [r.scenes[0] ? (C.world ? null : null) : null, ...r.scenes.map((S) => ({ scene: S.id, n: S.n, w: ((S.S.traits || {})[who] || [])[0] ? S.S.traits[who][0].w : null }))].filter(Boolean),
+    hist: (((r.final.traits || {})[who] || [])[0] || {}).history || [] });
+
+  const api = { GROUPS, SIT, sit, run, all, TRAPS, cases, up, SIL_EX, SIL_HIS, silRun, silOf, WOULD_EX, wouldRun, wouldOf, TRAIT_COLS, TRAIT_EX, traitRun, traitOf, SHIFT_EX, shiftRun, shiftTrack };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BENCH = api;
 })(typeof window !== 'undefined' ? window : globalThis);
