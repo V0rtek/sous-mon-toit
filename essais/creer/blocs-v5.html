@@ -327,7 +327,7 @@ function palHtml(sc) {
   const actV = acts.map((a) => V('activity', a, W().act(a).n)).join('') || '<span class="sn">no activity here</span>';
   const moves = acts.flatMap((a) => Object.entries(W().act(a).moves || {}).map(([g, c]) => { const tr = traitOf(c);
     return V('move', g, `« ${c.say} »`, `${(c.see || '').replace('{Q} ', '')} · trait: ${tr ? `${W().trait(tr[0])[tr[1] > 0 ? 0 : 1]}${c.clear === 1 ? ` (ambiguous${c.ambiguous ? ': ' + c.ambiguous : ''})` : ' (clear)'}` : 'none'}`); })).join('') || `<span class="sn">${esc(L.n)}: no move that shows a trait</span>`;
-  const tones = Object.entries(C.TONES).map(([k, T]) => V('tone', k, T.n, `${T.how}${T.effect ? ' · ' + T.effect : ''}${T.from ? ' · ' + T.from : ''}`)).join('');
+  const tones = Object.entries(C.TONES).map(([k, T]) => V('tone', k, T.n, `${C.TYPED.filter((f) => T[f] !== undefined).map((f) => f + ' ' + T[f]).join(' · ')} → « ${C.howOf({ ...T, t: '…' })} »${T.effect ? ' · ' + T.effect : ''}${T.from ? ' · ' + T.from : ''}`)).join('');
   const emos = Object.entries(C.EMOTIONS).map(([k, E]) => V('emotion', k, k, `${E.shows} · silences ×${E.sil}${E.voice ? ' · voice ' + E.voice : ''}`)).join('');
   const lines = Object.entries({ ...C.LINES, ...(H.world.lines || {}) }).map(([k, r]) => V('line', k, `« ${r.t} »`, `touches: ${(r.touches || []).join(', ') || 'nothing'}`)).join('');
   const manners = Object.entries(C.SILENCES).map(([k, M]) => V('manner', k, M.n, `${C.GAZES[M.gaze].ic} ${M.gaze} · face ${M.face} · ${(M.sil / 1000).toFixed(1)} s${M.starts ? ' · starts, stops' : ''}`)).join('');

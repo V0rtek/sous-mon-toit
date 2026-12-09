@@ -74,7 +74,7 @@
 
   // ---- 07/12: what came with this round
   t('07/12 · teasing (your line): « Engineer hands do wonders, eh? »; asked back, they turn it around', () => { const s = bench('k12');
-    const W = C.world(s.seed), dodge = C.MOTIVES.tease.exit; return s.lines.includes('Engineer hands do wonders, eh?') && dodge === 'turn' && s.r.steps.find((x) => x.b === 'letsSlip').beats[0].how === 'with a grin'; });
+    const W = C.world(s.seed), dodge = C.MOTIVES.tease.exit; return s.lines.includes('Engineer hands do wonders, eh?') && dodge === 'turn' && s.r.steps.find((x) => x.b === 'letsSlip').beats[0].how === 'with a grin' && s.r.steps.find((x) => x.b === 'letsSlip').beats[0].manner === 'playful'; });
   t('07/12 · the source given raises a question (R11): « Your sister told me. » → 🔎 closes, ❓ opens; she answers → ❓ closes', () => { const s = bench('e3'), E = s.r.steps.flatMap((x) => x.effects.map((e) => ({ ...e, i: x.i })));
     const c6 = E.find((e) => e.r === 'R6' && e.mv === 'closes'), o11 = E.find((e) => e.r === 'R11' && e.mv === 'opens'), cl = E.filter((e) => e.mv === 'closes');
     return c6 && o11 && c6.i === o11.i && cl.length === 2 && cl[1].b === o11.b && s.lines.includes('We were seeing each other. For a year.'); });

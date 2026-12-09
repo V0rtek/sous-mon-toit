@@ -180,13 +180,13 @@
   // Tones: an optional slot on the blocks that talk. It changes the manner (how, face, look); « low » also changes what the others
   // hear (R9).
   const TONES = {
-    shy: { by: 'C-lu', n: 'shyly', from: 'v3: « Shyly »', how: 'shyly, without looking', face: 'embarrassed', look: 'away' },
-    dry: { by: 'C', n: 'dryly', how: 'dry', face: 'cold' },
-    mocking: { by: 'C', n: 'mocking', how: 'with a half smile', face: 'smile' },
-    soft: { by: 'C', n: 'softly', how: 'softly', face: 'neutral' },
-    threat: { by: 'C', n: 'as a threat', how: 'eye to eye, no smile', face: 'cold' },
-    passing: { by: 'C', n: 'in passing', how: 'in passing, eyes down', look: 'away' },
-    low: { by: 'C', n: 'in a low voice', how: 'low, leaning in', effect: 'the others there don’t hear (R9)' },
+    shy: { by: 'C-lu', n: 'shyly', from: 'v3: « Shyly »', manner: 'nervous', gaze: 'away', face: 'embarrassed', look: 'away' },
+    dry: { by: 'C', n: 'dryly', manner: 'dismissive', face: 'cold' },
+    mocking: { by: 'C', n: 'mocking', manner: 'playful', face: 'smile' },
+    soft: { by: 'C', n: 'softly', volume: 'soft', face: 'neutral' },
+    threat: { by: 'C', n: 'as a threat', manner: 'threatening', gaze: 'holds', face: 'cold' },
+    passing: { by: 'C', n: 'in passing', manner: 'dismissive', gaze: 'down', look: 'away' },
+    low: { by: 'C', n: 'in a low voice', volume: 'low', effect: 'the others there don’t hear (R9)' },
   };
 
   // The « goes silent » block's VARIANTS (07/12). Justin: « It’s way more about how the technique would be outputted/variants.
@@ -203,6 +203,29 @@
     down: { ic: '⬇', n: 'down', out: 'looks down' },
   };
   const CUTOFF = 'Uh… I—';   // output: the words of a start that stops (« starts: true »)
+  // 08/12 (his: « the free how text still on the other blocks »): a beat says HOW in types, never in a sentence:
+  //   manner (SILENCES keys) · gaze (GAZES) + at (a person, or 'activity') · timing · volume · gesture · starts · feel (an emotion)
+  // howOf turns them into the words on screen (the only place): the final output, as he allows.
+  const TIMING = { cuts: 'cutting in', quick: 'right away' };
+  const VOLUME = { soft: 'softly', low: 'in a low voice' };
+  const GESTURES = { sits: 'sits down without waiting for an answer', stops: 'stops moving', realizes: 'realizes', door: 'glances at the door' };
+  // a manner on a spoken line reads differently than on a silence (the words on screen only)
+  const SAID_AS = { confident: 'smiling', nervous: 'shyly', threatening: 'eye to eye, no smile', playful: 'with a grin', dismissive: 'in passing', judgmental: 'flatly', hurt: 'quietly', contemplative: 'slowly' };
+  const TYPED = ['manner', 'gaze', 'at', 'timing', 'volume', 'gesture', 'starts'];
+  function howOf(j, W, S) {
+    const L = [];
+    if (j.timing && TIMING[j.timing]) L.push(TIMING[j.timing]);
+    if (j.starts && j.t) L.push('starts');
+    if (j.gesture && GESTURES[j.gesture]) L.push(GESTURES[j.gesture]);
+    if (j.manner && SILENCES[j.manner] && !j.sil) L.push(j.t ? SAID_AS[j.manner] : SILENCES[j.manner].n);
+    if (j.at === 'activity') { const A = S && S.act && W.act(S.act.k); L.push(A && A.askHow ? A.askHow : 'looks at the game'); }
+    else if (j.at) L.push(`looks at ${W.name(j.at)}`);
+    else if (j.gaze && GAZES[j.gaze] && !(j.gaze === 'holds' && j.t)) L.push(GAZES[j.gaze].out);
+    if (j.volume && VOLUME[j.volume]) L.push(VOLUME[j.volume]);
+    if (j.feel && EMOTIONS[j.feel] && EMOTIONS[j.feel].voice && j.t) L.push(EMOTIONS[j.feel].voice);
+    return L.join(', ');
+  }
+  const WORDS = { dropsIt: 'It’s fine. Forget I asked.', turn: 'What about you?', cutStart: 'It’s…', cutEnd: 'Forget it.', elsewhere: 'Let’s talk about something else.' };   // the output words (08/12: free text only where it is the final output)
   const SILENCES = {
     confident: { by: 'J', n: 'confident', ic: '😌', gaze: 'holds', face: 'neutral', sil: 2200 },
     nervous: { by: 'J', n: 'nervous', ic: '😬', gaze: 'away', face: 'embarrassed', sil: 1400, starts: true },
@@ -254,20 +277,68 @@
   };
   const SURE = 65, TORN = 35;   // C: ≥ 65 the pole decides · 35–64 torn · < 35 they wouldn't
   // What a block costs, when (C): pressing a question they already sense is hidden = their goal over the other's feelings.
+  const LEAK_AT = ['doubt', 'test', 'arrogance', 'tease'];   // the reasons to let it slip that aim at the other (a slip or a need don't)
   const COSTS = {
+    letsSlip: (S, W, x) => { const m = W.motive(x.who, 'leak'); return m && LEAK_AT.includes(m.m) ? { protects: 'myGoal', sacrifices: 'theirFeelings', on: x.to, why: `letting ${W.name(x.to)} see they know, to get under their skin` } : null; },
+    answersFor: (S, W, x) => ({ protects: 'myGoal', sacrifices: 'theirFeelings', on: x.instead, why: `saying what ${W.name(x.instead)} keeps quiet, in front of them` }),
+    dropsIt: (S, W, x) => ({ protects: 'theirFeelings', sacrifices: 'myGoal', on: x.to, why: `letting it go, so as not to push ${W.name(x.to)}` }),
     asks: (S, W, x) => (S.doubts.includes(`${x.who}|${x.to}|${x.info}`) ? { protects: 'myGoal', sacrifices: 'theirFeelings', on: x.to, why: `they already sense ${W.name(x.to)} is hiding it, so asking again is pressing` } : null),
     asksHow: (S, W, x) => (S.doubts.includes(`${x.who}|${x.to}|${x.info}`) ? { protects: 'myGoal', sacrifices: 'theirFeelings', on: x.to, why: `they already sense ${W.name(x.to)} is hiding it, so asking again is pressing` } : null),
   };
   // the pole of their traits that this cost acts on, and how much of them it is
-  function poleOf(W, who, c) {
-    for (const T of W.person(who).traits || []) for (const k of ['a', 'b']) { const V = VALUES[T[k]];
+  const traitsOf = (S, W, who) => (S && S.traits && S.traits[who]) || W.person(who).traits || [];
+  function poleOf(S, W, who, c) {
+    for (const T of traitsOf(S, W, who)) for (const k of ['a', 'b']) { const V = VALUES[T[k]];
       if (V && V.protects === c.protects && V.sacrifices === c.sacrifices) return { pole: T[k], other: T[k === 'a' ? 'b' : 'a'], w: k === 'a' ? T.w : 100 - T.w }; }
     return null;
   }
   function wouldOf(S, W, b, x) {
     const c = COSTS[b] && COSTS[b](S, W, x); if (!c) return null;
-    const P = poleOf(W, x.who, c); if (!P) return null;
+    const P = poleOf(S, W, x.who, c); if (!P) return null;
     return { ...P, cost: c, k: P.w >= SURE ? 'yes' : P.w >= TORN ? 'torn' : 'no' };
+  }
+  // The dodge, by trait (08/12, C): turning the question around puts the other on the spot (my goal over their feelings) →
+  // direct · torn → starts, stops · kind → back to the activity. Without a trait: their reason to let it slip, as before.
+  const TURN_COST = { protects: 'myGoal', sacrifices: 'theirFeelings' };
+  function dodgeOf(W, x, S) {
+    if (x.dodge && x.dodge !== 'auto') return x.dodge;
+    const P = S && poleOf(S, W, x.who, TURN_COST); if (P) return P.w >= SURE ? 'turn' : P.w >= TORN ? 'cut' : 'back';
+    const ml = W.motive(x.who, 'leak'); return (ml && MOTIVES[ml.m].exit) || 'back';
+  }
+  // ===== 08/12 · SHIFTS: a trait moves (his: « multiple small events that shift progressively or/and 1 big event that shifts
+  // majorly (trauma) » · « also keep list of events that shifted this » · « Don't make every event simply move a slider »).
+  // 4 kinds (TRAITS-EXAMPLES.md § 1.3); 3 built, typed, computed from the choices made on a pole (S.choices):
+  //   receive  · someone acts on a pole that protects THEM → they move toward it (minor)
+  //   cost     · they acted on pole A for someone, and that someone now hurts them → toward the other pole (a block: minor ·
+  //              a betrayal: major = to the far end, his 08/12)
+  //   witness  · they see someone act on pole B and get what they wanted (at the end of the scene) → toward B (minor)
+  //   disprove · a belief they were sure of is contradicted → needs Belief traits: NOT BUILT
+  const MINOR = 5, FAR = 10;
+  const SHIFT_N = { receive: 'receives', cost: 'it cost them', witness: 'sees it work' };
+  function moveTrait(S, W, who, pole, kind, size, src, eff) {
+    const L = S.traits && S.traits[who]; if (!L) return;
+    const T = L.find((t) => t.a === pole || t.b === pole); if (!T) return;
+    const w0 = T.w, toA = pole === T.a, w1 = size === 'major' ? (toA ? 100 - FAR : FAR) : Math.max(0, Math.min(100, w0 + (toA ? MINOR : -MINOR)));
+    if (w1 === w0) return;
+    T.w = w1; const h = { scene: S.scene, at: src.i, kind, size, toward: pole, from: w0, to: w1, by: src.who, block: src.b }; T.history.push(h);
+    eff.push({ r: 'Δ', shift: { who, ...h }, t: `${W.name(who)}: ${VALUES[T.a].n} ${w0}% → ${w1}% (${size === 'major' ? 'a major event' : SHIFT_N[kind]}: ${W.name(src.who)} ${src.b === 'betrays' ? 'betrays them' : 'acts ' + VALUES[src.pole || pole].n})` });
+  }
+  // after a block that made a choice on a pole (and after a betrayal)
+  function shiftsAfter(S, W, ch, eff) {
+    const V = VALUES[ch.pole];
+    // receive: the pole protected the one it was done to (their feelings)
+    if (V && V.protects === 'theirFeelings' && ch.on) moveTrait(S, W, ch.on, ch.pole, 'receive', 'minor', ch, eff);
+    // cost: the one it hurts had acted on a pole FOR the one hurting them (earlier, this scene or before)
+    const hurts = ch.b === 'betrays' || (V && V.sacrifices === 'theirFeelings');
+    if (hurts && ch.on) { const mine = [...S.choices].reverse().find((c) => c.who === ch.on && c.on === ch.who && VALUES[c.pole] && VALUES[c.pole].protects === 'theirFeelings');
+      if (mine) moveTrait(S, W, ch.on, mine.other, 'cost', ch.b === 'betrays' ? 'major' : 'minor', ch, eff); }
+  }
+  // at the end of the scene: witness (they saw a pole get someone what they wanted)
+  function shiftsAtEnd(S, W, goals, eff) {
+    for (const ch of S.choices.filter((c) => c.scene === S.scene && c.pole)) {
+      const g = goals[ch.who]; if (!g || !GOALS[g.k] || GOALS[g.k].st(S, W, g, ch.who) !== 'done') continue;
+      for (const w of S.present.filter((p) => p !== ch.who && p !== ch.on)) moveTrait(S, W, w, ch.pole, 'witness', 'minor', ch, eff);
+    }
   }
 
   // The face of a beat = the variant's face; what they feel shows UNDER it when it differs (his reference, 08/12: two emotions
@@ -288,16 +359,16 @@
   // play: how hiding is played (the silence). say: how the leak is said. exit: the dodge it leads to. attach: can make us care.
   // deep: what they really want (the beat-by-beat tracking).
   const MOTIVES = {
-    shame: { side: 'hide', by: 'J', n: 'shame', play: { how: 'looks down', gaze: 'down', face: 'embarrassed', sil: 1800, look: 'away' }, exit: 'back', attach: true },
-    protect: { side: 'hide', by: 'C', n: 'protecting someone', play: { how: 'looks away', gaze: 'away', face: 'sad', sil: 1600, look: 'away' }, exit: 'back', attach: true },
-    strategy: { side: 'hide', by: 'C', n: 'strategy (talking would give the plan away)', play: { how: 'eyes on the other', gaze: 'holds', face: 'cold', sil: 2000 }, exit: 'back', attach: false },
-    fear: { side: 'hide', by: 'C', n: 'fear (of what the other would do)', play: { how: 'glances at the door', gaze: 'away', face: 'afraid', sil: 1500, look: 'away' }, exit: 'back', attach: false },
-    slip: { side: 'leak', by: 'J', n: 'a slip (clumsiness)', say: { how: 'fast, without thinking', face: 'neutral' }, after: { sil: 600, how: 'realizes', face: 'afraid', look: 'away' }, deep: 'nothing: it just slips out' },
-    arrogance: { side: 'leak', by: 'J', n: 'arrogance', say: { how: 'smiling', face: 'smile' }, exit: 'turn', deep: 'to show they know more' },
-    doubt: { side: 'leak', by: 'J', n: 'sowing doubt', say: { how: 'playing, eyes down', face: 'neutral', look: 'away' }, deep: 'to make the other feel watched' },
-    test: { side: 'leak', by: 'C', n: 'testing (to see if they react)', say: { how: 'watching the reaction', face: 'neutral' }, deep: 'to see the other’s reaction' },
-    need: { side: 'leak', by: 'C', n: 'deep down, wants it known', say: { how: 'starts', face: 'embarrassed' }, exit: 'cut', deep: 'deep down, for it to come out' },
-    tease: { side: 'leak', by: 'C-lu', from: 'Justin, 07/12: « pt une blague/tease du genre "Ingenior hands do wonders eh?" »', n: 'teasing', say: { how: 'with a grin', face: 'smile' }, exit: 'turn', deep: 'to play, and see the reaction' },
+    shame: { side: 'hide', by: 'J', n: 'shame', play: { gaze: 'down', face: 'embarrassed', sil: 1800, look: 'away' }, exit: 'back', attach: true },
+    protect: { side: 'hide', by: 'C', n: 'protecting someone', play: { gaze: 'away', face: 'sad', sil: 1600, look: 'away' }, exit: 'back', attach: true },
+    strategy: { side: 'hide', by: 'C', n: 'strategy (talking would give the plan away)', play: { gaze: 'holds', face: 'cold', sil: 2000 }, exit: 'back', attach: false },
+    fear: { side: 'hide', by: 'C', n: 'fear (of what the other would do)', play: { gaze: 'away', gesture: 'door', face: 'afraid', sil: 1500, look: 'away' }, exit: 'back', attach: false },
+    slip: { side: 'leak', by: 'J', n: 'a slip (clumsiness)', say: { timing: 'quick', face: 'neutral' }, after: { sil: 600, gesture: 'realizes', gaze: 'away', face: 'afraid', look: 'away' }, deep: 'nothing: it just slips out' },
+    arrogance: { side: 'leak', by: 'J', n: 'arrogance', say: { manner: 'confident', face: 'smile' }, exit: 'turn', deep: 'to show they know more' },
+    doubt: { side: 'leak', by: 'J', n: 'sowing doubt', say: { manner: 'playful', gaze: 'down', face: 'neutral', look: 'away' }, deep: 'to make the other feel watched' },
+    test: { side: 'leak', by: 'C', n: 'testing (to see if they react)', say: { gaze: 'holds', face: 'neutral' }, deep: 'to see the other’s reaction' },
+    need: { side: 'leak', by: 'C', n: 'deep down, wants it known', say: { starts: true, face: 'embarrassed' }, exit: 'cut', deep: 'deep down, for it to come out' },
+    tease: { side: 'leak', by: 'C-lu', from: 'Justin, 07/12: « pt une blague/tease du genre "Ingenior hands do wonders eh?" »', n: 'teasing', say: { manner: 'playful', face: 'smile' }, exit: 'turn', deep: 'to play, and see the reaction' },
   };
   // The forms of the bridge line: the same info, said according to the speaker's reason to let it slip. d = what we just saw
   // (« You count fast »), R = the job.
@@ -369,9 +440,10 @@
     for (const e of W.events) [e.who, ...(e.witnesses || [])].filter((p) => W.people.some((x) => x.id === p)).forEach((p) => { add(p, e.id); (e.gives || []).forEach((i) => add(p, i)); (e.betrays || []).forEach((i) => add(p, i)); });
     const pub = [...W.infos.filter((i) => i.public).map((i) => i.id), ...W.events.filter((e) => e.public).map((e) => e.id)];
     for (const e of W.events.filter((x) => x.public)) pub.push(...(e.betrays || []));
-    return { knows, knowsThat: [...W.knowsThat0], doubts: [...W.doubts0], public: uniq(pub), loops: [], hist: [] };
+    const traits = {}; for (const p of W.people) if ((p.traits || []).length) traits[p.id] = p.traits.map((T) => ({ a: T.a, b: T.b, w: T.w, history: [...(T.history || [])] }));
+    return { knows, knowsThat: [...W.knowsThat0], doubts: [...W.doubts0], public: uniq(pub), loops: [], hist: [], traits, choices: [] };
   }
-  const PERSIST = ['knows', 'knowsThat', 'doubts', 'public', 'loops', 'hist'];
+  const PERSIST = ['knows', 'knowsThat', 'doubts', 'public', 'loops', 'hist', 'traits', 'choices'];
   const nameOf = (W, x) => (W.info(x) ? W.info(x).v : W.evt(x) ? `${W.name(W.evt(x).who)} ${W.evt(x).did}` : x);
   const thatOf = (W, x) => (W.info(x) ? W.info(x).that || `that ${W.info(x).v}` : nameOf(W, x));
   const sayOf = (C) => C.say;
@@ -488,9 +560,10 @@
     would: { by: 'J', t: '{0} would do it (their traits)', from: 'Justin, 08/12: a block the person wouldn’t do is refused in the editor',
       test: (S, W, p, ctx) => { const v = wouldOf(S, W, ctx.b, ctx.x); if (!v) return [true];
         const V = VALUES[v.pole], O = VALUES[v.other], n = W.name(p);
-        if (v.k === 'yes') return [true, `${n} is ${V.n} ${v.w}%. ${up(v.cost.why)}, and they do it`];
-        if (v.k === 'torn') return [true, `${n} is torn (${V.n} ${v.w}% · ${O.n} ${100 - v.w}%). ${up(v.cost.why)}: they do it, hesitating`, { torn: { pole: v.pole, other: v.other, w: v.w } }];
-        return [false, `${n} is ${O.n} ${100 - v.w}%. ${up(v.cost.why)}: it would hurt ${W.name(v.cost.on)} for their own goal. They wouldn’t.`]; } },
+        if (v.k === 'yes') return [true, `${n} is ${V.n} ${v.w}%. ${up(v.cost.why)}, and they do it`, { choice: { pole: v.pole, other: v.other, w: v.w, on: v.cost.on } }];
+        if (v.k === 'torn') return [true, `${n} is torn (${V.n} ${v.w}% · ${O.n} ${100 - v.w}%). ${up(v.cost.why)}: they do it, hesitating`, { torn: { pole: v.pole, other: v.other, w: v.w }, choice: { pole: v.pole, other: v.other, w: v.w, on: v.cost.on, torn: true } }];
+        return [false, `${n} is ${O.n} ${100 - v.w}%. ${up(v.cost.why)} would cost ${v.cost.sacrifices === 'myGoal' ? 'what they want' : `${W.name(v.cost.on)}’s feelings`}. They wouldn’t.`]; } },
+    senses: { by: 'C', t: '{0} senses {1} is hiding something', test: (S, W, q, p) => (S.doubts.some((k) => k.startsWith(`${q}|${p}|`)) ? [true] : [false, `${W.name(q)} doesn’t sense ${W.name(p)} is hiding anything: there is nothing to let go`]) },
     otherMood: { by: 'C', t: '{0} doesn’t already feel {1}', test: (S, W, p, e) => (S.mood[p] !== e ? [true] : [false, `${W.name(p)} is already ${e}`]) },
     // technique conditions (the meaning), not block conditions (the possible)
     motive: { by: 'J', t: '{0} has a reason to {1}', test: (S, W, p, side, x) => { const m = W.motive(p, side, x);
@@ -520,22 +593,22 @@
     starts: { cat: 'act', by: 'C', n: '{who} starts {act}', slots: { who: 'person', act: 'activity' }, lab: { act: 'the activity' }, pre: [['here', 'who'], ['actHere', 'act'], ['noAct']],
       run: (S, W, x) => { S.act = { k: x.act, with: [x.who] }; return [{ n: W.act(x.act).setup.replace(/\{Q\}/g, W.name(x.who)), gw: x.who }]; } },
     joins: { cat: 'act', by: 'C-lu', n: '{who} asks to join {to}', slots: { who: 'person', to: 'person' }, pre: [['here', 'who'], ['here', 'to'], ['actOpen'], ['inAct', 'to']],
-      run: (S, W, x) => { S.offer = { from: x.who, to: x.to }; return [B1(x.who, { t: W.act(S.act.k).invite, how: 'sits down without waiting for an answer', face: 'neutral' })]; } },
+      run: (S, W, x) => { S.offer = { from: x.who, to: x.to }; return [B1(x.who, { t: W.act(S.act.k).invite, gesture: 'sits', face: 'neutral' })]; } },
     accepts: { cat: 'act', by: 'C', n: '{who} accepts', slots: { who: 'person' }, pre: [['offerTo', 'who']],
       run: (S, W, x) => { S.act.with.push(S.offer.from); S.offer = null; return [B1(x.who, { t: W.act(S.act.k).accept, face: 'neutral' })]; } },
     plays: { cat: 'act', by: 'C', n: '{who} plays: {move}', slots: { who: 'person', move: 'move' }, pre: [['inAct', 'who'], ['moveInAct', 'move']],
       run: (S, W, x) => [{ n: W.act(S.act.k).moves[x.move].see.replace(/\{Q\}/g, W.name(x.who)), gw: x.who }] },
     says: { cat: 'talk', by: 'C', n: '{who} says to {to}: {line}', slots: { who: 'person', to: 'person', line: 'line', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to']],
-      run: (S, W, x) => [B1(x.who, { t: line(W, x.line).t, how: 'light', face: 'neutral' })] },
+      run: (S, W, x) => [B1(x.who, { t: line(W, x.line).t, face: 'neutral' })] },
     letsSlip: { cat: 'talk', by: 'J', n: '{who} lets {to} see they know {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'],
       from: 'his block [information bizarrement connue de l’autre] (05/12), made generic: any block that passes an info without saying it carries the 🌉 bridge',
-      pre: [['here', 'who'], ['here', 'to'], ['knows', 'who', 'info'], ['about', 'info', 'to'], ['canSlip', 'info'], ['notYetKnowsThat', 'to', 'who', 'info'], ['notSaid', 'info'], ['bridge', 'to', 'info', '@']],
+      pre: [['here', 'who'], ['here', 'to'], ['knows', 'who', 'info'], ['about', 'info', 'to'], ['canSlip', 'info'], ['notYetKnowsThat', 'to', 'who', 'info'], ['notSaid', 'info'], ['bridge', 'to', 'info', '@'], ['would', 'who', '@']],
       run: (S, W, x, ctx) => {
-        const p = ctx.extra.bridge, ml = W.motive(x.who, 'leak'), F = ml ? MOTIVES[ml.m] : null, d = (F && F.say) || { how: 'in passing', face: 'neutral' };
+        const p = ctx.extra.bridge, ml = W.motive(x.who, 'leak'), F = ml ? MOTIVES[ml.m] : null, d = (F && F.say) || { manner: 'dismissive', gaze: 'down', face: 'neutral' };
         S.knowsThat.push(`${x.to}|${x.who}|${x.info}`); S.said.push(x.info);
         if (p.kind !== 'echo' && !S.public.includes(x.info)) S.public.push(x.info);   // the line names the job: the audience hears it
-        const out = [B1(x.who, { t: p.line, how: d.how, face: d.face, look: d.look })];
-        if (F && F.after) out.push(B1(x.who, { sil: F.after.sil, how: F.after.how, face: F.after.face, look: F.after.look }));
+        const out = [B1(x.who, { t: p.line, ...typed(d), face: d.face, look: d.look })];
+        if (F && F.after) out.push(B1(x.who, { sil: F.after.sil, ...typed(F.after), face: F.after.face, look: F.after.look }));
         return out; } },
     tells: { cat: 'talk', by: 'C', n: '{who} tells {to}, plainly: {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['knows', 'who', 'info']],
       run: (S, W, x) => { const I = W.info(x.info); learn(S, x.to, x.info); S.said.push(x.info); if (!S.public.includes(x.info)) S.public.push(x.info);
@@ -544,39 +617,46 @@
     asks: { cat: 'talk', by: 'J', n: '{who} asks {to} about {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['notKnows', 'who', 'info'], ['knows', 'to', 'info'], ['would', 'who', '@']],
       run: (S, W, x) => { const I = W.info(x.info), A = S.act && S.act.with.includes(x.who) && W.act(S.act.k), t = questionOf(W, I);
         S.question = { from: x.who, to: x.to, on: x.info, betrays: [x.info], t, names: false };
-        return [B1(x.who, { t: (anx(S, x.who) ? '… ' : '') + t, how: (A && A.askHow) || 'light', face: 'neutral', look: A && A.askHow ? 'away' : undefined })]; } },
+        return [B1(x.who, { t: (anx(S, x.who) ? '… ' : '') + t, ...(A && A.askHow ? { at: 'activity', look: 'away' } : {}), face: 'neutral' })]; } },
     asksHow: { cat: 'talk', by: 'C-lu', n: '{who} asks {to} how they know {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['knowsThat', 'who', 'to', 'info'], ['would', 'who', '@']],
       run: (S, W, x) => { const I = W.info(x.info), e = W.source(x.to, x.info), t = noticeOf(W, I);
         S.question = { from: x.who, to: x.to, on: x.info, how: true, betrays: e ? [e.id, ...(e.betrays || [])] : [], t, names: I.kind === 'identity' };
-        return [B1(x.who, { sil: anx(S, x.who) ? 1500 : 1200, how: 'stops', face: 'doubt' }), B1(x.who, { t: (anx(S, x.who) ? '… ' : '') + t, face: 'suspicious' })]; } },
+        return [B1(x.who, { sil: anx(S, x.who) ? 1500 : 1200, gesture: 'stops', face: 'doubt' }), B1(x.who, { t: (anx(S, x.who) ? '… ' : '') + t, face: 'suspicious' })]; } },
     answers: { cat: 'talk', by: 'C', n: '{who} answers', slots: { who: 'person', ...TONE }, opt: ['tone'], pre: [['asked', 'who']],
       run: (S, W, x) => { const q = S.question;
         for (const t of q.betrays) { learn(S, q.from, t); if (!S.public.includes(t)) S.public.push(t); }
         if (!q.how) { learn(S, q.from, q.on); if (!S.public.includes(q.on)) S.public.push(q.on); }
         const e = q.how && W.evt(q.betrays[0]); S.question = null;
         return [B1(x.who, { t: e ? e.says || `(says it: ${W.name(e.who)} ${e.did})` : (W.info(q.on).clear || `(answers: ${W.info(q.on).v})`), face: 'neutral' })]; } },
-    answersFor: { cat: 'talk', by: 'C', n: '{who} answers instead of {instead}', slots: { who: 'person', instead: 'person', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['knowsAnswer', 'who', 'instead']],
+    answersFor: { cat: 'talk', by: 'C', n: '{who} answers instead of {instead}', slots: { who: 'person', instead: 'person', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['knowsAnswer', 'who', 'instead'], ['would', 'who', '@']],
       run: (S, W, x) => { const q = S.question, k = (q.how ? q.betrays : [q.on]).filter((t) => (S.knows[x.who] || []).includes(t));
         for (const t of k) { learn(S, q.from, t); if (!S.public.includes(t)) S.public.push(t); }
         S.question = null; const I = k.map((t) => W.info(t)).find(Boolean), E = k.map((t) => W.evt(t)).find(Boolean);
-        return [B1(x.who, { t: I ? I.clear || `(says it: ${I.v})` : E ? `(says it: ${W.name(E.who)} ${E.did})` : '…', how: 'cutting in', face: 'neutral' }),
-          B1(x.instead, { sil: 1300, how: `looks at ${W.name(x.who)}`, face: 'cold' })]; } },
+        return [B1(x.who, { t: I ? I.clear || `(says it: ${I.v})` : E ? `(says it: ${W.name(E.who)} ${E.did})` : '…', timing: 'cuts', face: 'neutral' }),
+          B1(x.instead, { sil: 1300, at: x.who, gaze: 'holds', face: 'cold' })]; } },
     silent: { cat: 'quiet', by: 'C-lu', n: '{who} goes silent', slots: { who: 'person', manner: 'manner' }, opt: ['manner'], lab: { manner: 'how (optional)' }, pre: [['here', 'who']],
       // its variants (07/12): SILENCES, picked by silenceOf (personality, then the feeling, then the reason to hide)
       run: (S, W, x) => { const v = silenceOf(W, S, x.who, x.manner), V = v.k && SILENCES[v.k], why = whyOf(W, v.from);
         if (V) { const look = V.gaze === 'holds' ? undefined : 'away', under = underOf(S, x.who, V.face);
-          return [...(V.starts ? [B1(x.who, { t: CUTOFF, face: V.face, under, look, by: 'var' })] : []), B1(x.who, { sil: V.sil, how: GAZES[V.gaze].out, gaze: V.gaze, face: V.face, under, look, by: 'var', var: v.k, manner: v.k, from: v.from, why })]; }
+          return [...(V.starts ? [B1(x.who, { t: CUTOFF, face: V.face, under, look, by: 'var' })] : []), B1(x.who, { sil: V.sil, gaze: V.gaze, face: V.face, under, look, by: 'var', var: v.k, manner: v.k, from: v.from, why })]; }
         const J = v.play;
-        return [B1(x.who, J ? { sil: J.sil, how: GAZES[J.gaze].out, gaze: J.gaze, face: J.face, look: J.gaze === 'holds' ? undefined : 'away', from: v.from, why } : { sil: 1400, how: 'says nothing', face: 'neutral', from: v.from, why })]; } },
+        return [B1(x.who, J ? { sil: J.sil, ...typed(J), face: J.face, look: J.gaze === 'holds' ? undefined : 'away', from: v.from, why } : { sil: 1400, face: 'neutral', from: v.from, why })]; } },
     dodges: { cat: 'quiet', by: 'C-lu', n: '{who} dodges: {dodge}', slots: { who: 'person', dodge: 'dodge', ...TONE }, opt: ['tone'], pre: [['asked', 'who'], ['dodgeOk', 'dodge']],
-      run: (S, W, x, ctx) => { const m = dodgeOf(W, x), A = S.act && W.act(S.act.k), a = anx(S, x.who), mh = S.question.betrays.map((t) => W.motive(x.who, 'hide', t)).find(Boolean), J = mh ? MOTIVES[mh.m].play : { how: 'looks at the game', face: 'neutral' };
+      run: (S, W, x, ctx) => { const m = dodgeOf(W, x, S), A = S.act && W.act(S.act.k), a = anx(S, x.who), mh = S.question.betrays.map((t) => W.motive(x.who, 'hide', t)).find(Boolean), J = mh ? MOTIVES[mh.m].play : { at: 'activity', face: 'neutral' };
+        { const P = poleOf(S, W, x.who, TURN_COST); if (P && m === 'turn') ctx.extra.choice = { pole: P.pole, other: P.other, w: P.w, on: S.question.from }; }
         S.question = null; ctx.dodge = m;
-        if (m === 'cut') return [B1(x.who, { t: 'It’s…', how: 'starts', face: 'embarrassed', look: 'away' }), B1(x.who, { sil: 900, how: 'stops', face: 'embarrassed', look: 'away' }), B1(x.who, { t: 'Forget it.', face: 'sad', look: 'away' })];
-        if (m === 'turn') return [B1(x.who, { t: 'What about you?', how: 'right away', face: 'smile' })];
-        if (!A || !A.nudge) return [B1(x.who, { t: (a ? 'Uh… ' : '') + 'Let’s talk about something else.', face: J.face, look: 'away' })];
-        return [B1(x.who, { t: (a ? 'Uh… ' : '') + A.nudge, how: a ? 'looks at the game' : J.how, face: J.face, look: a ? 'away' : J.look })]; } },
+        if (m === 'cut') return [B1(x.who, { t: WORDS.cutStart, starts: true, face: 'embarrassed', gaze: 'away', look: 'away' }), B1(x.who, { sil: 900, gaze: 'away', face: 'embarrassed', look: 'away' }), B1(x.who, { t: WORDS.cutEnd, face: 'sad', gaze: 'down', look: 'away' })];
+        if (m === 'turn') return [B1(x.who, { t: WORDS.turn, timing: 'quick', face: 'smile' })];
+        if (!A || !A.nudge) return [B1(x.who, { t: (a ? 'Uh… ' : '') + WORDS.elsewhere, face: J.face, gaze: 'away', look: 'away' })];
+        return [B1(x.who, { t: (a ? 'Uh… ' : '') + A.nudge, ...(a ? { at: 'activity' } : typed(J)), face: J.face, look: a ? 'away' : J.look })]; } },
+    // 08/12 (C): the kind pole needs an ACTION, not only an absence: letting it go (she senses he hides it, and doesn't push)
+    dropsIt: { cat: 'quiet', by: 'C', n: '{who} lets it go ({to})', slots: { who: 'person', to: 'person' }, pre: [['here', 'who'], ['here', 'to'], ['senses', 'who', 'to'], ['would', 'who', '@']],
+      run: (S, W, x) => { S.question = null; return [B1(x.who, { t: WORDS.dropsIt, face: 'sad', gaze: 'down', volume: 'soft' })]; } },
+    // 08/12 (C): a betrayal, as one typed event (his example: « gets severly betrayed for being kind »): a major shift
+    betrays: { cat: 'talk', by: 'C', n: '{who} betrays {to}', slots: { who: 'person', to: 'person' }, pre: [],
+      run: (S, W, x) => [{ n: `${W.name(x.who)} betrays ${W.name(x.to)}.`, gw: x.who }] },
     looks: { cat: 'body', by: 'C', n: '{who} looks at {to}', slots: { who: 'person', to: 'person' }, pre: [['here', 'who'], ['here', 'to']],
-      run: (S, W, x) => [B1(x.who, { sil: 900, how: `looks at ${W.name(x.to)}`, face: (EMOTIONS[S.mood[x.who]] || {}).face || 'neutral', to: x.to })] },
+      run: (S, W, x) => [B1(x.who, { sil: 900, at: x.to, gaze: 'holds', face: (EMOTIONS[S.mood[x.who]] || {}).face || 'neutral', to: x.to })] },
     touches: { cat: 'body', by: 'C', n: '{who} touches {to}', slots: { who: 'person', to: 'person' }, pre: [['here', 'who'], ['here', 'to'], ['touch']],
       run: (S, W, x) => [{ n: `${W.name(x.who)} puts a hand on ${W.name(x.to)}’s arm.`, gw: x.who }] },
     feels: { cat: 'body', by: 'C', n: '{who} feels: {emotion}', slots: { who: 'person', emotion: 'emotion' }, pre: [['here', 'who'], ['otherMood', 'who', 'emotion']],
@@ -595,9 +675,9 @@
         for (const t of add) { if (!S.public.includes(t)) S.public.push(t); if (x.who !== 'public') learn(S, x.who, t); }
         return [E ? { ins: up(E.trace) } : { n: I.shows || `We see: ${I.v}.` }]; } },
   };
+  const typed = (d) => { const o = {}; for (const f of TYPED) if (d && d[f] !== undefined) o[f] = d[f]; return o; };
   const learn = (S, p, x) => { if (!p || p === 'public') return; (S.knows[p] = S.knows[p] || []); if (!S.knows[p].includes(x)) S.knows[p].push(x); };
   const anx = (S, p) => !!(S.mood && S.mood[p] === 'anxious');
-  const dodgeOf = (W, x) => { if (x.dodge && x.dodge !== 'auto') return x.dodge; const ml = W.motive(x.who, 'leak'); return (ml && MOTIVES[ml.m].exit) || 'back'; };
   // emotion and tone change how it's played (not the state): silence length, face, voice
   function moodBeat(S, j) {
     if (!j.w || j.by === 'J' || j.by === 'emo' || j.by === 'var') return j;   // a variant already took the feeling into account
@@ -605,14 +685,14 @@
     const o = { ...j };
     if (o.sil && E.sil && E.sil !== 1) o.sil = Math.max(300, Math.round((o.sil * E.sil) / 100) * 100);
     if ((!o.face || o.face === 'neutral') && E.face) o.face = E.face;
-    if (o.t && E.voice && !o.how) o.how = E.voice;
+    if (o.t && E.voice && !o.how) o.feel = S.mood[j.w];
     if (E.look && o.look == null && !o.t) o.look = E.look;
     return o;
   }
   function toneBeats(beats, tone) {
     const T = TONES[tone]; if (!T) return beats;
     const k = beats.findIndex((j) => j.t != null); if (k < 0) return beats;
-    const o = [...beats]; o[k] = { ...o[k], how: T.how, ...(T.face ? { face: T.face } : {}), ...(T.look !== undefined ? { look: T.look || undefined } : {}), tone }; return o;
+    const o = [...beats], ty = {}; for (const f of TYPED) if (T[f] !== undefined) ty[f] = T[f]; o[k] = { ...o[k], ...ty, how: undefined, ...(T.face ? { face: T.face } : {}), ...(T.look !== undefined ? { look: T.look || undefined } : {}), tone }; return o;
   }
 
   // ===================================================================== 6. THE AUDIENCE RULES (read on what changes)
@@ -846,14 +926,18 @@
         if (x.tone) beats = toneBeats(beats, x.tone);
         if (bl.t) { const by = bl.by || 'J', k = beats.findIndex((j) => j.t != null); if (k >= 0) beats[k] = { ...beats[k], t: bl.t, by }; else if (beats[0] && beats[0].n) beats[0] = { ...beats[0], n: bl.t, by }; else if (beats[0] && beats[0].ins) beats[0] = { ...beats[0], ins: bl.t, by }; }
         if (bl.j) beats[0] = { ...beats[0], ...bl.j, by: bl.by || 'J' };   // how it's played, set by hand (face, silence, gaze)
-        if (bl.j && bl.j.gaze && GAZES[bl.j.gaze]) beats[0] = { ...beats[0], how: GAZES[bl.j.gaze].out, look: bl.j.gaze === 'holds' ? undefined : 'away' };   // 08/12: a gaze, not a sentence
-        beats = beats.map((j) => ({ ...j, ...(j.n ? { n: up(j.n) } : {}), ...(j.ins ? { ins: up(j.ins) } : {}) }));
-        const effects = rules(S0, S, W, bl.b, x, ctx).map((e) => ({ ...e, t: up(e.t) }));
+        if (bl.j && bl.j.gaze && GAZES[bl.j.gaze]) beats[0] = { ...beats[0], how: undefined, look: bl.j.gaze === 'holds' ? undefined : 'away' };   // 08/12: a gaze, not a sentence
+        beats = beats.map((j) => ({ ...j, ...(j.n ? { n: up(j.n) } : {}), ...(j.ins ? { ins: up(j.ins) } : {}), ...(j.how == null && j.w ? { how: howOf(j, W, S) || undefined } : {}) }));
+        const eff0 = rules(S0, S, W, bl.b, x, ctx);
+        const ch = ctx.extra.choice ? { ...ctx.extra.choice, scene: sc.id, i, who: x.who, b: bl.b } : bl.b === 'betrays' ? { scene: sc.id, i, who: x.who, b: 'betrays', on: x.to } : null;
+        if (ch) { if (ch.pole) S.choices.push(ch); shiftsAfter(S, W, ch, eff0); }
+        const effects = eff0.map((e) => ({ ...e, t: up(e.t) }));
         done({ ok: true, pre, beats, effects, extra: ctx.extra, dodge: ctx.dodge });
       });
       // the scene cuts: a waiting question stays unanswered (R3)
       const end = { q: S.question ? clone(S.question) : null, effects: [] };
       if (S.question) { held(S, W, S.question, steps.length, { steps, dodge: 'scene-cut' }, end.effects); end.effects.unshift({ r: 'R3', t: `the scene cuts: « ${S.question.t} » stays unanswered` }); end.effects = end.effects.map((e) => ({ ...e, t: up(e.t) })); S.question = null; }
+      shiftsAtEnd(S, W, goals, end.effects); end.effects = end.effects.map((e) => ({ ...e, t: up(e.t) }));
       const techs = recognize(W, sc, steps, S0s, S.hist, si > 0 ? scenes[si - 1].id : null, end);
       for (const t of techs.filter((x) => !x.track)) S.hist.push({ n: S.hist.length + 1, scene: sc.id, tech: t.tech, P: t.roles.P, Q: t.roles.Q, X: t.roles.X, at: t.at, ok: t.ok, ref: t.ref || null, line: t.line || '' });
       const objectives = (sc.objectives || []).map((o) => ({ ...o, ok: !!(OBJECTIVES[o.k] && OBJECTIVES[o.k].test(S, W, o, sc.id)), t: OBJECTIVES[o.k] ? OBJECTIVES[o.k].t(W, o) : o.k, by: forObjective(o) }));
@@ -863,7 +947,7 @@
     });
     return { W, scenes: out, final: P };
   }
-  function snap(S, W) { const s = clone({ present: S.present, act: S.act, question: S.question, knows: S.knows, knowsThat: S.knowsThat, doubts: S.doubts, public: S.public, loops: S.loops, flinched: S.flinched, mood: S.mood, inner: S.inner, left: S.left }); return { ...s, ...reading(S, W) }; }
+  function snap(S, W) { const s = clone({ traits: S.traits, present: S.present, act: S.act, question: S.question, knows: S.knows, knowsThat: S.knowsThat, doubts: S.doubts, public: S.public, loops: S.loops, flinched: S.flinched, mood: S.mood, inner: S.inner, left: S.left }); return { ...s, ...reading(S, W) }; }
 
   // ===================================================================== 10. WHAT A SLOT ACCEPTS, HERE (for the editor)
   // For a block at position i of a scene: each possible value of the slot, ✓ or ✗ with the reason (the chain is replayed with it).
@@ -940,7 +1024,7 @@
     L.push('', 'STEPS (the blocks, in order)');
     T.steps.forEach((e, k) => L.push(`${k + 1}. ${e.n}${e.optional ? ' (optional)' : ''}${e.key ? ' ← the key block' : ''}`));
     (T.play || []).forEach((t) => L.push(`   ${t}`));
-    if (id === 'knowsTooMuch') L.push(...Object.entries(MOTIVES).filter(([, m]) => m.side === 'leak').map(([k, m]) => `   - ${m.n} (${(m.say && m.say.how) || ''}): against « ${FORMS.contrast[k].f('You bet big', ROLES.accountant)} » · like « ${FORMS.match[k].f('You count fast', ROLES.accountant)} »`));
+    if (id === 'knowsTooMuch') L.push(...Object.entries(MOTIVES).filter(([, m]) => m.side === 'leak').map(([k, m]) => `   - ${m.n} (${m.say ? howOf({ ...m.say, t: '…' }) : ''}): against « ${FORMS.contrast[k].f('You bet big', ROLES.accountant)} » · like « ${FORMS.match[k].f('You count fast', ROLES.accountant)} »`));
     L.push('   Each one’s emotion changes how it’s played: angry, silences are shorter (×0.6) and the voice sharp; sad, longer (×1.4), looking away; exhausted ×1.5.');
     L.push('', 'EFFECTS (what the audience gets; never written, they happen if the blocks are there)', ...T.effects.map((r) => `- ${RULES[r].n}: ${RULES[r].t}.`), '');
     L.push('DON’T', ...(T.history || []).map((h) => `- ${HIST[h].t}.`), ...(T.dont || []).map((t) => `- ${t}`));
@@ -963,7 +1047,7 @@
   const TASK = 'YOUR TASK: write the scene (8 to 12 beats) using this technique, if it applies here. One beat per line: [who] line or action · (silence in seconds, look, face). Short, natural lines. Then, in 2 lines: which REQUIRES condition holds, and why. If the technique doesn’t apply here, don’t write it: say which condition is missing and what would make it work.';
   function prompt(id, seed, d, before, extra) { return `${isolate(id)}\n\n—— THE SCENE ——\n${context(seed, d, before, extra)}\n\n${TASK}`; }
 
-  const api = { version: 'core · 07/12 (English; was noyau v2)', SILENCES, SILENCE_BY_FEELING, silenceOf, whyOf, GAZES, CUTOFF, STAKES, VALUES, COSTS, wouldOf, SURE, TORN, TYPES, CATS, BLOCKS, CONDS, RULES, TECHS, HIST, OBJECTIVES, GOALS, GOAL_IC, PLACES, ACTS, ROLES, TRAITS, LINES, DODGES, FACES, EMOTIONS, TONES, FORMS, BRIDGE_N,
+  const api = { version: 'core · 07/12 (English; was noyau v2)', SILENCES, SILENCE_BY_FEELING, silenceOf, whyOf, GAZES, CUTOFF, WORDS, TIMING, VOLUME, GESTURES, TYPED, SAID_AS, howOf, STAKES, VALUES, COSTS, wouldOf, dodgeOf, SURE, TORN, MINOR, FAR, TYPES, CATS, BLOCKS, CONDS, RULES, TECHS, HIST, OBJECTIVES, GOALS, GOAL_IC, PLACES, ACTS, ROLES, TRAITS, LINES, DODGES, FACES, EMOTIONS, TONES, FORMS, BRIDGE_N,
     KINDS, MOTIVES, LOOP_IC, accepts, line, condLabel, world, state0, bridgeOf, play, trySlot, build, finish, isolate, context, prompt, TASK, sayOf, thatOf, deepOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);
