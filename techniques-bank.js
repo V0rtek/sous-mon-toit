@@ -10,11 +10,11 @@
 (function (root) {
   'use strict';
   // What a technique is for: his sentence, at the top of the techniques (08/12). « Is it true yet? »: STATUS, read on the code.
-  const GOAL = { by: 'J', when: '08/12', t: 'A technique goal is to deliver a scene objective by being aligned with how characters behave (while being engaging).',
+  const GOAL = { by: 'J', when: '08/12', statusWhen: '10/12', t: 'A technique goal is to deliver a scene objective by being aligned with how characters behave (while being engaging).',
     status: [
-      ['~', 'delivers a scene objective', 'the core checks each scene objective at the end (✓ / ✗) and lists the techniques that serve it (use when › story); but nothing CHOOSES a technique for an objective: the AI (the pilot, call 2) or the hand does.'],
-      ['✗', 'aligned with how characters behave', 'a technique checks facts (who is here, who knows what and how they learned it, the job ↔ trait link) and the reasons to hide or let slip; never the personality. Only « goes silent » reads it (its variants), and the pilot makes no personality yet.'],
-      ['~', 'while being engaging', 'the audience rules compute what the audience gets (irony, a question left open, « we care »); there is no measure beyond that.'],
+      ['✓', 'delivers a scene objective', '10/12: the planner (planner.js) CHOOSES: objective → the techniques that serve it → who plays each role → its blocks, played and checked (✓ / ✗ per objective). Your ✓ 10/12. Still to do: the people’s own goals, and an episode → its scenes.'],
+      ['~', 'aligned with how characters behave', 'who plays P comes from their reasons (to hide, to let slip); a block that costs something asks the trait (kind | direct: does it / torn / refuses), and the trait picks the way out of a dodge. Not yet: how they feel choosing an optional step (afraid → silent, not « how? »), their own goals, beliefs.'],
+      ['~', 'while being engaging', 'the audience rules compute what the audience gets (irony, a question left open, « we care »); the planner keeps the version that reaches the most objectives. No measure on real viewers yet.'],
     ] };
   const FORMAT = {
     chosen: { by: 'J', when: '07/12', q: '« B pour le moment »' },
@@ -205,6 +205,6 @@
     },
   };
 
-  const api = { GOAL, FORMAT, TECHS, FIND, version: 'bank · 08/12' };
+  const api = { GOAL, FORMAT, TECHS, FIND, version: 'bank · 10/12' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TECHBANK = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -245,7 +245,7 @@ const STORIES = [...K.STORIES];
 if (PIL) STORIES.push({ id: `pilot-${PIL.id}`, n: `🎬 The pilot · ${(PIL.rec.bible && PIL.rec.bible.title) || 'untitled'}`, world: PIL.rec.seed, scenes: PIL.rec.scenes, see: PIL.example ? 'The pilot’s example (written by Claude in the chat).' : 'Written by the model from your idea (the pilot).' });
 for (const x of Object.values(SAVED.ex || {})) STORIES.push(x);   // the bank’s examples opened in the editor (▶ in the editor)
 const QS = new URLSearchParams(location.search), QH = QS.get('h'), QV = QS.get('view');
-const VIEWS = { ed: '🎬 The editor', bank: '📚 The bank' };   // 07/12: the bench and the bridge tabs removed (« remove both tabs »); bench.js stays, the bank’s pairs use it
+const VIEWS = { ed: '🎬 The editor', bank: '📚 Techniques', plan: '🧭 Planner', people: '⚖️ People', sys: '🔗 How it fits' };   // 10/12 (his: « the technique bank got flooded… I want a technique bank which is only a dbase of the techniques »)   // 07/12: the bench and the bridge tabs removed (« remove both tabs »); bench.js stays, the bank’s pairs use it
 const PIM = {};   // the pilot's images (IndexedDB, put there by pilote.html)
 const has = (id) => STORIES.some((h) => h.id === id);
 let hid = QH && has(QH) ? QH : SAVED.hid && has(SAVED.hid) ? SAVED.hid : 'park';
@@ -321,7 +321,7 @@ function render() {
   $('#hist').innerHTML = view === 'ed' ? `<select id="hsel" class="btn" aria-label="the story">${STORIES.map((h) => `<option value="${h.id}"${h.id === hid ? ' selected' : ''}>${esc(h.n)}</option>`).join('')}</select> <button class="btn" data-reset type="button" title="back to the starting example">↺ the example</button>` : '';
   const y = scrollY, m = $('.main'), my = m ? m.scrollTop : 0, sd = $('.side'), sy = sd ? sd.scrollTop : 0;
   document.documentElement.style.setProperty('--hh', `${$('header').offsetHeight}px`);
-  $('#app').innerHTML = view === 'ed' ? editorHtml() : view === 'bank' ? bankHtml() : view === 'bench' ? benchHtml() : helpHtml();
+  $('#app').innerHTML = view === 'ed' ? editorHtml() : view === 'bank' ? bankHtml() : view === 'plan' ? `<div class="doc">${plannerHtml()}</div>` : view === 'people' ? `<div class="doc">${traitsHtml()}${silHtml()}</div>` : view === 'sys' ? sysHtml() : view === 'bench' ? benchHtml() : helpHtml();
   if (view === 'ed') { const m2 = $('.main'), s2 = $('.side'); if (m2) m2.scrollTop = my; if (s2) s2.scrollTop = sy; }
   scrollTo(0, y);
 }
@@ -773,7 +773,7 @@ function plannerHtml() {
       return `<div class="vb" style="margin:6px 0"><div class="flow"><b>${esc(h.n)}</b>${objs}<span class="sn">${b ? `${p.all.length} candidate${p.all.length > 1 ? 's' : ''} · ` : ''}${same ? '= the same blocks as the hand-made scene' : b ? '≠ the hand-made scene: ' + esc(h.blocks.map((x) => x.b).join(' ')) : 'nothing possible'}</span></div>
         ${b ? b.explain.map((e) => explRow(b.W, e)).join('') : p.refused.slice(0, 3).map((r) => `<div class="sn">✕ ${esc(BK.TECHS[r.tech] ? BK.TECHS[r.tech].name : r.tech)}: ${esc(r.fails.map((f) => f.why).join(' · '))}</div>`).join('')}</div>`; }).join('');
     return `<details${k === 'PARK' ? ' open' : ''}><summary><b>${esc(K[k].n)}</b> <span class="sn">(${E.out.length} scene${E.out.length > 1 ? 's' : ''})</span> <button class="btn" data-planopen="${k}" type="button">▶ open the planned scenes in the editor</button></summary>${scs}</details>`; }).join('');
-  return `<div class="tk" id="tk-planner" style="--c:#ffd60a"><div class="hd"><b class="nm">🧭 The planner: the scene from its objectives</b> <span class="okb p">v0</span> ${mapChip('planner', '')}</div>
+  return `<div class="tk" id="tk-planner" style="--c:#ffd60a"><div class="hd"><b class="nm">🧭 The planner: the scene from its objectives</b> <span class="okb y">v0 · ✓ by you 10/12</span> ${mapChip('planner', '')}</div>
     <div class="quote">« From scene objectives you get blocks. … x does y because z which triggers a, where x y z a are classes from our system map. » (08/12)</div>
     <p class="sn">Given only the objectives, who is there and the place, the planner picks the technique, finds who plays each role (from their reasons), lays its blocks, merges two techniques when a block serves both, adds what a refused block needs (glue), plays it, and keeps the best. Below: each block with its <b>because</b> (typed) and what it <b>triggers</b>. In the editor: 🧭 Plan, under the objectives.</p>
     ${eps}</div>`;
@@ -794,6 +794,7 @@ function planScene() {
 }
 
 // ---------------------------------------------------------------- ⚖️ the same moment, three people · 📈 a trait that shifts (09/12)
+const HIS_1012 = { when: '10/12', v: 'up', q: '« I validate “🧭 The planner” and “⚖️ The same moment, three people” »' };
 function traitsHtml() {
   if (!BE.TRAIT_EX) return '';
   const rows = BE.TRAIT_EX.map((x) => { let who = '';
@@ -803,14 +804,14 @@ function traitsHtml() {
       const sh = st ? (st.effects || []).filter((f) => f.r === 'Δ').map((f) => f.t) : [];
       return `<div>${VAL_BAR(c.w)}<div style="margin:4px 0"><span class="tc ${got === 'no' ? 'bad' : got === 'torn' ? 'c' : 'r'}">${got === 'no' ? '✕ refuses' : got === 'torn' ? '〰 torn: does it, hesitating' : '✓ does it'}</span>${got !== x.expect[c.k] ? ` <b style="color:#f0b4ad">expected ${esc(x.expect[c.k])}</b>` : ''}</div>
         ${lines.length ? `<div class="lines">${lines.map(esc).join('<br>')}</div>` : ''}${why ? `<div class="sn">${esc(why)}</div>` : ''}${sh.map((t) => `<div class="sn">⚖️ ${esc(t)}</div>`).join('')}</div>`; }).join('');
-    return vbox(x.id, `traits · ${x.id} · ${x.what} → kind: ${x.expect.kind} · torn: ${x.expect.torn} · direct: ${x.expect.direct}`, `<div class="crit"><b>${esc(x.what)}</b> ${byb(x.by)} ${TC.block(x.block)} <span class="sn">only ${esc(who)}’s trait changes</span></div><div class="g3">${cells}</div>`); }).join('');
+    return vbox(x.id, `traits · ${x.id} · ${x.what} → kind: ${x.expect.kind} · torn: ${x.expect.torn} · direct: ${x.expect.direct}`, `<div class="crit"><b>${esc(x.what)}</b> ${byb(x.by)} ${TC.block(x.block)} <span class="sn">only ${esc(who)}’s trait changes</span></div><div class="g3">${cells}</div>`, HIS_1012); }).join('');
   const shifts = BE.SHIFT_EX.map((x) => { if (x.notBuilt) return `<div class="vb"><span class="tc bad">not built</span> <span class="tc o">${esc(x.kind)}</span> ${esc(x.what)}</div>`;
     const r = BE.shiftRun(x), t = BE.shiftTrack(r, x.who), W2 = r.W, w0 = ((W2.person(x.who).traits || [])[0] || {}).w;
     const seq = [{ n: 'before', w: w0 }, ...t.w.map((z) => ({ n: z.n, w: z.w }))];
     return vbox(x.id, `shift · ${x.id} · ${x.what}`, `<div class="crit"><span class="tc o">${esc(x.kind)}</span> <b>${esc(W2.name(x.who))}</b>: ${esc(x.what)} ${byb(x.by)}</div>
       <div class="flow">${seq.map((z) => `<div class="stp"><span class="sn">${esc(z.n)}</span>${VAL_BAR(z.w)}</div>`).join('<span class="ar">→</span>')}</div>
-      <div class="flow"><span class="sn">its history (kept on the trait):</span>${t.hist.map((h) => `<span class="tc ${h.size === 'major' ? 'bad' : 'c'}">${esc(h.scene)} · ${esc(h.kind)} ${esc(h.size)} · ${h.from} → ${h.to}${h.by ? ` · ${esc(W2.name(h.by))}` : ''}${h.block ? ` · ${esc(h.block)}` : ''}</span>`).join('')}</div>`); }).join('');
-  return `<div class="tk" id="tk-traits" style="--c:#3a8f6a"><div class="hd"><b class="nm">⚖️ The same moment, three people</b> <span class="okb p">draft</span>${mapChip('voice', '')}<span class="grow"></span><button class="btn y" data-copy="exv" type="button">📋 copy my verdicts</button></div>
+      <div class="flow"><span class="sn">its history (kept on the trait):</span>${t.hist.map((h) => `<span class="tc ${h.size === 'major' ? 'bad' : 'c'}">${esc(h.scene)} · ${esc(h.kind)} ${esc(h.size)} · ${h.from} → ${h.to}${h.by ? ` · ${esc(W2.name(h.by))}` : ''}${h.block ? ` · ${esc(h.block)}` : ''}</span>`).join('')}</div>`, HIS_1012); }).join('');
+  return `<div class="tk" id="tk-traits" style="--c:#3a8f6a"><div class="hd"><b class="nm">⚖️ The same moment, three people</b> <span class="okb y">✓ by you 10/12</span>${mapChip('voice', '')}<span class="grow"></span><button class="btn y" data-copy="exv" type="button">📋 copy my verdicts</button></div>
     <div class="quote">« Trait: Be kind 78% vs Be direct 22% » (08/12) · « do more, give torn / kind / direct examples » (08/12)</div>
     <p class="sn">One trait, two values: <b>kind</b> protects the other’s feelings, sacrifices their own goal · <b>direct</b> the reverse. A block that costs one of them asks the trait: ≥ ${C.SURE}% does it (or refuses), ${C.TORN}–${C.SURE - 1}% torn (a 0.9 s hesitation, then it comes out nervous). The chain and the people are the same in the 3 columns; only that trait changes.</p>
     ${rows}
@@ -848,17 +849,23 @@ function bankHtml() {
   const condsL = Object.entries(C.CONDS).map(([k, c]) => `<li><b>${esc(k)}</b>: ${esc(C.condLabel(k, CT[k] || []))} ${byb(c.by)}</li>`).join('');
   const rulesL = Object.entries(C.RULES).map(([k, r]) => `<li><b>${k} · ${esc(r.n)}</b> ${byb(r.by)}: ${esc(r.t)}</li>`).join('');
   const G = BK.GOAL, goal = G ? `<div class="quote" style="font-size:17px;font-weight:700">« ${esc(G.t)} » <span class="sn">(${esc(G.when)})</span></div>
-    <div class="sit"><span class="h">Is it true yet? (read on the code, ${esc(G.when)})</span><ul class="bul">${G.status.map(([m, n, t]) => `<li><b>${m} ${esc(n)}</b>: ${esc(t)}</li>`).join('')}</ul></div>` : '';
+    <div class="sit"><span class="h">Is it true yet? (read on the code, ${esc(G.statusWhen || G.when)})</span><ul class="bul">${G.status.map(([m, n, t]) => `<li><b>${m} ${esc(n)}</b>: ${esc(t)}</li>`).join('')}</ul></div>` : '';
   return `<div class="doc"><h2>📚 The technique bank</h2>${goal}
     <div class="quote">« Possible de garder purement l’infos de technique faites qqpart? Une banque actually clean? »</div>
     <p>Only the techniques that are made, in one file: <code>techniques-bank.js</code>. Nothing else in it. Each field names things that exist in the core (blocks, conditions, rules). <b>draft</b> = my reading, not validated by you yet.</p>
     <p class="sn">Each card ends with its <b>Examples</b>: open it, mark each box ✓ or ✗ (a reason if you want), then <button class="btn y" data-copy="exv" type="button">📋 copy my verdicts</button></p>
-    ${linksHtml()}
-    ${plannerHtml()}
-    ${cards}
-    ${traitsHtml()}
-    ${silHtml()}
-    <details><summary><b>The format, how a technique is made, the core’s vocabulary</b></summary>
+    ${cards}</div>`;
+}
+// 🔗 How it fits: the classes and their links, then the format of a technique and the core's vocabulary (moved out of the bank, 10/12)
+function sysHtml() {
+  const F = BK.FORMAT;
+  const fields = F.fields.map(([n, t]) => `<div class="f" style="--c:#3b6fb5"><b>${esc(n)}</b>${esc(t)}</div>`).join('');
+  const blocksL = Object.entries(C.BLOCKS).map(([k, B]) => `<li><b>${esc(exBlock(k))}</b> ${byb(B.by)} <span class="sn">— ${B.pre.map(([c]) => esc(c)).join(', ') || 'always'}</span></li>`).join('');
+  const CT = condEx();
+  const condsL = Object.entries(C.CONDS).map(([k, c]) => `<li><b>${esc(k)}</b>: ${esc(C.condLabel(k, CT[k] || []))} ${byb(c.by)}</li>`).join('');
+  const rulesL = Object.entries(C.RULES).map(([k, r]) => `<li><b>${k} · ${esc(r.n)}</b> ${byb(r.by)}: ${esc(r.t)}</li>`).join('');
+  return `<div class="doc">${linksHtml()}
+    <details><summary><b>The format of a technique, how one is made, the core’s vocabulary</b></summary>
     <h3>The format (B, your choice: ${esc(F.chosen.q)})</h3><div class="gab">${fields}</div>
     <h3>How a technique is made (the 5 steps)</h3><div class="quote">${esc(F.process.q)}</div><ol class="bul">${F.process.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
     <p class="sn">A technique can add blocks, conditions and audience rules when it needs them (each card says what it added). A new one is a reusable object: the next technique can name it.</p>
