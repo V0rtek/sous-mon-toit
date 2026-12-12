@@ -317,9 +317,10 @@ class Interpretation {   // NOUVEAU, à côté des règles du public (carte 15)
 - **colonne 1** : le script seul, avec, à chaque temps, la pose de chaque personnage et ce qui est vrai à ce moment (qui sait quoi, qui croit quoi : les vues de `S.beliefs`, A1). Puis la vidéo jouée.
 - **colonne 2** : un tableau pour ses commentaires, une ligne par réplique ou par temps. Il y marque ✓ / ✗, laquelle des 4 vérifications est touchée (et le type d'incohérence), et un mot.
 
-**État :** 12/12. Les outils sont faits ; aucun essai n'a encore tourné (pas de clé ici).
-- `MESURE.md` ; la page Écrire › 📏 The measure (`essais/creer/mesure/`) : les 10 types en vbox, l'IA seule (le bible du pilote → 3 épisodes) + le juge, la lecture où il marque (le juge caché tant qu'il n'a pas fini l'épisode), les chiffres avec l'accord juge / lui ; `run.js` et `count.js` en node ; 18 tests.
-- Il reste : ses ✓ / ✗ sur les types, puis lancer les 5 graines avec sa clé (dans la page, ou `MESURE_API_KEY` en variable d'environnement : sous le nom `ANTHROPIC_API_KEY`, la session ne la reçoit pas) et marquer.
+**État :** 12/12. Les outils sont faits, et 2 essais ont tourné.
+- `MESURE.md` ; la page Écrire › 📏 The measure (`essais/creer/mesure/`) : les 10 types en vbox, l'IA seule (le bible du pilote → 3 épisodes, chaque temps avec un visage et une pause) + le juge, la lecture où il marque (le juge caché tant qu'il n'a pas fini l'épisode), les chiffres avec l'accord juge / lui ; `run.js` (`MESURE_API_KEY`) et `count.js` en node ; 21 tests.
+- Les 2 essais (thirty, keeper ; Haiku écrit, Opus juge) : 6 épisodes, le juge trouve 9 incohérences (1,5 par épisode ; keeper ép. 3 : 6). Ce sont les chiffres du juge seul, pas encore une mesure : il faut ses marques.
+- Il reste : il lit et marque keeper ép. 3 et thirty ép. 2 (l'accord du juge) ; ses ✓ / ✗ sur les types ; les 3 autres graines.
 - Le vieux `essais/creer/mesure.js` est celui de Forge : pas touché.
 
 ---
