@@ -118,27 +118,75 @@
     },
   };
 
-  // ============================================================ Glue: a refused block → what makes its condition true
-  // Each fix: the condition that failed → the blocks to put just before (typed, from the place and the state).
-  const FIX = {
-    here: (S, W, x, sc, args) => { const p = args[0], A = S.act && W.act(S.act.k);
-      return { early: true, blocks: [{ b: 'arrives', s: { who: p } }, ...(A && A.invite && !S.act.with.includes(p) ? [{ b: 'joins', s: { who: p, to: S.act.with[0] } }, { b: 'accepts', s: { who: S.act.with[0] } }] : [])] }; },
-    inAct: (S, W, x, sc, args) => (S.act ? [{ b: 'joins', s: { who: args[0], to: S.act.with[0] } }, { b: 'accepts', s: { who: S.act.with[0] } }] : sc.act ? [{ b: 'starts', s: { who: args[0], act: sc.act } }] : null),
+  // ============================================================ Glue: a refused block → the blocks that make its condition true
+  // A2 (12/12): generic. Every block declares what it makes true (core.js BLOCKS[b].makes, in the conditions' own words). A
+  // condition fails → the blocks that make it (its slots from the condition, the others from what the scene has) → tried on
+  // the live state; if their own conditions fail, the same again for those (up to 3 deep). The shortest that works wins.
+  // 🗄️ the table FIX (here → arrives…, inAct → joins + accepts or starts), written by hand on 09/12: what it did now comes from
+  // the blocks' makes, and « who arrives where an inviting game goes on joins it » is a custom (below), not a fix.
+  const CUSTOMS = {   // C: what goes with a block, in a place: typed, said in the why (cls 'activity')
+    joinsTheGame: { after: 'arrives', t: 'who arrives where an inviting game goes on asks to join it',
+      want: (S, W, x) => (S.act && W.act(S.act.k) && W.act(S.act.k).invite && !S.act.with.includes(x.who) ? ['inAct', [x.who]] : null) },
   };
   const Glue = {
-    MAX: 6,
+    MAX: 6, DEPTH: 3,
+    makers(c) { if (!C.CONDS[c] || C.CONDS[c].story) return [];   // who knows what = the story: never glued
+      return Object.entries(C.BLOCKS).flatMap(([b, B]) => (B.makes || []).filter((m) => m[0] === c).map((m) => ({ b, B, m }))); },
+    // the slot values to try: the condition's arguments where makes names the slot; the others from the scene (typed)
+    options(W, S, sc, mk, args) {
+      const x = {}; mk.m.slice(1).forEach((ref, k) => { if (ref !== '*' && args[k] != null) x[ref] = args[k]; });
+      const people = uniq([...(S.present || []), ...(sc.here || []), ...(sc.comes || []), ...args.filter((a) => W.people.some((p) => p.id === a))]);
+      const dom = { person: people, witness: people, activity: uniq([sc.act, S.act && S.act.k].filter(Boolean)), info: W.infos.map((i) => i.id) };
+      let out = [x];
+      for (const [slot, ty] of Object.entries(mk.B.slots)) {
+        if (x[slot] != null || (mk.B.opt || []).includes(slot)) continue;
+        const D = dom[ty]; if (!D || !D.length) return [];
+        out = out.flatMap((o) => D.map((v) => ({ ...o, [slot]: v })));
+      }
+      return out.filter((o) => !(o.who && o.to && o.who === o.to));   // nobody does it to themself
+    },
+    holds(S, W, c, args) { return C.CONDS[c].test(S, W, ...args)[0]; },
+    // every sequence (shortest first) that makes c(args) true from S
+    solve(W, S, sc, c, args, depth) {
+      const out = [];
+      for (const mk of this.makers(c)) for (const x of this.options(W, S, sc, mk, args)) {
+        const sim = clone(S), r = C.apply(sim, W, mk.b, x, sc);
+        if (r.ok) { if (this.holds(sim, W, c, args)) out.push([{ b: mk.b, s: x }]); continue; }
+        if (depth <= 1) continue;
+        const f = r.fails.find((z) => this.makers(z.c).length); if (!f || (f.c === c && String(f.a) === String(args))) continue;
+        for (const sub of this.solve(W, S, sc, f.c, f.a, depth - 1)) {
+          const sim2 = clone(S); if (!sub.every((bl) => C.apply(sim2, W, bl.b, bl.s, sc).ok)) continue;
+          if (C.apply(sim2, W, mk.b, x, sc).ok && this.holds(sim2, W, c, args)) out.push([...sub, { b: mk.b, s: x }]);
+        }
+      }
+      return out.sort((a, b) => a.length - b.length);
+    },
+    // the fix for a refused block: the first failed condition some block makes, then the customs of what was added
+    fix(W, S, sc, bad) {
+      for (const f of bad.fails) {
+        if (!this.makers(f.c).length) continue;
+        const seq = this.solve(W, S, sc, f.c, f.a || [], this.DEPTH)[0]; if (!seq) continue;
+        const sim = clone(S), out = [];
+        for (const bl of seq) {
+          C.apply(sim, W, bl.b, bl.s, sc); out.push({ ...bl, from: { glue: f.c, for: bad.b, args: f.a } });
+          for (const [id, K] of Object.entries(CUSTOMS)) { if (K.after !== bl.b) continue; const w = K.want(sim, W, bl.s); if (!w) continue;
+            const more = this.solve(W, sim, sc, w[0], w[1], this.DEPTH)[0]; if (!more) continue;
+            for (const m of more) { C.apply(sim, W, m.b, m.s, sc); out.push({ ...m, from: { glue: w[0], custom: id, act: sim.act && sim.act.k, for: bl.b, args: w[1] } }); } }
+        }
+        return { early: !!C.BLOCKS[seq[0].b].early, blocks: out, c: f.c };
+      }
+      return null;
+    },
     run(seed, sc, before) {
       let blocks = sc.blocks, r, rs, glued = [];
       for (let k = 0; k <= this.MAX; k++) {
         r = C.play(seed, [...(before || []), { ...sc, blocks }]); rs = r.scenes[r.scenes.length - 1];
         const bad = rs.steps.find((s) => !s.ok); if (!bad) break;
-        const f = bad.fails.find((z) => FIX[z.c]); let add = f && FIX[f.c](bad.S, r.W, bad.x, sc, f.a || []);
-        if (!add) break;
-        const early = !Array.isArray(add) && add.early; if (!Array.isArray(add)) add = add.blocks;
-        const tagged = add.map((bl) => ({ ...bl, from: { glue: f.c, for: bad.b, args: f.a } }));
+        const live = C.play(seed, [...(before || []), { ...sc, blocks: blocks.slice(0, bad.i) }], { live: true }).live;
+        const add = this.fix(r.W, live, sc, bad); if (!add) break;
         // early: right after the pretext (who comes, comes at the start of the action), else just before the refused block
-        const at = early ? Math.min(bad.i, blocks.findIndex((bl) => !(bl.from && bl.from.pretext)) < 0 ? 0 : blocks.findIndex((bl) => !(bl.from && bl.from.pretext))) : bad.i;
-        blocks = [...blocks.slice(0, at), ...tagged, ...blocks.slice(at)]; glued.push(...tagged);
+        const first = blocks.findIndex((bl) => !(bl.from && bl.from.pretext)), at = add.early ? Math.min(bad.i, first < 0 ? 0 : first) : bad.i;
+        blocks = [...blocks.slice(0, at), ...add.blocks, ...blocks.slice(at)]; glued.push(...add.blocks);
       }
       return { blocks, r, rs, glued };
     },
@@ -160,6 +208,7 @@
       const because = [], triggers = [], x = st.x, P = W.person(x.who) || {};
       const f = bl.from || {};
       if (f.glue) because.push({ cls: 'condition', id: f.glue, for: f.for, args: f.args });
+      if (f.custom) because.push({ cls: 'activity', id: f.act, custom: f.custom });
       if (f.pretext) because.push({ cls: 'activity', id: f.pretext });
       if (f.direct) because.push({ cls: 'objective', id: f.direct, info: f.obj.info, loop: f.obj.loop || null });
       if (st.dodge) because.push({ cls: 'block', id: 'dodge', way: st.dodge });
@@ -256,6 +305,6 @@
     return { best: out[0] || null, all: out, refused, missing, W };
   }
 
-  const api = { DIRECT, Pick, Cast, Fill, Chain, Merge, FIX, Glue, Judge, Explain, MADE_BY_CHAIN, plan, startState, version: 'planner · 09/12' };
+  const api = { DIRECT, Pick, Cast, Fill, Chain, Merge, CUSTOMS, Glue, Judge, Explain, MADE_BY_CHAIN, plan, startState, version: 'planner · 12/12' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PLANNER = api;
 })(typeof window !== 'undefined' ? window : globalThis);

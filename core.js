@@ -628,14 +628,14 @@
     offerTo: { by: 'C', t: 'someone just asked {0} something', test: (S, W, p) => (S.offer && S.offer.to === p ? [true] : [false, `nobody asked ${W.name(p)} anything`]) },
     moveInAct: { by: 'C', t: '{0} belongs to the current activity', test: (S, W, g) => { const A = S.act && W.act(S.act.k);
       return A && A.moves[g] ? [true] : [false, A ? `this move doesn’t exist in ${A.n}${Object.keys(A.moves).length ? '' : ' (this activity has no moves that show a trait)'}` : 'no activity going on']; } },
-    knows: { by: 'C', t: '{0} knows {1} (an event taught it, or it’s about them)', test: (S, W, p, x) => {
+    knows: { by: 'C', story: true, t: '{0} knows {1} (an event taught it, or it’s about them)', test: (S, W, p, x) => {
       if (kn(S, p, x)) { const e = W.source(p, x); return [true, e ? `${W.name(p)} ${e.did}` : W.info(x) && W.info(x).about === p ? 'it’s about them' : 'they know it']; }
       return [false, `${W.name(p)} doesn’t know ${thatOf(W, x)}: nothing in the world taught it (➕ write a 📅 event: how they know)`]; } },
     notKnows: { by: 'C', t: '{0} doesn’t know {1} yet (otherwise there is nothing to ask)', test: (S, W, p, x) => (kn(S, p, x) ? [false, `${W.name(p)} already knows ${thatOf(W, x)}: they can’t ask about it`] : [true]) },
     about: { by: 'C', t: '{0} is about {1}', test: (S, W, x, q) => (W.info(x) && W.info(x).about === q ? [true] : [false, `${up(nameOf(W, x))}: it isn’t about ${W.name(q)}`]) },
     notYetKnowsThat: { by: 'C', t: '{0} doesn’t know yet that {1} knows {2}', from: 'replaces history rule h2: it is now a fact of the state',
       test: (S, W, q, p, x) => (!kThat(S, q, p, x) ? [true] : [false, `${W.name(q)} already knows that ${W.name(p)} knows: it doesn’t surprise anymore (it happened before)`]) },
-    knowsThat: { by: 'C', t: '{0} knows that {1} knows {2}', test: (S, W, q, p, x) => (kThat(S, q, p, x) ? [true] : [false, `${W.name(q)} doesn’t know that ${W.name(p)} knows ${thatOf(W, x)}: nothing let it show (you don’t ask « how do you know? » about nothing)`]) },
+    knowsThat: { by: 'C', story: true, t: '{0} knows that {1} knows {2}', test: (S, W, q, p, x) => (kThat(S, q, p, x) ? [true] : [false, `${W.name(q)} doesn’t know that ${W.name(p)} knows ${thatOf(W, x)}: nothing let it show (you don’t ask « how do you know? » about nothing)`]) },
     notSaid: { by: 'C', t: '{0} hasn’t been said in this scene', test: (S, W, x) => (!S.said.includes(x) ? [true] : [false, 'already said in this scene: it isn’t strange anymore']) },
     canSlip: { by: 'C', t: '{0} can come out through a detail (not a secret)', test: (S, W, x) => { const I = W.info(x), k = I && KINDS[I.kind];
       return k && k.bridges.length ? [true] : [false, `an info of kind « ${k ? k.n : '?'} » doesn’t come out through a detail: it takes an event that betrays it`]; } },
@@ -702,22 +702,27 @@
   };
   const B1 = (p, o) => ({ w: p, ...o });
   const TONE = { tone: 'tone' };
+  // makes (A2, 12/12): what the block makes true, in the conditions' own words: [condition, its slots…] ('*' = whoever the
+  // state says: accepts lets in the one who asked). The planner's glue reads these, not a table of fixes. early: placed at
+  // the start of the action (who comes, comes first). A condition no block makes (would, bridge, canSlip…) can't be glued.
+  // A « story » condition (knows, knowsThat: who knows what) is never glued: making someone tell a secret to fix a block
+  // would change the story. That is the author's call (an objective, a technique), not the glue's.
   const BLOCKS = {
-    arrives: { cat: 'move', by: 'C', n: '{who} arrives', slots: { who: 'person' }, pre: [['notHere', 'who'], ['canEnter']],
+    arrives: { cat: 'move', by: 'C', n: '{who} arrives', slots: { who: 'person' }, makes: [['here', 'who']], early: true, pre: [['notHere', 'who'], ['canEnter']],
       run: (S, W, x) => { S.present.push(x.who); return [{ n: `${W.name(x.who)} arrives.` }]; } },
-    leaves: { cat: 'move', by: 'C', n: '{who} leaves', slots: { who: 'person' }, pre: [['here', 'who'], ['canLeave', 'who']],
+    leaves: { cat: 'move', by: 'C', n: '{who} leaves', slots: { who: 'person' }, makes: [['notHere', 'who']], pre: [['here', 'who'], ['canLeave', 'who']],
       run: (S, W, x) => { S.present = S.present.filter((p) => p !== x.who); S.left.push(x.who); if (S.act) S.act.with = S.act.with.filter((p) => p !== x.who); if (S.question && S.question.to === x.who) S.question = null; return [{ n: `${W.name(x.who)} gets up and leaves.` }]; } },
-    starts: { cat: 'act', by: 'C', n: '{who} starts {act}', slots: { who: 'person', act: 'activity' }, lab: { act: 'the activity' }, pre: [['here', 'who'], ['actHere', 'act'], ['noAct']],
+    starts: { cat: 'act', by: 'C', n: '{who} starts {act}', slots: { who: 'person', act: 'activity' }, makes: [['inAct', 'who'], ['actOpen']], lab: { act: 'the activity' }, pre: [['here', 'who'], ['actHere', 'act'], ['noAct']],
       run: (S, W, x) => { S.act = { k: x.act, with: [x.who] }; return [{ n: W.act(x.act).setup.replace(/\{Q\}/g, W.name(x.who)), gw: x.who }]; } },
-    joins: { cat: 'act', by: 'C-lu', n: '{who} asks to join {to}', slots: { who: 'person', to: 'person' }, pre: [['here', 'who'], ['here', 'to'], ['actOpen'], ['inAct', 'to']],
+    joins: { cat: 'act', by: 'C-lu', n: '{who} asks to join {to}', slots: { who: 'person', to: 'person' }, makes: [['offerTo', 'to']], pre: [['here', 'who'], ['here', 'to'], ['actOpen'], ['inAct', 'to']],
       run: (S, W, x) => { S.offer = { from: x.who, to: x.to }; return [B1(x.who, { t: W.act(S.act.k).invite, gesture: 'sits', face: 'neutral' })]; } },
-    accepts: { cat: 'act', by: 'C', n: '{who} accepts', slots: { who: 'person' }, pre: [['offerTo', 'who']],
+    accepts: { cat: 'act', by: 'C', n: '{who} accepts', slots: { who: 'person' }, makes: [['inAct', '*']], pre: [['offerTo', 'who']],
       run: (S, W, x) => { S.act.with.push(S.offer.from); S.offer = null; return [B1(x.who, { t: W.act(S.act.k).accept, face: 'neutral' })]; } },
     plays: { cat: 'act', by: 'C', n: '{who} plays: {move}', slots: { who: 'person', move: 'move' }, pre: [['inAct', 'who'], ['moveInAct', 'move']],
       run: (S, W, x) => [{ n: W.act(S.act.k).moves[x.move].see.replace(/\{Q\}/g, W.name(x.who)), gw: x.who }] },
     says: { cat: 'talk', by: 'C', n: '{who} says to {to}: {line}', slots: { who: 'person', to: 'person', line: 'line', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to']],
       run: (S, W, x) => [B1(x.who, { t: line(W, x.line).t, face: 'neutral' })] },
-    letsSlip: { cat: 'talk', by: 'J', n: '{who} lets {to} see they know {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'],
+    letsSlip: { cat: 'talk', by: 'J', n: '{who} lets {to} see they know {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], makes: [['knowsThat', 'to', 'who', 'info']],
       from: 'his block [information bizarrement connue de l’autre] (05/12), made generic: any block that passes an info without saying it carries the 🌉 bridge',
       pre: [['here', 'who'], ['here', 'to'], ['knows', 'who', 'info'], ['about', 'info', 'to'], ['canSlip', 'info'], ['notYetKnowsThat', 'to', 'who', 'info'], ['notSaid', 'info'], ['bridge', 'to', 'info', '@'], ['would', 'who', '@']],
       run: (S, W, x, ctx) => {
@@ -727,15 +732,15 @@
         const out = [B1(x.who, { t: p.line, ...typed(d), face: d.face, look: d.look })];
         if (F && F.after) out.push(B1(x.who, { sil: F.after.sil, ...typed(F.after), face: F.after.face, look: F.after.look }));
         return out; } },
-    tells: { cat: 'talk', by: 'C', n: '{who} tells {to}, plainly: {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['knows', 'who', 'info'], ['trusts', 'who', 'to', 'info']],
+    tells: { cat: 'talk', by: 'C', n: '{who} tells {to}, plainly: {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, makes: [['knows', 'to', 'info'], ['knowsThat', 'to', 'who', 'info']], opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['knows', 'who', 'info'], ['trusts', 'who', 'to', 'info']],
       run: (S, W, x) => { const I = W.info(x.info); learn(S, x.to, x.info); S.said.push(x.info); learn(S, 'public', x.info);
         if (I.about !== x.to) believe(S, x.to, { k: 'knows', who: x.who, info: x.info }, { src: S.at });
         return [B1(x.who, { t: I.clear || `(says it: ${I.v})`, face: 'neutral' })]; } },
-    asks: { cat: 'talk', by: 'J', n: '{who} asks {to} about {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['notKnows', 'who', 'info'], ['knows', 'to', 'info'], ['would', 'who', '@']],
+    asks: { cat: 'talk', by: 'J', n: '{who} asks {to} about {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, makes: [['asked', 'to']], opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['notKnows', 'who', 'info'], ['knows', 'to', 'info'], ['would', 'who', '@']],
       run: (S, W, x) => { const I = W.info(x.info), A = S.act && S.act.with.includes(x.who) && W.act(S.act.k), t = questionOf(W, I);
         S.question = { from: x.who, to: x.to, on: x.info, betrays: [x.info], t, names: false };
         return [B1(x.who, { t: (anx(S, x.who) ? '… ' : '') + t, ...(A && A.askHow ? { at: 'activity', look: 'away' } : {}), face: 'neutral' })]; } },
-    asksHow: { cat: 'talk', by: 'C-lu', n: '{who} asks {to} how they know {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['knowsThat', 'who', 'to', 'info'], ['would', 'who', '@']],
+    asksHow: { cat: 'talk', by: 'C-lu', n: '{who} asks {to} how they know {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, makes: [['asked', 'to']], opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['knowsThat', 'who', 'to', 'info'], ['would', 'who', '@']],
       run: (S, W, x) => { const I = W.info(x.info), e = W.source(x.to, x.info), t = noticeOf(W, I);
         S.question = { from: x.who, to: x.to, on: x.info, how: true, betrays: e ? [e.id, ...(e.betrays || [])] : [], t, names: I.kind === 'identity' };
         return [B1(x.who, { sil: anx(S, x.who) ? 1500 : 1200, gesture: 'stops', face: 'doubt' }), B1(x.who, { t: (anx(S, x.who) ? '… ' : '') + t, face: 'suspicious' })]; } },
@@ -787,7 +792,7 @@
         return [B1(x.who, { how: A.n.replace('{to}', x.to ? W.name(x.to) : 'them'), act: x.action, ...(x.to ? { to: x.to } : {}), ...(A.sfx ? { sfx: A.sfx } : {}), ...(A.leaves ? { exit: x.who } : {}), ...(A.arrives ? { enter: x.who } : {}) })]; } },
     happens: { cat: 'show', by: 'C', n: 'heard: {sound}', slots: { sound: 'sound' }, pre: [['soundHere', 'sound']],
       run: (S, W, x) => [{ sfx: W.place(S.place).events[x.sound] }] },
-    sees: { cat: 'show', by: 'C', n: '{who} sees {fact}', lab: { fact: 'what we show' }, slots: { who: 'witness', fact: 'fact' }, pre: [['showable', 'fact']],
+    sees: { cat: 'show', by: 'C', n: '{who} sees {fact}', lab: { fact: 'what we show' }, slots: { who: 'witness', fact: 'fact' }, makes: [['knows', 'who', 'fact']], pre: [['showable', 'fact']],
       run: (S, W, x) => { const E = W.evt(x.fact), I = W.info(x.fact), add = [x.fact, ...(E ? E.betrays || [] : [])];
         for (const t of add) { learn(S, 'public', t); learn(S, x.who, t); }
         return [E ? { ins: up(E.trace) } : { n: I.shows || `We see: ${I.v}.` }]; } },
@@ -1018,8 +1023,8 @@
   // ===================================================================== 9. PLAY: linked scenes, in order, on the same world
   // scenes: [{ id, n, place, here: [already there], moods?: { person: emotion }, objectives: [...], goals?: { person: goal },
   //            blocks: [{ b, s: { slot: value }, t?: a line written by hand, j?: how it's played, written by hand, by? }] }]
-  function play(seed, scenes) {
-    const W = world(seed); let P = state0(W); const out = [];
+  function play(seed, scenes, opts) {
+    const W = world(seed); let P = state0(W); const out = []; let live = null;
     scenes.forEach((sc, si) => {
       const mood = {}; for (const p of W.people) mood[p.id] = p.mood || 'relaxed'; Object.assign(mood, sc.moods || {});
       const S = { ...clone(P), scene: sc.id, place: sc.place, act: null, present: [...(sc.here || [])], offer: null, question: null, said: [], flinched: [], mood, inner: {}, left: [] };
@@ -1069,13 +1074,22 @@
       const fS = snap(S, W), gl = Object.entries(goals).map(([p, g]) => ({ p, ...g, t: GOALS[g.k].t(W, g), st: GOALS[g.k].st(fS, W, g, p) }));
       out.push({ id: sc.id, n: sc.n, place: sc.place, start: startEff, steps, end, techs, objectives, goals: gl, S: fS });
       P = {}; for (const k of PERSIST) P[k] = clone(S[k]);
+      if (opts && opts.live && si === scenes.length - 1) live = clone(S);
     });
-    return { W, scenes: out, final: { ...P, ...views(P, W) } };   // the views: for the pages that show them (read-only)
+    return { W, scenes: out, final: { ...P, ...views(P, W) }, ...(live ? { live } : {}) };   // the views: for the pages that show them (read-only)
   }
   function snap(S, W) { const s = clone({ traits: S.traits, present: S.present, act: S.act, question: S.question, beliefs: S.beliefs, ...views(S, W), loops: S.loops, flinched: S.flinched, mood: S.mood, inner: S.inner, left: S.left }); return { ...s, ...reading(S, W) }; }
 
   // ===================================================================== 10. WHAT A SLOT ACCEPTS, HERE (for the editor)
   // For a block at position i of a scene: each possible value of the slot, ✓ or ✗ with the reason (the chain is replayed with it).
+  // one block on a live state (A2): its conditions, then what it changes. The state only: no audience rules, no beats kept.
+  function apply(S, W, b, x, sc) {
+    const B = BLOCKS[b]; if (!B) return { ok: false, fails: [{ c: '?', a: [] }] };
+    const ctx = { i: 0, steps: [], extra: {}, sc: sc || {}, x, b };
+    const fails = B.pre.map(([c, ...a]) => { const r = CONDS[c].test(S, W, ...a.map((k) => (k === '@' ? ctx : x[k]))); return { c, a: a.filter((k) => k !== '@').map((k) => x[k]), ok: r[0], why: r[1] || '' }; }).filter((r) => !r.ok);
+    if (fails.length) return { ok: false, fails };
+    S.at = { scene: S.scene, i: -1, b }; B.run(S, W, x, ctx); return { ok: true };
+  }
   function trySlot(seed, scenes, si, bi, slot, value) {
     const sc2 = clone(scenes); const bl = sc2[si].blocks[bi]; bl.s = { ...(bl.s || {}), [slot]: value };
     const before = play(seed, scenes.slice(0, si + 1)).scenes[si].steps, r = play(seed, sc2.slice(0, si + 1)), st = r.scenes[si].steps[bi];
@@ -1173,6 +1187,6 @@
   function prompt(id, seed, d, before, extra) { return `${isolate(id)}\n\n—— THE SCENE ——\n${context(seed, d, before, extra)}\n\n${TASK}`; }
 
   const api = { version: 'core · 07/12 (English; was noyau v2)', SILENCES, SILENCE_BY_FEELING, silenceOf, whyOf, GAZES, CUTOFF, WORDS, TIMING, VOLUME, GESTURES, TYPED, SAID_AS, howOf, STAKES, VALUES, COSTS, wouldOf, dodgeOf, SURE, TORN, MINOR, FAR, TYPES, CATS, BLOCKS, CONDS, RULES, TECHS, HIST, OBJECTIVES, GOALS, GOAL_IC, PLACES, ACTS, ROLES, TRAITS, LINES, DODGES, FACES, EMOTIONS, TONES, FORMS, BRIDGE_N,
-    KINDS, MOTIVES, LOOP_IC, accepts, line, condLabel, world, state0, SURE_B, SUSPECT_MIN, TRUSTS_MIN, QUALITIES, EV_ACTS, INTERPRET, believe, holds, rowOf, views, claimText, bridgeOf, play, trySlot, build, finish, isolate, context, prompt, TASK, sayOf, thatOf, deepOf };
+    KINDS, MOTIVES, LOOP_IC, accepts, line, condLabel, world, state0, SURE_B, SUSPECT_MIN, TRUSTS_MIN, QUALITIES, EV_ACTS, INTERPRET, believe, holds, rowOf, views, claimText, bridgeOf, play, apply, trySlot, build, finish, isolate, context, prompt, TASK, sayOf, thatOf, deepOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

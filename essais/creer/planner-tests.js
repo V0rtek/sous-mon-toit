@@ -36,4 +36,18 @@ t('a trap the planner avoids: « You know when to stop » (weak link) isn’t ch
 t('nothing possible → nothing invented: the passenger (no move), and why', () => { const o = B.SIT.find((x) => x.id === 't4'), { seed, d } = B.sit(o);
   const p = PL.plan(seed, { id: 't4', place: o.place, act: o.act, here: ['p', 'q'], objectives: d.objectives }); return !p.best && p.refused.some((r) => r.fails.some((f) => f.c === 'bridge')); });
 t('the way out is chosen in the technique’s order (dodges first), the others stay as candidates', () => { const P = chain(K.PARK, K.PARK_SCENES); return P[1].all.length >= 3 && P[1].best.combo.find((c) => c.tech === 'dontAnswer').way === 'dodges'; });
+// ---- A2 (12/12): every block declares what it makes true → the glue is generic (no table of fixes)
+t('A2 · every block that can be glued declares what it makes true, in the conditions’ own words (a condition id + slots)', () => Object.entries(C.BLOCKS).filter(([, B]) => B.makes).every(([, B]) => B.makes.every((m) => C.CONDS[m[0]] && m.slice(1).every((r) => r === '*' || B.slots[r]))) && !PL.FIX);
+t('A2 · a question nobody brought: Theo dodges, nobody asked → the glue finds « Sam asks Theo » by itself (asks makes « asked »), and says why', () => {
+  const sc = { ...K.CAR_SCENES[0], blocks: [{ b: 'starts', s: { who: 'sam', act: 'ride' } }, { b: 'dodges', s: { who: 'theo', dodge: 'auto' } }] }, g = PL.Glue.run(K.CAR, sc, []);
+  const q = g.glued.find((x) => x.b === 'asks'); return q && q.s.who === 'sam' && q.s.to === 'theo' && q.from.glue === 'asked' && q.from.for === 'dodges' && g.rs.steps.every((x) => x.ok); });
+t('A2 · two deep: Ray must be in the dice game → joins (makes « offerTo ») then accepts (makes « inAct »), found by search, not written', () => {
+  const sc = { ...K.TAVERN_SCENES[0], blocks: [{ b: 'starts', s: { who: 'justin', act: 'dice' } }, { b: 'arrives', s: { who: 'ray' } }, { b: 'plays', s: { who: 'ray', move: Object.keys(require('../../core.js').ACTS.dice.moves)[0] } }] }, g = PL.Glue.run(K.TAVERN, sc, []);
+  return g.glued.map((x) => x.b).join(' ') === 'joins accepts' && g.rs.steps.every((x) => x.ok); });
+t('A2 · a story condition (Sam must know Theo’s secret) is never glued: no confession invented to fix a block; the version is refused', () => {
+  const sc = { ...K.CAR_SCENES[0], blocks: [{ b: 'starts', s: { who: 'sam', act: 'ride' } }, { b: 'letsSlip', s: { who: 'sam', to: 'theo', info: 'i_love' } }] }, g = PL.Glue.run(K.CAR, sc, []);
+  return g.glued.length === 0 && g.rs.steps.some((x) => !x.ok); });
+t('A2 · the custom « who arrives where an inviting game goes on asks to join » is typed and said (cls activity), not a fix', () => { const P = chain(K.PARK, K.PARK_SCENES), e = P[1].best.explain.find((x) => x.does === 'joins');
+  return e.because.some((l) => l.cls === 'activity' && l.custom === 'joinsTheGame') && PL.CUSTOMS.joinsTheGame; });
+
 console.log(`${ok}/${n}`);

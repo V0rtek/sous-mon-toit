@@ -154,6 +154,14 @@ class Interpretation {   // NOUVEAU, à côté des règles du public (carte 15)
 
 **Fini quand :** les 13 tests du planner passent sans `FIX`, et une technique qui a besoin d'une question qu'aucune autre n'apporte trouve `asks` toute seule.
 
+**État A2 :** 12/12, **fait, vérifié.**
+- Chaque bloc qu'on peut coller déclare `makes` dans les mots des conditions (`arrives` → `here(who)`, `joins` → `offerTo(to)`, `accepts` → `inAct(*)`, `asks` → `asked(to)`…).
+- `Glue.solve` part d'une condition ratée, prend les blocs qui la rendent vraie, et remplit leurs autres cases avec ce que la scène a (des gens, l'activité, les infos). Il les essaie sur l'état vivant (`C.apply`), jusqu'à 3 de profondeur, et garde le plus court.
+- `FIX` est parti (🗄️ dans `planner.js`). « Qui arrive là où un jeu invite demande à le rejoindre » est une coutume typée (`CUSTOMS.joinsTheGame`), dite dans le pourquoi.
+- **Une règle que j'ai ajoutée (C) :** une condition d'histoire (`knows`, `knowsThat` : qui sait quoi) n'est **jamais** collée. Sinon la colle inventait un aveu (« Theo dit son secret à Sam ») pour réparer un bloc.
+- Les mêmes chaînes sur tous les tests (les plans identiques à avant). Les tests du planner passent de 13 à 18.
+- **Écart avec le plan :** les conditions restent des fonctions. Il n'a pas fallu les réécrire en données : les blocs déclarent ce qu'ils rendent vrai dans les noms des conditions, et la recherche *essaie* les blocs au lieu de raisonner sur leur code. C'est plus simple et exact, mais plus lent (on rejoue). Ça tient aujourd'hui ; avec 30 techniques, à mesurer.
+
 ### A3. Une étape optionnelle a un « sinon », choisi par la personne
 
 - Petit, une fois A2 fait.
