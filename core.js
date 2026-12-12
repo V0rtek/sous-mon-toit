@@ -1133,6 +1133,8 @@
         const effects = eff0.map((e) => ({ ...e, t: up(e.t) }));
         done({ ok: true, pre, beats, effects, extra: ctx.extra, dodge: ctx.dodge });
       });
+      // the live state (for the planner: what is true right after the last block) = before the scene cuts
+      if (opts && opts.live && si === scenes.length - 1) live = clone(S);
       // the scene cuts: a waiting question stays unanswered (R3)
       const end = { q: S.question ? clone(S.question) : null, effects: [] };
       if (S.question) { held(S, W, S.question, steps.length, { steps, dodge: 'scene-cut' }, end.effects); end.effects.unshift({ r: 'R3', t: `the scene cuts: « ${S.question.t} » stays unanswered` }); end.effects = end.effects.map((e) => ({ ...e, t: up(e.t) })); S.question = null; }
@@ -1143,7 +1145,6 @@
       const fS = snap(S, W), gl = Object.entries(goals).map(([p, g]) => ({ p, ...g, t: GOALS[g.k].t(W, g), st: GOALS[g.k].st(fS, W, g, p) }));
       out.push({ id: sc.id, n: sc.n, place: sc.place, start: startEff, steps, end, techs, objectives, goals: gl, S: fS });
       P = {}; for (const k of PERSIST) P[k] = clone(S[k]);
-      if (opts && opts.live && si === scenes.length - 1) live = clone(S);
     });
     return { W, scenes: out, final: { ...P, ...views(P, W) }, ...(live ? { live } : {}) };   // the views: for the pages that show them (read-only)
   }
@@ -1256,6 +1257,6 @@
   function prompt(id, seed, d, before, extra) { return `${isolate(id)}\n\n—— THE SCENE ——\n${context(seed, d, before, extra)}\n\n${TASK}`; }
 
   const api = { version: 'core · 07/12 (English; was noyau v2)', SILENCES, SILENCE_BY_FEELING, silenceOf, whyOf, GAZES, CUTOFF, WORDS, TIMING, VOLUME, GESTURES, TYPED, SAID_AS, howOf, STAKES, VALUES, COSTS, wouldOf, dodgeOf, SURE, TORN, MINOR, FAR, TYPES, CATS, BLOCKS, CONDS, RULES, TECHS, HIST, OBJECTIVES, GOALS, GOAL_IC, PLACES, ACTS, ROLES, TRAITS, LINES, DODGES, FACES, EMOTIONS, TONES, FORMS, BRIDGE_N,
-    KINDS, MOTIVES, LOOP_IC, accepts, line, condLabel, world, state0, SURE_B, SUSPECT_MIN, TRUSTS_MIN, READS, WONDER0, QUALITIES, EV_ACTS, INTERPRET, CONVICTIONS, believe, holds, rowOf, views, claimText, bridgeOf, play, apply, trySlot, build, finish, isolate, context, prompt, TASK, sayOf, thatOf, deepOf };
+    KINDS, MOTIVES, LOOP_IC, accepts, line, condLabel, world, state0, SURE_B, SUSPECT_MIN, TRUSTS_MIN, READS, WONDER0, QUALITIES, EV_ACTS, INTERPRET, CONVICTIONS, believe, holds, rowOf, views, claimText, bridgeOf, play, apply, goalsOf, trySlot, build, finish, isolate, context, prompt, TASK, sayOf, thatOf, deepOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -217,13 +217,13 @@ table.tcond td{font-size:12.5px}table.tcond tr.no td{background:#3b1a17;color:#f
 </header>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
-<script src="../../techniques-bank.js?v=20261213010000"></script>
+<script src="../../techniques-bank.js?v=20261213020000"></script>
 <script src="../../places/places.js?v=20261208010000"></script>
-<script src="../../core.js?v=20261213010000"></script>
-<script src="../../planner.js?v=20261213010000"></script>
+<script src="../../core.js?v=20261213020000"></script>
+<script src="../../planner.js?v=20261213020000"></script>
 <script src="core-cases.js?v=20261212200000"></script>
 <script src="bench.js?v=20261212200000"></script>
-<script src="core-tests.js?v=20261213010000"></script>
+<script src="core-tests.js?v=20261213020000"></script>
 <script src="minivid.js?v=20261212200000"></script>
 <script src="../../chars.js"></script>
 <script src="pilote.js?v=20261212200000"></script>
@@ -758,7 +758,7 @@ function linksHtml() {
 function explRow(W2, e) {
   const B = C.BLOCKS[e.does];
   const ch = (l, kind) => `<span class="tc ${kind}">${esc(PLN.Explain.link(W2, l))}</span>`;
-  const bc = e.because.map((l) => ch(l, l.cls === 'technique' ? 'p' : l.cls === 'objective' ? 'o' : 'c')).join(''), tr = e.triggers.map((l) => ch(l, l.cls === 'rule' && l.ok === false ? 'bad' : 'r')).join('');
+  const bc = e.because.map((l) => ch(l, l.cls === 'technique' ? 'p' : l.cls === 'objective' || l.cls === 'mind' ? 'o' : 'c')).join(''), tr = e.triggers.map((l) => ch(l, l.cls === 'rule' && l.ok === false ? 'bad' : 'r')).join('');
   return `<div class="pl"><span class="w">${esc(W2.name(e.who))}</span><div class="flow">${TC.block(e.does, [], e.ok ? '' : 'bad')}${bc ? `<span class="ar">because</span>${bc}` : ''}${tr ? `<span class="ar">→ triggers</span>${tr}` : ''}${e.fails.map((f) => `<span class="tc bad">✕ ${esc(f.why)}</span>`).join('')}</div></div>`;
 }
 const PLAN_EP = [['PARK', 'PARK_SCENES'], ['TAVERN', 'TAVERN_SCENES'], ['CAR', 'CAR_SCENES']];
@@ -769,6 +769,16 @@ function planEpisode(seedK) {
     const p = PLN.plan(seed, sc, before); out.push({ h, sc, p }); before.push({ ...sc, blocks: p.best ? p.best.blocks.map(({ b, s }) => ({ b, s })) : h.blocks });
   }
   return { seed, out, scenes: before };
+}
+// A4 (12/12): the people act on their goals. Two opposed goals, nothing written by hand: the moving car vs the park.
+function turnsHtml() {
+  if (!PLN || !PLN.Turns) return '';
+  const col = (place, act, label) => { const p = PLN.plan(K.CAR, { id: 'v1', n: label, place, act, here: ['sam', 'theo'], objectives: [], goals: { sam: { k: 'learn', info: 'i_love' } } }, [], { turns: true }), b = p.best; if (!b) return '<div>—</div>';
+    const lines = b.r.steps.flatMap((st) => st.beats.map((j) => (j.t ? `${b.W.name(j.w)}: « ${j.t} »` : j.sil ? `${b.W.name(j.w)}: [${(j.sil / 1000).toFixed(1)} s${j.how ? `, ${j.how}` : ''}]` : j.n || ''))).filter(Boolean);
+    return `<div><b>${esc(label)}</b> <span class="sn">${b.score.acted} acted on their goal · ${b.score.conflict} conflict</span>${b.explain.map((e) => explRow(b.W, e)).join('')}<div class="lines" style="margin-top:6px">${lines.map(esc).join('<br>')}</div></div>`; };
+  return `<h4 style="margin:12px 0 4px">🗣️ The people act on their goals (A4, 12/12)</h4>
+    <p class="sn">No objective, no technique, no block written: only <b>Sam wants to find out</b> that Theo loves him (given), <b>Theo wants to keep it hidden</b> (from his shame). After each block, the one on the spot answers with their goal’s move, if it holds; when nobody is on the spot, whoever still has an open goal presses. A move the person refuses (their conditions, <i>would</i>, <i>dares</i>) isn’t placed. The table goal → move is mine (C): find out = ask, twice, then let it go · keep hidden = silence, then the dodge, then leave if they can.</p>
+    ${vbox('a4-duel', 'A4 · the people act on their goals: Sam wants to know, Theo hides it (moving car vs park)', `<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:12px">${col('car', 'ride', '🚗 The moving car (nobody can leave)')}${col('park', 'chess', '♟️ The park (Theo can leave)')}</div>`)}`;
 }
 function plannerHtml() {
   if (!PLN) return '';
@@ -781,7 +791,7 @@ function plannerHtml() {
   return `<div class="tk" id="tk-planner" style="--c:#ffd60a"><div class="hd"><b class="nm">🧭 The planner: the scene from its objectives</b> <span class="okb y">v0 · ✓ by you 10/12</span> ${mapChip('planner', '')}</div>
     <div class="quote">« From scene objectives you get blocks. … x does y because z which triggers a, where x y z a are classes from our system map. » (08/12)</div>
     <p class="sn">Given only the objectives, who is there and the place, the planner picks the technique, finds who plays each role (from their reasons), lays its blocks, merges two techniques when a block serves both, adds what a refused block needs (glue), plays it, and keeps the best. Below: each block with its <b>because</b> (typed) and what it <b>triggers</b>. In the editor: 🧭 Plan, under the objectives.</p>
-    ${eps}</div>`;
+    ${eps}${turnsHtml()}</div>`;
 }
 function planOpen(k) {
   const E = planEpisode(k), id = `plan-${k.toLowerCase()}`, st = { id, n: `🧭 ${K[k].n} · planned`, world: clone(E.seed), scenes: clone(E.scenes).map((sc) => ({ ...sc, blocks: sc.blocks.map(({ b, s }) => ({ b, s })) })), see: 'Planned from the objectives only (planner.js). Compare with the hand-made story.' };
@@ -792,7 +802,7 @@ function planOpen(k) {
 function planScene() {
   const sc = H.scenes[cur], act = ((sc.blocks || []).find((b) => b.b === 'starts') || { s: {} }).s.act || ((W().place(sc.place) || {}).acts || [])[0];
   const comes = H.world.people.map((p) => p.id).filter((p) => !(sc.here || []).includes(p));
-  const p = PLN.plan(H.world, { ...sc, act, comes, blocks: [] }, H.scenes.slice(0, cur));
+  const p = PLN.plan(H.world, { ...sc, act, comes, blocks: [] }, H.scenes.slice(0, cur), { turns: true });   // A4: the people act on their goals
   if (!p.best) { toast(`🧭 nothing possible: ${p.refused[0] ? p.refused[0].fails.map((f) => f.why).join(' · ') : 'no technique for these objectives'}`, 'bad'); return; }
   sc.blocks = p.best.blocks.map(({ b, s }) => ({ b, s })); sel = -1; editAt = -1; rerun(true); render();
   toast(`🧭 planned: ${p.best.score.obj}/${p.best.score.objOf} objectives · ${p.all.length} candidates`, 'ok');

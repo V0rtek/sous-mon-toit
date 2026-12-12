@@ -211,6 +211,18 @@ class Interpretation {   // NOUVEAU, à côté des règles du public (carte 15)
 
 **Fini quand :** une scène avec deux buts opposés montre le va-et-vient, et chaque bloc s'écrit « x fait y parce qu'il veut z → ce qui déclenche a », où chaque terme est une carte.
 
+**État A4 :** 12/12 (nuit), **fait, vérifié** (planner 28/28).
+- **La table but → coup** (`MOVES` dans `planner.js`, C, à valider par lui) : apprendre = demander, deux fois, puis laisser tomber · la source = « comment tu sais ? », une fois · cacher = quand on lui demande : se taire, puis esquiver, puis partir s'il peut · déstabiliser = laisser filer quelque chose sur l'autre · s'éloigner = partir.
+- **Le tour** (`Turns`) : après chaque bloc, celui qui est sur la sellette répond par le coup de son but, s'il tient. C'est celui à qui une question est posée, sinon celui que le bloc visait, sinon celui qui avait posé la question qui vient d'être close. Quand la chaîne est finie, quelqu'un dont le but est encore ouvert relance. Un bloc qui sert un but compte comme un coup, qu'il vienne de la technique ou de la personne : personne ne répète.
+- **L'autorité** : un bloc de la technique que la personne refuse est remplacé par son coup (« instead of « asksHow », refused »).
+- **La fin** : plus personne n'a de coup, ou il reste moins de 2 personnes. Laisser tomber ou partir clôt le but.
+- **Judge** : +1 par personne qui a agi pour son but, +2 par conflit (trouver / cacher, la même info).
+- **Le test** : Sam veut savoir, Theo cache (rien d'écrit, ni objectif, ni technique). Dans la voiture qui roule : Sam demande → Theo se tait → esquive → Sam redemande → Theo esquive → Sam laisse tomber. Au parc, Theo part à la 2ᵉ question. Chaque bloc dit « parce qu'il veut … » (carte 17). C'est à voir dans 🧭 Planner › 🗣️, avec une box ✓/✗ pour lui.
+- Sur les 4 histoires : avec ou sans les buts, **les mêmes plans** (les techniques font déjà ce que les buts veulent). Le bouton 🧭 Plan de l'éditeur fait jouer les buts.
+- **Corrigé en route :** l'état « vivant » de `play` était pris après la fin de scène (la question en attente déjà effacée). Ça faussait aussi la colle.
+- **Plat, à voir avec lui :** Sam redemande avec **la même phrase** (« Seeing anyone these days? »), et Theo redit « Forget it. ». Il manque une façon d'insister (un ton, ou une 2ᵉ forme de la question) et une 2ᵉ esquive. C'est un manque de mots, pas de logique : je n'ai rien inventé.
+- **Pas fait :** plusieurs buts par personne (un seul aujourd'hui) ; l'émotion qui choisit le coup (la colère → agit avant de parler) ; le pilote ne passe pas encore par `turns`.
+
 **État :** 12/12. **A1 fait, vérifié** (la carte 21 dans `system.js`, ✓) :
 - `S.beliefs` est le seul endroit où le moteur range qui croit quoi. Les 4 listes ne sont plus que des vues, pour les pages, les tests et les prompts (🗄️ sur la carte).
 - Les 60 sorties d'avant sont **identiques** : les 3 histoires, les 45 situations du banc, les lieux, les plans du planner. Tous les tests passent : 60 · 13 · 40 · 19.

@@ -63,4 +63,23 @@ t('A3 · J direct 80 %: scared, he asks anyway → the main step (asksHow) wins'
 t('A3 · no shame on Tuesdays: J isn’t scared → asksHow (the else only when the main can’t)', () => { const b = sc4of(park((p) => ({ ...p, motives: [] })));
   return b.blocks.some((x) => x.b === 'asksHow' && x.s.who === 'j') && !b.combo[0].alt; });
 
+// A4 (12/12): the people act on their goals (the author proposes, the person disposes)
+const duel = (place, act) => PL.plan(K.CAR, { id: 'v1', n: 'duel', place, act, here: ['sam', 'theo'], objectives: [], goals: { sam: { k: 'learn', info: 'i_love' } } }, [], { turns: true }).best;
+const seq = (b) => b.blocks.map((x) => `${x.b}(${x.s.who})`).join(' ');
+t('A4 · two opposed goals in the moving car (Sam wants to know, Theo hides it): the back-and-forth, nothing written by hand', () => {
+  const b = duel('car', 'ride'); return seq(b) === 'starts(sam) asks(sam) silent(theo) dodges(theo) asks(sam) dodges(theo) dropsIt(sam)' && b.r.steps.every((x) => x.ok); });
+t('A4 · each move says « x does y because they want z » (a typed link, card 17 mind)', () => { const b = duel('car', 'ride');
+  return b.explain.filter((e) => e.does !== 'starts').every((e) => e.because.some((l) => l.cls === 'mind' && C.GOALS[l.id])) && /wants to keep Sam from learning/.test(PL.Explain.toText(K.CAR.people ? require('../../core.js').play(K.CAR, []).W : null, b.explain[2])); });
+t('A4 · the place decides: in the park Theo can leave → on the 2nd question he leaves (in the moving car he dodges again)', () => /asks\(sam\) leaves\(theo\)$/.test(seq(duel('park', 'chess')))); 
+t('A4 · Judge: 2 people acted, 1 conflict (to find out / to keep hidden, the same info)', () => { const s = duel('car', 'ride').score; return s.acted === 2 && s.conflict === 1; });
+t('A4 · the author proposes, the person disposes: a chain block that doesn’t hold (asksHow: Sam doesn’t know Theo knows) → Sam’s own move (asks) instead', () => {
+  const tr = PL.Turns.run(K.CAR, { id: 'v1', n: 'x', place: 'park', act: 'chess', here: ['sam', 'theo'], objectives: [], goals: { sam: { k: 'learn', info: 'i_love' } } }, [{ b: 'starts', s: { who: 'sam', act: 'chess' } }, { b: 'asksHow', s: { who: 'sam', to: 'theo', info: 'i_love' } }], []);
+  return tr.blocks[1].b === 'asks' && tr.blocks[1].from.instead === 'asksHow'; });
+t('A4 · on the 4 stories, turns on = the same plans (the techniques already do what the goals want; nobody repeats a move their goal already made)', () => STORIES_SAME());
+
+function STORIES_SAME() {
+  return K.STORIES.every((s) => { const before = []; return s.scenes.every((h) => { const sc = sceneOf(h), a = PL.plan(s.world, sc, before).best, b = PL.plan(s.world, sc, before, { turns: true }).best;
+    before.push({ ...sc, blocks: a ? a.blocks : h.blocks }); return (!a && !b) || (a && b && seq(a) === seq(b)); }); });
+}
+
 console.log(`${ok}/${n}`);

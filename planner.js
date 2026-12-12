@@ -195,12 +195,82 @@
     },
   };
 
+  // ============================================================ Turns: the people act on their goals (A4, 12/12)
+  // The author (the chain) proposes, the people dispose. After each block, the one it puts on the spot (a question waiting for
+  // them, else who it was aimed at, else who asked the question it closed) may answer with their goal's move; when the chain is
+  // done, someone whose goal is still open may press. A move is placed only if it holds on the live state (its conditions,
+  // `would` and `dares` included). The table goal → move is mine (C): to validate.
+  const holder = (W, S, p, info) => S.present.find((z) => z !== p && C.views(S, W).knows[z] && C.views(S, W).knows[z].includes(info));
+  const MOVES = {
+    // find out: ask whoever knows; asked twice and still nothing → let it go (only if they sense something: dropsIt's own rule)
+    learn: { by: 'C', opens: true, serves: ['asks', 'dropsIt'], tries: (W, S, g, p, n) => { const z = holder(W, S, p, g.info); if (!z) return [];
+      return n < 2 ? [{ b: 'asks', s: { who: p, to: z, info: g.info } }] : [{ b: 'dropsIt', s: { who: p, to: z }, ends: true }]; } },
+    // find out how they know: « how do you know that? », once
+    source: { by: 'C', opens: true, serves: ['asksHow'], tries: (W, S, g, p, n) => (n < 1 ? [{ b: 'asksHow', s: { who: p, to: g.from, info: g.info } }] : []) },
+    // keep it hidden: only when a question waits for them. First silence; right after their silence, the dodge; a second
+    // question after a dodge → they leave if they can, else they dodge again
+    hide: { by: 'C', serves: ['silent', 'dodges', 'leaves'], tries: (W, S, g, p, n, last) => { if (!S.question || S.question.to !== p) return [];
+      if (last && last.b === 'silent' && last.s.who === p) return [{ b: 'dodges', s: { who: p, dodge: 'auto' } }];
+      return n >= 2 ? [{ b: 'leaves', s: { who: p } }, { b: 'dodges', s: { who: p, dodge: 'auto' } }] : [{ b: 'silent', s: { who: p } }]; } },
+    // get under their skin: let slip something about them they don't know you know
+    unsettle: { by: 'C', opens: true, serves: ['letsSlip'], tries: (W, S, g, p, n) => (n < 1 ? W.infos.filter((I) => I.about === g.who).map((I) => ({ b: 'letsSlip', s: { who: p, to: g.who, info: I.id } })) : []) },
+    // stay away: leave
+    avoid: { by: 'C', opens: true, serves: ['leaves'], tries: (W, S, g, p) => [{ b: 'leaves', s: { who: p }, ends: true }] },
+    keep: { by: 'C', serves: [], tries: () => [] },   // keeping the game going = staying in it: no move of its own
+  };
+  const Turns = {
+    MAX: 16,
+    run(seed, sc, blocks0, before) {
+      const live = (bl) => C.play(seed, [...(before || []), { ...sc, blocks: bl }], { live: true });
+      const r0 = live(blocks0), rs0 = r0.scenes[r0.scenes.length - 1], W = r0.W;
+      const goals = {}; for (const g of rs0.goals || []) goals[g.p] = g;
+      const queue = [...blocks0], out = [], n = {}, moves = [];
+      const holdsOn = (S, bl) => { const S2 = clone(S); return C.apply(S2, W, bl.b, bl.s, sc).ok; };
+      const over = {};   // who let their goal go (dropsIt, leaves): they stop acting on it
+      const move = (S, p, last, why) => { const g = goals[p]; if (!g || !MOVES[g.k] || !S.present.includes(p) || over[p]) return null;
+        const st = C.GOALS[g.k].st(S, W, g, p); if (st === 'done' || st === 'lost') return null;
+        for (const { ends, ...bl } of MOVES[g.k].tries(W, S, g, p, n[p] || 0, last)) if (holdsOn(S, bl)) return { ...bl, from: { goal: g.k, g: { k: g.k, info: g.info, from: g.from, who: g.who, act: g.act }, who: p, turn: why, n: n[p] || 0, st, ...(ends ? { ends } : {}) } };
+        return null; };
+      let S = live([]).live, closed = null;
+      while (out.length < this.MAX) {
+        const last = out[out.length - 1];
+        // who is on the spot
+        const spot = S.question ? S.question.to : last && last.s.to ? last.s.to : closed;
+        let pick = null;
+        if (spot && spot !== 'public') { const m = move(S, spot, last, 'reacts');
+          const nx = queue[0], same = m && nx && nx.b === m.b && nx.s.who === m.s.who;
+          if (m && !same && !(nx && nx.s && nx.s.who === spot && holdsOn(S, nx))) pick = m; }
+        if (!pick && queue.length) { // the author proposes, the person disposes: a chain block they refuse → their goal's move instead
+          const nx = queue[0], m = nx.s && nx.s.who && !holdsOn(S, nx) ? move(S, nx.s.who, last, 'instead') : null;
+          queue.shift(); pick = m ? { ...m, from: { ...m.from, instead: nx.b } } : nx; }
+        else if (!pick) { // the chain is done: whoever still has an open goal presses (in the order of the scene)
+          for (const p of S.present) { const m = move(S, p, last, 'presses'); if (m && MOVES[goals[p].k].opens) { pick = m; break; } } }
+        if (!pick) break;
+        // a block that serves someone's goal counts as one of their moves, whoever placed it (the chain or the goal)
+        const gw = goals[pick.s && pick.s.who]; if (gw && MOVES[gw.k] && MOVES[gw.k].serves.includes(pick.b)) n[pick.s.who] = (n[pick.s.who] || 0) + 1;
+        if (pick.from && pick.from.goal) { moves.push(pick); if (pick.from.ends) over[pick.s.who] = true; }
+        const q0 = S.question; out.push(pick); S = live(out).live;
+        closed = q0 && !S.question ? q0.from : null;
+        if (S.present.length < 2 && !queue.length) break;
+      }
+      return { blocks: out, moves, goals, served: n };
+    },
+  };
+
   // ============================================================ Judge: the scene played → a score
   const Judge = {
-    score(rs, wanted, ways) {
+    score(rs, wanted, ways, turns) {
       const obj = rs.objectives.filter((o) => o.ok).length, techs = wanted.filter((t) => rs.techs.some((x) => x.tech === t && x.ok)).length;
-      const refused = rs.steps.filter((s) => !s.ok).length;
-      return { n: obj * 10 + techs * 3 - refused * 5 - (ways || 0) * 0.5, obj, objOf: rs.objectives.length, techs, techsOf: wanted.length, refused };
+      const refused = rs.steps.filter((s) => !s.ok).length, g = turns ? this.goals(turns) : { acted: 0, conflict: 0 };
+      return { n: obj * 10 + techs * 3 - refused * 5 - (ways || 0) * 0.5 + g.acted + g.conflict * 2, obj, objOf: rs.objectives.length, techs, techsOf: wanted.length, refused, ...(turns ? g : {}) };
+    },
+    // A4: +1 per person who acted on their goal (any block that serves it); +2 per conflict = two goals on the same info, one to find it out, one to keep it
+    //   hidden from that person, both acted on in the scene
+    goals(turns) {
+      const by = {}; for (const [p, k] of Object.entries(turns.served || {})) if (k) by[p] = true;   // a block that served their goal, placed by the chain or by them
+      const G = Object.values(turns.goals), seek = G.filter((g) => ['learn', 'source'].includes(g.k));
+      const conflict = seek.filter((a) => G.some((b) => b.k === 'hide' && b.info === a.info && (!b.from || b.from === a.p) && by[a.p] && by[b.p])).length;
+      return { acted: Object.keys(by).length, conflict };
     },
   };
 
@@ -214,6 +284,7 @@
       if (f.custom) because.push({ cls: 'activity', id: f.act, custom: f.custom });
       if (f.pretext) because.push({ cls: 'activity', id: f.pretext });
       if (f.direct) because.push({ cls: 'objective', id: f.direct, info: f.obj.info, loop: f.obj.loop || null });
+      if (f.goal) because.push({ cls: 'mind', id: f.goal, g: f.g, who: f.who, turn: f.turn, st: f.st, ...(f.instead ? { instead: f.instead } : {}) });
       if (st.dodge) because.push({ cls: 'block', id: 'dodge', way: st.dodge });
       if (f.tech) because.push({ cls: 'technique', id: f.tech, step: f.step, n: f.n });
       if (f.else) { const main = C.TECHS[f.tech].steps[f.step], S0 = prev ? prev.S : start;   // the « else »: which condition of the main step refused it
@@ -248,6 +319,7 @@
       if (l.cls === 'condition') return l.refused ? `🚫 not « ${l.id} »: ${l.why}` : `🔒 ${l.for} needs « ${l.id} »`;
       if (l.cls === 'activity') return `♟️ the pretext: ${W.act(l.id) ? W.act(l.id).n : l.id}`;
       if (l.cls === 'objective') return `🎯 ${l.id}${l.loop ? ' ' + l.loop : ''} ${W.info(l.info) ? W.info(l.info).v : l.info}`;
+      if (l.cls === 'mind') return `${C.GOALS[l.id].ic} ${l.turn === 'reacts' ? 'on the spot, ' : ''}wants to ${C.GOALS[l.id].t(W, l.g)}${l.instead ? ` (instead of « ${l.instead} », refused)` : ''}`;
       if (l.cls === 'block') return `↪ ${l.way}`;
       if (l.cls === 'reasons') return `💭 ${C.MOTIVES[l.id] ? C.MOTIVES[l.id].n : l.id}${l.on && W.info(l.on) ? ` (${W.info(l.on).v})` : ''}`;
       if (l.cls === 'voice') return l.id === 'shift' ? `⚖️ ${l.t}` : `⚖️ ${l.id === 'torn' ? 'torn' : 'leans'} ${C.VALUES[l.pole] ? C.VALUES[l.pole].n : l.pole} ${l.w}%`;
@@ -294,23 +366,24 @@
     for (const cands of perObj) { if (!cands.length) continue; combos = combos.flatMap((c) => cands.map((x) => [...c, x])).slice(0, o2.max || 200); }
     const out = [];
     for (const combo of combos) {
-      if (!combo.length) continue;
+      if (!combo.length && !o2.turns) continue;   // with turns, a scene with goals only still plays
       // a cut ends the scene: only the last chain may cut
       if (combo.slice(0, -1).some((x) => x.way === '⟂')) continue;
       const blocks0 = Merge.join(combo.map((x) => x.blocks));
       const opener = (sc.here || []).find((p) => combo.some((x) => x.cast.roles.Q === p)) || (sc.here || [])[0];
       const setup = sc.act && opener ? [{ b: 'starts', s: { who: opener, act: sc.act }, from: { pretext: sc.act } }] : [];
-      const g = Glue.run(seed, { ...sc, blocks: [...setup, ...blocks0] }, before);
+      let g = Glue.run(seed, { ...sc, blocks: [...setup, ...blocks0] }, before), turns = null;
+      if (o2.turns) { turns = Turns.run(seed, sc, g.blocks, before); const r = C.play(seed, [...(before || []), { ...sc, blocks: turns.blocks }]); g = { ...g, blocks: turns.blocks, r, rs: r.scenes[r.scenes.length - 1] }; if (!turns.blocks.length) continue; }
       const wanted = uniq(combo.map((x) => x.tech).filter(Boolean));
       const ways = combo.filter((x) => x.tech).reduce((a, x) => { const L = C.TECHS[x.tech].steps[C.TECHS[x.tech].steps.length - 1].blocks; return a + (x.way ? L.indexOf(x.way) : 0) + (x.alt ? 1 : 0); }, 0);   // the « else » costs like a later way out: the main wins when both hold
-      const score = Judge.score(g.rs, wanted, ways);
-      out.push({ combo: combo.map((x) => ({ tech: x.tech, roles: x.cast.roles, way: x.way, alt: !!x.alt, obj: x.obj })), blocks: g.blocks, glued: g.glued, r: g.rs, W: g.r.W, score, explain: Explain.all(g.r.W, g.rs, g.blocks, S) });
+      const score = Judge.score(g.rs, wanted, ways, turns);
+      out.push({ combo: combo.map((x) => ({ tech: x.tech, roles: x.cast.roles, way: x.way, alt: !!x.alt, obj: x.obj })), ...(turns ? { moves: turns.moves.length } : {}), blocks: g.blocks, glued: g.glued, r: g.rs, W: g.r.W, score, explain: Explain.all(g.r.W, g.rs, g.blocks, S) });
     }
     out.sort((a, b) => b.score.n - a.score.n);
     const missing = (sc.objectives || []).filter((o, k) => !perObj[k].length);
     return { best: out[0] || null, all: out, refused, missing, W };
   }
 
-  const api = { DIRECT, Pick, Cast, Fill, Chain, Merge, CUSTOMS, Glue, Judge, Explain, MADE_BY_CHAIN, plan, startState, version: 'planner · 12/12' };
+  const api = { DIRECT, Pick, Cast, Fill, Chain, Merge, CUSTOMS, Glue, MOVES, Turns, Judge, Explain, MADE_BY_CHAIN, plan, startState, version: 'planner · 12/12' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PLANNER = api;
 })(typeof window !== 'undefined' ? window : globalThis);
