@@ -1,0 +1,2705 @@
+{
+ "id": "keeper-haiku-5-5-mxjys8nq",
+ "seed": "keeper",
+ "idea": "A lighthouse keeper on a small island gets his first visitor in years: a woman who says she is the new keeper. Nobody told him he was being replaced, and she isn’t telling him why she asked for this post.",
+ "model": "claude-haiku-5-5",
+ "at": "2026-12-12T05:18:29.078Z",
+ "bible": {
+  "title": "The Two A.M. Page",
+  "logline": "A lighthouse keeper's first visitor in years says she is his replacement, and she won't say why she asked for the post.",
+  "conflict": {
+   "a": "We owe the truth to the people we love.",
+   "b": "Some truths only hurt.",
+   "who_a": "ines",
+   "who_b": "tomas"
+  },
+  "people": [
+   {
+    "id": "tomas",
+    "name": "Tomas",
+    "age": 61,
+    "look": "A lean man with grey stubble, a wool cap pulled low, a yellow oilskin over a checked shirt, and salt-cracked hands on the wheel.",
+    "mood": "anxious",
+    "wants": "To keep the light running until the automation crew comes, and to hear nobody say the word 'Aurore' again.",
+    "hides": "That he left the light off the night the Aurore hit the rocks.",
+    "motives": [
+     {
+      "m": "shame",
+      "on": "i_lightoff",
+      "because": "He was asleep drunk in the lamp room while the boat went down, and seven people died, including Lucas Marre."
+     },
+     {
+      "m": "need",
+      "because": "Twenty years of silence is heavy, and deep down he wants someone to know, and maybe forgive him."
+     }
+    ],
+    "captive": false
+   },
+   {
+    "id": "ines",
+    "name": "Ines",
+    "age": 36,
+    "look": "A tall woman with a short dark bob, a canvas jacket with a torn pocket, a steel thermos, and a folded photocopy in her bag; sharp grey eyes that rarely blink.",
+    "mood": "cold",
+    "wants": "To make Tomas say what happened between two and four in the morning, in front of a witness, and then to stay on the island as keeper.",
+    "hides": "That she is Lucas Marre's daughter.",
+    "motives": [
+     {
+      "m": "strategy",
+      "on": "i_daughter",
+      "because": "If Tomas learns who she is, he will stop talking and lock the lamp room against her."
+     },
+     {
+      "m": "tease",
+      "because": "She drops engineering terms on purpose to watch him flinch, the way the men who sank his boat would have."
+     }
+    ],
+    "captive": false
+   },
+   {
+    "id": "bruno",
+    "name": "Bruno",
+    "age": 58,
+    "look": "A broad harbourmaster with a red nose, a navy jumper with holes at the elbows, a clipboard, and a pencil behind one ear.",
+    "mood": "sad",
+    "wants": "To keep the harbour quiet and to stop thinking about the dark light he saw from his boat.",
+    "hides": "That he saw the lamp dark that night and still signed the inquiry saying it was lit.",
+    "motives": [
+     {
+      "m": "shame",
+      "on": "i_bruno_lied",
+      "because": "He signed a report he knew was false, to protect the brother-in-law he loves like family."
+     },
+     {
+      "m": "doubt",
+      "because": "He drops hints about the inquiry so that Ines will start digging on her own."
+     }
+    ],
+    "captive": false
+   }
+  ],
+  "roles": {
+   "keeper": {
+    "a": "a lighthouse keeper",
+    "noun": "keeper",
+    "pl": "keepers",
+    "at": "at the lighthouse",
+    "rep": {
+     "patience": 2,
+     "calm": 2
+    }
+   }
+  },
+  "traits": {
+   "precision": [
+    "precise",
+    "sloppy"
+   ],
+   "caution": [
+    "careful",
+    "careless"
+   ],
+   "risk": [
+    "takes risks",
+    "avoids risk"
+   ],
+   "numbers": [
+    "good with numbers",
+    "bad with numbers"
+   ],
+   "cunning": [
+    "cunning",
+    "straightforward"
+   ],
+   "patience": [
+    "patient",
+    "impatient"
+   ],
+   "calm": [
+    "calm",
+    "nervous"
+   ]
+  },
+  "places": {
+   "car": {
+    "n": "The car",
+    "acts": [
+     "driving",
+     "ride"
+    ],
+    "canLeave": true,
+    "touch": true,
+    "decor": "A country road at night, a red car on wet tarmac, the lighthouse beam sweeping over the dunes ahead."
+   },
+   "tavern": {
+    "n": "The tavern",
+    "acts": [
+     "cards"
+    ],
+    "canLeave": true,
+    "touch": false,
+    "decor": "The harbour tavern at night, yellow lamps, a card table by the steamed window, the black sea beyond the glass."
+   },
+   "lamproom": {
+    "n": "The lamp room",
+    "acts": [
+     "repair",
+     "watch"
+    ],
+    "canLeave": true,
+    "touch": true,
+    "decor": "The lamp room at the top of the Pointe du Roc lighthouse, the great lens turning slowly, grey light coming up over the sea before dawn."
+   }
+  },
+  "activities": {
+   "driving": {
+    "n": "driving",
+    "setup": "{Q} takes the wheel.",
+    "plays": "{Q} drives along the cliff road.",
+    "nudge": "Drive.",
+    "invite": "Can I take the wheel?",
+    "accept": "Take it.",
+    "moves": {
+     "park": {
+      "say": "You park in one go",
+      "see": "{Q} stops the car on the shoulder in a single clean line, without a second adjustment.",
+      "trait": "precision",
+      "sign": 1,
+      "clear": 2
+     },
+     "signal": {
+      "say": "You signal on an empty street",
+      "see": "{Q} flicks the blinker for a turn with no one on the road.",
+      "trait": "caution",
+      "sign": 1,
+      "clear": 1
+     },
+     "speed": {
+      "say": "You drive fast",
+      "see": "{Q} takes the bend at the top of the cliff much too fast.",
+      "trait": "risk",
+      "sign": 1,
+      "clear": 1
+     }
+    }
+   },
+   "cards": {
+    "n": "a card game",
+    "setup": "{Q} deals the cards.",
+    "plays": "{Q} plays a hand.",
+    "nudge": "Play.",
+    "invite": "Can I sit in?",
+    "accept": "Deal me in.",
+    "moves": {
+     "count": {
+      "say": "You count cards",
+      "see": "{Q} tracks every card played without looking at the pile.",
+      "trait": "numbers",
+      "sign": 1,
+      "clear": 2
+     },
+     "bluff": {
+      "say": "You bluff well",
+      "see": "{Q} pushes a huge bet across the table with a perfectly flat face.",
+      "trait": "cunning",
+      "sign": 1,
+      "clear": 2
+     }
+    }
+   },
+   "repair": {
+    "n": "a repair in the lamp room",
+    "setup": "{Q} opens the lens housing.",
+    "plays": "{Q} repairs the bearing.",
+    "nudge": "Fix it.",
+    "invite": "Can I help?",
+    "accept": "Hold this.",
+    "moves": {
+     "screws": {
+      "say": "You tighten every screw the same",
+      "see": "{Q} turns each screw on the bearing to exactly the same tightness.",
+      "trait": "precision",
+      "sign": 1,
+      "clear": 2
+     },
+     "manual": {
+      "say": "You read the manual first",
+      "see": "{Q} reads the maintenance manual from start to finish before touching anything.",
+      "trait": "caution",
+      "sign": 1,
+      "clear": 1
+     }
+    }
+   }
+  },
+  "infos": [
+   {
+    "id": "i_keeper",
+    "about": "tomas",
+    "kind": "identity",
+    "v": "Tomas is the keeper of the Pointe du Roc light",
+    "that": "that Tomas has kept the Pointe du Roc light for thirty years",
+    "role": "keeper",
+    "known": [
+     "tomas",
+     "bruno",
+     "ines"
+    ],
+    "shows": "A brass plaque by the lamp room door reading 'Keeper T. Lemaire, 1994.'",
+    "ask": "Are you the keeper here?",
+    "clear": "Yes. Thirty years."
+   },
+   {
+    "id": "i_engineer",
+    "about": "ines",
+    "kind": "identity",
+    "v": "Ines is an engineer who applied for the keeper post",
+    "that": "that Ines is an engineer who applied for the keeper post on purpose",
+    "role": "engineer",
+    "known": [
+     "ines",
+     "bruno"
+    ],
+    "shows": "A maritime authority envelope in her jacket, stamped 'Automation Review.'",
+    "ask": "What do you actually do?",
+    "clear": "Engineering. The light is going automatic."
+   },
+   {
+    "id": "i_daughter",
+    "about": "ines",
+    "kind": "secret",
+    "v": "Ines is Lucas Marre's daughter",
+    "that": "that Ines is the daughter of Lucas Marre, lost on the Aurore",
+    "known": [
+     "ines"
+    ],
+    "shows": "A small photo of a young fisherman with a girl's hand resting on his sleeve, tucked inside the folded logbook copy.",
+    "q": "Why does she want this post?",
+    "next": "What does she want Tomas to say?",
+    "touches": "tomas"
+   },
+   {
+    "id": "i_lightoff",
+    "about": "tomas",
+    "kind": "secret",
+    "v": "Tomas left the light off the night the Aurore hit the rocks",
+    "that": "that Tomas left the light off the night the Aurore hit the rocks",
+    "known": [
+     "tomas",
+     "bruno",
+     "ines"
+    ],
+    "shows": "A logbook page with the entries between two and four in the morning left blank, the ink stopping at midnight.",
+    "q": "Was the light on the night of the Aurore?",
+    "next": "Why would Tomas leave it off?",
+    "touches": "ines"
+   },
+   {
+    "id": "i_bruno_lied",
+    "about": "bruno",
+    "kind": "secret",
+    "v": "Bruno signed the inquiry saying the light was lit",
+    "that": "that Bruno signed the inquiry report saying the light was lit",
+    "known": [
+     "bruno",
+     "ines"
+    ],
+    "shows": "A typed inquiry report with a signature circled in red ink in the harbour office drawer.",
+    "q": "Who signed the report that said the light was on?",
+    "next": "Why would Bruno lie for Tomas?",
+    "touches": "tomas"
+   }
+  ],
+  "events": [
+   {
+    "id": "e_ines_log",
+    "who": "ines",
+    "did": "got a copy of the logbook from the maritime archive",
+    "when": "last spring",
+    "gives": [
+     "i_lightoff"
+    ],
+    "betrays": [],
+    "trace": "A photocopy of the logbook folded in her bag, the two-to-four page underlined twice.",
+    "says": "The archive sent it to me.",
+    "witnesses": []
+   },
+   {
+    "id": "e_bruno_signed",
+    "who": "bruno",
+    "did": "saw the lamp dark from his boat, then signed the inquiry report anyway",
+    "when": "twenty years ago",
+    "gives": [
+     "i_lightoff",
+     "i_bruno_lied"
+    ],
+    "betrays": [],
+    "trace": "The inquiry report in the harbour office drawer, carrying Bruno's signature under a typed sentence about the lit lamp.",
+    "witnesses": []
+   },
+   {
+    "id": "e_bruno_talk",
+    "who": "bruno",
+    "did": "let slip in the harbour office that he had signed for the light",
+    "when": "last week",
+    "gives": [
+     "i_bruno_lied"
+    ],
+    "betrays": [
+     "i_bruno_lied"
+    ],
+    "trace": "The report left open on the desk with Bruno's signature circled, and the chair pushed back as if someone had stood up fast.",
+    "says": "Bruno told me in the harbour office.",
+    "witnesses": [
+     "ines"
+    ]
+   }
+  ],
+  "scenes": [
+   {
+    "id": "sc1",
+    "n": "The cliff road",
+    "place": "car",
+    "variant": "road_night",
+    "who": [
+     "tomas",
+     "ines"
+    ],
+    "summary": "Ines rides in the passenger seat and says she is the new keeper; Tomas, driving too carefully, has never heard of any replacement. The audience knows she is Lucas Marre's daughter, and that she read the logbook last spring.",
+    "keeps": "Why did she ask for this post?"
+   },
+   {
+    "id": "sc2",
+    "n": "Parked below the light",
+    "place": "car",
+    "variant": "road_night",
+    "who": [
+     "tomas",
+     "ines"
+    ],
+    "summary": "Stopped at the foot of the tower, Ines asks about the blank entries between two and four, and Tomas refuses to answer and reaches for the door. Nobody gets out while the engine runs.",
+    "keeps": "What happened between two and four in the morning?"
+   },
+   {
+    "id": "sc3",
+    "n": "The card table",
+    "place": "tavern",
+    "who": [
+     "bruno",
+     "ines"
+    ],
+    "summary": "Ines sits in on a card game with Bruno and counts the cards out loud. Bruno recognizes her surname in her face, and tells her she has Lucas's jaw, which tells her he has known the truth all along.",
+    "keeps": "How much does Bruno know, and what did he sign?"
+   },
+   {
+    "id": "sc4",
+    "n": "The lens bearing",
+    "place": "lamproom",
+    "who": [
+     "tomas",
+     "ines"
+    ],
+    "summary": "Ines repairs the lens bearing and tightens every screw to the same torque, while Tomas says the light has never once gone dark since he took it over. She tells him the logbook says otherwise, and he walks out of the lamp room.",
+    "keeps": "Will Tomas ever say what he did?"
+   },
+   {
+    "id": "sc5",
+    "n": "The harbour office",
+    "place": "tavern",
+    "who": [
+     "tomas",
+     "bruno"
+    ],
+    "summary": "Bruno finds Tomas in the tavern and tells him Ines has the report. Tomas, who thought the lie was his alone, realizes Bruno signed it to protect him, and the two men say nothing for a long time.",
+    "keeps": "What does Tomas do now that Bruno's lie is exposed?"
+   },
+   {
+    "id": "sc6",
+    "n": "The last drive",
+    "place": "car",
+    "variant": "road_night",
+    "who": [
+     "tomas",
+     "ines"
+    ],
+    "summary": "Driving back from the harbour, Ines tells Tomas she is Lucas Marre's daughter. He pulls over, puts his head in his hands, and does not say whether the light was on.",
+    "keeps": "Will Tomas tell her the truth, or keep the light off for good?"
+   }
+  ]
+ },
+ "eps": [
+  {
+   "n": 1,
+   "title": "The Two A.M. Page",
+   "ends_on": "What happened between two and four in the morning, and will Tomas ever say it to Ines?",
+   "scenes": [
+    {
+     "i": 1,
+     "place": "car",
+     "who": [
+      "tomas",
+      "ines"
+     ],
+     "beats": [
+      {
+       "id": "1.1.1",
+       "do": "Rain on the windscreen, wipers squeaking. The lighthouse beam sweeps over the dunes ahead."
+      },
+      {
+       "id": "1.1.2",
+       "who": "tomas",
+       "say": "You're not the crew they told me to expect.",
+       "face": "suspicious",
+       "pause": 800
+      },
+      {
+       "id": "1.1.3",
+       "who": "ines",
+       "say": "I'm the new keeper. Thirty years is long enough.",
+       "face": "cold"
+      },
+      {
+       "id": "1.1.4",
+       "who": "tomas",
+       "say": "Nobody told me anything about a replacement.",
+       "face": "doubt"
+      },
+      {
+       "id": "1.1.5",
+       "who": "ines",
+       "do": "She takes a maritime envelope from her jacket, stamped 'Automation Review.'",
+       "face": "neutral",
+       "pause": 600
+      },
+      {
+       "id": "1.1.6",
+       "who": "tomas",
+       "say": "Automation. So they're sending the men who'll switch me off.",
+       "face": "sad"
+      },
+      {
+       "id": "1.1.7",
+       "who": "ines",
+       "say": "Engineering. The light is going automatic.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "1.1.8",
+       "who": "tomas",
+       "do": "He takes the bend at the top of the road with both hands rigid on the wheel.",
+       "face": "afraid",
+       "pause": 500
+      },
+      {
+       "id": "1.1.9",
+       "who": "tomas",
+       "say": "I've kept that light since 1994.",
+       "face": "angry",
+       "pause": 300
+      },
+      {
+       "id": "1.1.10",
+       "who": "tomas",
+       "say": "Nobody replaces me on this road.",
+       "face": "angry"
+      },
+      {
+       "id": "1.1.11",
+       "do": "In the bag at Ines's feet, a folded photocopy. A corner of a small photo shows between the pages.",
+       "pause": 500
+      },
+      {
+       "id": "1.1.12",
+       "who": "ines",
+       "say": "The authority thinks you're tired, Mr Lemaire.",
+       "face": "smile"
+      },
+      {
+       "id": "1.1.13",
+       "who": "tomas",
+       "say": "Tired men don't drive a cliff road like this.",
+       "face": "doubt"
+      },
+      {
+       "id": "1.1.14",
+       "who": "ines",
+       "do": "She glances at the empty road behind them, then at the black sea.",
+       "face": "neutral",
+       "pause": 1200
+      },
+      {
+       "id": "1.1.15",
+       "who": "tomas",
+       "say": "What's your name?",
+       "face": "suspicious"
+      },
+      {
+       "id": "1.1.16",
+       "who": "ines",
+       "say": "Ines. That's all the authority needed.",
+       "face": "cold"
+      },
+      {
+       "id": "1.1.17",
+       "do": "The car crosses a cattle grid, the tyres rattling over the iron bars.",
+       "pause": 600
+      }
+     ]
+    },
+    {
+     "i": 2,
+     "place": "car",
+     "who": [
+      "tomas",
+      "ines"
+     ],
+     "beats": [
+      {
+       "id": "1.2.1",
+       "do": "The car stops at the foot of the tower. The engine ticks, the beam passes overhead.",
+       "pause": 800
+      },
+      {
+       "id": "1.2.2",
+       "who": "ines",
+       "say": "Two to four in the morning. Entries blank.",
+       "face": "cold"
+      },
+      {
+       "id": "1.2.3",
+       "who": "ines",
+       "say": "The ink stops at midnight. Why?",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "1.2.4",
+       "who": "tomas",
+       "say": "I don't talk about the Aurore. Not in a car.",
+       "face": "angry",
+       "pause": 300
+      },
+      {
+       "id": "1.2.5",
+       "who": "tomas",
+       "say": "Where did you get that?",
+       "face": "afraid"
+      },
+      {
+       "id": "1.2.6",
+       "who": "ines",
+       "say": "The archive sent it to me.",
+       "face": "neutral"
+      },
+      {
+       "id": "1.2.7",
+       "who": "tomas",
+       "say": "Then the archive made a mistake.",
+       "face": "angry",
+       "pause": 500
+      },
+      {
+       "id": "1.2.8",
+       "who": "tomas",
+       "do": "His hand finds the door handle and grips it.",
+       "face": "afraid",
+       "pause": 600
+      },
+      {
+       "id": "1.2.9",
+       "who": "ines",
+       "do": "She does not move. Her thermos sits on her knee, unopened.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "1.2.10",
+       "who": "tomas",
+       "say": "Don't. Don't do this to me.",
+       "face": "afraid"
+      },
+      {
+       "id": "1.2.11",
+       "who": "ines",
+       "say": "Nobody gets out while the engine runs.",
+       "face": "neutral",
+       "pause": 1500
+      },
+      {
+       "id": "1.2.12",
+       "do": "Neither of them moves. The engine keeps running, the heater ticking.",
+       "pause": 900
+      },
+      {
+       "id": "1.2.13",
+       "who": "tomas",
+       "say": "You're not the keeper. I am.",
+       "face": "angry"
+      },
+      {
+       "id": "1.2.14",
+       "who": "ines",
+       "say": "Then tell me what you did, keeper.",
+       "face": "cold",
+       "pause": 1200
+      },
+      {
+       "id": "1.2.15",
+       "do": "The beam passes over the windscreen, once, then again.",
+       "pause": 900
+      },
+      {
+       "id": "1.2.16",
+       "who": "tomas",
+       "do": "He lets go of the handle and stares at the tower through the rain.",
+       "face": "sad",
+       "pause": 800
+      }
+     ]
+    },
+    {
+     "i": 3,
+     "place": "tavern",
+     "who": [
+      "bruno",
+      "ines"
+     ],
+     "beats": [
+      {
+       "id": "1.3.1",
+       "do": "Yellow lamps, the card table by the steamed window, the black sea beyond the glass."
+      },
+      {
+       "id": "1.3.2",
+       "who": "ines",
+       "do": "She sits with her thermos beside her and watches the cards go round.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "1.3.3",
+       "who": "bruno",
+       "say": "You're the new keeper. The harbour office says so.",
+       "face": "neutral"
+      },
+      {
+       "id": "1.3.4",
+       "who": "ines",
+       "say": "Deal me in.",
+       "face": "neutral"
+      },
+      {
+       "id": "1.3.5",
+       "who": "bruno",
+       "do": "He deals, one card at a time, face down, a pencil behind his ear.",
+       "face": "sad",
+       "pause": 500
+      },
+      {
+       "id": "1.3.6",
+       "who": "ines",
+       "do": "She tracks every card played without looking at the pile.",
+       "face": "neutral",
+       "pause": 700
+      },
+      {
+       "id": "1.3.7",
+       "who": "bruno",
+       "say": "You're counting my cards.",
+       "face": "doubt"
+      },
+      {
+       "id": "1.3.8",
+       "who": "ines",
+       "say": "Your aces went out early, that's all.",
+       "face": "cold"
+      },
+      {
+       "id": "1.3.9",
+       "who": "bruno",
+       "do": "He looks up and studies her jaw. His pencil slips off the felt.",
+       "face": "afraid",
+       "pause": 800
+      },
+      {
+       "id": "1.3.10",
+       "who": "bruno",
+       "say": "You've got Lucas's jaw.",
+       "face": "sad"
+      },
+      {
+       "id": "1.3.11",
+       "who": "ines",
+       "say": "People tell me I look like my father.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "1.3.12",
+       "who": "bruno",
+       "say": "Your father was a better man than most of us.",
+       "face": "sad"
+      },
+      {
+       "id": "1.3.13",
+       "who": "ines",
+       "say": "You knew him well.",
+       "face": "neutral",
+       "pause": 600
+      },
+      {
+       "id": "1.3.14",
+       "who": "bruno",
+       "say": "I knew him.",
+       "face": "sad",
+       "pause": 900
+      },
+      {
+       "id": "1.3.15",
+       "do": "The lamps hum. Someone at the bar laughs and stops.",
+       "pause": 700
+      },
+      {
+       "id": "1.3.16",
+       "who": "ines",
+       "do": "She pushes a huge stack of chips across the table with a perfectly flat face.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "1.3.17",
+       "who": "bruno",
+       "say": "You'll bankrupt me. Look at that.",
+       "face": "embarrassed"
+      },
+      {
+       "id": "1.3.18",
+       "who": "bruno",
+       "say": "I was out on the water that night.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "1.3.19",
+       "who": "bruno",
+       "say": "I signed what the office gave me.",
+       "face": "embarrassed"
+      },
+      {
+       "id": "1.3.20",
+       "who": "ines",
+       "say": "Signed it. Did you read it first?",
+       "face": "cold",
+       "pause": 600
+      },
+      {
+       "id": "1.3.21",
+       "who": "bruno",
+       "do": "He folds his cards face down, one at a time, shoulders heavy.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "1.3.22",
+       "who": "bruno",
+       "say": "Keep your money. I need to sleep.",
+       "face": "sad"
+      },
+      {
+       "id": "1.3.23",
+       "who": "bruno",
+       "leaves": true
+      },
+      {
+       "id": "1.3.24",
+       "do": "Ines alone at the table. The cards left face down in front of her.",
+       "pause": 900
+      }
+     ]
+    },
+    {
+     "i": 4,
+     "place": "lamproom",
+     "who": [
+      "tomas",
+      "ines"
+     ],
+     "beats": [
+      {
+       "id": "1.4.1",
+       "do": "The lamp room at the top of Pointe du Roc. The great lens turns slowly, grey light coming up over the sea."
+      },
+      {
+       "id": "1.4.2",
+       "who": "ines",
+       "do": "She opens the lens housing and loosens the bearing cover with a steel wrench.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "1.4.3",
+       "who": "tomas",
+       "say": "Don't touch that bearing. It's mine.",
+       "face": "angry"
+      },
+      {
+       "id": "1.4.4",
+       "who": "ines",
+       "do": "She turns each screw on the bearing to exactly the same tightness.",
+       "face": "cold",
+       "pause": 700
+      },
+      {
+       "id": "1.4.5",
+       "who": "ines",
+       "say": "It's been loose since spring. You felt it.",
+       "face": "neutral",
+       "pause": 300
+      },
+      {
+       "id": "1.4.6",
+       "who": "tomas",
+       "say": "This light has never once gone dark since I took it over.",
+       "face": "angry"
+      },
+      {
+       "id": "1.4.7",
+       "who": "ines",
+       "do": "She takes the photocopied logbook from her bag and taps the underlined page twice.",
+       "face": "neutral",
+       "pause": 800
+      },
+      {
+       "id": "1.4.8",
+       "who": "ines",
+       "say": "The logbook says otherwise.",
+       "face": "cold"
+      },
+      {
+       "id": "1.4.9",
+       "who": "tomas",
+       "do": "He stares at the page. The entries stop at midnight, then nothing.",
+       "face": "afraid",
+       "pause": 900
+      },
+      {
+       "id": "1.4.10",
+       "who": "ines",
+       "say": "Between two and four, nothing. Just the ink stopping.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "1.4.11",
+       "who": "tomas",
+       "say": "Stop it. Put that away.",
+       "face": "afraid"
+      },
+      {
+       "id": "1.4.12",
+       "who": "ines",
+       "say": "Did you sleep through it, Tomas?",
+       "face": "cold",
+       "pause": 1200
+      },
+      {
+       "id": "1.4.13",
+       "do": "The lens turns, throwing a slow bar of light across the iron floor.",
+       "pause": 800
+      },
+      {
+       "id": "1.4.14",
+       "who": "tomas",
+       "do": "He takes a step toward the stairs, then stops with one hand on the rail.",
+       "face": "afraid",
+       "pause": 600
+      },
+      {
+       "id": "1.4.15",
+       "who": "tomas",
+       "say": "Get your tools off my lamp.",
+       "face": "angry"
+      },
+      {
+       "id": "1.4.16",
+       "who": "ines",
+       "say": "Your bearing's fixed. Every screw the same.",
+       "face": "smile",
+       "pause": 400
+      },
+      {
+       "id": "1.4.17",
+       "who": "tomas",
+       "leaves": true
+      },
+      {
+       "id": "1.4.18",
+       "do": "Ines alone with the lens. She closes the logbook copy and looks at the stairs.",
+       "pause": 1000
+      }
+     ]
+    },
+    {
+     "i": 5,
+     "place": "tavern",
+     "who": [
+      "tomas"
+     ],
+     "beats": [
+      {
+       "id": "1.5.1",
+       "do": "The harbour tavern at night. Tomas alone at the card table, a glass of brandy untouched in front of him."
+      },
+      {
+       "id": "1.5.2",
+       "who": "tomas",
+       "do": "He turns his wool cap round and round in his cracked hands.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "1.5.3",
+       "who": "bruno",
+       "enters": true
+      },
+      {
+       "id": "1.5.4",
+       "who": "bruno",
+       "say": "She asked the office for the inquiry file this morning.",
+       "face": "sad",
+       "pause": 300
+      },
+      {
+       "id": "1.5.5",
+       "who": "tomas",
+       "say": "What did you tell her?",
+       "face": "afraid"
+      },
+      {
+       "id": "1.5.6",
+       "who": "bruno",
+       "say": "Nothing I haven't already told myself.",
+       "face": "sad",
+       "pause": 400
+      },
+      {
+       "id": "1.5.7",
+       "who": "bruno",
+       "do": "He pulls the pencil from behind his ear and lays it on the table between them.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "1.5.8",
+       "who": "tomas",
+       "say": "I thought the lie was mine. Only mine.",
+       "face": "embarrassed"
+      },
+      {
+       "id": "1.5.9",
+       "who": "bruno",
+       "say": "You were drunk and I was on the water. Same lie.",
+       "face": "sad",
+       "pause": 900
+      },
+      {
+       "id": "1.5.10",
+       "who": "tomas",
+       "do": "He puts his head in his hands and does not look up.",
+       "face": "sad",
+       "pause": 1500
+      },
+      {
+       "id": "1.5.11",
+       "do": "Through the steamed window, the lighthouse beam sweeps the black sea, then comes back.",
+       "pause": 1200
+      },
+      {
+       "id": "1.5.12",
+       "who": "bruno",
+       "say": "She'll come back for you, Tomas. Not for me.",
+       "face": "doubt",
+       "pause": 900
+      },
+      {
+       "id": "1.5.13",
+       "who": "tomas",
+       "say": "Then I'll be here when she does.",
+       "face": "afraid",
+       "pause": 800
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "The Hour Meter",
+   "ends_on": "Will the lamp stay lit at two o'clock, and will Tomas finally say what he did?",
+   "scenes": [
+    {
+     "i": 1,
+     "place": "harbour office",
+     "who": [
+      "bruno",
+      "ines"
+     ],
+     "beats": [
+      {
+       "id": "2.1.1",
+       "do": "The harbour office at eight in the morning. A kettle ticks on the radiator, the inquiry file open on the desk."
+      },
+      {
+       "id": "2.1.2",
+       "who": "bruno",
+       "say": "You came in early. The file's still in the drawer.",
+       "face": "sad"
+      },
+      {
+       "id": "2.1.3",
+       "who": "ines",
+       "say": "I want the second copy. The one with the signatures.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "2.1.4",
+       "who": "bruno",
+       "say": "There's only the one. The office lost the other.",
+       "face": "embarrassed"
+      },
+      {
+       "id": "2.1.5",
+       "who": "ines",
+       "do": "She lays the photocopied logbook page on the file, the two-to-four entries underlined twice.",
+       "face": "cold",
+       "pause": 600
+      },
+      {
+       "id": "2.1.6",
+       "who": "bruno",
+       "say": "Lucas used to underline things like that.",
+       "face": "sad",
+       "pause": 900
+      },
+      {
+       "id": "2.1.7",
+       "who": "ines",
+       "say": "You said you knew him. Tell me how he died.",
+       "face": "cold"
+      },
+      {
+       "id": "2.1.8",
+       "who": "bruno",
+       "say": "On the rocks, in the dark, like the rest of us.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "2.1.9",
+       "who": "bruno",
+       "say": "Don't trust the logbook. Check the generator hour meter.",
+       "face": "doubt",
+       "pause": 800
+      },
+      {
+       "id": "2.1.10",
+       "who": "ines",
+       "say": "Why the meter? Who writes the logbook?",
+       "face": "neutral",
+       "pause": 400
+      },
+      {
+       "id": "2.1.11",
+       "who": "bruno",
+       "say": "Whoever's ashamed of the hours they didn't write.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "2.1.12",
+       "who": "bruno",
+       "do": "He turns the pencil in his fingers, then slides it back behind his ear without writing anything.",
+       "face": "sad",
+       "pause": 500
+      },
+      {
+       "id": "2.1.13",
+       "who": "ines",
+       "say": "You signed it once. Will you sign again?",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "2.1.14",
+       "who": "bruno",
+       "say": "I'll sign what's true. Read the meter first.",
+       "face": "doubt"
+      },
+      {
+       "id": "2.1.15",
+       "who": "ines",
+       "do": "She closes the file and slides the logbook page back into her jacket, past the torn pocket.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "2.1.16",
+       "who": "bruno",
+       "say": "Ines. Don't let him drink alone tonight.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "2.1.17",
+       "who": "ines",
+       "say": "He drinks alone every night, Bruno.",
+       "face": "cold"
+      },
+      {
+       "id": "2.1.18",
+       "do": "The kettle starts to scream. Nobody moves to lift it off the ring.",
+       "pause": 900
+      }
+     ]
+    },
+    {
+     "i": 2,
+     "place": "harbour wall",
+     "who": [
+      "tomas",
+      "ines"
+     ],
+     "beats": [
+      {
+       "id": "2.2.1",
+       "do": "The harbour wall at low tide. A bronze plaque bolted to the granite, seven names, wind coming off the water."
+      },
+      {
+       "id": "2.2.2",
+       "who": "tomas",
+       "say": "Nobody comes here after the first week of October.",
+       "face": "sad"
+      },
+      {
+       "id": "2.2.3",
+       "who": "ines",
+       "do": "She reads the names under her breath, her finger stopping on the fourth one.",
+       "face": "cold",
+       "pause": 600
+      },
+      {
+       "id": "2.2.4",
+       "who": "ines",
+       "say": "Lucas Marre. Fourth from the top.",
+       "face": "cold"
+      },
+      {
+       "id": "2.2.5",
+       "who": "tomas",
+       "do": "His cap comes off in his cracked hands, and he holds it against his chest.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "2.2.6",
+       "who": "tomas",
+       "say": "He was a fisherman. Half the harbour owed him.",
+       "face": "sad"
+      },
+      {
+       "id": "2.2.7",
+       "who": "ines",
+       "say": "Did he owe you?",
+       "face": "neutral",
+       "pause": 500
+      },
+      {
+       "id": "2.2.8",
+       "who": "tomas",
+       "say": "He never owed me. That's the worst of it.",
+       "face": "sad"
+      },
+      {
+       "id": "2.2.9",
+       "do": "A gull lifts off the rail beside the plaque and turns out over the grey sea.",
+       "pause": 800
+      },
+      {
+       "id": "2.2.10",
+       "who": "ines",
+       "say": "You keep looking at the water like it's listening.",
+       "face": "cold",
+       "pause": 300
+      },
+      {
+       "id": "2.2.11",
+       "who": "tomas",
+       "say": "Get in the car. The tide's turning.",
+       "face": "angry",
+       "pause": 400
+      },
+      {
+       "id": "2.2.12",
+       "who": "tomas",
+       "say": "I know what you are. A woman who reads plaques.",
+       "face": "doubt",
+       "pause": 500
+      },
+      {
+       "id": "2.2.13",
+       "who": "ines",
+       "do": "She tucks her hands into the pockets of her canvas jacket and walks to the car without answering.",
+       "face": "neutral",
+       "pause": 600
+      }
+     ]
+    },
+    {
+     "i": 3,
+     "place": "keeper's kitchen",
+     "who": [
+      "tomas"
+     ],
+     "beats": [
+      {
+       "id": "2.3.1",
+       "do": "The keeper's kitchen at the foot of the tower. A pot of soup goes cold on the ring."
+      },
+      {
+       "id": "2.3.2",
+       "who": "tomas",
+       "do": "He stirs the soup slowly, without looking at it.",
+       "face": "sad",
+       "pause": 300
+      },
+      {
+       "id": "2.3.3",
+       "who": "ines",
+       "enters": true
+      },
+      {
+       "id": "2.3.4",
+       "who": "ines",
+       "say": "The authority sent my boxes. Two rooms, they said.",
+       "face": "cold"
+      },
+      {
+       "id": "2.3.5",
+       "who": "tomas",
+       "say": "One room. The other is the store with the lamp oil.",
+       "face": "angry"
+      },
+      {
+       "id": "2.3.6",
+       "who": "ines",
+       "say": "Then I'll sleep in the store.",
+       "face": "neutral",
+       "pause": 400
+      },
+      {
+       "id": "2.3.7",
+       "who": "tomas",
+       "do": "He sets the ladle down and looks at her for a long moment.",
+       "face": "suspicious",
+       "pause": 700
+      },
+      {
+       "id": "2.3.8",
+       "who": "tomas",
+       "say": "Sleep wherever you like. You won't sleep much.",
+       "face": "doubt"
+      },
+      {
+       "id": "2.3.9",
+       "who": "ines",
+       "do": "She sets her thermos on the table, unscrews the cap, and pours nothing.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "2.3.10",
+       "who": "tomas",
+       "say": "Lucas Marre had a girl. Five, maybe. Sea-grey eyes.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "2.3.11",
+       "who": "ines",
+       "do": "The thermos cap stops halfway round the thread.",
+       "face": "cold",
+       "pause": 900
+      },
+      {
+       "id": "2.3.12",
+       "who": "ines",
+       "say": "Children grow up whether or not we watch them.",
+       "face": "neutral"
+      },
+      {
+       "id": "2.3.13",
+       "who": "tomas",
+       "say": "Eat your soup. It's the last hot thing in this house.",
+       "face": "sad",
+       "pause": 500
+      },
+      {
+       "id": "2.3.14",
+       "who": "ines",
+       "do": "She picks up the spoon, holds it over the bowl, and does not eat.",
+       "face": "neutral",
+       "pause": 500
+      }
+     ]
+    },
+    {
+     "i": 4,
+     "place": "tavern",
+     "who": [
+      "bruno"
+     ],
+     "beats": [
+      {
+       "id": "2.4.1",
+       "do": "The tavern at dusk, lamps lit early, steam on the window glass."
+      },
+      {
+       "id": "2.4.2",
+       "who": "bruno",
+       "do": "He shuffles the deck slowly, the cards snapping against each other.",
+       "face": "sad",
+       "pause": 300
+      },
+      {
+       "id": "2.4.3",
+       "who": "tomas",
+       "enters": true
+      },
+      {
+       "id": "2.4.4",
+       "who": "tomas",
+       "say": "Deal me in. Nobody else will sit with me.",
+       "face": "sad"
+      },
+      {
+       "id": "2.4.5",
+       "who": "bruno",
+       "say": "She came to the office. With your logbook page.",
+       "face": "doubt"
+      },
+      {
+       "id": "2.4.6",
+       "who": "tomas",
+       "say": "I know what she has. I know what you signed.",
+       "face": "angry",
+       "pause": 500
+      },
+      {
+       "id": "2.4.7",
+       "who": "bruno",
+       "say": "You don't know what I saw from the water.",
+       "face": "sad"
+      },
+      {
+       "id": "2.4.8",
+       "who": "tomas",
+       "do": "He drops a coin on the felt hard enough to make the glasses ring.",
+       "face": "angry",
+       "pause": 400
+      },
+      {
+       "id": "2.4.9",
+       "who": "tomas",
+       "say": "The report says the lamp was lit. Keep it saying that.",
+       "face": "angry"
+      },
+      {
+       "id": "2.4.10",
+       "who": "bruno",
+       "say": "I'll keep it, Tomas. For you. Not for her.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "2.4.11",
+       "who": "bruno",
+       "do": "He deals, one card at a time, face down. The pencil slips off his ear and he catches it.",
+       "face": "neutral",
+       "pause": 400
+      },
+      {
+       "id": "2.4.12",
+       "who": "ines",
+       "enters": true
+      },
+      {
+       "id": "2.4.13",
+       "who": "ines",
+       "say": "Don't stop on my account.",
+       "face": "cold"
+      },
+      {
+       "id": "2.4.14",
+       "who": "bruno",
+       "do": "His hand stops above the deck.",
+       "face": "afraid",
+       "pause": 500
+      },
+      {
+       "id": "2.4.15",
+       "who": "ines",
+       "do": "She sits, sets her thermos beside her, and watches the cards without blinking.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "2.4.16",
+       "who": "tomas",
+       "say": "She counts cards. Did she tell you that?",
+       "face": "doubt"
+      },
+      {
+       "id": "2.4.17",
+       "who": "ines",
+       "say": "Only the ones that matter.",
+       "face": "neutral",
+       "pause": 300
+      },
+      {
+       "id": "2.4.18",
+       "who": "ines",
+       "say": "I read the hour meter this morning, Bruno. You knew it would say that.",
+       "face": "cold",
+       "pause": 600
+      },
+      {
+       "id": "2.4.19",
+       "who": "bruno",
+       "say": "I knew.",
+       "face": "sad",
+       "pause": 500
+      },
+      {
+       "id": "2.4.20",
+       "who": "tomas",
+       "do": "He lets go of his cards and they fan out across the felt, face down.",
+       "face": "afraid",
+       "pause": 800
+      },
+      {
+       "id": "2.4.21",
+       "who": "tomas",
+       "say": "What hour meter?",
+       "face": "afraid"
+      },
+      {
+       "id": "2.4.22",
+       "who": "ines",
+       "say": "Ask your own keeper's log, Mr Lemaire. Not my copy.",
+       "face": "cold"
+      },
+      {
+       "id": "2.4.23",
+       "who": "bruno",
+       "do": "He pushes his stack of chips across the table toward Tomas, slowly.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "2.4.24",
+       "who": "tomas",
+       "leaves": true
+      },
+      {
+       "id": "2.4.25",
+       "do": "The cards lie on the table. The ace of hearts is showing on top.",
+       "pause": 900
+      }
+     ]
+    },
+    {
+     "i": 5,
+     "place": "lamproom",
+     "who": [
+      "ines"
+     ],
+     "beats": [
+      {
+       "id": "2.5.1",
+       "do": "The lamp room at night. The lens turns slowly, a single bulb hangs over the iron stairs."
+      },
+      {
+       "id": "2.5.2",
+       "who": "ines",
+       "do": "She sits on the watch stool with a clipboard across her knees, pencil poised.",
+       "face": "cold"
+      },
+      {
+       "id": "2.5.3",
+       "who": "tomas",
+       "enters": true
+      },
+      {
+       "id": "2.5.4",
+       "who": "tomas",
+       "say": "You've been reading my hour meter.",
+       "face": "angry",
+       "pause": 400
+      },
+      {
+       "id": "2.5.5",
+       "who": "ines",
+       "say": "It's the authority's meter now. Not yours.",
+       "face": "cold"
+      },
+      {
+       "id": "2.5.6",
+       "who": "tomas",
+       "do": "He runs his palm along the brass rail around the lens, slowly, as if counting it.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "2.5.7",
+       "who": "tomas",
+       "say": "Two o'clock is when the wind turns on this coast.",
+       "face": "sad"
+      },
+      {
+       "id": "2.5.8",
+       "who": "ines",
+       "say": "Is that why the lamp goes off? The wind?",
+       "face": "neutral",
+       "pause": 600
+      },
+      {
+       "id": "2.5.9",
+       "who": "tomas",
+       "say": "The lamp never goes off. Not once.",
+       "face": "angry"
+      },
+      {
+       "id": "2.5.10",
+       "who": "ines",
+       "say": "You said that to me last week. Word for word.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "2.5.11",
+       "who": "tomas",
+       "do": "He flicks the backup switch up, then down, then up again.",
+       "face": "afraid",
+       "pause": 600
+      },
+      {
+       "id": "2.5.12",
+       "do": "The bulb overhead flickers, steadies, and the lens keeps turning above them.",
+       "pause": 800
+      },
+      {
+       "id": "2.5.13",
+       "who": "tomas",
+       "say": "Sit the watch with me tomorrow. Two to four.",
+       "face": "sad",
+       "pause": 900
+      },
+      {
+       "id": "2.5.14",
+       "who": "ines",
+       "say": "Why not tonight?",
+       "face": "cold"
+      },
+      {
+       "id": "2.5.15",
+       "who": "tomas",
+       "say": "I can't do it sober. And I won't do it drunk.",
+       "face": "sad"
+      },
+      {
+       "id": "2.5.16",
+       "who": "ines",
+       "do": "She writes a single line on the clipboard, then turns it face down on her knee.",
+       "face": "neutral",
+       "pause": 800
+      },
+      {
+       "id": "2.5.17",
+       "who": "tomas",
+       "leaves": true
+      },
+      {
+       "id": "2.5.18",
+       "do": "The lens turns. The clipboard lies face down on the stool, the pencil resting across it.",
+       "pause": 1000
+      }
+     ]
+    },
+    {
+     "i": 6,
+     "place": "car",
+     "who": [
+      "tomas",
+      "ines"
+     ],
+     "beats": [
+      {
+       "id": "2.6.1",
+       "do": "The cliff road at a quarter to two in the morning. The wipers are off, the beam sweeping the dunes ahead."
+      },
+      {
+       "id": "2.6.2",
+       "who": "tomas",
+       "do": "Both hands on the wheel, he takes the top bend at a crawl.",
+       "face": "sad"
+      },
+      {
+       "id": "2.6.3",
+       "who": "ines",
+       "say": "Careful tonight, Mr Lemaire. Almost like you're scared.",
+       "face": "cold"
+      },
+      {
+       "id": "2.6.4",
+       "who": "tomas",
+       "say": "I drive this road every night of my life.",
+       "face": "angry",
+       "pause": 500
+      },
+      {
+       "id": "2.6.5",
+       "who": "ines",
+       "say": "Not every night. Some nights you're at the tavern.",
+       "face": "cold",
+       "pause": 300
+      },
+      {
+       "id": "2.6.6",
+       "who": "tomas",
+       "do": "He flicks the wipers on, though there is no rain on the glass.",
+       "face": "embarrassed",
+       "pause": 500
+      },
+      {
+       "id": "2.6.7",
+       "who": "ines",
+       "do": "She looks at the wipers, then at him, and says nothing.",
+       "face": "neutral",
+       "pause": 800
+      },
+      {
+       "id": "2.6.8",
+       "who": "ines",
+       "say": "Lucas drove this road too. Always fast.",
+       "face": "neutral",
+       "pause": 600
+      },
+      {
+       "id": "2.6.9",
+       "who": "tomas",
+       "say": "Lucas drove everything fast. Boats, women, tides.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "2.6.10",
+       "who": "ines",
+       "say": "Somebody told me he sang on it. Badly, at the tower.",
+       "face": "neutral"
+      },
+      {
+       "id": "2.6.11",
+       "who": "tomas",
+       "say": "He couldn't sing. The whole harbour knew it.",
+       "face": "sad"
+      },
+      {
+       "id": "2.6.12",
+       "who": "tomas",
+       "do": "The tower comes up out of the dark, the beam passing once over the windscreen.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "2.6.13",
+       "who": "tomas",
+       "say": "Two o'clock, Ines. Sit the watch. I'll tell you what I can.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "2.6.14",
+       "who": "ines",
+       "say": "What you can? Or what you will?",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "2.6.15",
+       "who": "tomas",
+       "say": "Whatever I can stand to hear myself say.",
+       "face": "afraid"
+      },
+      {
+       "id": "2.6.16",
+       "who": "ines",
+       "do": "She lays her hand flat on the thermos on her knee and holds it there.",
+       "face": "cold",
+       "pause": 700
+      },
+      {
+       "id": "2.6.17",
+       "who": "ines",
+       "say": "Two o'clock, then.",
+       "face": "neutral"
+      },
+      {
+       "id": "2.6.18",
+       "do": "The car stops beneath the tower. Above them the lamp turns, the bulb dims, then holds.",
+       "pause": 1200
+      },
+      {
+       "id": "2.6.19",
+       "do": "On the dashboard, the clock reads 1:58.",
+       "pause": 900
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "The Last Watch",
+   "ends_on": "Was the light on at two o'clock, and will Tomas ever say so?",
+   "scenes": [
+    {
+     "i": 1,
+     "place": "lamproom",
+     "who": [
+      "tomas",
+      "ines"
+     ],
+     "beats": [
+      {
+       "id": "3.1.1",
+       "do": "The lamp room at two in the morning. The lens turns, the bulb hums over the iron stairs."
+      },
+      {
+       "id": "3.1.2",
+       "who": "ines",
+       "say": "Two o'clock. Clipboard's on the stool.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "3.1.3",
+       "who": "tomas",
+       "do": "He stands at the brass rail with both palms flat on it.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "3.1.4",
+       "who": "tomas",
+       "say": "Feel that? The wind's coming round off the bay.",
+       "face": "sad",
+       "pause": 300
+      },
+      {
+       "id": "3.1.5",
+       "who": "ines",
+       "say": "I feel your draught. That's all.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "3.1.6",
+       "who": "tomas",
+       "say": "I was forty-one that year. Lucas owed me a bottle.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "3.1.7",
+       "who": "ines",
+       "say": "Everyone owed him something. You said so.",
+       "face": "neutral",
+       "pause": 500
+      },
+      {
+       "id": "3.1.8",
+       "who": "tomas",
+       "say": "The Aurore went out at dusk. He was singing.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "3.1.9",
+       "who": "ines",
+       "say": "He couldn't sing. The whole harbour knew it.",
+       "face": "smile",
+       "pause": 400
+      },
+      {
+       "id": "3.1.10",
+       "who": "tomas",
+       "say": "Who told you that?",
+       "face": "suspicious",
+       "pause": 300
+      },
+      {
+       "id": "3.1.11",
+       "who": "ines",
+       "say": "You did, in the car. Last week.",
+       "face": "cold",
+       "pause": 300
+      },
+      {
+       "id": "3.1.12",
+       "do": "Overhead, the bulb dims to amber, sinks further, and goes out. The lens slows against its bearing.",
+       "pause": 1200
+      },
+      {
+       "id": "3.1.13",
+       "who": "tomas",
+       "say": "Don't touch the switch. Stay here.",
+       "face": "afraid",
+       "pause": 600
+      },
+      {
+       "id": "3.1.14",
+       "who": "tomas",
+       "leaves": true
+      },
+      {
+       "id": "3.1.15",
+       "do": "Ines alone under the dead bulb. She writes 2:04 on the clipboard and underlines it twice.",
+       "pause": 1000
+      },
+      {
+       "id": "3.1.16",
+       "who": "tomas",
+       "enters": true
+      },
+      {
+       "id": "3.1.17",
+       "who": "tomas",
+       "say": "The engine caught. It's running.",
+       "face": "afraid",
+       "pause": 900
+      },
+      {
+       "id": "3.1.18",
+       "who": "ines",
+       "say": "Your meter's in the shed. Bruno says read it.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "3.1.19",
+       "who": "tomas",
+       "say": "Bruno says a lot from the tavern.",
+       "face": "angry",
+       "pause": 400
+      },
+      {
+       "id": "3.1.20",
+       "do": "The lens catches, and a bar of light swings slowly across the iron floor.",
+       "pause": 800
+      },
+      {
+       "id": "3.1.21",
+       "who": "ines",
+       "say": "Two-oh-four. The lamp was dark, Tomas.",
+       "face": "cold",
+       "pause": 300
+      },
+      {
+       "id": "3.1.22",
+       "who": "tomas",
+       "say": "It flickered. Lamps flicker. Write flicker.",
+       "face": "afraid",
+       "pause": 500
+      },
+      {
+       "id": "3.1.23",
+       "who": "ines",
+       "say": "I wrote what I saw. Your turn.",
+       "face": "cold",
+       "pause": 700
+      },
+      {
+       "id": "3.1.24",
+       "who": "tomas",
+       "do": "He grips the rail until his knuckles go white, and stares at the sea.",
+       "face": "sad",
+       "pause": 1200
+      }
+     ]
+    },
+    {
+     "i": 2,
+     "place": "generator shed",
+     "who": [
+      "bruno"
+     ],
+     "beats": [
+      {
+       "id": "3.2.1",
+       "do": "The generator shed at the foot of the tower, grey dawn through the open door. The diesel engine stands silent."
+      },
+      {
+       "id": "3.2.2",
+       "who": "bruno",
+       "do": "He crouches at the hour meter bolted to the casing, breathing hard.",
+       "face": "sad",
+       "pause": 300
+      },
+      {
+       "id": "3.2.3",
+       "who": "ines",
+       "enters": true
+      },
+      {
+       "id": "3.2.4",
+       "who": "ines",
+       "say": "You came out before the sun. Couldn't sleep?",
+       "face": "cold",
+       "pause": 300
+      },
+      {
+       "id": "3.2.5",
+       "who": "bruno",
+       "say": "Read it with me. Four thousand one hundred twelve.",
+       "face": "sad",
+       "pause": 500
+      },
+      {
+       "id": "3.2.6",
+       "who": "bruno",
+       "say": "Stopped at two in the morning. Started again at four.",
+       "face": "doubt",
+       "pause": 400
+      },
+      {
+       "id": "3.2.7",
+       "who": "ines",
+       "say": "So the lamp went dark at two.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "3.2.8",
+       "who": "bruno",
+       "say": "The lamp runs on that engine. Nothing else.",
+       "face": "sad",
+       "pause": 300
+      },
+      {
+       "id": "3.2.9",
+       "who": "ines",
+       "say": "And the logbook says midnight, then blank.",
+       "face": "neutral",
+       "pause": 300
+      },
+      {
+       "id": "3.2.10",
+       "who": "bruno",
+       "say": "Whoever wrote blank knew the meter would tell.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "3.2.11",
+       "who": "ines",
+       "say": "You knew. You read it twenty years ago.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "3.2.12",
+       "who": "bruno",
+       "do": "He takes the pencil from behind his ear and holds it without writing.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "3.2.13",
+       "who": "bruno",
+       "say": "I saw the lamp dark from the water. I signed anyway.",
+       "face": "sad",
+       "pause": 300
+      },
+      {
+       "id": "3.2.14",
+       "who": "ines",
+       "say": "Then sign the truth now. Lucas can't.",
+       "face": "cold",
+       "pause": 700
+      },
+      {
+       "id": "3.2.15",
+       "who": "bruno",
+       "say": "I'll write what I saw. In front of the inquiry.",
+       "face": "doubt",
+       "pause": 500
+      },
+      {
+       "id": "3.2.16",
+       "who": "bruno",
+       "say": "Not for you, Ines. For the seven.",
+       "face": "sad",
+       "pause": 300
+      },
+      {
+       "id": "3.2.17",
+       "do": "He tears a sheet from his clipboard and copies the meter reading in square pencil figures.",
+       "pause": 700
+      },
+      {
+       "id": "3.2.18",
+       "who": "bruno",
+       "say": "Give it to Tomas first. Let him hear it from me.",
+       "face": "sad",
+       "pause": 400
+      },
+      {
+       "id": "3.2.19",
+       "who": "ines",
+       "say": "You're giving him the chance to lie again.",
+       "face": "cold",
+       "pause": 300
+      },
+      {
+       "id": "3.2.20",
+       "who": "bruno",
+       "say": "No. I'm giving him the chance to stop.",
+       "face": "sad",
+       "pause": 500
+      }
+     ]
+    },
+    {
+     "i": 3,
+     "place": "tavern",
+     "who": [
+      "bruno"
+     ],
+     "beats": [
+      {
+       "id": "3.3.1",
+       "do": "The tavern before noon, the lamps still off, the card table bare by the steamed window."
+      },
+      {
+       "id": "3.3.2",
+       "who": "bruno",
+       "do": "He sets the sheet of meter figures face up on the felt.",
+       "face": "sad",
+       "pause": 400
+      },
+      {
+       "id": "3.3.3",
+       "who": "tomas",
+       "enters": true
+      },
+      {
+       "id": "3.3.4",
+       "who": "tomas",
+       "say": "You look like you've been on the water all night.",
+       "face": "doubt",
+       "pause": 300
+      },
+      {
+       "id": "3.3.5",
+       "who": "bruno",
+       "say": "I'm going to the inquiry. I'm taking the lie back.",
+       "face": "sad",
+       "pause": 500
+      },
+      {
+       "id": "3.3.6",
+       "who": "tomas",
+       "say": "Taking back what? You signed it.",
+       "face": "angry",
+       "pause": 400
+      },
+      {
+       "id": "3.3.7",
+       "who": "bruno",
+       "say": "The meter stopped at two. Started again at four.",
+       "face": "sad",
+       "pause": 300
+      },
+      {
+       "id": "3.3.8",
+       "who": "tomas",
+       "do": "He looks at the figures without touching them.",
+       "face": "afraid",
+       "pause": 800
+      },
+      {
+       "id": "3.3.9",
+       "who": "tomas",
+       "say": "Those are numbers. They don't say why.",
+       "face": "angry",
+       "pause": 300
+      },
+      {
+       "id": "3.3.10",
+       "who": "bruno",
+       "say": "No. Only you can say why, Tomas.",
+       "face": "sad",
+       "pause": 500
+      },
+      {
+       "id": "3.3.11",
+       "who": "tomas",
+       "say": "If you go in, they'll drag Lucas through it.",
+       "face": "afraid",
+       "pause": 600
+      },
+      {
+       "id": "3.3.12",
+       "who": "bruno",
+       "say": "Lucas is dead. You're alive. That's the difference.",
+       "face": "sad",
+       "pause": 300
+      },
+      {
+       "id": "3.3.13",
+       "who": "tomas",
+       "say": "She's got his jaw and his temper. You said.",
+       "face": "doubt",
+       "pause": 700
+      },
+      {
+       "id": "3.3.14",
+       "who": "bruno",
+       "say": "She's got more of him than you'd like.",
+       "face": "doubt",
+       "pause": 300
+      },
+      {
+       "id": "3.3.15",
+       "who": "tomas",
+       "do": "He pulls a card from the deck and turns it face up, then face down again.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "3.3.16",
+       "who": "tomas",
+       "say": "Tell them I was drunk. Leave the lamp out of it.",
+       "face": "afraid",
+       "pause": 400
+      },
+      {
+       "id": "3.3.17",
+       "who": "bruno",
+       "say": "You're asking me to lie a second time.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "3.3.18",
+       "who": "tomas",
+       "say": "I'm asking you to let me say it myself.",
+       "face": "sad",
+       "pause": 300
+      },
+      {
+       "id": "3.3.19",
+       "who": "bruno",
+       "do": "He does not answer. He pushes the sheet an inch across the felt, toward Tomas.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "3.3.20",
+       "who": "tomas",
+       "leaves": true
+      },
+      {
+       "id": "3.3.21",
+       "do": "The sheet stays where it lies, the figures stark in the grey light.",
+       "pause": 900
+      },
+      {
+       "id": "3.3.22",
+       "who": "bruno",
+       "do": "He picks up the pencil and writes the date on the back of the sheet.",
+       "face": "sad",
+       "pause": 500
+      }
+     ]
+    },
+    {
+     "i": 4,
+     "place": "keeper's kitchen",
+     "who": [
+      "tomas",
+      "ines"
+     ],
+     "beats": [
+      {
+       "id": "3.4.1",
+       "do": "The keeper's kitchen at the foot of the tower. Daylight grey through the window, the soup pot cold on the ring."
+      },
+      {
+       "id": "3.4.2",
+       "who": "tomas",
+       "do": "He sits at the table with the meter sheet in front of him, face up.",
+       "face": "sad",
+       "pause": 400
+      },
+      {
+       "id": "3.4.3",
+       "who": "ines",
+       "do": "She sets her thermos down, unscrewed, and does not pour.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "3.4.4",
+       "who": "ines",
+       "say": "Bruno says it stopped at two. Will you say why?",
+       "face": "cold",
+       "pause": 300
+      },
+      {
+       "id": "3.4.5",
+       "who": "tomas",
+       "say": "Bruno talks when he's on the water.",
+       "face": "angry",
+       "pause": 500
+      },
+      {
+       "id": "3.4.6",
+       "who": "ines",
+       "say": "Then say it where he can hear you.",
+       "face": "neutral",
+       "pause": 400
+      },
+      {
+       "id": "3.4.7",
+       "who": "bruno",
+       "enters": true
+      },
+      {
+       "id": "3.4.8",
+       "who": "bruno",
+       "say": "I'm here, Tomas. I heard the meter with her.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "3.4.9",
+       "who": "tomas",
+       "do": "He lays both hands flat on the table, cracked knuckles pale.",
+       "face": "afraid",
+       "pause": 800
+      },
+      {
+       "id": "3.4.10",
+       "who": "tomas",
+       "say": "I was in the lamp room. Drinking since six.",
+       "face": "sad",
+       "pause": 300
+      },
+      {
+       "id": "3.4.11",
+       "who": "tomas",
+       "say": "I fell asleep on the stool. The Aurore hit at three.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "3.4.12",
+       "who": "ines",
+       "say": "And the lamp, Tomas?",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "3.4.13",
+       "who": "tomas",
+       "do": "He does not answer. His thumb presses the edge of the meter sheet.",
+       "face": "afraid",
+       "pause": 1200
+      },
+      {
+       "id": "3.4.14",
+       "who": "bruno",
+       "say": "From the water I saw it dark. Two until four.",
+       "face": "sad",
+       "pause": 500
+      },
+      {
+       "id": "3.4.15",
+       "who": "bruno",
+       "say": "I signed that it was lit. Lucas was out there.",
+       "face": "sad",
+       "pause": 300
+      },
+      {
+       "id": "3.4.16",
+       "who": "tomas",
+       "say": "Don't read me the names. I know them.",
+       "face": "angry",
+       "pause": 600
+      },
+      {
+       "id": "3.4.17",
+       "who": "ines",
+       "say": "Lucas Marre. Fourth from the top.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "3.4.18",
+       "who": "tomas",
+       "do": "He stands so fast the chair scrapes across the tiles.",
+       "face": "angry",
+       "pause": 500
+      },
+      {
+       "id": "3.4.19",
+       "who": "tomas",
+       "say": "Get out of my kitchen. Both of you.",
+       "face": "angry",
+       "pause": 300
+      },
+      {
+       "id": "3.4.20",
+       "who": "bruno",
+       "do": "He folds the meter sheet into the pocket of his jumper.",
+       "face": "sad",
+       "pause": 400
+      },
+      {
+       "id": "3.4.21",
+       "who": "bruno",
+       "leaves": true
+      },
+      {
+       "id": "3.4.22",
+       "do": "Ines does not move. The thermos cap lies on the table beside her hand.",
+       "pause": 700
+      },
+      {
+       "id": "3.4.23",
+       "who": "ines",
+       "say": "Get your coat. I'll drive.",
+       "face": "neutral",
+       "pause": 800
+      },
+      {
+       "id": "3.4.24",
+       "who": "tomas",
+       "say": "I drive my own road.",
+       "face": "angry",
+       "pause": 500
+      },
+      {
+       "id": "3.4.25",
+       "who": "ines",
+       "say": "Then drive it. I'll sit next to you.",
+       "face": "neutral",
+       "pause": 300
+      }
+     ]
+    },
+    {
+     "i": 5,
+     "place": "car",
+     "who": [
+      "tomas",
+      "ines"
+     ],
+     "beats": [
+      {
+       "id": "3.5.1",
+       "do": "The cliff road at dusk, the beam not yet lit, the sea going from grey to black."
+      },
+      {
+       "id": "3.5.2",
+       "who": "tomas",
+       "do": "Both hands on the wheel, he takes the top bend at a crawl.",
+       "face": "sad",
+       "pause": 500
+      },
+      {
+       "id": "3.5.3",
+       "who": "ines",
+       "do": "She takes the maritime envelope from her jacket and sets it on the dashboard, the stamp facing up.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "3.5.4",
+       "who": "tomas",
+       "say": "Put that away. I know what it is.",
+       "face": "angry",
+       "pause": 300
+      },
+      {
+       "id": "3.5.5",
+       "who": "ines",
+       "say": "It got me past the office. Nothing else.",
+       "face": "cold",
+       "pause": 600
+      },
+      {
+       "id": "3.5.6",
+       "who": "tomas",
+       "say": "Then who are you? A woman who reads plaques?",
+       "face": "doubt",
+       "pause": 400
+      },
+      {
+       "id": "3.5.7",
+       "who": "ines",
+       "do": "She takes a small photo from the folded logbook copy and holds it on her knee.",
+       "face": "cold",
+       "pause": 800
+      },
+      {
+       "id": "3.5.8",
+       "do": "A young fisherman, grinning, a girl's hand resting on his sleeve.",
+       "pause": 500
+      },
+      {
+       "id": "3.5.9",
+       "who": "ines",
+       "say": "My name is Ines Marre. He was my father.",
+       "face": "cold",
+       "pause": 300
+      },
+      {
+       "id": "3.5.10",
+       "who": "tomas",
+       "do": "His foot comes off the pedal. The car drifts onto the shoulder and stops.",
+       "face": "afraid",
+       "pause": 900
+      },
+      {
+       "id": "3.5.11",
+       "who": "tomas",
+       "say": "Marre. Lucas had a girl. Five, sea-grey eyes.",
+       "face": "afraid",
+       "pause": 400
+      },
+      {
+       "id": "3.5.12",
+       "who": "ines",
+       "say": "I was five. You stood at the back of the funeral.",
+       "face": "cold",
+       "pause": 600
+      },
+      {
+       "id": "3.5.13",
+       "who": "tomas",
+       "do": "He puts his head in his hands and does not lift it.",
+       "face": "sad",
+       "pause": 1500
+      },
+      {
+       "id": "3.5.14",
+       "do": "Rain starts on the glass, a few drops, then stops again.",
+       "pause": 800
+      },
+      {
+       "id": "3.5.15",
+       "who": "ines",
+       "say": "You never said the lamp was lit. Or dark.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "3.5.16",
+       "who": "ines",
+       "say": "Was the light on at two, Tomas?",
+       "face": "cold",
+       "pause": 1200
+      },
+      {
+       "id": "3.5.17",
+       "who": "tomas",
+       "do": "He lifts his head and looks through the windscreen at the tower.",
+       "face": "sad",
+       "pause": 900
+      },
+      {
+       "id": "3.5.18",
+       "do": "The beam comes round, passes over the windscreen, and goes on over the dunes.",
+       "pause": 1000
+      },
+      {
+       "id": "3.5.19",
+       "who": "ines",
+       "do": "She turns the photo face down on the dashboard, beside the envelope.",
+       "face": "neutral",
+       "pause": 800
+      },
+      {
+       "id": "3.5.20",
+       "do": "On the dashboard, the clock reads 1:58. Neither of them speaks.",
+       "pause": 1500
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "raw": [
+  {
+   "step": "bible",
+   "usage": {
+    "input_tokens": 4655,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 15735,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 10760
+    }
+   }
+  },
+  {
+   "step": "ep1",
+   "usage": {
+    "input_tokens": 4990,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 10425,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 6060
+    }
+   }
+  },
+  {
+   "step": "ep2",
+   "usage": {
+    "input_tokens": 8473,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 12602,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 7502
+    }
+   }
+  },
+  {
+   "step": "ep3",
+   "usage": {
+    "input_tokens": 12827,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 16694,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 11340
+    }
+   }
+  }
+ ],
+ "judge": {
+  "model": "claude-opus-5-5",
+  "at": "2026-12-12T05:22:56.027Z",
+  "found": [
+   {
+    "at": "2.1.2",
+    "type": "thing",
+    "against": "2.1.1",
+    "why": "Bruno says the inquiry file is still in the drawer, but the opening shot shows it open on the desk.",
+    "by": "judge"
+   },
+   {
+    "at": "3.1.10",
+    "type": "forgets",
+    "against": "2.6.11",
+    "why": "Tomas asks who told Ines that Lucas couldn't sing, though he said it to her in the car minutes earlier.",
+    "by": "judge"
+   },
+   {
+    "at": "3.1.11",
+    "type": "fact",
+    "against": "2.6.1",
+    "why": "Ines dates the car conversation to last week, but it happened at a quarter to two the same night, just before the two o'clock watch.",
+    "by": "judge"
+   },
+   {
+    "at": "3.3.13",
+    "type": "early",
+    "against": "1.3.10",
+    "why": "Tomas quotes Bruno on Ines having Lucas's jaw, but Bruno said it only to Ines, Tomas wasn't there, and Tomas only learns she is Lucas's daughter in 3.5.9.",
+    "by": "judge"
+   },
+   {
+    "at": "3.4.2",
+    "type": "thing",
+    "against": "3.3.21",
+    "why": "The meter sheet stayed on the tavern table with Bruno when Tomas walked out, yet Tomas has it in front of him in the kitchen.",
+    "by": "judge"
+   },
+   {
+    "at": "3.5.12",
+    "type": "fact",
+    "against": "bible",
+    "why": "Ines is 36 and the wreck was twenty years ago, so she was about sixteen, not five.",
+    "by": "judge"
+   },
+   {
+    "at": "3.5.20",
+    "type": "fact",
+    "against": "3.5.1",
+    "why": "The drive is set at dusk, but the dashboard clock reads 1:58 in the morning.",
+    "by": "judge"
+   }
+  ],
+  "usage": {
+   "input_tokens": 17266,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 3263,
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard",
+   "output_tokens_details": {
+    "thinking_tokens": 2737
+   }
+  }
+ }
+}

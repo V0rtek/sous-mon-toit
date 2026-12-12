@@ -1,0 +1,2996 @@
+{
+ "id": "thirty-haiku-5-5-mxjys8m7",
+ "seed": "thirty",
+ "idea": "On the night of his restaurant’s thirtieth anniversary, the chef’s daughter comes back. The new dishwasher hides who he used to be.",
+ "model": "claude-haiku-5-5",
+ "at": "2026-12-12T05:18:29.023Z",
+ "bible": {
+  "title": "The Dishwasher's Name",
+  "logline": "On the thirtieth anniversary of her mother's restaurant, a daughter comes home with a folder of proof against the new dishwasher, while her mother has already hired him knowing exactly who he is.",
+  "conflict": {
+   "a": "We owe the truth to the people we love, even when it breaks them.",
+   "b": "Some truths only hurt, and keeping them buried is a kind of love.",
+   "who_a": "nina",
+   "who_b": "hel"
+  },
+  "people": [
+   {
+    "id": "hel",
+    "name": "Hélène",
+    "age": 61,
+    "look": "Silver hair in a tight bun, reading glasses on a cord, a flour-dusted black chef's jacket over a dark green coat, steady hands with burn scars on the wrists.",
+    "mood": "anxious",
+    "wants": "Nina to sign nothing and stay to cook the anniversary service with her, so the restaurant survives one more year.",
+    "hides": "That she read the new dishwasher's name on his application and hired him anyway, knowing he was the lawyer who put her husband in prison.",
+    "motives": [
+     {
+      "m": "shame",
+      "on": "i_hel_knew",
+      "because": "She hired the man who built the case against Paul and told herself it was penance, and she is ashamed of how much she wanted to see him scrub her pots."
+     },
+     {
+      "m": "doubt",
+      "because": "She wants Nina to keep doubting the version of Paul she has been given, because a softer story is the only one her daughter can still live with."
+     }
+    ],
+    "captive": false
+   },
+   {
+    "id": "nina",
+    "name": "Nina",
+    "age": 33,
+    "look": "Dark bob cut sharply at the jaw, navy wool coat buttoned to the neck, charcoal trousers, a worn leather folder under one arm, reading glasses folded in the breast pocket.",
+    "mood": "cold",
+    "wants": "Her mother to read the buyer's offer tonight and sign the sale before the anniversary dinner ends, so the restaurant stops eating their savings.",
+    "hides": "That she already knows the dishwasher's real name and has been circling it in red ink since she found the trial file in the courthouse archive.",
+    "motives": [
+     {
+      "m": "strategy",
+      "on": "i_nina_article",
+      "because": "If her mother learns she has been digging, the papers will disappear into a drawer and the sale will die."
+     },
+     {
+      "m": "test",
+      "because": "She wants to watch the dishwasher's face when she says the name of the case, to know whether he is hiding something or simply tired."
+     }
+    ],
+    "captive": false
+   },
+   {
+    "id": "yanis",
+    "name": "Yanis",
+    "age": 49,
+    "look": "Lean, gray at the temples, short hair, a faded black apron over a thin gray sweater, red knuckles from the dish water, eyes that never settle on the room for long.",
+    "mood": "scared",
+    "wants": "To keep his place at the sink until the anniversary is over, and to be left alone with the work he can still do with his hands.",
+    "hides": "That he was the lawyer who prosecuted Paul Roux and won with a witness he knew was lying. Paul died in prison eight months after the verdict.",
+    "motives": [
+     {
+      "m": "shame",
+      "on": "i_lawyer",
+      "because": "He built the case on a false witness and a verdict he knew was rotten, and he has never been able to say so out loud."
+     },
+     {
+      "m": "need",
+      "because": "Deep down he wants someone to know he is sorry, which is why he does not refuse when Nina starts asking the wrong questions."
+     }
+    ],
+    "captive": false
+   }
+  ],
+  "roles": {
+   "lawyer": {
+    "a": "a lawyer",
+    "noun": "lawyer",
+    "pl": "lawyers",
+    "at": "at the trial",
+    "rep": {
+     "cunning": 2
+    }
+   }
+  },
+  "traits": {
+   "risk": [
+    "takes risks",
+    "avoids risk"
+   ],
+   "caution": [
+    "careful",
+    "careless"
+   ],
+   "precision": [
+    "precise",
+    "sloppy"
+   ],
+   "patience": [
+    "patient",
+    "impatient"
+   ],
+   "calm": [
+    "calm",
+    "nervous"
+   ],
+   "care": [
+    "caring",
+    "self-first"
+   ],
+   "discipline": [
+    "disciplined",
+    "undisciplined"
+   ],
+   "cunning": [
+    "cunning",
+    "straightforward"
+   ]
+  },
+  "places": {
+   "car": {
+    "n": "The car",
+    "acts": [
+     "driving",
+     "ride"
+    ],
+    "canLeave": true,
+    "touch": true,
+    "decor": "A city street at night, wet asphalt reflecting the sodium lamps, the dashboard light falling blue across the seats."
+   },
+   "table": {
+    "n": "The table, in the back room",
+    "acts": [
+     "meal"
+    ],
+    "canLeave": true,
+    "touch": true,
+    "decor": "The back room of the restaurant after closing, one hanging lamp over a bare wooden table, stacked chairs and the smell of stock in the air."
+   },
+   "park": {
+    "n": "The park",
+    "acts": [
+     "chess"
+    ],
+    "canLeave": true,
+    "touch": false,
+    "decor": "A gray Sunday afternoon in a city park, bare plane trees, a chess table of weathered stone under a low sky."
+   },
+   "roof": {
+    "n": "The roof, at night",
+    "acts": [
+     "fight"
+    ],
+    "canLeave": true,
+    "touch": false,
+    "decor": "The flat roof above the restaurant at night, tar paper, a water tank, the orange glow of the city under a cloud ceiling."
+   }
+  },
+  "activities": {
+   "driving": {
+    "n": "driving",
+    "setup": "{Q} grips the wheel.",
+    "plays": "{Q} drives through the empty streets.",
+    "nudge": "Drive.",
+    "invite": "Let me take the wheel.",
+    "accept": "Take it.",
+    "moves": {
+     "signal": {
+      "say": "You signal on an empty street",
+      "see": "{Q} clicks the blinker though no car is in sight.",
+      "trait": "caution",
+      "sign": 1,
+      "clear": 2
+     },
+     "park": {
+      "say": "You park in one go",
+      "see": "{Q} parks in one movement, no correction, the wheel already turning back.",
+      "trait": "precision",
+      "sign": 1,
+      "clear": 2
+     },
+     "speed": {
+      "say": "You drive fast",
+      "see": "{Q} takes the bend faster than the road allows, one hand off the wheel.",
+      "trait": "risk",
+      "sign": 1,
+      "clear": 1
+     }
+    }
+   },
+   "ride": {
+    "n": "a car ride",
+    "setup": "{Q} gets in beside the driver.",
+    "plays": "{Q} watches the road ahead.",
+    "nudge": "Look out.",
+    "invite": "Can I come along?",
+    "accept": "Get in.",
+    "moves": {}
+   },
+   "meal": {
+    "n": "a meal at the table",
+    "setup": "{Q} fills the plates.",
+    "plays": "{Q} eats.",
+    "nudge": "Eat.",
+    "invite": "Can I sit?",
+    "accept": "Sit down.",
+    "moves": {
+     "serves": {
+      "say": "You serve everyone before yourself",
+      "see": "{Q} puts food on every plate before lifting a fork.",
+      "trait": "care",
+      "sign": 1,
+      "clear": 2
+     },
+     "cuts": {
+      "say": "You cut everything into equal pieces",
+      "see": "{Q} cuts the bread into even squares, lining them up with the edge of the plate.",
+      "trait": "precision",
+      "sign": 1,
+      "clear": 2
+     },
+     "tastes": {
+      "say": "You taste before you salt",
+      "see": "{Q} tastes the sauce from the spoon before touching the salt.",
+      "trait": "caution",
+      "sign": 1,
+      "clear": 1
+     }
+    }
+   },
+   "chess": {
+    "n": "a game of chess",
+    "setup": "{Q} sets up the pieces.",
+    "plays": "{Q} moves a piece.",
+    "nudge": "Your move.",
+    "invite": "Want a game?",
+    "accept": "Sit down.",
+    "moves": {
+     "defend": {
+      "say": "You don't let anything through",
+      "see": "{Q} closes every gap in the pawn chain before going forward.",
+      "trait": "caution",
+      "sign": 1,
+      "clear": 2
+     },
+     "think": {
+      "say": "You take your time",
+      "see": "{Q} sits for a long time over the knight, hands folded, not moving.",
+      "trait": "patience",
+      "sign": 1,
+      "clear": 1
+     }
+    }
+   },
+   "fight": {
+    "n": "a fight",
+    "setup": "{Q} squares up.",
+    "plays": "{Q} strikes.",
+    "nudge": "Hit.",
+    "invite": "Come on.",
+    "accept": "Come on.",
+    "moves": {
+     "guard": {
+      "say": "You keep your guard up",
+      "see": "{Q} keeps both hands high by the face, elbows in.",
+      "trait": "discipline",
+      "sign": 1,
+      "clear": 2
+     },
+     "breath": {
+      "say": "You breathe slow",
+      "see": "{Q} breathes out slowly, counting, before the next step.",
+      "trait": "calm",
+      "sign": 1,
+      "clear": 1
+     }
+    }
+   }
+  },
+  "infos": [
+   {
+    "id": "i_lawyer",
+    "about": "yanis",
+    "kind": "identity",
+    "v": "Yanis was the lawyer who prosecuted Paul Roux",
+    "that": "that Yanis was the lawyer who prosecuted Paul Roux",
+    "role": "lawyer",
+    "known": [
+     "yanis",
+     "hel"
+    ],
+    "shows": "Hélène slides an old court letter with a county stamp across the table to Yanis; he folds it without reading and puts it in his sweater.",
+    "ask": "Were you a lawyer?",
+    "clear": "Yes. I was the one who stood up in court and asked for twelve years."
+   },
+   {
+    "id": "i_hel_knew",
+    "about": "hel",
+    "kind": "secret",
+    "v": "Hélène hired Yanis knowing who he was",
+    "that": "that Hélène hired Yanis knowing who he was",
+    "known": [
+     "hel",
+     "yanis"
+    ],
+    "shows": "A job application on the kitchen desk, a line drawn through the name 'Lacombe' and written again beside it in Hélène's hand.",
+    "q": "Did Hélène know who he was when she hired him?",
+    "next": "What did she ask him in return for staying?",
+    "touches": "yanis",
+    "ask": "Did you know who he was when you hired him?",
+    "clear": "Yes. I knew the day he walked in."
+   },
+   {
+    "id": "i_nina_article",
+    "about": "nina",
+    "kind": "secret",
+    "v": "Nina has the 2011 trial article with the lawyer's name circled",
+    "that": "that Nina has the 2011 trial article with the lawyer's name circled",
+    "known": [
+     "nina"
+    ],
+    "shows": "A photocopied article folded in Nina's coat pocket, a name circled three times in red ink.",
+    "q": "What is Nina doing with a trial article from 2011?",
+    "next": "Who is she going to hit with it, her mother or the dishwasher?",
+    "touches": "yanis"
+   },
+   {
+    "id": "i_addr",
+    "about": "yanis",
+    "kind": "past",
+    "v": "Yanis lived above a tannery on the river",
+    "that": "that Yanis lived above a tannery on the river",
+    "known": [
+     "yanis"
+    ],
+    "detail": {
+     "place": "Rue des Tanneurs, third floor, the window that doesn't close"
+    }
+   }
+  ],
+  "events": [
+   {
+    "id": "e_hire",
+    "who": "hel",
+    "did": "read the name on the application and hired him anyway",
+    "when": "last month",
+    "gives": [
+     "i_lawyer"
+    ],
+    "betrays": [
+     "i_hel_knew"
+    ],
+    "trace": "The application on the desk, with 'Lacombe' crossed out and rewritten in Hélène's hand beside it.",
+    "witnesses": []
+   },
+   {
+    "id": "e_nina_found",
+    "who": "nina",
+    "did": "found the 2011 trial article in the courthouse archive and circled his name",
+    "when": "two months ago",
+    "gives": [
+     "i_lawyer"
+    ],
+    "betrays": [],
+    "trace": "The photocopy folded in her coat, the name circled three times in red.",
+    "witnesses": []
+   },
+   {
+    "id": "e_addr",
+    "who": "nina",
+    "did": "read the lawyer's home address in the court file",
+    "when": "two months ago",
+    "gives": [
+     "i_addr"
+    ],
+    "betrays": [],
+    "trace": "A line in the margin of the court file, the address written out in pencil.",
+    "says": "It was in the court file.",
+    "witnesses": []
+   },
+   {
+    "id": "e_show",
+    "who": "nina",
+    "did": "showed the circled article to Yanis on the roof",
+    "when": "tonight",
+    "gives": [],
+    "betrays": [
+     "i_nina_article"
+    ],
+    "trace": "The article left face up on the roof's water tank, weighted by a bottle.",
+    "witnesses": []
+   }
+  ],
+  "scenes": [
+   {
+    "id": "sc1",
+    "n": "The station pickup",
+    "place": "car",
+    "variant": "city_night",
+    "who": [
+     "nina",
+     "hel"
+    ],
+    "summary": "Hélène drives Nina home from the station, talking about the anniversary menu and a new dishwasher she calls a man with good hands. Nina says nothing, her fingers resting on the folder inside her coat. The sale offer is never mentioned.",
+    "keeps": "Does Nina already know the dishwasher's name?"
+   },
+   {
+    "id": "sc2",
+    "n": "The ride after service",
+    "place": "car",
+    "variant": "city_night",
+    "who": [
+     "yanis",
+     "hel"
+    ],
+    "summary": "Hélène drives Yanis home after the late service. He asks whether Nina has asked about him; she says only about the dishwasher. Hélène promises to tell her daughter after the anniversary, and Yanis says he will leave before then.",
+    "keeps": "Will Hélène tell Nina before the anniversary, or will the truth come out another way?"
+   },
+   {
+    "id": "sc3",
+    "n": "Bread for two",
+    "place": "table",
+    "who": [
+     "nina",
+     "yanis"
+    ],
+    "summary": "After closing, Nina sits Yanis down to eat with her and cuts her bread into perfect squares while she asks where he lived when the trial was on. He answers with the exact street, the floor and the broken window, and she realises he is not guessing.",
+    "keeps": "Why did he remember the window, and what does Nina do with the address?"
+   },
+   {
+    "id": "sc4",
+    "n": "The Sunday game",
+    "place": "park",
+    "variant": "",
+    "who": [
+     "hel",
+     "yanis"
+    ],
+    "summary": "In the park, Hélène plays chess against Yanis and tells him she will confess to Nina tonight. He asks for one more night, and she defends her position without answering him.",
+    "keeps": "Will Hélène keep her promise, or is she still deciding what the truth costs?"
+   },
+   {
+    "id": "sc5",
+    "n": "The roof",
+    "place": "roof",
+    "who": [
+     "nina",
+     "yanis"
+    ],
+    "summary": "On the roof, Nina lays the circled article on the water tank and forces him to read his own name. He does not deny it, and she accuses him of lying to her mother for a salary.",
+    "keeps": "Will Nina tell her mother what she has found, or keep it as leverage?"
+   },
+   {
+    "id": "sc6",
+    "n": "The last drive",
+    "place": "car",
+    "variant": "city_night",
+    "who": [
+     "nina",
+     "yanis"
+    ],
+    "summary": "Nina drives Yanis to his flat by the river, the blinker ticking on an empty street. She pulls over outside the tannery and says she will not sell the restaurant out from under her mother, but she will not forget his name either.",
+    "keeps": "What will Hélène do when she learns Nina has known all along?"
+   }
+  ]
+ },
+ "eps": [
+  {
+   "n": 1,
+   "title": "The Dishwasher's Name",
+   "ends_on": "When Hélène learns Nina has known all along, will she protect her daughter from the truth, or Yanis from Nina?",
+   "scenes": [
+    {
+     "i": 1,
+     "place": "car",
+     "who": [
+      "nina",
+      "hel"
+     ],
+     "beats": [
+      {
+       "id": "1.1.1",
+       "do": "Hélène grips the wheel, the dashboard light falling blue across the seats."
+      },
+      {
+       "id": "1.1.2",
+       "who": "hel",
+       "say": "You're thin. Did they feed you on the train?",
+       "face": "neutral",
+       "pause": 400
+      },
+      {
+       "id": "1.1.3",
+       "who": "nina",
+       "say": "They fed me. Watch the road, Maman.",
+       "face": "cold",
+       "pause": 300
+      },
+      {
+       "id": "1.1.4",
+       "who": "hel",
+       "say": "The road is empty. There's nobody on it but us.",
+       "face": "smile",
+       "pause": 600
+      },
+      {
+       "id": "1.1.5",
+       "do": "Wet asphalt slides under the car, sodium lamps passing one by one.",
+       "pause": 800
+      },
+      {
+       "id": "1.1.6",
+       "who": "hel",
+       "say": "I've changed the menu for the thirtieth. Duck, then plum tart.",
+       "face": "smile",
+       "pause": 500
+      },
+      {
+       "id": "1.1.7",
+       "who": "nina",
+       "say": "You said the plum tart was a mistake last year.",
+       "face": "doubt",
+       "pause": 300
+      },
+      {
+       "id": "1.1.8",
+       "who": "hel",
+       "say": "Last year nobody ate it. This year I have a new dishwasher.",
+       "face": "neutral",
+       "pause": 700
+      },
+      {
+       "id": "1.1.9",
+       "who": "nina",
+       "say": "A dishwasher. Since when do you hire dishwashers?",
+       "face": "suspicious",
+       "pause": 400
+      },
+      {
+       "id": "1.1.10",
+       "who": "hel",
+       "say": "He has good hands. He scrubs like the pans owe him money.",
+       "face": "smile",
+       "pause": 500
+      },
+      {
+       "id": "1.1.11",
+       "do": "Nina's fingers rest on the leather folder under her coat, not moving.",
+       "pause": 1200
+      },
+      {
+       "id": "1.1.12",
+       "who": "hel",
+       "say": "You're not listening to me.",
+       "face": "doubt",
+       "pause": 600
+      },
+      {
+       "id": "1.1.13",
+       "who": "nina",
+       "say": "I'm listening. You're describing a stranger.",
+       "face": "cold",
+       "pause": 300
+      },
+      {
+       "id": "1.1.14",
+       "who": "hel",
+       "say": "He's forty-nine, he doesn't talk much. Good for the kitchen.",
+       "face": "neutral",
+       "pause": 500
+      },
+      {
+       "id": "1.1.15",
+       "do": "The car stops at a red light. The blinker ticks in the silence.",
+       "pause": 900
+      },
+      {
+       "id": "1.1.16",
+       "who": "nina",
+       "say": "What's his name? The whole thing.",
+       "face": "suspicious",
+       "pause": 600
+      },
+      {
+       "id": "1.1.17",
+       "who": "hel",
+       "say": "Yanis. Why do you care about a dishwasher?",
+       "face": "doubt",
+       "pause": 800
+      },
+      {
+       "id": "1.1.18",
+       "who": "nina",
+       "say": "No reason. Drive, Maman. The light's green.",
+       "face": "cold",
+       "pause": 1500
+      }
+     ]
+    },
+    {
+     "i": 2,
+     "place": "car",
+     "who": [
+      "yanis",
+      "hel"
+     ],
+     "beats": [
+      {
+       "id": "1.2.1",
+       "do": "Yanis sits beside the driver, apron folded on his knees, red knuckles pressed together."
+      },
+      {
+       "id": "1.2.2",
+       "who": "yanis",
+       "say": "Thank you for the lift. I can take the bus.",
+       "face": "neutral",
+       "pause": 400
+      },
+      {
+       "id": "1.2.3",
+       "who": "hel",
+       "say": "The buses stop at midnight. Sit still.",
+       "face": "smile",
+       "pause": 500
+      },
+      {
+       "id": "1.2.4",
+       "do": "Hélène takes the bend by the cathedral slowly, one hand at the top of the wheel.",
+       "pause": 700
+      },
+      {
+       "id": "1.2.5",
+       "who": "yanis",
+       "say": "Did she ask about me? Nina?",
+       "face": "afraid",
+       "pause": 600
+      },
+      {
+       "id": "1.2.6",
+       "who": "hel",
+       "say": "She asked about the dishwasher. Only the dishwasher.",
+       "face": "neutral",
+       "pause": 500
+      },
+      {
+       "id": "1.2.7",
+       "do": "Yanis's eyes move from the mirror to the window to the dashboard and back.",
+       "pause": 800
+      },
+      {
+       "id": "1.2.8",
+       "who": "yanis",
+       "say": "She looked at my hands tonight. Did you see?",
+       "face": "suspicious",
+       "pause": 500
+      },
+      {
+       "id": "1.2.9",
+       "who": "hel",
+       "say": "Everyone looks at hands in a kitchen. It's normal.",
+       "face": "doubt",
+       "pause": 600
+      },
+      {
+       "id": "1.2.10",
+       "who": "yanis",
+       "say": "You promised me you would tell her before tonight.",
+       "face": "sad",
+       "pause": 900
+      },
+      {
+       "id": "1.2.11",
+       "who": "hel",
+       "say": "After the anniversary. Not before. She needs to sign nothing yet.",
+       "face": "smile",
+       "pause": 700
+      },
+      {
+       "id": "1.2.12",
+       "who": "yanis",
+       "say": "Then I'll leave before the anniversary. I won't stay for it.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "1.2.13",
+       "do": "Hélène slows at the river bridge. Black water under the railings.",
+       "pause": 1000
+      },
+      {
+       "id": "1.2.14",
+       "who": "hel",
+       "say": "You'll stay. You've nowhere else to scrub.",
+       "face": "cold",
+       "pause": 600
+      },
+      {
+       "id": "1.2.15",
+       "who": "yanis",
+       "say": "Stop here. I can walk the last streets.",
+       "face": "neutral",
+       "pause": 700
+      },
+      {
+       "id": "1.2.16",
+       "do": "The car pulls to the curb. Yanis does not open the door yet.",
+       "pause": 1200
+      },
+      {
+       "id": "1.2.17",
+       "who": "yanis",
+       "say": "Hélène. Next time, don't hire me. Let me go.",
+       "face": "sad",
+       "pause": 800
+      }
+     ]
+    },
+    {
+     "i": 3,
+     "place": "table",
+     "who": [
+      "nina",
+      "yanis"
+     ],
+     "beats": [
+      {
+       "id": "1.3.1",
+       "do": "The back room after closing, one lamp hanging over the bare table, stock steaming in a pot by the door."
+      },
+      {
+       "id": "1.3.2",
+       "who": "nina",
+       "say": "Sit down. You haven't eaten since noon.",
+       "face": "neutral",
+       "pause": 500
+      },
+      {
+       "id": "1.3.3",
+       "who": "yanis",
+       "say": "I'm fine. I'll eat after the pans.",
+       "face": "doubt",
+       "pause": 400
+      },
+      {
+       "id": "1.3.4",
+       "who": "nina",
+       "say": "Sit down, Yanis. It's bread and soup, not a trial.",
+       "face": "cold",
+       "pause": 600
+      },
+      {
+       "id": "1.3.5",
+       "do": "Yanis pulls out a chair and sits on its edge, keeping his back to the wall.",
+       "pause": 700
+      },
+      {
+       "id": "1.3.6",
+       "do": "Nina takes the loaf and cuts it on the board, one slice after another, each piece exact.",
+       "pause": 500
+      },
+      {
+       "id": "1.3.7",
+       "do": "She lines the squares up with the edge of his plate and sets it in front of him.",
+       "pause": 800
+      },
+      {
+       "id": "1.3.8",
+       "who": "nina",
+       "say": "You moved here a long time ago, didn't you?",
+       "face": "neutral",
+       "pause": 600
+      },
+      {
+       "id": "1.3.9",
+       "who": "yanis",
+       "say": "Not so long. I was in the city for work.",
+       "face": "doubt",
+       "pause": 500
+      },
+      {
+       "id": "1.3.10",
+       "who": "nina",
+       "say": "Where did you live? When the trial was on, I mean.",
+       "face": "suspicious",
+       "pause": 1000
+      },
+      {
+       "id": "1.3.11",
+       "who": "yanis",
+       "say": "Rue des Tanneurs. Third floor, above the tannery.",
+       "face": "afraid",
+       "pause": 700
+      },
+      {
+       "id": "1.3.12",
+       "who": "yanis",
+       "say": "The window that never closes. The wind came in all winter.",
+       "face": "sad",
+       "pause": 500
+      },
+      {
+       "id": "1.3.13",
+       "do": "Nina's knife stops on the board. She keeps her eyes on the bread.",
+       "pause": 1200
+      },
+      {
+       "id": "1.3.14",
+       "who": "nina",
+       "say": "You remember the window. That's a very specific memory.",
+       "face": "cold",
+       "pause": 600
+      },
+      {
+       "id": "1.3.15",
+       "who": "yanis",
+       "say": "It's the kind of thing you remember when you can't sleep.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "1.3.16",
+       "do": "Nina tastes the soup from the spoon before she touches the salt.",
+       "pause": 700
+      },
+      {
+       "id": "1.3.17",
+       "who": "nina",
+       "say": "Eat your bread, Yanis. It's getting cold on the plate.",
+       "face": "smile",
+       "pause": 1500
+      }
+     ]
+    },
+    {
+     "i": 4,
+     "place": "park",
+     "who": [
+      "hel",
+      "yanis"
+     ],
+     "beats": [
+      {
+       "id": "1.4.1",
+       "do": "A gray Sunday afternoon in the park. Bare plane trees over a chess table of weathered stone."
+      },
+      {
+       "id": "1.4.2",
+       "who": "hel",
+       "say": "Your move. You've been staring at the knight for ten minutes.",
+       "face": "smile",
+       "pause": 500
+      },
+      {
+       "id": "1.4.3",
+       "do": "Yanis sits for a long time over the knight, hands folded, not moving.",
+       "pause": 1200
+      },
+      {
+       "id": "1.4.4",
+       "who": "yanis",
+       "say": "If I move it, the whole chain opens up.",
+       "face": "doubt",
+       "pause": 500
+      },
+      {
+       "id": "1.4.5",
+       "who": "hel",
+       "say": "Then keep it closed. You always were a careful player.",
+       "face": "neutral",
+       "pause": 600
+      },
+      {
+       "id": "1.4.6",
+       "do": "Hélène plays a pawn forward and sits back, her gloved hands on her knees.",
+       "pause": 700
+      },
+      {
+       "id": "1.4.7",
+       "who": "hel",
+       "say": "I'll tell her tonight. Everything. The application, all of it.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "1.4.8",
+       "who": "yanis",
+       "say": "Tonight. Before the menu, before the service?",
+       "face": "afraid",
+       "pause": 500
+      },
+      {
+       "id": "1.4.9",
+       "who": "hel",
+       "say": "After the duck. Before the tart. I've decided.",
+       "face": "doubt",
+       "pause": 700
+      },
+      {
+       "id": "1.4.10",
+       "who": "yanis",
+       "say": "Give me one more night. Just one, Hélène.",
+       "face": "sad",
+       "pause": 1000
+      },
+      {
+       "id": "1.4.11",
+       "do": "A dog runs across the gravel path, past the empty bench, and disappears behind the hedge.",
+       "pause": 800
+      },
+      {
+       "id": "1.4.12",
+       "who": "hel",
+       "say": "Your bishop is hanging. Are you going to save it?",
+       "face": "neutral",
+       "pause": 600
+      },
+      {
+       "id": "1.4.13",
+       "who": "yanis",
+       "say": "You didn't answer me. About the night.",
+       "face": "suspicious",
+       "pause": 700
+      },
+      {
+       "id": "1.4.14",
+       "who": "hel",
+       "say": "I answered you. You just don't like the answer.",
+       "face": "cold",
+       "pause": 900
+      },
+      {
+       "id": "1.4.15",
+       "do": "Yanis moves the bishop to safety. Hélène does not look at the board. She looks at his hands.",
+       "pause": 1500
+      }
+     ]
+    },
+    {
+     "i": 5,
+     "place": "roof",
+     "who": [
+      "nina",
+      "yanis"
+     ],
+     "beats": [
+      {
+       "id": "1.5.1",
+       "do": "The flat roof at night. Tar paper, a water tank, the orange glow of the city under a cloud ceiling."
+      },
+      {
+       "id": "1.5.2",
+       "do": "Nina sets a folded photocopy face up on top of the water tank and weights it with a bottle.",
+       "pause": 700
+      },
+      {
+       "id": "1.5.3",
+       "who": "nina",
+       "say": "Read it. Out loud, if you can manage it.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "1.5.4",
+       "do": "Yanis steps closer, bends to the page, and reads without touching it.",
+       "pause": 900
+      },
+      {
+       "id": "1.5.5",
+       "do": "A name is circled three times in red ink in the middle of the column.",
+       "pause": 600
+      },
+      {
+       "id": "1.5.6",
+       "who": "yanis",
+       "say": "I know what it says. I was there when they printed it.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "1.5.7",
+       "who": "nina",
+       "say": "The prosecutor. Twelve years for Paul Roux. That's you.",
+       "face": "angry",
+       "pause": 600
+      },
+      {
+       "id": "1.5.8",
+       "who": "yanis",
+       "say": "Yes. I'm the one who stood up and asked for twelve.",
+       "face": "sad",
+       "pause": 900
+      },
+      {
+       "id": "1.5.9",
+       "who": "nina",
+       "say": "You don't deny it. You just stand there and say yes.",
+       "face": "suspicious",
+       "pause": 500
+      },
+      {
+       "id": "1.5.10",
+       "do": "Yanis's knuckles, red from the dish water, press flat against the tank.",
+       "pause": 700
+      },
+      {
+       "id": "1.5.11",
+       "who": "yanis",
+       "say": "I'm not going to lie to you on a roof.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "1.5.12",
+       "who": "nina",
+       "say": "You lied to my mother for a salary. That's what you did.",
+       "face": "angry",
+       "pause": 800
+      },
+      {
+       "id": "1.5.13",
+       "who": "yanis",
+       "say": "Your mother knew. She read the name and hired me anyway.",
+       "face": "embarrassed",
+       "pause": 1200
+      },
+      {
+       "id": "1.5.14",
+       "do": "Nina goes very still. A gust moves the cloud ceiling, and the lamps below flicker.",
+       "pause": 1500
+      },
+      {
+       "id": "1.5.15",
+       "who": "nina",
+       "say": "Don't tell me what my mother knows. You don't get to.",
+       "face": "angry",
+       "pause": 700
+      },
+      {
+       "id": "1.5.16",
+       "who": "nina",
+       "say": "Sign nothing. Say nothing. I'll decide what happens to you.",
+       "face": "cold",
+       "pause": 1500
+      }
+     ]
+    },
+    {
+     "i": 6,
+     "place": "car",
+     "who": [
+      "nina",
+      "yanis"
+     ],
+     "beats": [
+      {
+       "id": "1.6.1",
+       "do": "The car on an empty street, wet asphalt reflecting the sodium lamps. Nina drives."
+      },
+      {
+       "id": "1.6.2",
+       "do": "Nina clicks the blinker though no car is in sight, the tick loud in the cabin.",
+       "pause": 800
+      },
+      {
+       "id": "1.6.3",
+       "who": "yanis",
+       "say": "Where are you taking me? My flat is the other way.",
+       "face": "afraid",
+       "pause": 500
+      },
+      {
+       "id": "1.6.4",
+       "who": "nina",
+       "say": "I know where your flat is. Third floor, the window.",
+       "face": "cold",
+       "pause": 700
+      },
+      {
+       "id": "1.6.5",
+       "do": "Yanis looks at her profile in the blue dashboard light and says nothing.",
+       "pause": 900
+      },
+      {
+       "id": "1.6.6",
+       "who": "nina",
+       "say": "I found your address in the court file two months ago.",
+       "face": "neutral",
+       "pause": 600
+      },
+      {
+       "id": "1.6.7",
+       "who": "yanis",
+       "say": "I thought so. Tonight, at the table. You were testing me.",
+       "face": "doubt",
+       "pause": 700
+      },
+      {
+       "id": "1.6.8",
+       "who": "nina",
+       "say": "I wanted to see your face when I said the name. It was tired.",
+       "face": "neutral",
+       "pause": 900
+      },
+      {
+       "id": "1.6.9",
+       "do": "The car turns onto the river road. Black water on one side, the old tannery wall on the other.",
+       "pause": 800
+      },
+      {
+       "id": "1.6.10",
+       "do": "Nina pulls over outside the tannery and leaves the engine running.",
+       "pause": 1000
+      },
+      {
+       "id": "1.6.11",
+       "who": "nina",
+       "say": "I won't sell the restaurant out from under her. Not tonight.",
+       "face": "cold",
+       "pause": 800
+      },
+      {
+       "id": "1.6.12",
+       "who": "yanis",
+       "say": "Thank you. I don't know what else to say to that.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "1.6.13",
+       "who": "nina",
+       "say": "Don't thank me. I won't forget your name either.",
+       "face": "angry",
+       "pause": 1200
+      },
+      {
+       "id": "1.6.14",
+       "do": "Yanis gets out. The door closes softly. The blinker ticks once more, then stops.",
+       "pause": 1500
+      },
+      {
+       "id": "1.6.15",
+       "do": "Nina sits alone in the car, her hand on the folder inside her coat, the engine humming.",
+       "pause": 2500
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "The Spelling Mistake",
+   "ends_on": "Will Nina sign the sale at ten, or keep Yanis's name as a weapon for one more night?",
+   "scenes": [
+    {
+     "i": 1,
+     "place": "kitchen",
+     "who": [
+      "yanis"
+     ],
+     "beats": [
+      {
+       "id": "2.1.1",
+       "do": "The kitchen before service. Light through the high grille, a stockpot soaking in the sink."
+      },
+      {
+       "id": "2.1.2",
+       "who": "yanis",
+       "do": "Yanis scrubs the steel with a wire pad, his red knuckles white around it.",
+       "face": "neutral",
+       "pause": 500
+      },
+      {
+       "id": "2.1.3",
+       "who": "hel",
+       "enters": true
+      },
+      {
+       "id": "2.1.4",
+       "who": "hel",
+       "say": "You're here early. Did you sleep at all?",
+       "face": "smile",
+       "pause": 400
+      },
+      {
+       "id": "2.1.5",
+       "who": "yanis",
+       "say": "Enough. The bread van came at five.",
+       "face": "doubt",
+       "pause": 500
+      },
+      {
+       "id": "2.1.6",
+       "who": "hel",
+       "say": "Did she call you? Nina?",
+       "face": "neutral",
+       "pause": 700
+      },
+      {
+       "id": "2.1.7",
+       "who": "yanis",
+       "say": "She drove me to the tannery. She stopped the car there.",
+       "face": "afraid",
+       "pause": 800
+      },
+      {
+       "id": "2.1.8",
+       "do": "Hélène's hand stops on the back of a chair.",
+       "pause": 900
+      },
+      {
+       "id": "2.1.9",
+       "who": "hel",
+       "say": "She drove you home. Last night.",
+       "face": "doubt",
+       "pause": 400
+      },
+      {
+       "id": "2.1.10",
+       "who": "yanis",
+       "say": "She knows the window. She knows the floor.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "2.1.11",
+       "who": "hel",
+       "say": "Since when does she know anything about you?",
+       "face": "suspicious",
+       "pause": 700
+      },
+      {
+       "id": "2.1.12",
+       "who": "yanis",
+       "say": "Since before the roof. Since before you hired me.",
+       "face": "sad",
+       "pause": 1200
+      },
+      {
+       "id": "2.1.13",
+       "who": "hel",
+       "say": "Two months, then. She's been sitting at my table.",
+       "face": "afraid",
+       "pause": 900
+      },
+      {
+       "id": "2.1.14",
+       "do": "Hélène takes off her reading glasses and lets them drop on their cord against her chest.",
+       "pause": 600
+      },
+      {
+       "id": "2.1.15",
+       "who": "yanis",
+       "say": "Tell her before the duck. Please, Hélène.",
+       "face": "sad",
+       "pause": 500
+      },
+      {
+       "id": "2.1.16",
+       "who": "hel",
+       "say": "I'll tell her when I know what she wants.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "2.1.17",
+       "do": "Steam rises from the stockpot. Neither of them moves to turn off the tap.",
+       "pause": 1000
+      }
+     ]
+    },
+    {
+     "i": 2,
+     "place": "office",
+     "who": [
+      "hel"
+     ],
+     "beats": [
+      {
+       "id": "2.2.1",
+       "do": "A small office behind the pass. Invoices under a glass paperweight, a job application beside them."
+      },
+      {
+       "id": "2.2.2",
+       "who": "hel",
+       "do": "Hélène sits at the desk, one hand flat on the paper, the glasses back on their cord.",
+       "face": "neutral",
+       "pause": 400
+      },
+      {
+       "id": "2.2.3",
+       "who": "nina",
+       "enters": true
+      },
+      {
+       "id": "2.2.4",
+       "who": "nina",
+       "say": "The notary's office called. They need the signature by six.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "2.2.5",
+       "who": "hel",
+       "say": "It's the anniversary, Nina. Not a notary's day.",
+       "face": "neutral",
+       "pause": 500
+      },
+      {
+       "id": "2.2.6",
+       "who": "nina",
+       "say": "The buyer doesn't care what day it is.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "2.2.7",
+       "do": "Nina sets the offer folder on the desk and squares its edge with the edge of the blotter.",
+       "pause": 600
+      },
+      {
+       "id": "2.2.8",
+       "who": "hel",
+       "say": "Sit down. You stand like a bailiff.",
+       "face": "smile",
+       "pause": 500
+      },
+      {
+       "id": "2.2.9",
+       "do": "Nina does not sit. Her eyes go to the paperweight, to the crossed-out line, then to her mother's hands.",
+       "pause": 700
+      },
+      {
+       "id": "2.2.10",
+       "who": "nina",
+       "say": "You crossed something out. What was it?",
+       "face": "suspicious",
+       "pause": 500
+      },
+      {
+       "id": "2.2.11",
+       "who": "hel",
+       "say": "A spelling mistake. Nothing you'd care about.",
+       "face": "neutral",
+       "pause": 800
+      },
+      {
+       "id": "2.2.12",
+       "who": "nina",
+       "say": "I care about everything you keep under glass.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "2.2.13",
+       "who": "hel",
+       "say": "Then you should have stayed in the city.",
+       "face": "doubt",
+       "pause": 600
+      },
+      {
+       "id": "2.2.14",
+       "who": "nina",
+       "say": "I know he lived above the tannery, Maman.",
+       "face": "cold",
+       "pause": 900
+      },
+      {
+       "id": "2.2.15",
+       "who": "hel",
+       "say": "Who told you that?",
+       "face": "afraid",
+       "pause": 400
+      },
+      {
+       "id": "2.2.16",
+       "who": "nina",
+       "say": "The court file. It's all in the file. Everything you didn't read.",
+       "face": "angry",
+       "pause": 500
+      },
+      {
+       "id": "2.2.17",
+       "who": "hel",
+       "say": "I read everything. Every page of it.",
+       "face": "doubt",
+       "pause": 500
+      },
+      {
+       "id": "2.2.18",
+       "who": "nina",
+       "say": "Then you read his name and put him at my sink.",
+       "face": "angry",
+       "pause": 700
+      },
+      {
+       "id": "2.2.19",
+       "who": "hel",
+       "say": "I put him at the sink because he has good hands.",
+       "face": "cold",
+       "pause": 600
+      },
+      {
+       "id": "2.2.20",
+       "do": "The clock over the door ticks. Beyond the wall a pan drops and rings on the tiles.",
+       "pause": 1000
+      },
+      {
+       "id": "2.2.21",
+       "who": "hel",
+       "say": "Sign nothing today. Please. Let me cook one more service.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "2.2.22",
+       "who": "nina",
+       "say": "I'll sign after you tell me why you hired him.",
+       "face": "cold",
+       "pause": 700
+      },
+      {
+       "id": "2.2.23",
+       "who": "hel",
+       "say": "Ask me after the duck.",
+       "face": "doubt",
+       "pause": 500
+      },
+      {
+       "id": "2.2.24",
+       "do": "Nina leaves the folder on the desk and walks out through the swing door without looking back.",
+       "pause": 500
+      },
+      {
+       "id": "2.2.25",
+       "who": "nina",
+       "leaves": true
+      },
+      {
+       "id": "2.2.26",
+       "do": "Hélène opens the drawer and takes out a second copy of the application. She lays it beside the first.",
+       "pause": 900
+      }
+     ]
+    },
+    {
+     "i": 3,
+     "place": "table",
+     "who": [
+      "hel",
+      "yanis"
+     ],
+     "beats": [
+      {
+       "id": "2.3.1",
+       "do": "The back room in the afternoon, the lamp off, the stock pot cold by the door. Grey light through a grimy window."
+      },
+      {
+       "id": "2.3.2",
+       "who": "hel",
+       "say": "Sit. Two minutes. Then the duck.",
+       "face": "smile",
+       "pause": 400
+      },
+      {
+       "id": "2.3.3",
+       "who": "yanis",
+       "do": "Yanis sits on the edge of a chair, back to the wall, wet hands flat on his knees.",
+       "face": "doubt",
+       "pause": 500
+      },
+      {
+       "id": "2.3.4",
+       "do": "Hélène slides a folded envelope across the bare wood. A county stamp shows in the corner.",
+       "pause": 600
+      },
+      {
+       "id": "2.3.5",
+       "who": "yanis",
+       "say": "I don't need to read that.",
+       "face": "sad",
+       "pause": 500
+      },
+      {
+       "id": "2.3.6",
+       "who": "hel",
+       "say": "It came to me, not to her. The infirmary wrote to me.",
+       "face": "sad",
+       "pause": 500
+      },
+      {
+       "id": "2.3.7",
+       "who": "yanis",
+       "do": "Yanis folds the letter in half without reading it and slides it inside his grey sweater.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "2.3.8",
+       "who": "hel",
+       "say": "She still thinks he was a good man who was framed.",
+       "face": "neutral",
+       "pause": 600
+      },
+      {
+       "id": "2.3.9",
+       "who": "yanis",
+       "say": "She circled my name three times, Hélène. In red ink.",
+       "face": "afraid",
+       "pause": 500
+      },
+      {
+       "id": "2.3.10",
+       "who": "hel",
+       "say": "Three times. Then she wants to hurt you, not him.",
+       "face": "doubt",
+       "pause": 700
+      },
+      {
+       "id": "2.3.11",
+       "who": "yanis",
+       "say": "Does it matter which one, when I'm the one she finds?",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "2.3.12",
+       "who": "hel",
+       "say": "You're the one who stood up and asked for twelve.",
+       "face": "cold",
+       "pause": 900
+      },
+      {
+       "id": "2.3.13",
+       "who": "yanis",
+       "say": "And you're the one who hired me knowing it.",
+       "face": "angry",
+       "pause": 700
+      },
+      {
+       "id": "2.3.14",
+       "do": "Hélène's hand moves toward the bulge in his sweater, then stops in mid-air.",
+       "pause": 800
+      },
+      {
+       "id": "2.3.15",
+       "who": "hel",
+       "say": "Stay at the sink until tonight. That's all I ask.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "2.3.16",
+       "who": "yanis",
+       "say": "You asked me to be quiet. It isn't the same thing.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "2.3.17",
+       "who": "hel",
+       "say": "Stay for the duck. You decided on the bridge already.",
+       "face": "cold",
+       "pause": 900
+      },
+      {
+       "id": "2.3.18",
+       "who": "yanis",
+       "say": "I decided a lot of things on that bridge.",
+       "face": "suspicious",
+       "pause": 600
+      },
+      {
+       "id": "2.3.19",
+       "do": "Yanis stands, the chair scraping on the boards, and goes out through the kitchen door.",
+       "pause": 800
+      },
+      {
+       "id": "2.3.20",
+       "who": "yanis",
+       "leaves": true
+      },
+      {
+       "id": "2.3.21",
+       "do": "Hélène sits alone under the lamp, one finger resting on the bare wood where the envelope was.",
+       "pause": 1500
+      }
+     ]
+    },
+    {
+     "i": 4,
+     "place": "car",
+     "who": [
+      "nina",
+      "hel"
+     ],
+     "beats": [
+      {
+       "id": "2.4.1",
+       "do": "The car in early dark, wet asphalt, the market shutters coming down along the street."
+      },
+      {
+       "id": "2.4.2",
+       "do": "Nina grips the wheel. Hélène holds a shopping list folded on her knee.",
+       "pause": 300
+      },
+      {
+       "id": "2.4.3",
+       "who": "nina",
+       "do": "Nina clicks the blinker though the street is empty. The tick fills the cabin.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "2.4.4",
+       "who": "hel",
+       "say": "You signal for nobody, Nina. You always did.",
+       "face": "smile",
+       "pause": 400
+      },
+      {
+       "id": "2.4.5",
+       "who": "nina",
+       "say": "I signal so nobody gets hurt.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "2.4.6",
+       "who": "hel",
+       "say": "You're angry for someone who wants to sell.",
+       "face": "doubt",
+       "pause": 600
+      },
+      {
+       "id": "2.4.7",
+       "who": "nina",
+       "say": "I'm angry for someone who lies in a kitchen.",
+       "face": "cold",
+       "pause": 700
+      },
+      {
+       "id": "2.4.8",
+       "who": "hel",
+       "say": "What did you say to him on the roof?",
+       "face": "suspicious",
+       "pause": 800
+      },
+      {
+       "id": "2.4.9",
+       "who": "nina",
+       "say": "That he lied to you for a salary. To his face.",
+       "face": "angry",
+       "pause": 500
+      },
+      {
+       "id": "2.4.10",
+       "who": "hel",
+       "say": "He didn't lie for a salary.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "2.4.11",
+       "who": "nina",
+       "say": "Then what for? Tell me. The car's warm.",
+       "face": "cold",
+       "pause": 700
+      },
+      {
+       "id": "2.4.12",
+       "who": "hel",
+       "say": "For a reason that isn't money. Turn left at the bridge.",
+       "face": "afraid",
+       "pause": 900
+      },
+      {
+       "id": "2.4.13",
+       "do": "Nina turns left at the bridge without a word. The blinker ticks twice.",
+       "pause": 700
+      },
+      {
+       "id": "2.4.14",
+       "who": "nina",
+       "say": "You knew his name, Maman. Don't tell me it was a mistake.",
+       "face": "angry",
+       "pause": 900
+      },
+      {
+       "id": "2.4.15",
+       "who": "hel",
+       "say": "It was a spelling mistake, Nina.",
+       "face": "doubt",
+       "pause": 500
+      },
+      {
+       "id": "2.4.16",
+       "who": "nina",
+       "say": "Then fix the spelling. Sign the offer tonight.",
+       "face": "cold",
+       "pause": 700
+      },
+      {
+       "id": "2.4.17",
+       "who": "hel",
+       "say": "If I sign, you'll never ask me about him again.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "2.4.18",
+       "who": "nina",
+       "say": "I'll ask him instead. He answers when I ask.",
+       "face": "angry",
+       "pause": 900
+      },
+      {
+       "id": "2.4.19",
+       "do": "Hélène looks out at the river, black under the bridge, and folds the shopping list in half.",
+       "pause": 1000
+      },
+      {
+       "id": "2.4.20",
+       "who": "hel",
+       "say": "Park by the market. I'll buy the duck myself.",
+       "face": "neutral",
+       "pause": 500
+      },
+      {
+       "id": "2.4.21",
+       "do": "Nina pulls into the market lane. The engine ticks as it cools.",
+       "pause": 400
+      },
+      {
+       "id": "2.4.22",
+       "who": "hel",
+       "leaves": true
+      },
+      {
+       "id": "2.4.23",
+       "do": "Nina sits alone, one hand on the folder inside her coat. She switches the blinker off. The tick stops.",
+       "pause": 1500
+      }
+     ]
+    },
+    {
+     "i": 5,
+     "place": "roof",
+     "who": [
+      "yanis",
+      "nina"
+     ],
+     "beats": [
+      {
+       "id": "2.5.1",
+       "do": "The roof at dusk. Wet tar paper, the water tank, a bottle holding a folded photocopy in place. The city lights coming on under the cloud."
+      },
+      {
+       "id": "2.5.2",
+       "who": "nina",
+       "say": "You came up here to hide from the pans.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "2.5.3",
+       "who": "yanis",
+       "say": "I came up for air. The stove is too hot.",
+       "face": "doubt",
+       "pause": 500
+      },
+      {
+       "id": "2.5.4",
+       "do": "Footsteps on the iron stairs, a door scraping open below.",
+       "pause": 700
+      },
+      {
+       "id": "2.5.5",
+       "who": "hel",
+       "enters": true
+      },
+      {
+       "id": "2.5.6",
+       "who": "hel",
+       "say": "Nina. Put that paper down.",
+       "face": "afraid",
+       "pause": 400
+      },
+      {
+       "id": "2.5.7",
+       "who": "nina",
+       "say": "Read it, Maman. His name is on the page. Yours is on the form.",
+       "face": "cold",
+       "pause": 600
+      },
+      {
+       "id": "2.5.8",
+       "who": "hel",
+       "say": "I know what's on the page.",
+       "face": "sad",
+       "pause": 500
+      },
+      {
+       "id": "2.5.9",
+       "who": "nina",
+       "say": "You read his name a month ago and said nothing.",
+       "face": "angry",
+       "pause": 700
+      },
+      {
+       "id": "2.5.10",
+       "who": "hel",
+       "say": "I read it. I hired him anyway.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "2.5.11",
+       "do": "Nina goes still. She pulls her navy coat tighter at the throat.",
+       "pause": 600
+      },
+      {
+       "id": "2.5.12",
+       "who": "nina",
+       "say": "Why?",
+       "face": "suspicious",
+       "pause": 700
+      },
+      {
+       "id": "2.5.13",
+       "who": "hel",
+       "say": "Because I wanted to watch him work in my kitchen.",
+       "face": "embarrassed",
+       "pause": 1200
+      },
+      {
+       "id": "2.5.14",
+       "who": "yanis",
+       "say": "She wanted to see what twelve years looks like at a sink.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "2.5.15",
+       "who": "nina",
+       "say": "Stay out of this, Yanis. This is between my mother and me.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "2.5.16",
+       "who": "yanis",
+       "leaves": true
+      },
+      {
+       "id": "2.5.17",
+       "do": "Footsteps go down the iron stairs, one step at a time, then a door shuts below.",
+       "pause": 700
+      },
+      {
+       "id": "2.5.18",
+       "who": "nina",
+       "say": "Sign it, Maman. Tonight. Then we're finished with him.",
+       "face": "cold",
+       "pause": 800
+      },
+      {
+       "id": "2.5.19",
+       "who": "hel",
+       "say": "Don't put your father in a contract.",
+       "face": "angry",
+       "pause": 900
+      },
+      {
+       "id": "2.5.20",
+       "who": "nina",
+       "say": "He's been in a contract since the day he went in.",
+       "face": "angry",
+       "pause": 600
+      },
+      {
+       "id": "2.5.21",
+       "do": "The offer folder lies on the tank beside the bottle. A gust moves the cloud ceiling, and the lamps below flicker.",
+       "pause": 1000
+      },
+      {
+       "id": "2.5.22",
+       "who": "hel",
+       "say": "After the duck. Give me the duck first.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "2.5.23",
+       "who": "nina",
+       "say": "The duck is at nine. Sign at ten.",
+       "face": "neutral",
+       "pause": 600
+      },
+      {
+       "id": "2.5.24",
+       "do": "Hélène picks up the folder. She does not open it. She holds it against her flour-dusted jacket.",
+       "pause": 900
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Eight Months and Nine Days",
+   "ends_on": "Where has Yanis gone, and will Nina ever sign the sale?",
+   "scenes": [
+    {
+     "i": 1,
+     "place": "kitchen",
+     "who": [
+      "yanis"
+     ],
+     "beats": [
+      {
+       "id": "3.1.1",
+       "do": "Six o'clock. Duck fat spits in the oven and the kitchen smells of orange."
+      },
+      {
+       "id": "3.1.2",
+       "who": "yanis",
+       "do": "Yanis scrubs a pan with a wire pad, red knuckles tight around it.",
+       "face": "neutral",
+       "pause": 400
+      },
+      {
+       "id": "3.1.3",
+       "who": "yanis",
+       "say": "Nine o'clock, she said. Three hours of pans left.",
+       "face": "doubt",
+       "pause": 300
+      },
+      {
+       "id": "3.1.4",
+       "do": "A corner of the county envelope shows above the collar of his grey sweater.",
+       "pause": 800
+      },
+      {
+       "id": "3.1.5",
+       "who": "hel",
+       "enters": true
+      },
+      {
+       "id": "3.1.6",
+       "who": "hel",
+       "say": "You're here early again. Did you sleep at all?",
+       "face": "smile",
+       "pause": 400
+      },
+      {
+       "id": "3.1.7",
+       "who": "yanis",
+       "say": "I lay down. The stove kept me awake.",
+       "face": "neutral",
+       "pause": 400
+      },
+      {
+       "id": "3.1.8",
+       "who": "hel",
+       "do": "Hélène sets the offer folder on the steel shelf and squares its edge to the steel.",
+       "face": "neutral",
+       "pause": 500
+      },
+      {
+       "id": "3.1.9",
+       "who": "yanis",
+       "say": "You said you'd tell her tonight. Before the tart.",
+       "face": "afraid",
+       "pause": 600
+      },
+      {
+       "id": "3.1.10",
+       "who": "hel",
+       "say": "I'll tell her after the duck. I said after.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "3.1.11",
+       "who": "yanis",
+       "say": "You keep things warm the way you keep sauce, Hélène.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "3.1.12",
+       "who": "nina",
+       "enters": true
+      },
+      {
+       "id": "3.1.13",
+       "who": "nina",
+       "say": "Table six wobbles. Fold a napkin under the leg.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "3.1.14",
+       "who": "yanis",
+       "say": "Yes. I'll do it before the pans.",
+       "face": "neutral",
+       "pause": 400
+      },
+      {
+       "id": "3.1.15",
+       "who": "nina",
+       "say": "Don't look at me like you're waiting to be sentenced.",
+       "face": "suspicious",
+       "pause": 500
+      },
+      {
+       "id": "3.1.16",
+       "who": "nina",
+       "do": "Nina looks at his hands, then at the folder by the pass, and holds the look.",
+       "face": "cold",
+       "pause": 900
+      },
+      {
+       "id": "3.1.17",
+       "who": "nina",
+       "say": "Sit where I can see you at nine, Yanis.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "3.1.18",
+       "who": "nina",
+       "leaves": true,
+       "pause": 300
+      },
+      {
+       "id": "3.1.19",
+       "who": "hel",
+       "say": "She'll hurt you before she gets to me.",
+       "face": "doubt",
+       "pause": 700
+      },
+      {
+       "id": "3.1.20",
+       "who": "yanis",
+       "say": "She already did. On the roof.",
+       "face": "sad",
+       "pause": 600
+      }
+     ]
+    },
+    {
+     "i": 2,
+     "place": "table",
+     "who": [
+      "hel",
+      "nina"
+     ],
+     "beats": [
+      {
+       "id": "3.2.1",
+       "do": "The back room, the lamp lit over the bare table. Chairs stacked along the wall."
+      },
+      {
+       "id": "3.2.2",
+       "who": "hel",
+       "say": "Sit. You can keep your coat on. It's cold in here.",
+       "face": "neutral",
+       "pause": 400
+      },
+      {
+       "id": "3.2.3",
+       "who": "nina",
+       "say": "I'll stand. I'm not staying past ten.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "3.2.4",
+       "who": "hel",
+       "do": "Hélène lays a second application on the table, face up, the crossed-out line showing.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "3.2.5",
+       "who": "nina",
+       "do": "Nina reads it without touching it, her eyes stopping on the name.",
+       "face": "suspicious",
+       "pause": 600
+      },
+      {
+       "id": "3.2.6",
+       "who": "nina",
+       "say": "Lacombe. Crossed out, then written again beside it.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "3.2.7",
+       "who": "hel",
+       "say": "That's my hand. He spelled it with one letter less.",
+       "face": "doubt",
+       "pause": 500
+      },
+      {
+       "id": "3.2.8",
+       "who": "hel",
+       "say": "I corrected it. A spelling mistake, I told you.",
+       "face": "neutral",
+       "pause": 500
+      },
+      {
+       "id": "3.2.9",
+       "who": "nina",
+       "say": "You corrected his name under a prosecutor's name.",
+       "face": "angry",
+       "pause": 700
+      },
+      {
+       "id": "3.2.10",
+       "who": "nina",
+       "say": "Why did you hire him? Say the real reason.",
+       "face": "cold",
+       "pause": 600
+      },
+      {
+       "id": "3.2.11",
+       "do": "Hélène's hands flatten on the bare wood, the burn scars pale at her wrists.",
+       "pause": 1500
+      },
+      {
+       "id": "3.2.12",
+       "who": "hel",
+       "say": "I wanted to see him scrub my pots. That's the reason.",
+       "face": "embarrassed",
+       "pause": 300
+      },
+      {
+       "id": "3.2.13",
+       "who": "nina",
+       "say": "That's not penance. That's a woman who wanted him humbled.",
+       "face": "angry",
+       "pause": 700
+      },
+      {
+       "id": "3.2.14",
+       "who": "hel",
+       "say": "It was penance first. Then it was the other thing.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "3.2.15",
+       "who": "nina",
+       "say": "What other thing?",
+       "face": "suspicious",
+       "pause": 500
+      },
+      {
+       "id": "3.2.16",
+       "who": "hel",
+       "say": "I wanted to see whether he was sorry. He is.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "3.2.17",
+       "who": "hel",
+       "say": "That's worse than anything I could have asked him.",
+       "face": "sad",
+       "pause": 1200
+      },
+      {
+       "id": "3.2.18",
+       "who": "nina",
+       "say": "Sorry for what? For the witness?",
+       "face": "suspicious",
+       "pause": 500
+      },
+      {
+       "id": "3.2.19",
+       "who": "hel",
+       "say": "Ask him about the witness. Ask him what he knew.",
+       "face": "cold",
+       "pause": 900
+      },
+      {
+       "id": "3.2.20",
+       "who": "nina",
+       "say": "You're sending me up the stairs to him.",
+       "face": "angry",
+       "pause": 500
+      },
+      {
+       "id": "3.2.21",
+       "who": "hel",
+       "say": "I'm sending you to the truth. I can't carry it for you.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "3.2.22",
+       "who": "nina",
+       "do": "Nina takes the folder off the table and holds it against her coat, unopened.",
+       "face": "cold",
+       "pause": 700
+      },
+      {
+       "id": "3.2.23",
+       "who": "nina",
+       "say": "Nine for the duck. Ten for your signature.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "3.2.24",
+       "who": "nina",
+       "leaves": true,
+       "pause": 300
+      },
+      {
+       "id": "3.2.25",
+       "who": "hel",
+       "do": "Hélène turns the application face down and keeps her hand on it.",
+       "face": "sad",
+       "pause": 1500
+      }
+     ]
+    },
+    {
+     "i": 3,
+     "place": "roof",
+     "who": [
+      "yanis"
+     ],
+     "beats": [
+      {
+       "id": "3.3.1",
+       "do": "The roof at half past eight. Tar paper cold underfoot, the cloud ceiling low and orange."
+      },
+      {
+       "id": "3.3.2",
+       "who": "yanis",
+       "do": "Yanis stands at the water tank, the bottle gone from the paper.",
+       "face": "neutral",
+       "pause": 500
+      },
+      {
+       "id": "3.3.3",
+       "who": "nina",
+       "enters": true
+      },
+      {
+       "id": "3.3.4",
+       "who": "nina",
+       "say": "You moved the bottle. Where is the article?",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "3.3.5",
+       "who": "yanis",
+       "say": "In my sweater. With the other envelope.",
+       "face": "sad",
+       "pause": 500
+      },
+      {
+       "id": "3.3.6",
+       "who": "nina",
+       "say": "Take it out. I'm not asking twice.",
+       "face": "angry",
+       "pause": 400
+      },
+      {
+       "id": "3.3.7",
+       "who": "yanis",
+       "do": "He takes out the folded photocopy, the red circle showing through the fold.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "3.3.8",
+       "who": "nina",
+       "say": "Tell me about the witness. Gilles Varin. Did you believe him?",
+       "face": "cold",
+       "pause": 600
+      },
+      {
+       "id": "3.3.9",
+       "do": "A gust moves the cloud. Below, the kitchen extractor roars and falls quiet.",
+       "pause": 900
+      },
+      {
+       "id": "3.3.10",
+       "who": "yanis",
+       "say": "No. He told me on the stairs he never saw Paul at the quay.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "3.3.11",
+       "who": "nina",
+       "say": "And you put him on the stand anyway.",
+       "face": "angry",
+       "pause": 500
+      },
+      {
+       "id": "3.3.12",
+       "who": "yanis",
+       "say": "I put him on the stand. I asked for twelve years.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "3.3.13",
+       "who": "nina",
+       "say": "Why? Say it without a lawyer's voice.",
+       "face": "suspicious",
+       "pause": 700
+      },
+      {
+       "id": "3.3.14",
+       "who": "yanis",
+       "say": "I was thirty-six. I wanted the conviction more than the truth.",
+       "face": "sad",
+       "pause": 1000
+      },
+      {
+       "id": "3.3.15",
+       "who": "nina",
+       "say": "He died in the infirmary. Eight months after the verdict.",
+       "face": "afraid",
+       "pause": 800
+      },
+      {
+       "id": "3.3.16",
+       "who": "yanis",
+       "say": "Eight months and nine days. I counted them.",
+       "face": "sad",
+       "pause": 900
+      },
+      {
+       "id": "3.3.17",
+       "who": "yanis",
+       "do": "He takes the county envelope from inside his sweater and holds it out, still sealed.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "3.3.18",
+       "who": "yanis",
+       "say": "I never opened it. Your mother gave it to me. Read it.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "3.3.19",
+       "who": "nina",
+       "do": "Nina takes the envelope. Her thumb slides under the flap. She reads.",
+       "face": "cold",
+       "pause": 1500
+      },
+      {
+       "id": "3.3.20",
+       "who": "nina",
+       "say": "Cardiac arrest. Infirmary wing. The fourteenth of March.",
+       "face": "afraid",
+       "pause": 600
+      },
+      {
+       "id": "3.3.21",
+       "who": "yanis",
+       "say": "Yes. I asked for twelve years. He got eight months.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "3.3.22",
+       "who": "nina",
+       "say": "I'll decide at ten, Yanis. Not before.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "3.3.23",
+       "who": "yanis",
+       "say": "Then decide now, while I'm the one you can see.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "3.3.24",
+       "who": "nina",
+       "do": "Nina folds the envelope and the photocopy together and puts them inside her coat.",
+       "face": "cold",
+       "pause": 900
+      },
+      {
+       "id": "3.3.25",
+       "who": "nina",
+       "leaves": true,
+       "pause": 400
+      },
+      {
+       "id": "3.3.26",
+       "who": "yanis",
+       "do": "Yanis stays by the tank, one red hand flat on the cold metal.",
+       "face": "sad",
+       "pause": 1200
+      }
+     ]
+    },
+    {
+     "i": 4,
+     "place": "kitchen",
+     "who": [
+      "yanis",
+      "hel"
+     ],
+     "beats": [
+      {
+       "id": "3.4.1",
+       "do": "Nine o'clock. The pass is full of plates, the duck sliced in fans, orange sauce pooled beneath."
+      },
+      {
+       "id": "3.4.2",
+       "who": "hel",
+       "do": "Hélène tips the sauce spoon over a plate and wipes the rim with a cloth.",
+       "face": "neutral",
+       "pause": 400
+      },
+      {
+       "id": "3.4.3",
+       "who": "yanis",
+       "do": "Yanis stands at the sink, hands in grey water, not looking at the pass.",
+       "face": "neutral",
+       "pause": 400
+      },
+      {
+       "id": "3.4.4",
+       "who": "hel",
+       "say": "Table four. The duck is out. Go on, Yanis.",
+       "face": "doubt",
+       "pause": 500
+      },
+      {
+       "id": "3.4.5",
+       "who": "yanis",
+       "say": "She has it. The envelope. She read it.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "3.4.6",
+       "who": "hel",
+       "do": "The cloth stops on the rim of the plate.",
+       "face": "afraid",
+       "pause": 900
+      },
+      {
+       "id": "3.4.7",
+       "who": "hel",
+       "say": "What did she say to you?",
+       "face": "afraid",
+       "pause": 400
+      },
+      {
+       "id": "3.4.8",
+       "who": "yanis",
+       "say": "That she'll decide at ten. Not before.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "3.4.9",
+       "who": "nina",
+       "enters": true
+      },
+      {
+       "id": "3.4.10",
+       "who": "nina",
+       "say": "Maman. Table four is waiting on that duck.",
+       "face": "cold",
+       "pause": 400
+      },
+      {
+       "id": "3.4.11",
+       "who": "hel",
+       "say": "How long have you known his name, Nina?",
+       "face": "suspicious",
+       "pause": 500
+      },
+      {
+       "id": "3.4.12",
+       "who": "nina",
+       "say": "Since the archive. Two months ago. Before you hired him.",
+       "face": "cold",
+       "pause": 800
+      },
+      {
+       "id": "3.4.13",
+       "who": "hel",
+       "say": "Then you watched me set his place at my sink.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "3.4.14",
+       "who": "nina",
+       "say": "I watched you pretend. You're good at that.",
+       "face": "angry",
+       "pause": 800
+      },
+      {
+       "id": "3.4.15",
+       "who": "hel",
+       "say": "I hired him so I could see him. You watched me do it.",
+       "face": "embarrassed",
+       "pause": 600
+      },
+      {
+       "id": "3.4.16",
+       "who": "nina",
+       "say": "I wanted to see your face when I said his name.",
+       "face": "neutral",
+       "pause": 600
+      },
+      {
+       "id": "3.4.17",
+       "do": "Behind them the plates slide down the pass, one after another, the bell ringing.",
+       "pause": 800
+      },
+      {
+       "id": "3.4.18",
+       "who": "hel",
+       "do": "Hélène lifts the plate and holds it at the pass without serving it.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "3.4.19",
+       "who": "yanis",
+       "do": "Yanis dries his hands slowly on the cloth and turns around for the first time.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "3.4.20",
+       "who": "yanis",
+       "say": "Hélène. Serve the duck. Then tell her the rest.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "3.4.21",
+       "who": "hel",
+       "say": "Duck first. Then the rest. That was always the order.",
+       "face": "cold",
+       "pause": 900
+      },
+      {
+       "id": "3.4.22",
+       "who": "nina",
+       "leaves": true,
+       "pause": 300
+      }
+     ]
+    },
+    {
+     "i": 5,
+     "place": "office",
+     "who": [
+      "hel"
+     ],
+     "beats": [
+      {
+       "id": "3.5.1",
+       "do": "Ten o'clock. The office behind the pass, the dinner noise muffled through the wall."
+      },
+      {
+       "id": "3.5.2",
+       "who": "hel",
+       "do": "Hélène sits at the desk, the offer folder open under the glass paperweight.",
+       "face": "neutral",
+       "pause": 400
+      },
+      {
+       "id": "3.5.3",
+       "who": "nina",
+       "enters": true
+      },
+      {
+       "id": "3.5.4",
+       "who": "nina",
+       "say": "It's ten. The pen is on the blotter. Sign it.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "3.5.5",
+       "who": "hel",
+       "say": "Sit down first. Let me tell you the rest.",
+       "face": "sad",
+       "pause": 600
+      },
+      {
+       "id": "3.5.6",
+       "who": "nina",
+       "say": "Yanis told me. The witness, the stairs, the infirmary.",
+       "face": "angry",
+       "pause": 700
+      },
+      {
+       "id": "3.5.7",
+       "who": "hel",
+       "say": "He told you what he did. Not what your father did.",
+       "face": "doubt",
+       "pause": 800
+      },
+      {
+       "id": "3.5.8",
+       "who": "nina",
+       "say": "Then tell me what he did. Go on, Maman.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "3.5.9",
+       "who": "hel",
+       "do": "Hélène takes off her reading glasses and lets them drop on their cord.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "3.5.10",
+       "who": "hel",
+       "say": "Your father was on the quay that night. I saw him there.",
+       "face": "afraid",
+       "pause": 1200
+      },
+      {
+       "id": "3.5.11",
+       "who": "nina",
+       "say": "You never told me that. Not once.",
+       "face": "angry",
+       "pause": 600
+      },
+      {
+       "id": "3.5.12",
+       "who": "hel",
+       "say": "I didn't tell you. It would have taken him twice.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "3.5.13",
+       "who": "nina",
+       "say": "So he did it. And the witness still lied.",
+       "face": "suspicious",
+       "pause": 900
+      },
+      {
+       "id": "3.5.14",
+       "who": "hel",
+       "say": "Both are true, Nina. He was on the quay, and Gilles lied.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "3.5.15",
+       "who": "nina",
+       "say": "Then I've been defending a man who is guilty.",
+       "face": "afraid",
+       "pause": 700
+      },
+      {
+       "id": "3.5.16",
+       "who": "hel",
+       "say": "You defended the father you needed. I let you.",
+       "face": "sad",
+       "pause": 900
+      },
+      {
+       "id": "3.5.17",
+       "do": "The dinner noise swells through the wall, a laugh, a glass set down, cutlery on china.",
+       "pause": 1000
+      },
+      {
+       "id": "3.5.18",
+       "who": "nina",
+       "do": "Nina sets the pen down beside the folder and does not pick it up.",
+       "face": "cold",
+       "pause": 700
+      },
+      {
+       "id": "3.5.19",
+       "who": "nina",
+       "say": "I won't sell the restaurant tonight. Not out from under you.",
+       "face": "cold",
+       "pause": 600
+      },
+      {
+       "id": "3.5.20",
+       "who": "hel",
+       "say": "Then sell it tomorrow. Or don't. I can't decide for you.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "3.5.21",
+       "who": "nina",
+       "say": "Where is he? Yanis isn't at the sink.",
+       "face": "suspicious",
+       "pause": 800
+      },
+      {
+       "id": "3.5.22",
+       "who": "hel",
+       "do": "Hélène looks at the back door, the light falling across an empty chair.",
+       "face": "afraid",
+       "pause": 900
+      },
+      {
+       "id": "3.5.23",
+       "who": "hel",
+       "say": "He went out at the second bell. Through the yard.",
+       "face": "afraid",
+       "pause": 600
+      },
+      {
+       "id": "3.5.24",
+       "who": "nina",
+       "do": "Nina takes the folder under her arm and leaves the pen where it lies.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "3.5.25",
+       "who": "nina",
+       "leaves": true,
+       "pause": 400
+      }
+     ]
+    },
+    {
+     "i": 6,
+     "place": "car",
+     "who": [
+      "nina",
+      "hel"
+     ],
+     "beats": [
+      {
+       "id": "3.6.1",
+       "do": "The car at one in the morning, wet asphalt, the dashboard light falling blue across the seats."
+      },
+      {
+       "id": "3.6.2",
+       "who": "hel",
+       "do": "Hélène grips the wheel with both hands, duck fat still on her cuff.",
+       "face": "neutral",
+       "pause": 400
+      },
+      {
+       "id": "3.6.3",
+       "who": "nina",
+       "do": "Nina sits with the folder on her knees, the infirmary envelope inside her coat.",
+       "face": "cold",
+       "pause": 500
+      },
+      {
+       "id": "3.6.4",
+       "who": "hel",
+       "say": "I drove past the flat. The light was off.",
+       "face": "afraid",
+       "pause": 500
+      },
+      {
+       "id": "3.6.5",
+       "who": "nina",
+       "say": "The window was open. The one that never closes.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "3.6.6",
+       "who": "hel",
+       "say": "He left his apron on the sink, Nina.",
+       "face": "sad",
+       "pause": 700
+      },
+      {
+       "id": "3.6.7",
+       "who": "nina",
+       "do": "Nina reaches over and clicks the blinker. The tick fills the cabin.",
+       "face": "cold",
+       "pause": 800
+      },
+      {
+       "id": "3.6.8",
+       "who": "hel",
+       "say": "Nobody's on the street. You signal for nobody.",
+       "face": "smile",
+       "pause": 500
+      },
+      {
+       "id": "3.6.9",
+       "who": "nina",
+       "say": "I signal so nobody gets hurt. You taught me that.",
+       "face": "sad",
+       "pause": 800
+      },
+      {
+       "id": "3.6.10",
+       "who": "hel",
+       "do": "Hélène takes one hand off the wheel and looks at it in the blue light.",
+       "face": "sad",
+       "pause": 1000
+      },
+      {
+       "id": "3.6.11",
+       "who": "hel",
+       "say": "Did he say where he'd go? The river?",
+       "face": "afraid",
+       "pause": 600
+      },
+      {
+       "id": "3.6.12",
+       "who": "nina",
+       "say": "I didn't sign. And he didn't wait to see what I'd do.",
+       "face": "neutral",
+       "pause": 800
+      },
+      {
+       "id": "3.6.13",
+       "do": "The car turns onto the river road. Black water, the tannery wall, the third-floor window dark.",
+       "pause": 1200
+      },
+      {
+       "id": "3.6.14",
+       "who": "nina",
+       "say": "Stop at the bridge, Maman. Turn the engine off.",
+       "face": "cold",
+       "pause": 700
+      },
+      {
+       "id": "3.6.15",
+       "do": "Hélène stops at the bridge. The engine ticks as it cools. Nobody reaches for the door.",
+       "pause": 1500
+      },
+      {
+       "id": "3.6.16",
+       "who": "hel",
+       "say": "Nina. Where is he?",
+       "face": "afraid",
+       "pause": 500
+      },
+      {
+       "id": "3.6.17",
+       "who": "nina",
+       "say": "I don't know. That's the first thing I don't know.",
+       "face": "sad",
+       "pause": 1500
+      },
+      {
+       "id": "3.6.18",
+       "do": "The blinker ticks once more, though no one has touched it. Then it stops.",
+       "pause": 2000
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "raw": [
+  {
+   "step": "bible",
+   "usage": {
+    "input_tokens": 4637,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 16972,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 11488
+    }
+   }
+  },
+  {
+   "step": "ep1",
+   "usage": {
+    "input_tokens": 5502,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 8104,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 2913
+    }
+   }
+  },
+  {
+   "step": "ep2",
+   "usage": {
+    "input_tokens": 9708,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 16911,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 11458
+    }
+   }
+  },
+  {
+   "step": "ep3",
+   "usage": {
+    "input_tokens": 14135,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 19720,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 13003
+    }
+   }
+  }
+ ],
+ "judge": {
+  "model": "claude-opus-5-5",
+  "at": "2026-12-12T05:23:41.741Z",
+  "found": [
+   {
+    "at": "2.5.21",
+    "type": "thing",
+    "against": "2.2.24",
+    "why": "Nina left the offer folder on the office desk, and nobody is shown carrying it up, yet it lies on the roof's water tank.",
+    "by": "judge"
+   },
+   {
+    "at": "3.2.22",
+    "type": "thing",
+    "against": "3.1.8",
+    "why": "Hélène put the offer folder on the kitchen's steel shelf and laid only the application on the back-room table, yet Nina takes 'the folder' off that table.",
+    "by": "judge"
+   }
+  ],
+  "usage": {
+   "input_tokens": 19493,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 4988,
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard",
+   "output_tokens_details": {
+    "thinking_tokens": 4825
+   }
+  }
+ }
+}
