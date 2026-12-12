@@ -466,14 +466,15 @@
   // the four old lists, read off the table (for the pages, the tests and the prompts)
   function views(S, W) {
     const knows = {}; if (W) for (const p of W.people) knows[p.id] = [];
-    const knowsThat = [], doubts = [], pubL = [], judged = [];
+    const knowsThat = [], doubts = [], pubL = [], judged = [], loops = [];
     for (const r of S.beliefs || []) {
       if (r.c.k === 'fact' && r.v && r.sure >= SURE_B) { if (r.h === 'public') pubL.push(r.c.info); else (knows[r.h] = knows[r.h] || []).push(r.c.info); }
       else if (r.c.k === 'knows' && r.v && r.sure >= SURE_B) knowsThat.push(`${r.h}|${r.c.who}|${r.c.info}`);
       else if (r.c.k === 'hides' && r.v && r.sure >= SUSPECT_MIN) doubts.push(`${r.h}|${r.c.who}|${r.c.info}`);
       else if (r.c.k === 'judge' || r.c.k === 'conviction') judged.push(clone(r));
+      else if (r.c.k === 'wonder') loops.push(clone(r.loop));
     }
-    return { knows, knowsThat, doubts, public: pubL, judged };
+    return { knows, knowsThat, doubts, public: pubL, judged, loops };
   }
   // ---- THE INTERPRETATION (12/12): a belief is born from an event, through what the holder SAW.
   // Justin (12/12): « A belief is created after an event (interpretation). X sees [Y punching Z]. X = new belief: Y is dangerous.
@@ -488,10 +489,10 @@
   const PROVOKES = ['hits', 'pushes', 'threatens'];
   const TRUSTS_MIN = 65;   // C: from here a judgment drives what they do (like the « would » gate)
   const INTERPRET = {
-    I1: { by: 'C', n: 'Violence', t: 'P sees Y hit Z → P believes Y is dangerous (70). Unless P also saw Z start it (the cause): then Y had a reason (60). Kind: less sure. Already trusted Y: less sure.',
+    I1: { by: 'C', reads: 'all', n: 'Violence', t: 'P sees Y hit Z → P believes Y is dangerous (70). Unless P also saw Z start it (the cause): then Y had a reason (60). Kind: less sure. Already trusted Y: less sure.',
       acts: ['hits', 'threatens'], q: 'dangerous', sure: 70, provoked: 60 },
-    I3: { by: 'C', n: 'A conviction shaken', t: 'a judgment against a conviction (« people are good » / P is dangerous) → −30; one for it → +10; below 50 → disproved, and the trait it held moves (CONVICTIONS)', acts: [] },
-    I2: { by: 'C', n: 'Rescue', t: 'P sees Y save Z → P believes Y can be trusted (70). Kind: more sure.', acts: ['saves'], q: 'trustworthy', sure: 70 },
+    I3: { by: 'C', reads: 'all', n: 'A conviction shaken', t: 'a judgment against a conviction (« people are good » / P is dangerous) → −30; one for it → +10; below 50 → disproved, and the trait it held moves (CONVICTIONS)', acts: [] },
+    I2: { by: 'C', reads: 'all', n: 'Rescue', t: 'P sees Y save Z → P believes Y can be trusted (70). Kind: more sure.', acts: ['saves'], q: 'trustworthy', sure: 70 },
   };
   // ---- CONVICTIONS (12/12, the 5th shift « disprove »): a belief about how people are, that holds a trait up (card 11 → 21).
   // C, to validate. A judgment that contradicts it (≥ TRUSTS_MIN) shakes it (−30); one that confirms it, +10. Falls below 50 →
@@ -576,7 +577,7 @@
   }
   // The start: every row of the table comes from the world (12/12: was four lists).
   function state0(W) {
-    const S = { beliefs: [], loops: [], hist: [], traits: {}, choices: [] };
+    const S = { beliefs: [], hist: [], traits: {}, choices: [] };
     const add = (p, x, src) => { if (p) believe(S, p, fact(x), { src }); };
     for (const i of W.infos) { add(i.about, i.id, 'about them'); (i.known || []).forEach((p) => add(p, i.id, 'world')); }
     for (const e of W.events) [e.who, ...(e.witnesses || [])].filter((p) => W.people.some((x) => x.id === p)).forEach((p) => { add(p, e.id, { ev: e.id }); (e.gives || []).forEach((i) => add(p, i, { ev: e.id })); (e.betrays || []).forEach((i) => add(p, i, { ev: e.id })); });
@@ -590,7 +591,7 @@
     interpret(S, W, null, []);   // what the past events made each one believe
     return S;
   }
-  const PERSIST = ['beliefs', 'loops', 'hist', 'traits', 'choices'];
+  const PERSIST = ['beliefs', 'hist', 'traits', 'choices'];   // 12/12: the loops are rows of the table now
   const nameOf = (W, x) => (W.info(x) ? W.info(x).v : W.evt(x) ? `${W.name(W.evt(x).who)} ${W.evt(x).did}` : x);
   const thatOf = (W, x) => (W.info(x) ? W.info(x).that || `that ${W.info(x).v}` : nameOf(W, x));
   const sayOf = (C) => C.say;
@@ -866,30 +867,45 @@
   // Each rule: what it looks at, what it does. None belongs to a technique. A technique can add one (R11 came with the source
   // that raises a question).
   const RULES = {
-    R1: { by: 'C', n: 'Exposition', t: 'an info enters what the audience knows → they learn it' },
-    R2: { by: 'C', n: 'Unexplained knowledge', t: 'P lets on they know X, and the audience saw no event that taught it → 🔎 « how does P know X? » opens (or comes back). If the audience saw it: irony (the audience knows how; Q doesn’t)' },
-    R3: { by: 'C', n: 'The held-back answer', t: 'a question stays unanswered (dodge, leave, the scene cuts) → what the real answer would betray: ❓ opens if the audience doesn’t know it, ⏳ « will it come out? » if they do. Q senses something is hidden' },
-    R4: { by: 'C', n: 'Q flinches', t: 'Q learns that P knows something about them → tension rises; Q is unsettled' },
-    R5: { by: 'C', n: 'Attachment', t: 'they don’t answer, AND they hide out of shame or to protect someone, AND the audience knows what they hide, AND we see the effort → we care (otherwise, says why not)' },
-    R6: { by: 'C', n: 'The reveal', t: 'the audience sees the event → 🔎 closes; what it betrays, the audience knows: ❓ closes, and becomes ⏳ if the person it touches doesn’t know' },
-    R7: { by: 'C', n: 'The person it touches finds out', t: 'the person X touches learns it → ⏳ closes' },
-    R8: { by: 'C', n: 'Irony', t: 'the audience knows something that touches someone present who doesn’t → tension stays up while they don’t' },
-    R9: { by: 'C', n: 'Witnesses', t: 'someone else is there when something is said → they hear it: they learn it (unless it’s said low). If it touches them, tension rises' },
-    R10: { by: 'C', n: 'The stolen answer', t: 'someone answers for the one who was silent → what they hid is said without them: they lose control (a debt between them)' },
-    R11: { by: 'C', n: 'The answer raises a question', from: 'Justin, 07/12: « "Votre soeur me l’as dit". Puis ça lance la convo sur la soeur et on apprend que Claire frequentai la soeur. »', t: 'how P knew comes out, and it brings in someone new → ❓ opens on what that link hides (who is P to them?)' },
+    R1: { by: 'C', reads: 'audience', n: 'Exposition', t: 'an info enters what the audience knows → they learn it' },
+    R2: { by: 'C', reads: 'audience', n: 'Unexplained knowledge', t: 'P lets on they know X, and the audience saw no event that taught it → 🔎 « how does P know X? » opens (or comes back). If the audience saw it: irony (the audience knows how; Q doesn’t)' },
+    R3: { by: 'C', reads: 'audience', n: 'The held-back answer', t: 'a question stays unanswered (dodge, leave, the scene cuts) → what the real answer would betray: ❓ opens if the audience doesn’t know it, ⏳ « will it come out? » if they do. Q senses something is hidden' },
+    R4: { by: 'C', reads: 'feeling', n: 'Q flinches', t: 'Q learns that P knows something about them → tension rises; Q is unsettled' },
+    R5: { by: 'C', reads: 'feeling', n: 'Attachment', t: 'they don’t answer, AND they hide out of shame or to protect someone, AND the audience knows what they hide, AND we see the effort → we care (otherwise, says why not)' },
+    R6: { by: 'C', reads: 'audience', n: 'The reveal', t: 'the audience sees the event → 🔎 closes; what it betrays, the audience knows: ❓ closes, and becomes ⏳ if the person it touches doesn’t know' },
+    R7: { by: 'C', reads: 'audience', n: 'The person it touches finds out', t: 'the person X touches learns it → ⏳ closes' },
+    R8: { by: 'C', reads: 'audience', n: 'Irony', t: 'the audience knows something that touches someone present who doesn’t → tension stays up while they don’t' },
+    R9: { by: 'C', reads: 'all', n: 'Witnesses', t: 'someone else is there when something is said → they hear it: they learn it (unless it’s said low). If it touches them, tension rises' },
+    R10: { by: 'C', reads: 'feeling', n: 'The stolen answer', t: 'someone answers for the one who was silent → what they hid is said without them: they lose control (a debt between them)' },
+    R11: { by: 'C', reads: 'audience', n: 'The answer raises a question', from: 'Justin, 07/12: « "Votre soeur me l’as dit". Puis ça lance la convo sur la soeur et on apprend que Claire frequentai la soeur. »', t: 'how P knew comes out, and it brings in someone new → ❓ opens on what that link hides (who is P to them?)' },
   };
+  // 12/12 (the merge): every rule says what it reads and writes · audience: the audience's own interpretations (what they
+  // know, what they wonder = the loops, rows of the table) · all: anyone who is there (R9 = who hears; I1–I3 = what an act
+  // they saw makes them believe) · feeling: what someone feels (R4, R5, R10). One table, the same rules for Ines and the audience.
+  const READS = { audience: '🎥 the audience’s interpretation (rows h = public)', all: '👁️ anyone who saw or heard it', feeling: '🌡️ a feeling' };
   const LOOP_IC = { source: '🔎', secret: '❓', issue: '⏳' };
   function loopQ(W, S, b) {
     if (b.kind === 'source') return pub(S, b.info) ? `How does ${W.name(b.who)} know ${thatOf(W, b.info)}?` : `What does ${W.name(b.who)} know about ${W.name(b.to)}?`;
     const I = W.info(b.info); return b.kind === 'secret' ? I.q || `What is ${W.name(b.who)} hiding?` : I.next || `Will ${W.name(I.touches || b.to)} find out?`;
   }
+  // 12/12 (the merge, his go): a loop is a row of the audience in the table, a question they WONDER about: { h: 'public',
+  // c: { k: 'wonder', q: kind, who, info }, sure, loop }. Sure = how much they want to know: opens at 20, each sign +10 (up to
+  // 45: still a question), answered → 100. S.loops is gone: loopsOf(S) reads the rows (the pages get the same list, a view).
+  const WONDER0 = 20, WONDER_SIGN = 10, WONDER_MAX = 45;
+  const loopRows = (S) => (S.beliefs || []).filter((r) => r.c.k === 'wonder');
+  const loopsOf = (S) => loopRows(S).map((r) => r.loop);
+  const rowOfLoop = (S, b) => loopRows(S).find((r) => r.loop.id === b.id);
+  function sign(S, b, e) { b.signs.push(e); const r = rowOfLoop(S, b); if (r && !b.closed) r.sure = Math.min(WONDER_MAX, r.sure + WONDER_SIGN); }
   function opens(S, W, kind, o, at, rule, eff) {
-    const b0 = S.loops.find((b) => !b.closed && b.kind === kind && b.info === o.info && (kind !== 'source' || b.who === o.who));
-    if (b0) { b0.signs.push({ scene: S.scene, at, r: rule }); eff.push({ r: rule, mv: 'relaunch', b: b0.id, t: `${LOOP_IC[kind]} comes back: ${b0.q}` }); return b0; }
-    const b = { id: `b${S.loops.length + 1}`, kind, ...o, opened: { scene: S.scene, at, r: rule }, signs: [], closed: null };
-    b.q = loopQ(W, S, b); S.loops.push(b); eff.push({ r: rule, mv: 'opens', b: b.id, t: `${LOOP_IC[kind]} opens: ${b.q}` }); return b;
+    const b0 = loopsOf(S).find((b) => !b.closed && b.kind === kind && b.info === o.info && (kind !== 'source' || b.who === o.who));
+    if (b0) { sign(S, b0, { scene: S.scene, at, r: rule }); eff.push({ r: rule, mv: 'relaunch', b: b0.id, t: `${LOOP_IC[kind]} comes back: ${b0.q}` }); return b0; }
+    const b = { id: `b${loopRows(S).length + 1}`, kind, ...o, opened: { scene: S.scene, at, r: rule }, signs: [], closed: null };
+    b.q = loopQ(W, S, b);
+    S.beliefs.push({ h: 'public', c: { k: 'wonder', q: kind, who: o.who, info: o.info }, v: true, sure: WONDER0, src: { scene: S.scene, i: at, r: rule }, rule, loop: b });
+    eff.push({ r: rule, mv: 'opens', b: b.id, t: `${LOOP_IC[kind]} opens: ${b.q}` }); return b;
   }
-  const closes = (S, b, at, rule, why, eff) => { b.closed = { scene: S.scene, at, r: rule, why }; eff.push({ r: rule, mv: 'closes', b: b.id, t: `${LOOP_IC[b.kind]} closes: ${b.q} → ${why}` }); };
+  const closes = (S, b, at, rule, why, eff) => { b.closed = { scene: S.scene, at, r: rule, why }; const r = rowOfLoop(S, b); if (r) r.sure = 100;
+    eff.push({ r: rule, mv: 'closes', b: b.id, t: `${LOOP_IC[b.kind]} closes: ${b.q} → ${why}` }); };
   const feel = (S, p, t, at) => { if (!p || p === 'public') return; (S.inner[p] = S.inner[p] || []); if (!S.inner[p].some((x) => x.t === t)) S.inner[p].push({ t, at }); };
   // the held-back answer (R3), and the attachment (R5) that depends on it
   function held(S, W, q, at, ctx, eff) {
@@ -942,7 +958,7 @@
       const e = W.source(x.who, x.info);
       if (e && pub(S, e.id)) eff.push({ r: 'R2', t: `irony: the audience knows how (${W.name(e.who)} ${e.did}); ${W.name(x.to)} doesn’t` });
       else opens(S, W, 'source', { who: x.who, to: x.to, info: x.info, evt: e ? e.id : null }, at, 'R2', eff);
-      if (e) for (const r of e.betrays || []) { const b = S.loops.find((y) => !y.closed && y.info === r && y.kind !== 'source'); if (b) { b.signs.push({ scene: S.scene, at, r: 'R2' }); eff.push({ r: 'R2', mv: 'relaunch', b: b.id, t: `${LOOP_IC[b.kind]} comes back: ${b.q}` }); } }
+      if (e) for (const r of e.betrays || []) { const b = loopsOf(S).find((y) => !y.closed && y.info === r && y.kind !== 'source'); if (b) { sign(S, b, { scene: S.scene, at, r: 'R2' }); eff.push({ r: 'R2', mv: 'relaunch', b: b.id, t: `${LOOP_IC[b.kind]} comes back: ${b.q}` }); } }
       eff.push({ r: 'R4', t: `${W.name(x.to)} flinches: ${W.name(x.who)} knows ${thatOf(W, x.info)}` });
       feel(S, x.to, `unsettled: ${W.name(x.who)} knows ${thatOf(W, x.info)}`, at);
     }
@@ -954,17 +970,17 @@
     for (const t of fresh) {
       const E = W.evt(t);
       if (E) {
-        for (const b of S.loops.filter((y) => !y.closed && y.kind === 'source' && (y.evt === E.id || (y.who === E.who && (E.gives || []).includes(y.info))))) closes(S, b, at, 'R6', `${W.name(E.who)} ${E.did}`, eff);
+        for (const b of loopsOf(S).filter((y) => !y.closed && y.kind === 'source' && (y.evt === E.id || (y.who === E.who && (E.gives || []).includes(y.info))))) closes(S, b, at, 'R6', `${W.name(E.who)} ${E.did}`, eff);
         for (const r of E.raises || []) { const I = W.info(r); if (I && !pub(S, r)) opens(S, W, 'secret', { who: I.about, to: x.from || (S0.question && S0.question.from) || null, info: r }, at, 'R11', eff); }
       }
       const I = W.info(t);
-      if (I) for (const b of S.loops.filter((y) => !y.closed && y.kind === 'secret' && y.info === t)) {
+      if (I) for (const b of loopsOf(S).filter((y) => !y.closed && y.kind === 'secret' && y.info === t)) {
         closes(S, b, at, 'R6', 'the audience knows', eff);
         const tou = I.touches || b.to; if (I.next && tou && !kn(S, tou, t)) opens(S, W, 'issue', { who: b.who, to: tou, info: t }, at, 'R6', eff);
       }
     }
     // R7: the person it touches finds out
-    for (const b of S.loops.filter((y) => !y.closed && y.kind === 'issue')) { const I = W.info(b.info), tou = I.touches || b.to; if (kn(S, tou, b.info)) { closes(S, b, at, 'R7', `${W.name(tou)} knows`, eff); feel(S, tou, `hit: ${thatOf(W, b.info)}`, at); } }
+    for (const b of loopsOf(S).filter((y) => !y.closed && y.kind === 'issue')) { const I = W.info(b.info), tou = I.touches || b.to; if (kn(S, tou, b.info)) { closes(S, b, at, 'R7', `${W.name(tou)} knows`, eff); feel(S, tou, `hit: ${thatOf(W, b.info)}`, at); } }
     interpret(S, W, S.at, eff);   // 12/12: what each one makes of the events they now know
     return eff;
   }
@@ -973,7 +989,7 @@
     const irony = W.infos.filter((I) => pub(S, I.id) && I.touches && S.present.includes(I.touches) && !kn(S, I.touches, I.id)).map((I) => `the audience knows ${I.that || 'that ' + I.v}; ${W.name(I.touches)} doesn’t`);
     const fl = views(S).knowsThat.filter((k) => { const [q, p] = k.split('|'); return S.present.includes(q) && S.present.includes(p) && S.flinched.includes(k); }).length;
     irony.push(...beliefIrony(S, W));
-    return { irony, tension: (S.question ? 1 : 0) + irony.length + fl, open: S.loops.filter((b) => !b.closed).map((b) => b.id) };
+    return { irony, tension: (S.question ? 1 : 0) + irony.length + fl, open: loopsOf(S).filter((b) => !b.closed).map((b) => b.id) };
   }
 
   // ===================================================================== 7. THE TECHNIQUES (from bank.js) and the history rules
@@ -1003,11 +1019,11 @@
   const OBJECTIVES = {
     show: { by: 'C', n: 'show', t: (W, o) => `the audience learns ${thatOf(W, o.info)}`, test: (S, W, o) => pub(S, o.info) },
     open: { by: 'J', n: 'open', t: (W, o) => `${LOOP_IC[o.loop || 'secret']} open ${o.loop === 'source' ? `« how do they know ${thatOf(W, o.info)}? »` : `a loop on ${thatOf(W, o.info)}`}`,
-      test: (S, W, o, sid) => S.loops.some((b) => b.info === o.info && (!o.loop || b.kind === o.loop) && b.opened.scene === sid) },
+      test: (S, W, o, sid) => loopsOf(S).some((b) => b.info === o.info && (!o.loop || b.kind === o.loop) && b.opened.scene === sid) },
     tease: { by: 'J', n: 'tease', t: (W, o) => `tease ${thatOf(W, o.info)}`,
-      test: (S, W, o, sid) => S.loops.some((b) => b.info === o.info && b.kind !== 'source' && (b.opened.scene === sid || b.signs.some((x) => x.scene === sid))) },
+      test: (S, W, o, sid) => loopsOf(S).some((b) => b.info === o.info && b.kind !== 'source' && (b.opened.scene === sid || b.signs.some((x) => x.scene === sid))) },
     reveal: { by: 'J', n: 'reveal', t: (W, o) => `reveal ${o.loop === 'source' ? `how they know ${thatOf(W, o.info)}` : thatOf(W, o.info)}`,
-      test: (S, W, o, sid) => S.loops.some((b) => b.info === o.info && (!o.loop || b.kind === o.loop) && b.closed && b.closed.scene === sid) || (!o.loop && pub(S, o.info) && S.beliefs.some((r) => r.h !== 'public' && r.c.k === 'fact' && r.c.info === o.info && r.v && r.sure >= SURE_B)) },
+      test: (S, W, o, sid) => loopsOf(S).some((b) => b.info === o.info && (!o.loop || b.kind === o.loop) && b.closed && b.closed.scene === sid) || (!o.loop && pub(S, o.info) && S.beliefs.some((r) => r.h !== 'public' && r.c.k === 'fact' && r.c.info === o.info && r.v && r.sure >= SURE_B)) },
   };
   const forObjective = (o) => Object.entries(TECHS).filter(([, T]) => T.useWhen && T.useWhen.story.some((h) => h.goal === o.k && (!h.loop || !o.loop || h.loop === o.loop))).map(([k]) => k);
   // Each person's goal in the scene (Justin, 07/12: « et L'objectif de la personne dans la scène »). Typed, so its status is read
@@ -1123,7 +1139,7 @@
     });
     return { W, scenes: out, final: { ...P, ...views(P, W) }, ...(live ? { live } : {}) };   // the views: for the pages that show them (read-only)
   }
-  function snap(S, W) { const s = clone({ traits: S.traits, present: S.present, act: S.act, question: S.question, beliefs: S.beliefs, ...views(S, W), loops: S.loops, flinched: S.flinched, mood: S.mood, inner: S.inner, left: S.left }); return { ...s, ...reading(S, W) }; }
+  function snap(S, W) { const s = clone({ traits: S.traits, present: S.present, act: S.act, question: S.question, beliefs: S.beliefs, ...views(S, W), flinched: S.flinched, mood: S.mood, inner: S.inner, left: S.left }); return { ...s, ...reading(S, W) }; }
 
   // ===================================================================== 10. WHAT A SLOT ACCEPTS, HERE (for the editor)
   // For a block at position i of a scene: each possible value of the slot, ✓ or ✗ with the reason (the chain is replayed with it).
@@ -1232,6 +1248,6 @@
   function prompt(id, seed, d, before, extra) { return `${isolate(id)}\n\n—— THE SCENE ——\n${context(seed, d, before, extra)}\n\n${TASK}`; }
 
   const api = { version: 'core · 07/12 (English; was noyau v2)', SILENCES, SILENCE_BY_FEELING, silenceOf, whyOf, GAZES, CUTOFF, WORDS, TIMING, VOLUME, GESTURES, TYPED, SAID_AS, howOf, STAKES, VALUES, COSTS, wouldOf, dodgeOf, SURE, TORN, MINOR, FAR, TYPES, CATS, BLOCKS, CONDS, RULES, TECHS, HIST, OBJECTIVES, GOALS, GOAL_IC, PLACES, ACTS, ROLES, TRAITS, LINES, DODGES, FACES, EMOTIONS, TONES, FORMS, BRIDGE_N,
-    KINDS, MOTIVES, LOOP_IC, accepts, line, condLabel, world, state0, SURE_B, SUSPECT_MIN, TRUSTS_MIN, QUALITIES, EV_ACTS, INTERPRET, CONVICTIONS, believe, holds, rowOf, views, claimText, bridgeOf, play, apply, trySlot, build, finish, isolate, context, prompt, TASK, sayOf, thatOf, deepOf };
+    KINDS, MOTIVES, LOOP_IC, accepts, line, condLabel, world, state0, SURE_B, SUSPECT_MIN, TRUSTS_MIN, READS, WONDER0, QUALITIES, EV_ACTS, INTERPRET, CONVICTIONS, believe, holds, rowOf, views, claimText, bridgeOf, play, apply, trySlot, build, finish, isolate, context, prompt, TASK, sayOf, thatOf, deepOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -155,6 +155,15 @@ class Interpretation {   // NOUVEAU, à côté des règles du public (carte 15)
   - le test a trouvé un bug : 🔗 How it fits lisait `FIX`. C'est corrigé, et l'onglet montre maintenant les `makes`, la coutume et les croyances.
   - Le planner est 2× plus lent (47 ms pour les 3 histoires) : négligeable.
 
+**La fusion R1–R11 (12/12, faite) :**
+- **Une boucle = une ligne du public qui se demande quelque chose** (`wonder`), dans `S.beliefs`. Sa certitude dit à quel point le public veut savoir : 20 à l'ouverture, +10 chaque fois que la boucle revient (jusqu'à 45), 100 quand il a la réponse.
+- `S.loops` n'existe plus : il reste une vue pour les pages. Les mêmes boucles sur tous les tests.
+- **Chaque règle dit ce qu'elle lit :**
+  - le public : R1–R3, R6–R8, R11 ;
+  - toute personne présente : R9 et I1–I3 ;
+  - un sentiment : R4, R5, R10.
+- **Pas fait :** le mislead (les objectifs `mislead` / `twist`, le bloc « ment »). Ce sont des techniques : à lui de choisir parmi les 5 voies du § 10.
+
 ### A2. Chaque bloc déclare ce qu'il rend vrai → une colle générique
 
 **Ce que ça demande, et c'est un plus gros système.** Aujourd'hui une condition est une **fonction JS** (`CONDS.here.test = (S, W, p) => …`, `core.js:490`). On ne peut pas chercher « quel bloc rend ça vrai » dans du code. Il faut :

@@ -176,6 +176,12 @@
   t('A rescue: Theo saves Ines → she trusts him; « you can’t trust anyone » is shaken, « people are good » confirmed', () => { const r = C.play({ people: [{ id: 'ines', name: 'Ines', traits: [{ a: 'kind', b: 'direct', w: 60 }] }, { id: 'theo', name: 'Theo' }], infos: [], events: [], beliefs: [{ h: 'ines', c: { k: 'conviction', value: 'trustNobody' }, sure: 80 }, { h: 'ines', c: { k: 'conviction', value: 'peopleAreGood' }, sure: 70 }] },
       [{ id: 's1', n: 'Saved', place: 'street', here: ['ines', 'theo'], blocks: [{ b: 'acts', s: { who: 'theo', evact: 'saves', to: 'ines' } }] }]);
     const x = eff(r, 0, 0); return /« you can’t trust anyone » is shaken \(80 → 50\)/.test(x) && /« people are good, deep down » is confirmed \(70 → 80\)/.test(x); });
+  // ---- 12/12, the merge (R1–R11 → the audience's interpretations): a loop is an audience row that wonders
+  t('Merge · the loops are rows of the table (h = the audience, k = wonder); the live state has no S.loops; the pages get the same list', () => { const r = park(), F = r.final, W = F.beliefs.filter((b) => b.c.k === 'wonder');
+    return W.length === F.loops.length && W.every((b) => b.h === 'public' && b.loop && b.loop.id) && !('loops' in C.state0(C.world(K.PARK))) && r.scenes.every((sc) => sc.steps.every((s) => !('loops' in s.S) || Array.isArray(s.S.loops))); });
+  t('Merge · how much the audience wants to know: a loop opens at 20, each time it comes back +10, answered → 100', () => { const F = park().final, rows = F.beliefs.filter((b) => b.c.k === 'wonder');
+    return rows.every((b) => (b.loop.closed ? b.sure === 100 : b.sure === Math.min(45, 20 + 10 * b.loop.signs.length))) && rows.some((b) => b.loop.signs.length && !b.loop.closed && b.sure > 20); });
+  t('Merge · every rule says what it reads: the audience (R1–R3, R6–R8, R11), anyone there (R9, I1–I3), a feeling (R4, R5, R10)', () => Object.values(C.RULES).every((R) => C.READS[R.reads]) && Object.values(C.INTERPRET).every((I) => I.reads === 'all') && C.RULES.R9.reads === 'all' && ['R4', 'R5', 'R10'].every((k) => C.RULES[k].reads === 'feeling'));
   const run = () => T.map(({ n, f }) => { try { return { n, ok: !!f() }; } catch (e) { return { n, ok: false, err: String(e && e.stack || e) }; } });
   const api = { run, T };
   if (typeof module !== 'undefined' && module.exports && require.main === module) { const R = run(); R.forEach((r) => console.log(`${r.ok ? '✓' : '✗'} ${r.n}${r.err ? '\n   ' + r.err : ''}`)); console.log(`${R.filter((r) => r.ok).length}/${R.length}`); process.exitCode = R.every((r) => r.ok) ? 0 : 1; }
