@@ -50,4 +50,17 @@ t('A2 · a story condition (Sam must know Theo’s secret) is never glued: no co
 t('A2 · the custom « who arrives where an inviting game goes on asks to join » is typed and said (cls activity), not a fix', () => { const P = chain(K.PARK, K.PARK_SCENES), e = P[1].best.explain.find((x) => x.does === 'joins');
   return e.because.some((l) => l.cls === 'activity' && l.custom === 'joinsTheGame') && PL.CUSTOMS.joinsTheGame; });
 
+// A3 (12/12): an optional step with an « else » the person takes when they can't (J is scared → goes silent instead of asking)
+const sc4of = (seed) => PL.plan(seed, { ...sceneOf(K.PARK_SCENES[3]) }, K.PARK_SCENES.slice(0, 3)).best;
+const park = (f) => ({ ...K.PARK, people: K.PARK.people.map((p) => (p.id === 'j' ? f({ ...p }) : p)) });
+t('A3 · the park, the week after, from its objective alone: the husband lets « Tuesdays » slip → J is scared → J goes silent (the hand-made scene)', () => {
+  const b = sc4of(K.PARK), bl = b.blocks.map((x) => x.b); const k = bl.indexOf('letsSlip');
+  return k > 0 && bl[k + 1] === 'silent' && b.blocks[k + 1].s.who === 'j' && b.blocks[k + 1].from.else && b.combo[0].alt && b.r.steps.every((x) => x.ok); });
+t('A3 · Explain says why: 🚫 not « asksHow »: J is scared (R4 after the slip)', () => { const b = sc4of(K.PARK), e = b.explain.find((x) => x.does === 'silent');
+  return e.because.some((l) => l.cls === 'condition' && l.refused && /scared/.test(l.why)) && b.r.steps.some((x) => (x.effects || []).some((f) => f.r === 'R4' && /scared/.test(f.t))); });
+t('A3 · J direct 80 %: scared, he asks anyway → the main step (asksHow) wins', () => { const b = sc4of(park((p) => ({ ...p, traits: [{ a: 'kind', b: 'direct', w: 20 }] })));
+  return b.blocks.some((x) => x.b === 'asksHow' && x.s.who === 'j') && !b.combo[0].alt; });
+t('A3 · no shame on Tuesdays: J isn’t scared → asksHow (the else only when the main can’t)', () => { const b = sc4of(park((p) => ({ ...p, motives: [] })));
+  return b.blocks.some((x) => x.b === 'asksHow' && x.s.who === 'j') && !b.combo[0].alt; });
+
 console.log(`${ok}/${n}`);

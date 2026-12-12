@@ -217,13 +217,13 @@ table.tcond td{font-size:12.5px}table.tcond tr.no td{background:#3b1a17;color:#f
 </header>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
-<script src="../../techniques-bank.js?v=20261212120000"></script>
+<script src="../../techniques-bank.js?v=20261213010000"></script>
 <script src="../../places/places.js?v=20261208010000"></script>
-<script src="../../core.js?v=20261212220000"></script>
-<script src="../../planner.js?v=20261212220000"></script>
+<script src="../../core.js?v=20261213010000"></script>
+<script src="../../planner.js?v=20261213010000"></script>
 <script src="core-cases.js?v=20261212200000"></script>
 <script src="bench.js?v=20261212200000"></script>
-<script src="core-tests.js?v=20261212220000"></script>
+<script src="core-tests.js?v=20261213010000"></script>
 <script src="minivid.js?v=20261212200000"></script>
 <script src="../../chars.js"></script>
 <script src="pilote.js?v=20261212200000"></script>
@@ -710,7 +710,7 @@ const VAL_BAR = (w) => `<span class="trb"><i style="width:${w}%">${esc(C.VALUES.
 // a technique, typed: roles → use when (objectives, conditions on the people) → requires → the steps (blocks) → what it triggers
 function techTyped(k) {
   const T = BK.TECHS[k];
-  const steps = T.steps.map((st) => `<div class="stp"><span class="sn">${esc(st.n)}</span><div class="flow">${st.blocks.map((b) => TC.block(b, [st.who, st.to, st.instead, st.info], `${st.optional ? 'opt' : ''} ${st.key ? 'key' : ''}`)).join('<span class="ar">or</span>')}</div></div>`).join('<span class="ar">→</span>');
+  const steps = T.steps.map((st) => `<div class="stp"><span class="sn">${esc(st.n)}</span><div class="flow">${st.blocks.map((b) => TC.block(b, [st.who, st.to, st.instead, st.info], `${st.optional ? 'opt' : ''} ${st.key ? 'key' : ''}`)).join('<span class="ar">or</span>')}${st.else ? `<span class="ar" title="${esc(st.else.n)}">else</span>${st.else.blocks.map((b) => TC.block(b, [st.else.who], 'opt')).join('')} <span class="sn">${esc(st.else.n)} (${st.else.by})</span>` : ''}</div></div>`).join('<span class="ar">→</span>');
   const row = (l, h) => `<div class="cls"><span class="k sn">${l}</span><div class="flow">${h}</div></div>`;
   return row('Roles', Object.keys(T.roles).map((r) => TC.role(r, T)).join(''))
     + row('For the objective', T.useWhen.story.map(TC.obj).join(''))
@@ -834,7 +834,7 @@ function bankHtml() {
     const use = `<ul>${T.useWhen.story.map((h) => `<li>story: ${esc(h.t)} ${byb(h.by)}</li>`).join('')}${T.useWhen.person.map((p) => `<li>person: ${esc(p.t)} ${byb(p.by)} <span class="sn">(${esc(Cn(p.c[0], p.c.slice(1)))})</span></li>`).join('')}</ul>`;
     const req = `<ol>${T.requires.map(([c, ...a]) => `<li>${esc(Cn(c, a))} <span class="sn">(${esc(c)})</span></li>`).join('')}</ol>`;
     const stepVals = (st) => ({ who: RX[st.who], to: RX[st.to] || RX[st.who === 'Q' ? 'P' : 'Q'], instead: RX[st.instead], info: RX[st.info || 'X'], move: RX.move });
-    const steps = `<ol>${T.steps.map((st) => `<li>${esc(st.n)}${st.optional ? ' <span class="sn">(optional)</span>' : ''}${st.key ? ' <b>← the key block</b>' : ''} <span class="sn">— ${st.blocks.map((b) => esc(exBlock(b, stepVals(st)))).join(' · or ')}</span></li>`).join('')}</ol>${(T.play || []).length ? `<div class="sn">${T.play.map(esc).join('<br>')}</div>` : ''}`;
+    const steps = `<ol>${T.steps.map((st) => `<li>${esc(st.n)}${st.optional ? ' <span class="sn">(optional)</span>' : ''}${st.key ? ' <b>← the key block</b>' : ''} <span class="sn">— ${st.blocks.map((b) => esc(exBlock(b, stepVals(st)))).join(' · or ')}${st.else ? ` · <b>else</b> ${esc(st.else.n)} (${st.else.by})` : ''}</span></li>`).join('')}</ol>${(T.play || []).length ? `<div class="sn">${T.play.map(esc).join('<br>')}</div>` : ''}`;
     const eff = `<ul>${T.effects.map((r) => `<li><b>${r} · ${esc(C.RULES[r].n)}</b> <span class="sn">${esc(C.RULES[r].t)}</span></li>`).join('')}</ul>`;
     const dont = `<ul>${(T.history || []).map((h) => `<li>${esc(C.HIST[h].t)} <span class="sn">(${h})</span></li>`).join('')}${(T.dont || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
     const vars = T.variants && T.variants.length ? fld('Variants', `<ul>${T.variants.map((v) => `<li><b>${esc(v.n)}</b>: ${esc(v.t)}</li>`).join('')}</ul>`) : '';

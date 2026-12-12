@@ -54,7 +54,8 @@
       steps: [
         { blocks: ['plays', 'says'], who: 'Q', n: 'the trigger (what Q does or says)' },
         { blocks: ['letsSlip'], who: 'P', to: 'Q', info: 'X', key: true, n: 'P lets it show' },
-        { blocks: ['asksHow'], who: 'Q', to: 'P', info: 'X', optional: true, n: 'Q notices (« How do you know that? »)' },
+        { blocks: ['asksHow'], who: 'Q', to: 'P', info: 'X', optional: true, n: 'Q notices (« How do you know that? »)',
+          else: { blocks: ['silent'], who: 'Q', n: 'Q doesn’t dare ask: goes silent', by: 'C', from: 'Justin, 12/12 (the plan, item 2): « J a peur → il se tait au lieu de demander »' } },
       ],
       play: [
         'P’s line: one, short. Its form and manner come from P’s reason to let it slip (example: « You count fast », an accountant):',

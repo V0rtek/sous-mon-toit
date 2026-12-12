@@ -191,6 +191,15 @@ class Interpretation {   // NOUVEAU, à côté des règles du public (carte 15)
 - `Judge` : +1 quand l'option suit l'état de la personne.
 - **Le test** : parc, scène 4. J a peur → il se tait (sa version faite à la main). J est détendu → « Comment tu sais ça ? ».
 
+**État A3 :** 12/12 (nuit), **fait, vérifié.**
+- **D'où vient la peur :** R4 met maintenant la personne en `scared` quand elle apprend que l'autre sait ce qu'elle cache par honte ou par peur (son motif). Avant, R4 disait seulement « J flinches ».
+- **`dares(who)`** (C) : refusé si la personne a peur, sauf si elle est directe ≥ 65 %. **Écart avec le plan :** « anxious » ne bloque pas (le banc a des gens anxieux qui demandent quand même, nerveusement) ; seule la peur bloque. Posé sur `asksHow`.
+- **Le « sinon »** (C, dans `techniques-bank.js`) : l'étape 3 de Knows too much a `else: { blocks: ['silent'], n: 'Q doesn’t dare ask: goes silent' }`. Visible dans 📚 Techniques.
+- **Le planner** essaie les deux versions de la technique (la normale, le sinon). Le sinon coûte 0,5 : la normale gagne quand les deux tiennent. Explain dit pourquoi : « 🚫 not « asksHow »: J is scared: they don’t dare ask ».
+- **Le test** (planner 22/22) : la scène 4 du parc, donnée par son seul objectif → le mari laisse filer « les mardis » → J a peur → J se tait : **la scène faite à la main**. J direct 80 % → il demande quand même. Sans honte sur les mardis → il demande.
+- Sorties avant/après : identiques, sauf ce qui est voulu (J `scared` dans le parc ; le plan de la scène 4 finit par le silence, plus par « comment tu sais ? »). Les pages : ✓.
+- **Pas fait :** `Judge` +1 « quand l'option suit l'état » : pas besoin, la normale refusée perd déjà 5.
+
 ### A4. Les buts font agir
 
 **Ce que ça demande, et c'est un plus gros système.** Aujourd'hui la scène est **une chaîne** que l'auteur (le planner) écrit pour le public. Faire agir les buts transforme la scène en **petite simulation** : l'auteur et les personnages jouent à tour de rôle. Il faut :

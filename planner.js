@@ -73,15 +73,18 @@
   // ============================================================ Chain: technique + cast → blocks
   // A step's options: the first that fits is the default; the last step's other options make other candidates (dodges / leaves / the cut).
   const Chain = {
-    of(W, id, cast, sc, wayOut) {
+    // useElse (12/12, A3): a step with an « else » (what the person does when they can't do the step) takes it instead.
+    hasElse: (id) => C.TECHS[id].steps.some((st) => st.else),
+    of(W, id, cast, sc, wayOut, useElse) {
       const T = C.TECHS[id], R = cast.roles, blocks = [], other = (p) => (p === R.P ? R.Q : R.P);
-      for (const [n, st] of T.steps.entries()) {
+      for (const [n, st0] of T.steps.entries()) {
+        const st = useElse && st0.else ? { ...st0, ...st0.else, else: true } : st0;
         const last = n === T.steps.length - 1;
         let opts = st.blocks;
         if (last && wayOut && opts.includes(wayOut)) opts = [wayOut];
         const b0 = opts[0], who = R[st.who];
         if (b0 === '⟂') break;   // the scene cuts here
-        const from = { tech: id, step: n, n: st.n, key: !!st.key, roles: R };
+        const from = { tech: id, step: n, n: st.n, key: !!st.key, roles: R, ...(st.else === true ? { else: true } : {}) };
         if (b0 === 'plays' || b0 === 'says') {
           const f = Fill.trigger(W, R.X, sc.act);
           if (f.refused) return { refused: { tech: id, roles: R, fails: [{ ...f.refused, ok: false }] } };
@@ -213,6 +216,9 @@
       if (f.direct) because.push({ cls: 'objective', id: f.direct, info: f.obj.info, loop: f.obj.loop || null });
       if (st.dodge) because.push({ cls: 'block', id: 'dodge', way: st.dodge });
       if (f.tech) because.push({ cls: 'technique', id: f.tech, step: f.step, n: f.n });
+      if (f.else) { const main = C.TECHS[f.tech].steps[f.step], S0 = prev ? prev.S : start;   // the « else »: which condition of the main step refused it
+        const why = C.BLOCKS[main.blocks[0]].pre.map(([c, ...a]) => (C.CONDS[c] && c !== 'would' && c !== 'knowsThat' && c !== 'here' ? C.CONDS[c].test(S0, W, ...a.map((r) => ({ who: x.who, to: f.roles.P === x.who ? f.roles.Q : f.roles.P, info: f.roles.X })[r])) : [true])).find((z) => !z[0]);
+        because.push({ cls: 'condition', id: main.blocks[0], refused: true, why: why ? why[1] : 'the main step doesn’t hold' }); }
       for (const a of bl.also || []) because.push({ cls: 'technique', id: a.tech, step: a.step, n: a.n });
       if (f.tech) for (const p of C.TECHS[f.tech].useWhen.person) {
         const [c, role, side, xr] = p.c; if (c !== 'motive' || f.roles[role] !== x.who) continue;
@@ -239,7 +245,7 @@
     link(W, l) {
       const nm = (p) => (p ? W.name(p) : '?');
       if (l.cls === 'technique') return `🧩 ${C.TECHS[l.id].name} · step ${l.step + 1} (${l.n})`;
-      if (l.cls === 'condition') return `🔒 ${l.for} needs « ${l.id} »`;
+      if (l.cls === 'condition') return l.refused ? `🚫 not « ${l.id} »: ${l.why}` : `🔒 ${l.for} needs « ${l.id} »`;
       if (l.cls === 'activity') return `♟️ the pretext: ${W.act(l.id) ? W.act(l.id).n : l.id}`;
       if (l.cls === 'objective') return `🎯 ${l.id}${l.loop ? ' ' + l.loop : ''} ${W.info(l.info) ? W.info(l.info).v : l.info}`;
       if (l.cls === 'block') return `↪ ${l.way}`;
@@ -278,7 +284,7 @@
         const { ok, refused: rf } = Cast.all(W, S, id, o, uniq([...(sc.here || []), ...(sc.comes || [])]), hint); refused.push(...rf.map((x) => ({ ...x, obj: o })));
         for (const cast of ok) {
           const outs = (C.TECHS[id].steps[C.TECHS[id].steps.length - 1].blocks.length > 1 ? C.TECHS[id].steps[C.TECHS[id].steps.length - 1].blocks : [null]);
-          for (const w of outs) { const ch = Chain.of(W, id, cast, sc, w); if (ch.refused) refused.push({ ...ch.refused, obj: o }); else cands.push({ tech: id, cast, way: w, blocks: ch.blocks, obj: o }); }
+          for (const w of outs) for (const e of (Chain.hasElse(id) ? [false, true] : [false])) { const ch = Chain.of(W, id, cast, sc, w, e); if (ch.refused) refused.push({ ...ch.refused, obj: o }); else cands.push({ tech: id, cast, way: w, alt: e, blocks: ch.blocks, obj: o }); }
         }
       }
       perObj.push(cands);
@@ -296,9 +302,9 @@
       const setup = sc.act && opener ? [{ b: 'starts', s: { who: opener, act: sc.act }, from: { pretext: sc.act } }] : [];
       const g = Glue.run(seed, { ...sc, blocks: [...setup, ...blocks0] }, before);
       const wanted = uniq(combo.map((x) => x.tech).filter(Boolean));
-      const ways = combo.filter((x) => x.tech).reduce((a, x) => { const L = C.TECHS[x.tech].steps[C.TECHS[x.tech].steps.length - 1].blocks; return a + (x.way ? L.indexOf(x.way) : 0); }, 0);
+      const ways = combo.filter((x) => x.tech).reduce((a, x) => { const L = C.TECHS[x.tech].steps[C.TECHS[x.tech].steps.length - 1].blocks; return a + (x.way ? L.indexOf(x.way) : 0) + (x.alt ? 1 : 0); }, 0);   // the « else » costs like a later way out: the main wins when both hold
       const score = Judge.score(g.rs, wanted, ways);
-      out.push({ combo: combo.map((x) => ({ tech: x.tech, roles: x.cast.roles, way: x.way, obj: x.obj })), blocks: g.blocks, glued: g.glued, r: g.rs, W: g.r.W, score, explain: Explain.all(g.r.W, g.rs, g.blocks, S) });
+      out.push({ combo: combo.map((x) => ({ tech: x.tech, roles: x.cast.roles, way: x.way, alt: !!x.alt, obj: x.obj })), blocks: g.blocks, glued: g.glued, r: g.rs, W: g.r.W, score, explain: Explain.all(g.r.W, g.rs, g.blocks, S) });
     }
     out.sort((a, b) => b.score.n - a.score.n);
     const missing = (sc.objectives || []).filter((o, k) => !perObj[k].length);

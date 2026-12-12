@@ -716,6 +716,12 @@
       test: (S, W, q, p, x) => { const I = W.info(x); if (!I || I.about !== q) return [true, 'not a confidence'];
         const r = rowOf(S, q, { k: 'judge', who: p, q: 'dangerous' });
         return r && r.v && r.sure >= TRUSTS_MIN ? [false, `${W.name(q)} believes ${W.name(p)} is dangerous (${r.sure}${r.src && r.src.ev ? `, from what they saw: ${W.name(W.evt(r.src.ev).who)} ${W.evt(r.src.ev).did}` : ''}): they won’t confide in them`] : [true, r ? `${W.name(q)} ${r.v ? `only wonders if ${W.name(p)} is dangerous (${r.sure})` : `believes ${W.name(p)} had a reason`}` : 'nothing against them']; } },
+    // 12/12 (A3, his ✓ on « J a peur → il se tait »): asking back takes nerve. Scared or anxious → they don't dare, unless
+    // they are direct (≥ SURE): the trait wins over the feeling. C, to validate.
+    dares: { by: 'C', t: '{0} dares to ask', from: 'Justin, 12/12 (the plan, item 2): « J a peur → il se tait au lieu de demander « comment tu sais ? » »',
+      test: (S, W, p) => { const m = S.mood && S.mood[p]; if (m !== 'scared') return [true];
+        const T = ((S.traits || {})[p] || []).find((t) => t.a === 'kind'), d = T ? 100 - T.w : null;
+        return d != null && d >= SURE ? [true, `${W.name(p)} is ${m}, but direct ${d}%: they ask anyway`] : [false, `${W.name(p)} is ${m}: they don’t dare ask${d != null ? ` (direct ${d}%)` : ''}`]; } },
     senses: { by: 'C', t: '{0} senses {1} is hiding something', test: (S, W, q, p) => (sensesAny(S, q, p) ? [true] : [false, `${W.name(q)} doesn’t sense ${W.name(p)} is hiding anything: there is nothing to let go`]) },
     otherMood: { by: 'C', t: '{0} doesn’t already feel {1}', test: (S, W, p, e) => (S.mood[p] !== e ? [true] : [false, `${W.name(p)} is already ${e}`]) },
     // technique conditions (the meaning), not block conditions (the possible)
@@ -776,7 +782,7 @@
       run: (S, W, x) => { const I = W.info(x.info), A = S.act && S.act.with.includes(x.who) && W.act(S.act.k), t = questionOf(W, I);
         S.question = { from: x.who, to: x.to, on: x.info, betrays: [x.info], t, names: false };
         return [B1(x.who, { t: (anx(S, x.who) ? '… ' : '') + t, ...(A && A.askHow ? { at: 'activity', look: 'away' } : {}), face: 'neutral' })]; } },
-    asksHow: { cat: 'talk', by: 'C-lu', n: '{who} asks {to} how they know {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, makes: [['asked', 'to']], opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['knowsThat', 'who', 'to', 'info'], ['would', 'who', '@']],
+    asksHow: { cat: 'talk', by: 'C-lu', n: '{who} asks {to} how they know {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, makes: [['asked', 'to']], opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['knowsThat', 'who', 'to', 'info'], ['dares', 'who'], ['would', 'who', '@']],
       run: (S, W, x) => { const I = W.info(x.info), e = W.source(x.to, x.info), t = noticeOf(W, I);
         S.question = { from: x.who, to: x.to, on: x.info, how: true, betrays: e ? [e.id, ...(e.betrays || [])] : [], t, names: I.kind === 'identity' };
         return [B1(x.who, { sil: anx(S, x.who) ? 1500 : 1200, gesture: 'stops', face: 'doubt' }), B1(x.who, { t: (anx(S, x.who) ? '… ' : '') + t, face: 'suspicious' })]; } },
@@ -960,6 +966,8 @@
       else opens(S, W, 'source', { who: x.who, to: x.to, info: x.info, evt: e ? e.id : null }, at, 'R2', eff);
       if (e) for (const r of e.betrays || []) { const b = loopsOf(S).find((y) => !y.closed && y.info === r && y.kind !== 'source'); if (b) { sign(S, b, { scene: S.scene, at, r: 'R2' }); eff.push({ r: 'R2', mv: 'relaunch', b: b.id, t: `${LOOP_IC[b.kind]} comes back: ${b.q}` }); } }
       eff.push({ r: 'R4', t: `${W.name(x.to)} flinches: ${W.name(x.who)} knows ${thatOf(W, x.info)}` });
+      // 12/12 (A3): what they hide out of shame or fear is known by the other → they are scared now (a state, it changes what they dare)
+      { const mh = W.motive(x.to, 'hide', x.info); if (mh && ['shame', 'fear'].includes(mh.m) && ['relaxed', 'neutral', 'calm', undefined].includes(S.mood[x.to])) { S.mood[x.to] = 'scared'; eff.push({ r: 'R4', t: `${W.name(x.to)} is scared: what they hide out of ${MOTIVES[mh.m].n.split(' ')[0]} is known` }); } }
       feel(S, x.to, `unsettled: ${W.name(x.who)} knows ${thatOf(W, x.info)}`, at);
     }
     if ((bid === 'dodges' || bid === 'leaves') && S0.question && S0.question.to === x.who) held(S, W, S0.question, at, ctx, eff);
