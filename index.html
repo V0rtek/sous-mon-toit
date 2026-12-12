@@ -2362,6 +2362,7 @@ body.watch #choices button, body.watch .looks button { pointer-events: none; }
       <button type="button" id="blocsBtn"><span class="art" style="--g:#3b78c4"><img src="chars/leo/listen.webp" alt=""></span><b>🧩 Scene blocks</b></button>
       <button type="button" id="placesBtn"><span class="art" style="--g:#7a3b2e"><img src="chars/pirate/bar_toast.webp" alt=""></span><b>📍 Places</b></button>
       <button type="button" id="sysMapBtn"><span class="art" style="--g:#2f6d55"><img src="chars/leo/thinking.webp" alt=""></span><b>🗺️ System map</b></button>
+      <button type="button" id="mesureBtn"><span class="art" style="--g:#2d5a8a"><img src="chars/james/explaining.webp" alt=""></span><b>📏 The measure</b></button>
       <button type="button" id="techBankBtn"><span class="art" style="--g:#9a7b12"><img src="chars/brooke/thinking.webp" alt=""></span><b>📚 Technique bank</b></button>
       <button type="button" id="archBtn"><span class="art" style="--g:#c8473f"><img src="chars/kai/listen.webp" alt=""></span><b>Choice game architecture</b></button>
       <button type="button" id="oldBtn"><span class="art" style="--g:#555b66"><img src="chars/justin/thinking.webp" alt=""></span><b>🗂 Old</b></button>
@@ -6049,6 +6050,7 @@ function wFull(title, inner) {
   el.innerHTML = `<header><button type="button" data-x="1">‹ Écrire</button><h2>${title}</h2></header>${inner}`; el.hidden = false; }
 $('#piloteBtn').onclick = (e) => { e.stopPropagation(); wFull('🎬 The pilot', '<iframe src="essais/creer/pilote.html?v=20261208b" title="The pilot"></iframe>'); };
 // 📍 the finished places (07/12, places/): their seats, look rule, actions, sheets, and the test of all they can do
+$('#mesureBtn').onclick = (e) => { e.stopPropagation(); wFull('📏 The measure', '<iframe src="essais/creer/mesure/index.html?v=20261212a" title="The measure"></iframe>'); };
 $('#placesBtn').onclick = (e) => { e.stopPropagation(); wFull('📍 Places', '<iframe src="places/index.html?v=20261207" title="Places"></iframe>'); };
 $('#blocsBtn').onclick = (e) => { e.stopPropagation(); wFull('🧩 Scene blocks', '<iframe src="essais/creer/blocs-v5.html?view=ed&v=20261208b" title="Scene blocks"></iframe>'); };
 // 📚 the technique bank (07/12): only the techniques that are made (techniques-bank.js), shown by the editor's « bank » view

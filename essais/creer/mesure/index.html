@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The measure</title>
+<style>
+:root{--bg:#121419;--pane:#1b1e25;--pane2:#23272f;--line:#30343d;--txt:#eef0f3;--mut:#8b8f98;--acc:#ffd60a;--ok:#3ecf7a;--bad:#ff6b5b;--jd:#ff9f0a;--au:#7fb0ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:20;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:#0d0f13;border-bottom:1px solid var(--line)}
+header .t{font-size:16px;margin-right:8px}.grow{flex:1}
+.btn{background:#2b2f37;border:1px solid #3b404a;border-radius:9px;color:var(--txt);padding:6px 12px;cursor:pointer;font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{background:#353a44}.btn.on{background:var(--acc);color:#1a1400;border-color:var(--acc);font-weight:700}
+.btn.go{background:var(--acc);color:#1a1400;border-color:var(--acc);font-weight:800}.btn.sm{font-size:12.5px;padding:3px 8px}.btn[disabled]{opacity:.5;cursor:default}
+main{max-width:900px;margin:0 auto;padding:16px 16px 90px}
+h2{margin:8px 0 6px;font-size:21px}h3{margin:20px 0 6px;font-size:16px}p{margin:6px 0}.mut{color:var(--mut)}.sm{font-size:13px}
+input[type=text],textarea,select{background:#0f1115;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit}
+input[type=text],textarea{width:100%}textarea{min-height:64px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.card{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin:10px 0}
+.note{background:#2a2410;border:1px solid #5a4a12;color:#f3e3a6;border-radius:10px;padding:8px 12px;font-size:13px;margin:10px 0}
+.err{background:#3b1a17;border:1px solid #7f2d24;color:#f6c4bc;border-radius:10px;padding:8px 12px;margin:10px 0}
+.log{font:12.5px/1.4 ui-monospace,Menlo,monospace;background:#0c0e12;border:1px solid var(--line);border-radius:10px;padding:8px 11px;color:#9aa3b2;white-space:pre-wrap;max-height:220px;overflow:auto}
+.vb{margin:10px 0;padding:9px 11px;background:#1b1e24;border:2px solid #3a3f4a;border-radius:10px}.vb.up{border-color:var(--ok);background:#15261c}.vb.down{border-color:var(--bad);background:#2a1716}
+.vb .vbr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}.vb .vbr .btn.on{outline:2px solid var(--acc)}
+.exn{flex:1;min-width:140px;background:var(--pane);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font:inherit;font-size:13px}
+.ty b{font-size:15px}.ty .d{margin:4px 0}.ty .x{font-size:13.5px;margin:3px 0;padding:4px 8px;border-radius:7px}.ty .x.bad{background:#2a1716}.ty .x.fine{background:#15261c}.ty .w{font-size:12px;color:var(--mut)}
+.sc{margin:14px 0 4px;font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:8px}
+.bt{display:flex;gap:8px;align-items:baseline;padding:3px 6px;border-radius:7px;cursor:pointer}.bt:hover{background:#1d2129}.bt.pick{background:#262a33}
+.bt .id{font:11px ui-monospace,Menlo,monospace;color:#6b7180;min-width:44px}.bt .who{font-weight:700;min-width:62px}.bt .do{color:#b9bec8;font-style:italic}.bt .mv{color:#9fb4c8;font-size:13px}
+.chip{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 8px;margin-left:4px;white-space:nowrap}
+.chip.h{background:var(--bad);color:#200}.chip.j{background:#3a2a0e;color:var(--jd);border:1px solid #6b4a12}.chip.a{background:#16243a;color:var(--au);border:1px solid #2d4a72}
+.menu{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px 52px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right}th{color:var(--mut);font-weight:600}td:first-child,th:first-child{text-align:left}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.bible{font-size:13.5px}.bible .p{margin:3px 0}
+</style>
+</head>
+<body>
+<header><b class="t">📏 The measure</b><div class="tabs" id="tabs"></div><span class="grow"></span><button class="btn sm" data-a="copy" type="button">📋 Copy for the chat</button></header>
+<main id="app"></main>
+<script src="../../../chars.js"></script>
+<script src="../../../techniques-bank.js"></script>
+<script src="../../../places/places.js"></script>
+<script src="../../../core.js"></script>
+<script src="../pilote.js"></script>
+<script src="mesure.js?v=20261212a"></script>
+<script>
+// ---- 📏 The measure (mandate C, 12/12): CHANTIERS.md § 5, MESURE.md. Four tabs:
+// ① the types of incoherence (his ✓ / ✗ first) · ② make the « AI alone » runs (his key, in this browser) · ③ read an episode and
+// mark it (the judge stays hidden until he says he finished the episode: he isn’t steered) · ④ the numbers.
+'use strict';
+const M = window.MESURE, PL = window.PILOTE;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private window */ } return ''; };
+const lj = (k, d) => { try { return JSON.parse(ls(k) || 'null') || d; } catch (e) { return d; } };
+const KV = 'smt-mesure-v', KR = 'smt-mesure-runs', KH = 'smt-mesure-his';
+let V = lj(KV, {}), MINE = lj(KR, []), HIS = lj(KH, {}), FILES = [];
+const S = { tab: location.hash.slice(1) || 'types', run: '', ep: 1, pick: '', busy: false, log: [], err: '' };
+const runs = () => [...MINE, ...FILES.filter((f) => !MINE.some((r) => r.id === f.id))];
+const runOf = (id) => runs().find((r) => r.id === id);
+const hisOf = (id) => (HIS[id] = HIS[id] || { marks: {}, seen: [] });
+const saveAll = () => { ls(KV, JSON.stringify(V)); ls(KH, JSON.stringify(HIS)); try { localStorage.setItem(KR, JSON.stringify(MINE)); } catch (e) { S.err = 'This browser is full: download the runs (📥) and delete some.'; } };
+const TABS = [['types', '① The types'], ['run', '② Make runs'], ['read', '③ Read & mark'], ['nums', '④ Numbers']];
+
+// the runs committed to the repo (made with run.js)
+fetch('runs/index.json').then((r) => (r.ok ? r.json() : [])).then((L) => Promise.all(L.map((f) => fetch(`runs/${f}`).then((r) => r.json()).catch(() => null))))
+  .then((L) => { FILES = L.filter(Boolean).map((r) => ({ ...r, file: true })); render(); }).catch(() => {});
+
+function vbox(id, inner) {
+  const v = V[id] || {}, st = v.v || '';
+  return `<div class="vb ${st}">${inner}<div class="vbr"><button class="btn sm${st === 'up' ? ' on' : ''}" data-v="${id}:up" type="button">✓ good</button><button class="btn sm${st === 'down' ? ' on' : ''}" data-v="${id}:down" type="button">✗ not</button><input class="exn" data-n="${id}" value="${esc(v.note || '')}" placeholder="why (optional)"></div></div>`;
+}
+
+function types() {
+  return `<h2>What counts as an incoherence?</h2>
+    <p class="mut sm">Your check n° 1 (« long term consistency… if it makes sense long term »). These 10 types are my proposal: mark each ✓ or ✗, say why if you want. One incoherence = one moment, counted once where it first shows. A lie the story knows is a lie is not one. The examples are in the world of « Thirty years » (the pilot’s example).</p>
+    ${vbox('rules', `<div class="ty"><b>How it counts</b><div class="d sm">Three counters, never mixed: <span class="chip a">auto</span> the code (only what is sure: today, someone who isn’t in the scene speaks) · <span class="chip j">judge</span> an AI that only counts (it never sends anything back to the writer) · <span class="chip h">you</span> the truth. The judge’s number is worth what its agreement with you is worth. While you read an episode, the judge is hidden.</div></div>`)}
+    ${M.TYPES.map((t) => vbox(`type:${t.id}`, `<div class="ty"><b>${t.ic} ${esc(t.n)}</b> <span class="w">· ${esc(t.id)}</span>
+      <div class="d">${esc(t.def)}</div><div class="x bad">✗ ${esc(t.bad)}</div><div class="x fine">✓ ${esc(t.fine)}</div>
+      <div class="w">Counted on the AI side by: ${esc(t.check)} · in the engine: ${esc(t.engine)}</div></div>`)).join('')}
+    <p class="mut sm">A type missing? Write it in a box’s note, or in the chat.</p>`;
+}
+
+function runTab() {
+  const k = ls('smt-key'), opts = (sel) => PL.MODELS.map(([id, n]) => `<option value="${id}"${id === sel ? ' selected' : ''}>${n}</option>`).join('');
+  return `<h2>The « AI alone » side</h2>
+    <p class="mut sm">For each seed: the pilot’s call 1 (the bible), then 3 episodes written in full, each with the bible and every earlier episode in its prompt, and asked to keep continuity (a fair baseline). Then the judge counts. It runs in this browser with your key (the pilot’s; only to api.anthropic.com). About 5 calls a seed.</p>
+    <div class="row"><input id="key" type="text" autocomplete="off" spellcheck="false" placeholder="${k ? `key saved: ${esc(k.slice(0, 10))}… (paste to change)` : 'sk-ant-… your Claude key'}" style="flex:1"></div>
+    <div class="row sm">Writer <select id="model">${opts(ls('smt-mesure-model') || PL.MODEL)}</select> Judge <select id="jmodel">${opts(ls('smt-mesure-jmodel') || 'claude-opus-5-5')}</select></div>
+    ${M.SEEDS.map((s) => `<label class="card" style="display:flex;gap:9px;align-items:flex-start"><input type="checkbox" data-seed="${s.id}" checked><span><b>${esc(s.n)}</b><br><span class="sm mut">${esc(s.idea)}</span></span></label>`).join('')}
+    <div class="row"><button class="btn go" data-a="go" type="button"${S.busy ? ' disabled' : ''}>${S.busy ? '… writing' : '▶ Write and judge'}</button>${S.busy ? '<button class="btn" data-a="stop" type="button">■ Stop</button>' : ''}</div>
+    ${S.err ? `<div class="err">${esc(S.err)}</div>` : ''}${S.log.length ? `<div class="log">${esc(S.log.join('\n'))}</div>` : ''}
+    <h3>The runs (${runs().length})</h3>${runs().map((r) => `<div class="card sm"><b>${esc(r.id)}</b> <span class="mut">· ${esc(r.model)} · ${r.eps.length} episodes · judge: ${r.judge ? `${esc(r.judge.model)}, ${r.judge.found.length} found` : 'not run'}${r.file ? ' · in the repo' : ''}</span>
+      <div class="row"><button class="btn sm" data-read="${esc(r.id)}" type="button">③ Read</button><button class="btn sm" data-judge="${esc(r.id)}" type="button"${S.busy ? ' disabled' : ''}>⚖️ Judge again</button><button class="btn sm" data-dl="${esc(r.id)}" type="button">📥 Download</button>${r.file ? '' : `<button class="btn sm" data-del="${esc(r.id)}" type="button">🗑</button>`}</div></div>`).join('') || '<p class="mut sm">None yet.</p>'}`;
+}
+
+function chips(at, r, h, show) {
+  const hm = h.marks[at], A = M.auto(r).filter((f) => f.at === at), J = show ? ((r.judge && r.judge.found) || []).filter((f) => f.at === at) : [];
+  return (hm ? `<span class="chip h">${esc(M.TYPE[hm].ic + ' ' + M.TYPE[hm].n)}</span>` : '') + A.map((f) => `<span class="chip a" title="${esc(f.why)}">auto: ${esc(M.TYPE[f.type].n)}</span>`).join('')
+    + J.map((f) => `<span class="chip j" title="${esc(f.why)}">judge: ${esc(M.TYPE[f.type].n)} (against ${esc(f.against)}) — ${esc(f.why)}</span>`).join('');
+}
+function read() {
+  const L = runs(); if (!L.length) return '<p class="mut">No run yet: ② Make runs.</p>';
+  const r = runOf(S.run) || L[0]; S.run = r.id; const h = hisOf(r.id), e = r.eps.find((x) => x.n === S.ep) || r.eps[0]; if (!e) return '<p class="mut">This run has no episode.</p>';
+  S.ep = e.n; const seen = h.seen.includes(e.n), B = r.bible || {};
+  const ppl = (B.people || []).map((p) => `<div class="p"><b>${esc(p.name)}</b> <span class="mut">(${esc(p.id)})</span> · wants ${esc(p.wants)} · hides ${esc(p.hides)}</div>`).join('');
+  let body = '';
+  for (const s of e.scenes) {
+    body += `<div class="sc">scene ${e.n}.${s.i} · ${esc(s.place)} · here: ${esc(s.who.join(', '))}</div>`;
+    for (const b of s.beats) {
+      body += `<div class="bt${S.pick === b.id ? ' pick' : ''}" data-b="${b.id}"><span class="id">${b.id}</span><span class="who">${esc(b.who || '')}</span>${b.say ? `<span>${esc(b.say)}</span>` : b.do ? `<span class="do">${esc(b.do)}</span>` : `<span class="mv">${b.enters ? 'comes in' : 'leaves'}</span>`}<span>${chips(b.id, r, h, seen)}</span></div>`;
+      if (S.pick === b.id) body += `<div class="menu">${M.TYPES.map((t) => `<button class="btn sm${h.marks[b.id] === t.id ? ' on' : ''}" data-m="${b.id}:${t.id}" type="button">${t.ic} ${esc(t.n)}</button>`).join('')}<button class="btn sm" data-m="${b.id}:" type="button">no error</button></div>`;
+    }
+  }
+  return `<div class="row"><select id="runSel">${L.map((x) => `<option value="${esc(x.id)}"${x.id === r.id ? ' selected' : ''}>${esc(x.id)}</option>`).join('')}</select>
+      ${r.eps.map((x) => `<button class="btn sm${x.n === e.n ? ' on' : ''}" data-ep="${x.n}" type="button">Ep ${x.n}${h.seen.includes(x.n) ? ' ✓' : ''}</button>`).join('')}</div>
+    <details class="card bible"><summary><b>${esc(B.title)}</b> — the bible (what is true at the start)</summary><p>${esc(B.logline)}</p>${ppl}
+      ${(B.infos || []).map((i) => `<div class="p sm">ℹ️ ${esc(i.v)}${(i.known || []).length ? ` <span class="mut">(known by ${esc(i.known.join(', '))})</span>` : ''}</div>`).join('')}</details>
+    <h2>Episode ${e.n}: ${esc(e.title)}</h2>
+    <p class="mut sm">Click a beat that doesn’t make sense → pick the type. Only the first time it shows. ${seen ? 'The judge is shown (you finished this episode).' : 'The judge is hidden until you finish.'}</p>
+    ${body}
+    ${e.ends_on ? `<p class="mut sm">Ends on: ${esc(e.ends_on)}</p>` : ''}
+    <div class="row"><button class="btn ${seen ? '' : 'go'}" data-a="seen" type="button">${seen ? '↺ Not finished' : `✓ I read episode ${e.n} (show the judge)`}</button></div>`;
+}
+
+function nums() {
+  const L = runs(); if (!L.length) return '<p class="mut">No run yet.</p>';
+  const f1 = (x) => (x == null ? '—' : x.toFixed(1)), pc = (x) => (x == null ? '—' : `${Math.round(x * 100)} %`), all = { auto: [], judge: [], his: [] };
+  let rows = '';
+  for (const r of L) {
+    const h = hisOf(r.id), C = M.count(r, h.marks, h.seen), a = M.agreement(r, h.marks, h.seen);
+    for (const e of C) { all.auto.push(e.auto); all.judge.push(e.judge); if (e.his != null) all.his.push(e.his);
+      rows += `<tr><td>${esc(r.seed)} · ep ${e.n}</td><td>${e.min.toFixed(1)}</td><td>${e.auto}</td><td>${r.judge ? e.judge : '—'}</td><td>${e.his == null ? '—' : e.his}</td><td>${f1(r.judge ? e.per10.judge : null)}</td><td>${f1(e.per10.his)}</td></tr>`; }
+    if (a.his || (a.judge && h.seen.length)) rows += `<tr><td class="sm mut" colspan="7">the judge against you on what you read: it found ${a.both} of your ${a.his} (${pc(a.recall)}), you kept ${a.both} of its ${a.judge} (${pc(a.precision)}), same type ${a.sameType}</td></tr>`;
+  }
+  const mean = (x) => (x.length ? (x.reduce((s, y) => s + y, 0) / x.length).toFixed(2) : '—');
+  return `<h2>Incoherences per episode, AI alone</h2>
+    <p class="mut sm">« you » counts only the episodes you finished reading. Until you have read some, the number is the judge’s, not a measure.</p>
+    <table><tr><th>run · episode</th><th>min</th><th>auto</th><th>judge</th><th>you</th><th>judge /10 min</th><th>you /10 min</th></tr>${rows}
+    <tr><th>mean per episode</th><th></th><th>${mean(all.auto)}</th><th>${mean(all.judge)}</th><th>${mean(all.his)} (${all.his.length} read)</th><th></th><th></th></tr></table>
+    <div class="row"><button class="btn sm" data-a="exportHis" type="button">📥 Download my marks (for count.js)</button><label class="btn sm">📤 Load marks<input type="file" id="imp" accept=".json" hidden></label></div>`;
+}
+
+function render() {
+  $('#tabs').innerHTML = TABS.map(([k, n]) => `<button class="btn sm${S.tab === k ? ' on' : ''}" data-tab="${k}" type="button">${n}</button>`).join('');
+  $('#app').innerHTML = S.tab === 'types' ? types() : S.tab === 'run' ? runTab() : S.tab === 'read' ? read() : nums();
+}
+
+const dl = (name, obj) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' })); a.download = name; a.click(); };
+let ctrl = null;
+const log = (t) => { S.log.push(t); const el = $('.log'); if (el) { el.textContent = S.log.join('\n'); el.scrollTop = 1e9; } else render(); };
+async function go() {
+  const k = ($('#key').value || '').trim(); if (k) ls('smt-key', k); const key = ls('smt-key');
+  if (!key) { S.err = 'Your Claude key first.'; render(); return; }
+  const model = $('#model').value, jm = $('#jmodel').value; ls('smt-mesure-model', model); ls('smt-mesure-jmodel', jm);
+  const seeds = M.SEEDS.filter((s) => $(`[data-seed="${s.id}"]`).checked); if (!seeds.length) return;
+  S.busy = true; S.err = ''; S.log = []; ctrl = new AbortController(); render();
+  await Promise.all(seeds.map(async (seed) => {
+    try {
+      const run = await M.generate(key, seed, model, (st, t) => log(`${seed.id} · ${t}`), ctrl.signal);
+      MINE.unshift(run); saveAll(); log(`${seed.id} · ⚖️ the judge…`);
+      run.judge = await M.judge(key, run, jm, ctrl.signal); saveAll();
+      log(`${seed.id} ✓ ${run.judge.found.length} found by the judge · ${M.auto(run).length} auto`);
+    } catch (e) { log(`${seed.id} ✗ ${e.message}`); }
+  }));
+  S.busy = false; render();
+}
+async function rejudge(id) {
+  const key = ls('smt-key'), r = runOf(id); if (!key || !r) { S.err = 'Your Claude key first (② Make runs).'; render(); return; }
+  S.busy = true; S.log = [`${id} · ⚖️ the judge…`]; render();
+  try { r.judge = await M.judge(key, r, ls('smt-mesure-jmodel') || 'claude-opus-5-5'); if (r.file) { delete r.file; MINE.unshift(r); } saveAll(); S.log.push(`✓ ${r.judge.found.length} found`); }
+  catch (e) { S.log.push(`✗ ${e.message}`); }
+  S.busy = false; render();
+}
+function copyText() {
+  const L = [];
+  const vs = Object.entries(V).filter(([, v]) => v.v || v.note);
+  if (vs.length) { L.push('📏 The measure — my verdicts on the types'); for (const [id, v] of vs) { const t = M.TYPE[id.replace('type:', '')]; L.push(`- ${t ? t.n : 'How it counts'}: ${v.v === 'up' ? '✓' : v.v === 'down' ? '✗' : '—'}${v.note ? ` — ${v.note}` : ''}`); } }
+  for (const r of runs()) { const h = hisOf(r.id), m = Object.entries(h.marks).filter(([, t]) => t); if (!m.length && !h.seen.length) continue;
+    L.push(`\n${r.id} (read: ep ${h.seen.join(', ') || '—'})`); const B = M.beatsOf(r);
+    for (const [at, t] of m) { const b = B.find((x) => x.id === at) || {}; L.push(`- ${at} ${M.TYPE[t].n}: ${b.who || ''} ${b.say ? `« ${b.say} »` : b.do || ''}`); } }
+  return L.join('\n') || 'Nothing marked yet.';
+}
+
+document.addEventListener('click', (ev) => {
+  const q = (s) => ev.target.closest(s); let x;
+  if ((x = q('[data-tab]'))) { S.tab = x.dataset.tab; location.hash = S.tab; render(); return; }
+  if ((x = q('[data-v]'))) { const [id, v] = x.dataset.v.split(':'); V[id] = { ...(V[id] || {}), v: (V[id] || {}).v === v ? '' : v }; saveAll(); render(); return; }
+  if ((x = q('[data-read]'))) { S.run = x.dataset.read; S.ep = 1; S.tab = 'read'; render(); return; }
+  if ((x = q('[data-ep]'))) { S.ep = +x.dataset.ep; S.pick = ''; render(); return; }
+  if ((x = q('[data-m]'))) { const [at, t] = x.dataset.m.split(':'); const h = hisOf(S.run); if (t) h.marks[at] = t; else delete h.marks[at]; S.pick = ''; saveAll(); render(); return; }
+  if ((x = q('[data-b]'))) { S.pick = S.pick === x.dataset.b ? '' : x.dataset.b; render(); return; }
+  if ((x = q('[data-judge]'))) { rejudge(x.dataset.judge); return; }
+  if ((x = q('[data-dl]'))) { const r = runOf(x.dataset.dl); const { file, ...o } = r; dl(`${r.id}.json`, o); return; }
+  if ((x = q('[data-del]'))) { if (confirm('Delete this run from this browser?')) { MINE = MINE.filter((r) => r.id !== x.dataset.del); saveAll(); render(); } return; }
+  const a = (q('[data-a]') || {}).dataset; if (!a) return;
+  if (a.a === 'go') go();
+  else if (a.a === 'stop') { if (ctrl) ctrl.abort(); }
+  else if (a.a === 'seen') { const h = hisOf(S.run); h.seen = h.seen.includes(S.ep) ? h.seen.filter((n) => n !== S.ep) : [...h.seen, S.ep]; saveAll(); render(); }
+  else if (a.a === 'exportHis') dl('mesure-marks.json', HIS);
+  else if (a.a === 'copy') { const t = copyText(); navigator.clipboard.writeText(t).then(() => { x = q('[data-a]'); x.textContent = '✓ copied'; setTimeout(() => (x.textContent = '📋 Copy for the chat'), 1500); }, () => prompt('Copy:', t)); }
+});
+document.addEventListener('input', (ev) => { const t = ev.target; if (t.dataset.n) { V[t.dataset.n] = { ...(V[t.dataset.n] || {}), note: t.value.trim() }; saveAll(); } });
+document.addEventListener('change', (ev) => {
+  const t = ev.target;
+  if (t.id === 'runSel') { S.run = t.value; S.ep = 1; S.pick = ''; render(); }
+  if (t.id === 'imp' && t.files[0]) t.files[0].text().then((s) => { try { const o = JSON.parse(s); for (const [id, h] of Object.entries(o)) HIS[id] = h; saveAll(); render(); } catch (e) { S.err = 'Not a marks file.'; render(); } });
+});
+render();
+</script>
+</body>
+</html>

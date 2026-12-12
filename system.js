@@ -398,11 +398,11 @@ class Variant { string Name; string How; int Sil; Face Face; Look Look; string S
       ideas: ['From his question (12/12): a belief is born from an event, through an Interpretation (what the holder SAW, their prior beliefs, their traits). « X sees Y punch Z → Y is dangerous » → conditions (refuses to confide), goals (avoid, protect), emotion (fear), delivery. A Claim can be a fact, knows, a judge (Person × Quality) or a conviction. The audience rules (#15) = the audience’s interpretation rules (merge to ask). Plan: CHANTIERS.md § 3 A1.', 'One table instead of four lists. knows / knowsThat / doubts / public become rows; the conditions read the table.', 'From #11 (07/12, his yes): a conviction is a belief too: « those who leave don’t come back », held « sure », left by a past event. Two people holding opposite convictions = the philosophical conflict (#23).'],
       log: [{ when: '12/12', q: '« do beliefs apply to audience too? A belief is created after an event (interpretation). X sees [Y punching Z]. X = new belief: Y is dangerous. = influence behavior? How would u integrate belief. Logic clearly, relation with blocs from system map. » → CHANTIERS.md § 3 A1' }, { when: '07/12', q: '« all infos they "know" are actually belief they can doubt that x is true they can be sure to know for sure. sure - that nico didnt kill marc · suspects - that lily killed marc » · « just probably going to be links to be done, like databases do »' }, { when: '07/12', q: '« yes » (beliefs with a certainty; the audience is a mind) · and on « merge Info + Person + Event into Beliefs »: « ✗ wdym person wouldnt exit and become belief???? » → no: Person, Info, Event stay; only the rows « who knows what » move into this table' }] },
 
-    { no: 22, id: 'engagement', n: 'Engagement', ic: '📊', cat: 'audience', st: '~', where: 'core.js tension (0–4)', phases: [], off: '« ignore it » (07/12): a view at most, never a score that blocks',
+    { no: 22, id: 'engagement', n: 'Engagement', ic: '📊', cat: 'audience', st: '~', where: 'core.js tension (0–4) · the measure (mandate C, 12/12): essais/creer/mesure/ (MESURE.md; Écrire › 📏 The measure)', phases: [], off: '« ignore it » (07/12): a view at most, never a score that blocks',
       line: 'Is it understood, is it engaging: measured, not assumed.',
       logic: `int Tension;   // 0–4, moved by the rules (R4, R8, R9)   ✓ core`,
-      text: [],
-      links: ['rule', 'loops'],
+      text: ['essais/creer/mesure/mesure.js SYS_J: an AI judge that counts the incoherences of an episode (10 types, his ✓ / ✗ to come). It only counts: nothing goes back to the writer (CLAUDE.md 30/10). Its number is worth its agreement with his marks.'],
+      links: ['rule', 'loops', 'ai'],
       old: ['forge.js LED (engaged in people and links · curiosity · stakes · the story moves)', 'FORGE-ORCHESTRATION-REPONSE.md § 7 (understood · engaging)'],
       ideas: ['Measured from the other cards: open loops, irony, someone we care for at risk. A score per scene, never a validator (CLAUDE.md).'] },
 
@@ -488,7 +488,7 @@ class State  { … string CharTint; }   // the tint on the people: fire from bel
     { no: 32, id: 'ai', n: 'AI in the loop', ic: '🤖', cat: 'make', st: '~', where: 'essais/creer/pilote.js', phases: ['A', 'F'],
       line: 'What the AI fills, from which cards, in which format. Text where logic doesn’t exist yet.',
       logic: '',
-      text: ['pilote.js SYS1 + prompt1 (the story) · SYS2 + prompt2 (2 scenes in blocks)'],
+      text: ['pilote.js SYS1 + prompt1 (the story) · SYS2 + prompt2 (2 scenes in blocks)', 'essais/creer/mesure/mesure.js SYS_EP + promptEp: the « AI alone » baseline (mandate C): the same bible, 3 whole episodes, each with the earlier ones in its prompt'],
       links: ['planner', 'conflict', 'person', 'place'],
       old: ['plan.js (prompts 1 and 2) · gen.js · orch.js screenplayPrompt'],
       ideas: ['« Spread the prompt » (his words): each card owns its prompt lines (its text part). The prompt = the text parts of the cards the step needs. When a card gets its logic, its text part shrinks.'] },
