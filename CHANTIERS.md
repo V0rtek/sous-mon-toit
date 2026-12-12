@@ -143,6 +143,18 @@ class Interpretation {   // NOUVEAU, à côté des règles du public (carte 15)
 - un test de plus sur ton exemple : Ines refuse de se confier ; l'ironie est comptée ; le démenti fait tomber la croyance.
 - 🗄️ les 4 listes.
 
+**Les trous de A1, bouchés (12/12, sa demande : « fix les problèmes… test que ça s'intègre ») :**
+- **Un acte pendant la scène** : le bloc `acts` (frappe, pousse, menace, sauve). Il devient un événement, vu par tous ceux qui sont là et par le public. Sa cause se calcule (le dernier acte de l'autre envers lui). Qui arrive après la poussée ne l'a pas vue.
+- **Un jugement se lit sur tous les actes vus**, plus seulement le dernier : chaque acte de plus ajoute 10.
+- **Les convictions** (`CONVICTIONS`, C) : « les gens sont bons », « on ne peut faire confiance à personne ».
+  - Un jugement contraire les ébranle (−30) ; un jugement qui va dans leur sens les confirme (+10).
+  - Sous 50, elles tombent, et **le trait bouge** : le 5ᵉ changement, « réfuté ». Le banc a son exemple (`sh-disprove` : gentille 75 → 70).
+- **L'intégration :**
+  - les 5 suites passent : moteur 64, planner 18, lieux 40, pilote 19, mesure 21 ;
+  - chaque page (éditeur aux 5 onglets, chaque histoire, un clic sur chaque bloc, 🧭 ; pilote, lieux, carte, mesure, accueil) s'ouvre sans erreur ;
+  - le test a trouvé un bug : 🔗 How it fits lisait `FIX`. C'est corrigé, et l'onglet montre maintenant les `makes`, la coutume et les croyances.
+  - Le planner est 2× plus lent (47 ms pour les 3 histoires) : négligeable.
+
 ### A2. Chaque bloc déclare ce qu'il rend vrai → une colle générique
 
 **Ce que ça demande, et c'est un plus gros système.** Aujourd'hui une condition est une **fonction JS** (`CONDS.here.test = (S, W, p) => …`, `core.js:490`). On ne peut pas chercher « quel bloc rend ça vrai » dans du code. Il faut :

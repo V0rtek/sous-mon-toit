@@ -219,14 +219,14 @@ table.tcond td{font-size:12.5px}table.tcond tr.no td{background:#3b1a17;color:#f
 <div class="toast" id="toast"></div>
 <script src="../../techniques-bank.js?v=20261212120000"></script>
 <script src="../../places/places.js?v=20261208010000"></script>
-<script src="../../core.js?v=20261212180000"></script>
-<script src="../../planner.js?v=20261212180000"></script>
-<script src="core-cases.js?v=20261212120000"></script>
-<script src="bench.js?v=20261212120000"></script>
-<script src="core-tests.js?v=20261212120000"></script>
-<script src="minivid.js?v=20261212120000"></script>
+<script src="../../core.js?v=20261212200000"></script>
+<script src="../../planner.js?v=20261212200000"></script>
+<script src="core-cases.js?v=20261212200000"></script>
+<script src="bench.js?v=20261212200000"></script>
+<script src="core-tests.js?v=20261212200000"></script>
+<script src="minivid.js?v=20261212200000"></script>
 <script src="../../chars.js"></script>
-<script src="pilote.js?v=20261212120000"></script>
+<script src="pilote.js?v=20261212200000"></script>
 <script src="../../system.js?v=20261208b"></script>
 <script>
 'use strict';
@@ -347,6 +347,7 @@ function palHtml(sc) {
   const lines = Object.entries({ ...C.LINES, ...(H.world.lines || {}) }).map(([k, r]) => V('line', k, `« ${r.t} »`, `touches: ${(r.touches || []).join(', ') || 'nothing'}`)).join('');
   const manners = Object.entries(C.SILENCES).map(([k, M]) => V('manner', k, M.n, `${C.GAZES[M.gaze].ic} ${M.gaze} · face ${M.face} · ${(M.sil / 1000).toFixed(1)} s${M.starts ? ' · starts, stops' : ''}`)).join('');
   const dodges = Object.entries(C.DODGES).map(([k, m]) => V('dodge', k, m.n, m.t)).join('');
+  const evacts = Object.entries(C.EV_ACTS).map(([k, v]) => V('evact', k, v, `${v} someone: an event of the scene, seen by all who are here (and the audience); what each one makes of it = their interpretation`)).join('');
   const pacts = Object.entries(L.actions || {}).map(([k, A]) => V('action', k, A.n.replace('{to}', '…'), `${A.n}${A.seat ? ` · ${L.seats[A.seat]} only` : ''}${A.needs ? ` · when ${L.states[A.needs].n}` : ''}${A.sets ? ` → ${L.states[A.sets].n}` : ''}${A.sfx ? ` · [${A.sfx}]` : ''}`)).join('');
   const sounds = Object.entries(L.events || {}).map(([k, e]) => V('sound', k, e, `heard: ${e} (no audio yet: a gray subtitle)`)).join('');
   return `<div class="sn">Drag a block between two blocks, a value into a slot. On a phone: tap, then tap the spot.</div>${blocks}
@@ -357,6 +358,7 @@ function palHtml(sc) {
     <h4>🎲 Moves <small>(what they show)</small></h4><div class="vals">${moves}</div>
     ${pacts ? `<h4>🎬 Actions here <small>(« does »: the place gives the pose)</small></h4><div class="vals">${pacts}</div>` : ''}
     ${sounds ? `<h4>🔊 Sounds here <small>(« heard »)</small></h4><div class="vals">${sounds}</div>` : ''}
+    <h4>👊 Acts <small>(« acts »: done to someone, here and now)</small></h4><div class="vals">${evacts}</div>
     <h4>💬 Vague lines <button class="add" data-add="line" type="button">＋</button></h4><div class="vals">${lines}</div>
     <h4>↩️ Dodge</h4><div class="vals">${dodges}</div>
     <h4>🎭 Tones <small>(optional, on what is said)</small></h4><div class="vals">${tones}</div>
@@ -737,7 +739,8 @@ function linksHtml() {
     ['technique', '🧩 Technique', 'roles + conditions on the people + steps (blocks)', Object.values(BK.TECHS).map((T) => `<span class="tc p">${esc(T.name)}</span>`).join('')],
     ['reasons', '💭 Reasons', 'Cast reads them: who can play P (a reason to hide, to let slip)', Object.entries(C.MOTIVES).map(([k, m]) => `<span class="tc c">${esc(m.n)}</span>`).join('')],
     ['voice', '⚖️ Traits', 'a block that costs something asks the trait: does it / torn / refuses; and the trait moves', Object.keys(C.COSTS).map((b) => TC.block(b)).join('') + '<span class="ar">cost →</span><span class="tc c">myGoal</span><span class="tc c">theirFeelings</span>'],
-    ['condition', '🔒 Condition', 'a block’s needs, read on the state; when one fails, Glue adds the block that makes it true', Object.keys(PLN.FIX).map((c) => `${TC.cond(c)}<span class="ar">→ glue</span>${c === 'here' ? TC.block('arrives') + TC.block('joins') + TC.block('accepts') : TC.block('starts') + '<span class="ar">or</span>' + TC.block('joins')}`).join('<span class="ar">·</span>')],
+    ['condition', '🔒 Condition', 'a block’s needs, read on the state; when one fails, Glue adds a block that declares it makes it true (12/12: makes, no table; who-knows-what is never glued)', Object.entries(C.BLOCKS).filter(([, B]) => B.makes).flatMap(([b, B]) => B.makes.filter((m) => !C.CONDS[m[0]].story).map((m) => `${TC.cond(m[0])}<span class="ar">← ${esc(b)}</span>`)).join('<span class="ar">·</span>') + Object.values(PLN.CUSTOMS || {}).map((K) => `<span class="ar">· custom:</span><span class="tc c">${esc(K.t)}</span>`).join('')],
+    ['knowledge', '🧩 Beliefs', 'one table, holder × claim (the audience too); an event they saw → a belief (interpretation); a conviction that falls moves a trait', Object.entries(C.INTERPRET).map(([k, I]) => `<span class="tc r" title="${esc(I.t)}">${esc(k)} ${esc(I.n)}</span>`).join('') + Object.values(C.CONVICTIONS).map((K) => `<span class="tc c">« ${esc(K.n)} » holds ${esc(K.holds)}</span>`).join('')],
     ['block', '🧱 Block', 'what someone does: needs (conditions) → triggers (audience rules, seen on the 45 situations)', ''],
     ['rule', '📐 Audience rule', 'reads the change a block made → writes loops, what each one knows, feelings, trait shifts', Object.keys(C.RULES).map(TC.rule).join('')],
     ['loops', '🔓 Loops', 'open / relaunch / close (what the next scene receives)', ''],

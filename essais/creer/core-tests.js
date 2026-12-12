@@ -130,11 +130,11 @@
     B.TRAIT_EX.every((x) => B.TRAIT_COLS.every((c) => B.traitOf(B.traitRun(x, c.w), x) === x.expect[c.k])));
   t('08/12 · the dodge by trait: kind → back to the meal · torn → « It’s… / Forget it. » · direct → « What about you? »', () => { const x = B.TRAIT_EX.find((y) => y.id === 'tx-dodge');
     const L = B.TRAIT_COLS.map((c) => B.traitRun(x, c.w).lines.join(' | ')); return /Eat/.test(L[0]) && /It’s…/.test(L[1]) && /What about you/.test(L[2]); });
-  t('08/12 · a trait shifts: receive (+5 ×3), cost (−5, −5), major (78 → 10), witness (60 → 55), each with its history; disprove not built', () => {
+  t('08/12 · a trait shifts: receive (+5 ×3), cost (−5, −5), major (78 → 10), witness (60 → 55), each with its history; disprove (12/12: a conviction falls, 75 → 70)', () => {
     const T2 = (id) => { const x = B.SHIFT_EX.find((y) => y.id === id); return B.shiftTrack(B.shiftRun(x), x.who); };
     const r = T2('sh-receive'), c = T2('sh-cost'), m = T2('sh-major'), w = T2('sh-witness');
     return r.w.map((z) => z.w).join() === '25,30,35' && c.w.map((z) => z.w).join() === '72,67,62' && m.hist[0].size === 'major' && m.hist[0].to === 10 && w.hist[0].kind === 'witness' && w.hist[0].to === 55
-      && !B.shiftRun(B.SHIFT_EX.find((y) => y.id === 'sh-disprove')); });
+      && B.shiftTrack(B.shiftRun(B.SHIFT_EX.find((y) => y.id === 'sh-disprove')), 'ines').hist[0].kind === 'disprove'; });
   t('08/12 · no free « how » left on a block: every beat says how in types, the words come from howOf only', () => {
     const raw = Object.values(C.BLOCKS).map((b) => b.run.toString()).join('\n'); return !/how: ['`][a-z]/.test(raw); });
   // ---- A1 (12/12): the beliefs, one table · the interpretation (his: « X sees [Y punching Z]. X = new belief: Y is dangerous »)
@@ -162,6 +162,20 @@
   t('Interpretation · the next scene: the belief stays, and gives her a goal (stay away from Theo, from the belief) and the fear when he is there', () => {
     const w = clone(K.FIGHT), r = C.play(w, [{ ...K.FIGHT_SCENES[0], blocks: [K.FIGHT_SCENES[0].blocks[0]] }, { id: 'f2', n: 'The next day', place: 'park', here: ['ines', 'theo'], blocks: [{ b: 'looks', s: { who: 'ines', to: 'theo' } }] }]);
     const s2 = r.scenes[1], g = s2.goals.find((x) => x.p === 'ines'); return g && g.k === 'avoid' && g.who === 'theo' && g.st === 'open' && s2.start.some((e) => /scared of Theo/.test(e.t)) && s2.steps[0].beats[0].face === 'afraid'; });
+  // ---- 12/12, the two holes of A1: an act IN the scene · a conviction that falls moves the trait (the 5th shift)
+  const brawl = (w0) => C.play({ people: [{ id: 'ines', name: 'Ines', traits: [{ a: 'kind', b: 'direct', w: w0 }] }, { id: 'theo', name: 'Theo' }, { id: 'marc', name: 'Marc' }], infos: [], events: [], beliefs: [{ h: 'ines', c: { k: 'conviction', value: 'peopleAreGood' }, sure: 85 }] },
+    [{ id: 's1', n: 'The bar', place: 'tavern', here: ['ines', 'theo', 'marc'], blocks: [{ b: 'acts', s: { who: 'theo', evact: 'hits', to: 'marc' } }, { b: 'acts', s: { who: 'theo', evact: 'threatens', to: 'ines' } }] },
+      { id: 's2', n: 'Again', place: 'tavern', here: ['theo', 'marc'], blocks: [{ b: 'acts', s: { who: 'marc', evact: 'pushes', to: 'theo' } }, { b: 'arrives', s: { who: 'ines' } }, { b: 'acts', s: { who: 'theo', evact: 'hits', to: 'marc' } }] }]);
+  const eff = (r, si, i) => r.scenes[si].steps[i].effects.map((e) => e.t).join(' | ');
+  t('An act in the scene (« acts »): it becomes an event, everyone here and the audience saw it; they judge it (several acts add up)', () => { const r = brawl(50), a = r.scenes[0].steps[0], b = r.scenes[0].steps[1];
+    return a.ok && a.beats[0].n === 'Theo hits Marc.' && /Ines believes Theo is dangerous \(70\)/.test(eff(r, 0, 0)) && /The audience is sure Theo is dangerous \(80: 2 times\)/.test(eff(r, 0, 1)); });
+  t('An act in the scene: its cause is computed (Marc shoved first); Ines came in after the shove, so for her it is one more unprovoked hit; the audience saw it, so nothing changes for them', () => { const r = brawl(50), x = eff(r, 1, 2);
+    return /Ines is sure Theo is dangerous \(90: 3 times\)/.test(x) && !/audience (believes|is sure|wonders)/.test(x) && r.W.events.find((e) => e.id === 'ev_s2_2').cause === 'ev_s2_0'; });
+  t('A conviction that falls (the 5th shift, « disprove »): « people are good » shaken by each act against it, falls below 50, and Ines’s kind moves toward direct, with its history', () => { const r = brawl(75), T = r.final.traits.ines[0];
+    return /conviction « people are good, deep down » is shaken \(85 → 55\)/.test(eff(r, 0, 1)) && /Disproved: Ines no longer believes « people are good, deep down »/.test(eff(r, 1, 2)) && T.w === 70 && T.history[0].kind === 'disprove' && T.history[0].toward === 'direct'; });
+  t('A rescue: Theo saves Ines → she trusts him; « you can’t trust anyone » is shaken, « people are good » confirmed', () => { const r = C.play({ people: [{ id: 'ines', name: 'Ines', traits: [{ a: 'kind', b: 'direct', w: 60 }] }, { id: 'theo', name: 'Theo' }], infos: [], events: [], beliefs: [{ h: 'ines', c: { k: 'conviction', value: 'trustNobody' }, sure: 80 }, { h: 'ines', c: { k: 'conviction', value: 'peopleAreGood' }, sure: 70 }] },
+      [{ id: 's1', n: 'Saved', place: 'street', here: ['ines', 'theo'], blocks: [{ b: 'acts', s: { who: 'theo', evact: 'saves', to: 'ines' } }] }]);
+    const x = eff(r, 0, 0); return /« you can’t trust anyone » is shaken \(80 → 50\)/.test(x) && /« people are good, deep down » is confirmed \(70 → 80\)/.test(x); });
   const run = () => T.map(({ n, f }) => { try { return { n, ok: !!f() }; } catch (e) { return { n, ok: false, err: String(e && e.stack || e) }; } });
   const api = { run, T };
   if (typeof module !== 'undefined' && module.exports && require.main === module) { const R = run(); R.forEach((r) => console.log(`${r.ok ? '✓' : '✗'} ${r.n}${r.err ? '\n   ' + r.err : ''}`)); console.log(`${R.filter((r) => r.ok).length}/${R.length}`); process.exitCode = R.every((r) => r.ok) ? 0 : 1; }

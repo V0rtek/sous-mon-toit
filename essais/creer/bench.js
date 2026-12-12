@@ -510,7 +510,7 @@
     { id: 'sh-cost', kind: 'cost', who: 'q', what: 'Ines (kind 72%) lets it go, and each time Theo turns it on her: kindness costs her, a little each time.', by: 'C' },
     { id: 'sh-major', kind: 'major', who: 'q', what: 'Ines (kind 78%) lets it go. Then Theo betrays her: one big event.', by: 'C' },
     { id: 'sh-witness', kind: 'witness', who: 'z1', what: 'Jules (kind 60%) watches Ines (direct) press Theo until he answers: being direct worked.', by: 'C' },
-    { id: 'sh-disprove', kind: 'disprove', what: 'A belief proven wrong (« people don’t change »). Not built: it needs Belief traits (card 21).', notBuilt: true, by: 'C' },
+    { id: 'sh-disprove', kind: 'disprove', who: 'ines', what: 'Ines (kind 75%) believes « people are good, deep down » (85). Theo hits Marc, threatens her; the next night he hits Marc again (she came in after Marc’s shove): the conviction falls, her kindness with it (12/12).', by: 'C' },
   ];
   function shiftSeed(P, Q, Z) {
     const o = SIT.find((x) => x.id === 'sil0'), { seed } = sit({ ...o, P: { ...o.P, ...P }, Q: { ...o.Q, ...Q }, Z: Z || [] }), h = seed.infos.find((i) => i.id === 'h');
@@ -524,6 +524,9 @@
   const drop = { b: 'dropsIt', s: { who: 'q', to: 'p' } };
   function shiftRun(x) {
     if (x.notBuilt) return null;
+    if (x.kind === 'disprove') return C.play({ people: [{ id: 'ines', name: 'Ines', traits: tr(75) }, { id: 'theo', name: 'Theo' }, { id: 'marc', name: 'Marc' }], infos: [], events: [], beliefs: [{ h: 'ines', c: { k: 'conviction', value: 'peopleAreGood' }, sure: 85 }] },
+      [{ id: 'sc1', n: 'The bar', place: 'tavern', here: ['ines', 'theo', 'marc'], blocks: [{ b: 'acts', s: { who: 'theo', evact: 'hits', to: 'marc' } }, { b: 'acts', s: { who: 'theo', evact: 'threatens', to: 'ines' } }] },
+        { id: 'sc2', n: 'The next night', place: 'tavern', here: ['theo', 'marc'], blocks: [{ b: 'acts', s: { who: 'marc', evact: 'pushes', to: 'theo' } }, { b: 'arrives', s: { who: 'ines' } }, { b: 'acts', s: { who: 'theo', evact: 'hits', to: 'marc' } }] }]);
     if (x.kind === 'receive' || x.kind === 'cost') return C.play(shiftSeed({ traits: tr(20) }, { traits: tr(72) }), [shScene('sc1', 'Dinner 1', [...shTurn('h'), drop]), shScene('sc2', 'Dinner 2', [...shTurn('h2'), drop]), shScene('sc3', 'Dinner 3', [...shTurn('h3'), drop])]);
     if (x.kind === 'major') return C.play(shiftSeed({ traits: tr(20) }, { traits: tr(78) }), [shScene('sc1', 'Dinner', [...shTurn('h'), drop]), shScene('sc2', 'The betrayal', [{ b: 'betrays', s: { who: 'p', to: 'q' } }]), shScene('sc3', 'The dinner after', [{ b: 'asks', s: { who: 'q', to: 'p', info: 'h' } }])]);
     if (x.kind === 'witness') return C.play(shiftSeed({ traits: tr(50) }, { traits: tr(20) }, [{ name: 'Jules', traits: tr(60) }]), [shScene('sc1', 'Dinner, Jules there', [...shTurn('h'), { b: 'asks', s: { who: 'q', to: 'p', info: 'h' } }, { b: 'answers', s: { who: 'p' } }], { here: ['z1'], goals: { q: { k: 'learn', info: 'h' } } })]);

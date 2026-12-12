@@ -312,16 +312,16 @@
   //   cost     · they acted on pole A for someone, and that someone now hurts them → toward the other pole (a block: minor ·
   //              a betrayal: major = to the far end, his 08/12)
   //   witness  · they see someone act on pole B and get what they wanted (at the end of the scene) → toward B (minor)
-  //   disprove · a belief they were sure of is contradicted → needs Belief traits: NOT BUILT
+  //   disprove · a conviction under the trait falls (12/12: CONVICTIONS, shake) → toward the other pole
   const MINOR = 5, FAR = 10;
-  const SHIFT_N = { receive: 'receives', cost: 'it cost them', witness: 'sees it work' };
+  const SHIFT_N = { receive: 'receives', cost: 'it cost them', witness: 'sees it work', disprove: 'a conviction fell' };
   function moveTrait(S, W, who, pole, kind, size, src, eff) {
     const L = S.traits && S.traits[who]; if (!L) return;
     const T = L.find((t) => t.a === pole || t.b === pole); if (!T) return;
     const w0 = T.w, toA = pole === T.a, w1 = size === 'major' ? (toA ? 100 - FAR : FAR) : Math.max(0, Math.min(100, w0 + (toA ? MINOR : -MINOR)));
     if (w1 === w0) return;
     T.w = w1; const h = { scene: S.scene, at: src.i, kind, size, toward: pole, from: w0, to: w1, by: src.who, block: src.b }; T.history.push(h);
-    eff.push({ r: 'Δ', shift: { who, ...h }, t: `${W.name(who)}: ${VALUES[T.a].n} ${w0}% → ${w1}% (${size === 'major' ? 'a major event' : SHIFT_N[kind]}: ${W.name(src.who)} ${src.b === 'betrays' ? 'betrays them' : 'acts ' + VALUES[src.pole || pole].n})` });
+    eff.push({ r: 'Δ', shift: { who, ...h }, t: `${W.name(who)}: ${VALUES[T.a].n} ${w0}% → ${w1}% (${size === 'major' ? 'a major event' : SHIFT_N[kind]}: ${src.t || `${W.name(src.who)} ${src.b === 'betrays' ? 'betrays them' : 'acts ' + VALUES[src.pole || pole].n}`})` });
   }
   // after a block that made a choice on a pole (and after a betrayal)
   function shiftsAfter(S, W, ch, eff) {
@@ -405,6 +405,7 @@
     dodge: { ic: '↩️', n: 'a way to dodge' },
     tone: { ic: '🎭', n: 'a tone (optional)' },
     emotion: { ic: '🌡️', n: 'an emotion' },
+    evact: { ic: '👊', n: 'an act done to someone (hits, shoves, threatens, saves)' },
     manner: { ic: '🙂', n: 'a manner: how it comes out (optional; else their personality, then their feeling)' },
     action: { ic: '🎬', n: 'an action the place offers (pulls over, drinks…)' },
     sound: { ic: '🔊', n: 'something heard here (a horn, a glass breaks)' },
@@ -489,36 +490,70 @@
   const INTERPRET = {
     I1: { by: 'C', n: 'Violence', t: 'P sees Y hit Z → P believes Y is dangerous (70). Unless P also saw Z start it (the cause): then Y had a reason (60). Kind: less sure. Already trusted Y: less sure.',
       acts: ['hits', 'threatens'], q: 'dangerous', sure: 70, provoked: 60 },
+    I3: { by: 'C', n: 'A conviction shaken', t: 'a judgment against a conviction (« people are good » / P is dangerous) → −30; one for it → +10; below 50 → disproved, and the trait it held moves (CONVICTIONS)', acts: [] },
     I2: { by: 'C', n: 'Rescue', t: 'P sees Y save Z → P believes Y can be trusted (70). Kind: more sure.', acts: ['saves'], q: 'trustworthy', sure: 70 },
   };
+  // ---- CONVICTIONS (12/12, the 5th shift « disprove »): a belief about how people are, that holds a trait up (card 11 → 21).
+  // C, to validate. A judgment that contradicts it (≥ TRUSTS_MIN) shakes it (−30); one that confirms it, +10. Falls below 50 →
+  // disproved: the trait it held moves toward the other pole (major if they were sure of it, else minor), with its history.
+  const CONVICTIONS = {
+    peopleAreGood: { by: 'C', n: 'people are good, deep down', holds: 'kind', contra: 'dangerous', pro: 'trustworthy' },
+    trustNobody: { by: 'C', n: 'you can’t trust anyone', holds: 'direct', contra: 'trustworthy', pro: 'dangerous' },
+  };
+  function shake(S, W, h, c, v, E, at, eff) {
+    if (h === 'public' || c.k !== 'judge' || !v) return;
+    for (const r of (S.beliefs || []).filter((x) => x.h === h && x.c.k === 'conviction' && x.v && CONVICTIONS[x.c.value])) {
+      const K = CONVICTIONS[r.c.value], d = K.contra === c.q ? -30 : K.pro === c.q ? 10 : 0; if (!d) continue;
+      const s0 = r.sure, s1 = Math.max(0, Math.min(100, s0 + d)); if (s1 === s0) continue;
+      r.was = { v: r.v, sure: s0 }; r.sure = s1; r.why = [`${W.name(E.who)} ${E.did}`];
+      eff.push({ r: 'I3', interp: true, mv: d < 0 ? 'shaken' : 'confirmed', h, t: `${W.name(h)}’s conviction « ${K.n} » is ${d < 0 ? 'shaken' : 'confirmed'} (${s0} → ${s1}): ${W.name(E.who)} ${E.did}` });
+      if (s0 >= SUSPECT_MIN && s1 < SUSPECT_MIN) {
+        r.v = false; eff.push({ r: 'I3', interp: true, mv: 'disproved', h, t: `disproved: ${W.name(h)} no longer believes « ${K.n} »` });
+        const T = ((S.traits || {})[h] || []).find((t) => t.a === K.holds || t.b === K.holds);
+        if (T) moveTrait(S, W, h, T.a === K.holds ? T.b : T.a, 'disprove', s0 >= SURE_B ? 'major' : 'minor', { i: at ? at.i : -1, who: E.who, b: 'acts', t: `« ${K.n} » fell: ${W.name(E.who)} ${E.did}` }, eff);
+      }
+    }
+  }
   const saw = (S, W, h, evId) => kn(S, h, evId) || W.infos.some((I) => I.of === evId && kn(S, h, I.id));   // saw it, or was told it
-  function readEvent(S, W, h, E, R) {
-    const why = []; let v = true, sure = R.sure;
+  // what one act says, alone: unprovoked → R.sure; they saw the other start it → false (R.provoked)
+  function readOne(S, W, h, E, R) {
     const C0 = E.cause && W.evt(E.cause);
-    if (R.provoked && C0 && PROVOKES.includes(C0.act) && C0.who === E.to && saw(S, W, h, C0.id)) { v = false; sure = R.provoked; why.push(`saw ${W.name(C0.who)} start it`); }
-    const T = h !== 'public' && ((S.traits || {})[h] || []).find((x) => x.a === 'kind');
+    if (R.provoked && C0 && PROVOKES.includes(C0.act) && C0.who === E.to && saw(S, W, h, C0.id)) return { v: false, sure: R.provoked, why: `saw ${W.name(C0.who)} start it` };
+    return { v: true, sure: R.sure, why: null };
+  }
+  // all the acts of Y the holder saw (12/12: one row per holder × Y × quality, read on all of them, not the last one): one
+  // unprovoked act is enough to believe it, each other one +10; all provoked → they had a reason. Then their traits and what
+  // they already believed.
+  function readEvents(S, W, h, Es, R) {
+    const one = Es.map((E) => readOne(S, W, h, E, R)), yes = one.filter((o) => o.v), why = [];
+    let v, sure;
+    if (yes.length) { v = true; sure = R.sure + 10 * (yes.length - 1); if (yes.length > 1) why.push(`${yes.length} times`); }
+    else { v = false; sure = Math.max(...one.map((o) => o.sure)); why.push(...new Set(one.map((o) => o.why).filter(Boolean))); }
+    const Y = Es[0].who, T = h !== 'public' && ((S.traits || {})[h] || []).find((x) => x.a === 'kind');
     if (T && T.w > 50 && v) { const d = Math.round((T.w - 50) / 2) * (R.q === 'trustworthy' ? -1 : 1); sure -= d; why.push(`kind ${T.w}%: ${d > 0 ? 'gives the benefit of the doubt' : 'believes in people'}`); }
-    const opp = QUALITIES[R.q].opp && rowOf(S, h, { k: 'judge', who: E.who, q: QUALITIES[R.q].opp });
-    if (opp && opp.v && v) { const d = Math.round(opp.sure / 2); sure -= d; why.push(`already believed ${W.name(E.who)} was ${QUALITIES[opp.c.q].n} (${opp.sure})`); }
-    return { v, sure: Math.max(5, Math.min(100, sure)), why };
+    const opp = QUALITIES[R.q].opp && rowOf(S, h, { k: 'judge', who: Y, q: QUALITIES[R.q].opp });
+    if (opp && opp.v && v) { const d = Math.round(opp.sure / 2); sure -= d; why.push(`already believed ${W.name(Y)} was ${QUALITIES[opp.c.q].n} (${opp.sure})`); }
+    return { v, sure: Math.max(5, Math.min(95, sure)), why };
   }
   const claimText = (W, c, v) => (c.k === 'judge' ? `${W.name(c.who)} is ${v ? QUALITIES[c.q].n : QUALITIES[c.q].not}` : c.k === 'fact' ? thatOf(W, c.info).replace(/^that /, '') : ckey(c));
   // after every block (and at the start): each holder reads each event they know. Then what the judgments make them feel.
   function interpret(S, W, at, eff) {
     const holders = ['public', ...W.people.map((p) => p.id)];
-    for (const E of W.events.filter((e) => e.act)) for (const [rid, R] of Object.entries(INTERPRET)) {
-      if (!R.acts.includes(E.act)) continue;
-      for (const h of holders) {
-        if (h === E.who || !saw(S, W, h, E.id)) continue;   // nobody judges themself by their own act
-        const c = { k: 'judge', who: E.who, q: R.q }, r0 = rowOf(S, h, c);
+    for (const [rid, R] of Object.entries(INTERPRET)) {
+      const by = {}; for (const E of W.events.filter((e) => e.act && R.acts.includes(e.act))) (by[E.who] = by[E.who] || []).push(E);
+      for (const [Y, all] of Object.entries(by)) for (const h of holders) {
+        if (h === Y) continue;   // nobody judges themself by their own act
+        const Es = all.filter((E) => saw(S, W, h, E.id)); if (!Es.length) continue;
+        const c = { k: 'judge', who: Y, q: R.q }, r0 = rowOf(S, h, c);
         if (r0 && r0.rule && r0.rule !== rid) continue;
-        const o = readEvent(S, W, h, E, R);
+        const o = readEvents(S, W, h, Es, R), E = Es[Es.length - 1];
         if (r0 && r0.v === o.v && r0.sure === o.sure) continue;
-        const ch = r0 ? (Object.assign(r0, { was: { v: r0.v, sure: r0.sure }, v: o.v, sure: o.sure, why: o.why, ...(at ? { changed: { scene: at.scene, i: at.i } } : {}) }), { row: r0, was: r0.was }) : believe(S, h, c, { v: o.v, sure: o.sure, src: { ev: E.id, ...(at ? { scene: at.scene, i: at.i } : {}) }, rule: rid });
+        const ch = r0 ? (Object.assign(r0, { was: { v: r0.v, sure: r0.sure }, v: o.v, sure: o.sure, why: o.why, src: { ev: E.id, ...(at ? { scene: at.scene, i: at.i } : {}) }, ...(at ? { changed: { scene: at.scene, i: at.i } } : {}) }), { row: r0, was: r0.was }) : believe(S, h, c, { v: o.v, sure: o.sure, src: { ev: E.id, ...(at ? { scene: at.scene, i: at.i } : {}) }, rule: rid });
         if (!r0) ch.row.why = o.why;
         const who = h === 'public' ? 'the audience' : W.name(h), lvl = o.sure >= SURE_B ? 'is sure' : o.sure >= SUSPECT_MIN ? 'believes' : 'wonders if';
-        if (r0 && r0.was.v !== o.v) eff.push({ r: rid, interp: true, mv: 'disproved', h, t: `disproved: ${who} no longer believes ${claimText(W, c, true)} (${r0.was.sure} → ${o.sure}${o.why.length ? `: ${o.why.join(', ')}` : ''})` });
+        if (r0 && r0.was.v !== o.v) eff.push({ r: rid, interp: true, mv: 'disproved', h, t: `disproved: ${who} no longer believes ${claimText(W, c, r0.was.v)} (${r0.was.sure} → ${o.sure}${o.why.length ? `: ${o.why.join(', ')}` : ''})` });
         else eff.push({ r: rid, interp: true, mv: r0 ? 'changes' : 'believes', h, t: `${who} ${lvl} ${claimText(W, c, o.v)} (${o.sure}${o.why.length ? `: ${o.why.join(', ')}` : ''})` });
+        if (!r0 || r0.was.v !== o.v || o.sure > r0.was.sure) shake(S, W, h, c, o.v && o.sure >= TRUSTS_MIN, E, at, eff);
       }
     }
     if (!S.mood || !S.present) return eff;
@@ -790,6 +825,16 @@
         if (A.arrives) S.present.push(x.who);
         if (A.leaves) { S.present = S.present.filter((p) => p !== x.who); S.left.push(x.who); if (S.act) S.act.with = S.act.with.filter((p) => p !== x.who); if (S.question && S.question.to === x.who) S.question = null; }
         return [B1(x.who, { how: A.n.replace('{to}', x.to ? W.name(x.to) : 'them'), act: x.action, ...(x.to ? { to: x.to } : {}), ...(A.sfx ? { sfx: A.sfx } : {}), ...(A.leaves ? { exit: x.who } : {}), ...(A.arrives ? { enter: x.who } : {}) })]; } },
+    // 12/12 (A1, what was missing): an act that happens IN the scene, not a world event's trace. It becomes an event of the
+    // world, seen by everyone here and by the audience; its cause = what the other just did to them (typed: the last act of
+    // theirs toward this one). The interpretation reads it like any event: who arrived after the shove didn't see it.
+    acts: { cat: 'body', by: 'C', n: '{who} {evact} {to}', slots: { who: 'person', evact: 'evact', to: 'person' }, pre: [['here', 'who'], ['here', 'to']],
+      run: (S, W, x) => { const id = `ev_${S.scene}_${S.at ? S.at.i : W.events.length}`, verb = EV_ACTS[x.evact] || x.evact;
+        const cause = [...W.events].reverse().find((e) => e.who === x.to && e.to === x.who && PROVOKES.includes(e.act));
+        const E = { id, who: x.who, to: x.to, act: x.evact, did: `${verb} ${W.name(x.to)}`, cause: cause ? cause.id : undefined, trace: `${W.name(x.who)} ${verb} ${W.name(x.to)}.`, gives: [], betrays: [], scene: S.scene, inScene: true };
+        if (!W.evt(id)) W.events.push(E);
+        for (const p of [...S.present, 'public']) learn(S, p, id);
+        return [{ n: E.trace, gw: x.who }]; } },
     happens: { cat: 'show', by: 'C', n: 'heard: {sound}', slots: { sound: 'sound' }, pre: [['soundHere', 'sound']],
       run: (S, W, x) => [{ sfx: W.place(S.place).events[x.sound] }] },
     sees: { cat: 'show', by: 'C', n: '{who} sees {fact}', lab: { fact: 'what we show' }, slots: { who: 'witness', fact: 'fact' }, makes: [['knows', 'who', 'fact']], pre: [['showable', 'fact']],
@@ -1187,6 +1232,6 @@
   function prompt(id, seed, d, before, extra) { return `${isolate(id)}\n\n—— THE SCENE ——\n${context(seed, d, before, extra)}\n\n${TASK}`; }
 
   const api = { version: 'core · 07/12 (English; was noyau v2)', SILENCES, SILENCE_BY_FEELING, silenceOf, whyOf, GAZES, CUTOFF, WORDS, TIMING, VOLUME, GESTURES, TYPED, SAID_AS, howOf, STAKES, VALUES, COSTS, wouldOf, dodgeOf, SURE, TORN, MINOR, FAR, TYPES, CATS, BLOCKS, CONDS, RULES, TECHS, HIST, OBJECTIVES, GOALS, GOAL_IC, PLACES, ACTS, ROLES, TRAITS, LINES, DODGES, FACES, EMOTIONS, TONES, FORMS, BRIDGE_N,
-    KINDS, MOTIVES, LOOP_IC, accepts, line, condLabel, world, state0, SURE_B, SUSPECT_MIN, TRUSTS_MIN, QUALITIES, EV_ACTS, INTERPRET, believe, holds, rowOf, views, claimText, bridgeOf, play, apply, trySlot, build, finish, isolate, context, prompt, TASK, sayOf, thatOf, deepOf };
+    KINDS, MOTIVES, LOOP_IC, accepts, line, condLabel, world, state0, SURE_B, SUSPECT_MIN, TRUSTS_MIN, QUALITIES, EV_ACTS, INTERPRET, CONVICTIONS, believe, holds, rowOf, views, claimText, bridgeOf, play, apply, trySlot, build, finish, isolate, context, prompt, TASK, sayOf, thatOf, deepOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

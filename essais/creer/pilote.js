@@ -109,7 +109,7 @@ Subtext: people don't say what they think. A silence, a move, an unanswered ques
     const techs = Object.values(C.TECHS).map((T) => `- ${T.name}: ${T.steps.map((s) => `[${s.blocks.map((b) => (b === '⟂' ? 'the scene stops there' : b)).join(' or ')}${s.optional ? ' (optional)' : ''}]`).join(' → ')}. Use when: ${T.useWhen.person.map((p) => p.t).join('; ')}.`).join('\n');
     return `${L}
 
-The values: tone = ${Object.keys(C.TONES).join(' | ')} · emotion = ${Object.keys(C.EMOTIONS).join(' | ')} · dodge = ${Object.keys(C.DODGES).join(' | ')} (auto = by their reason) · sees: who = "public" (the camera only) or a person; fact = an info id (its « shows ») or an event id (its « trace »). move = a move id of the current activity (${Object.keys(W.acts).slice(0, 3).join(', ')}… and the world's).
+The values: tone = ${Object.keys(C.TONES).join(' | ')} · emotion = ${Object.keys(C.EMOTIONS).join(' | ')} · dodge = ${Object.keys(C.DODGES).join(' | ')} (auto = by their reason) · evact = ${Object.keys(C.EV_ACTS).join(' | ')} (« acts »: done to someone here and now; who saw it judges them) · sees: who = "public" (the camera only) or a person; fact = an info id (its « shows ») or an event id (its « trace »). move = a move id of the current activity (${Object.keys(W.acts).slice(0, 3).join(', ')}… and the world's).
 For « says »: write the line in t, and in touches what it brushes without saying it (["time"], ["place"], ["person"], or []): that is what makes the echo possible.
 
 THE TECHNIQUES (chains of blocks; P, Q, Z = people, X = an info)
