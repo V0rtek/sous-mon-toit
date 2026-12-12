@@ -14,7 +14,7 @@ Le mandat : `CHANTIERS.md` § 5. Tout est C (ma lecture), sauf ce qui est cité 
 |---|---|
 | La page | Écrire › 📏 The measure (`essais/creer/mesure/index.html`) |
 | Le code (navigateur et node) | `essais/creer/mesure/mesure.js` : les types, les graines, les prompts, le juge, le comptage |
-| Lancer sans la page | `ANTHROPIC_API_KEY=… node essais/creer/mesure/run.js [graines] [--model …] [--judge …]` |
+| Lancer sans la page | `MESURE_API_KEY=… node essais/creer/mesure/run.js [graines] [--model …] [--judge …]` |
 | Les chiffres | `node essais/creer/mesure/count.js [mesure-marks.json]` |
 | Les essais gardés | `essais/creer/mesure/runs/` (un `.json` par essai, et `index.json` que la page lit) |
 | Les tests du code | `node essais/creer/mesure/tests.js` (21) |
@@ -80,7 +80,7 @@ Le vieux `essais/creer/mesure.js` (la grille de Forge) n'est pas touché.
 
 - **Aucun essai n'a tourné.** Il faut une clé Claude, et elle ne peut pas être un secret réseau ici (les hôtes d'Anthropic sont exclus). Deux voies :
   - **(a)** la page, avec ta clé, dans ton navigateur ;
-  - **(b)** une variable d'environnement `ANTHROPIC_API_KEY` dans les réglages de l'environnement. Tous ceux qui utilisent l'environnement et les commandes de ses sessions peuvent la lire. Un nouveau chat la voit.
+  - **(b)** une variable d'environnement `MESURE_API_KEY` dans les réglages de l'environnement (12/12 : sous le nom `ANTHROPIC_API_KEY`, elle n'arrive dans aucun processus de la session, même le premier ; `run.js` lit les deux). Tous ceux qui utilisent l'environnement et les commandes de ses sessions peuvent la lire. Un nouveau chat la voit.
 - **Les prompts n'ont jamais été essayés sur un vrai modèle.** Le premier essai dira si le JSON sort bien.
 - **Le chiffre de la slide (« 3 incohérences par acte » pour l'IA) reste une affirmation** tant que tu n'as pas lu et marqué des épisodes.
 - **Le côté moteur** : rien à comparer encore. Il attend B (la saison) ou, au moins, le planner branché sur le pilote.

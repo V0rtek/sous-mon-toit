@@ -298,7 +298,7 @@ class Interpretation {   // NOUVEAU, à côté des règles du public (carte 15)
 
 **État :** 12/12. Les outils sont faits ; aucun essai n'a encore tourné (pas de clé ici).
 - `MESURE.md` ; la page Écrire › 📏 The measure (`essais/creer/mesure/`) : les 10 types en vbox, l'IA seule (le bible du pilote → 3 épisodes) + le juge, la lecture où il marque (le juge caché tant qu'il n'a pas fini l'épisode), les chiffres avec l'accord juge / lui ; `run.js` et `count.js` en node ; 18 tests.
-- Il reste : ses ✓ / ✗ sur les types, puis lancer les 5 graines avec sa clé (dans la page, ou `ANTHROPIC_API_KEY` en variable d'environnement) et marquer.
+- Il reste : ses ✓ / ✗ sur les types, puis lancer les 5 graines avec sa clé (dans la page, ou `MESURE_API_KEY` en variable d'environnement : sous le nom `ANTHROPIC_API_KEY`, la session ne la reçoit pas) et marquer.
 - Le vieux `essais/creer/mesure.js` est celui de Forge : pas touché.
 
 ---
