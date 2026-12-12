@@ -17,6 +17,9 @@
   'use strict';
   const PL = root.PILOTE || (typeof require !== 'undefined' ? require('../pilote.js') : null);
   const str = (v, n) => (v == null ? '' : String(v).trim().slice(0, n || 400));
+  // the faces of the core (card 10/30): a beat says the face it is played with, typed (08/12: no free text but the output).
+  // With pause (ms of silence before the beat), the same runs serve his check n° 3 (timing and poses).
+  const FACES = (PL && PL.FACES) || ['neutral', 'cold', 'smile', 'doubt', 'suspicious', 'embarrassed', 'sad', 'afraid', 'angry'];
   const arr = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]);
 
   // ===================================================================== 1. THE TYPES (CHANTIERS.md § 5; C, his ✓ / ✗ first)
@@ -99,12 +102,14 @@ You write one whole episode: every line and every action, in order, as it plays 
   "title": "2 to 4 words",
   "scenes": [ { "place": "a place id from the bible, or a short new name", "who": ["ids of the people present when the scene starts"],
       "beats": [
-        { "who": "id", "say": "one bubble: 2 to 12 words" },
-        { "who": "id", "do": "what we see them do" },
+        { "who": "id", "say": "one bubble: 2 to 12 words", "face": "FACE", "pause": 0 },
+        { "who": "id", "do": "what we see them do", "face": "FACE", "pause": 600 },
         { "do": "what the camera shows, no one in particular" },
         { "who": "id", "enters": true }, { "who": "id", "leaves": true } ] } ],
   "ends_on": "the question the audience keeps on leaving"
-}`;
+}
+FACE = one of: ${FACES.join(' | ')} (the face they are drawn with on that beat).
+pause = milliseconds of silence before the beat (0 = right away; a held silence: 800 to 3000).`;
 
   function promptEp(bible, prev, n) {
     const first = n === 1;
@@ -133,6 +138,8 @@ ${FORMAT_EP}`;
         if (b.who) x.who = str(b.who, 24);
         if (b.say) x.say = str(b.say, 300); else if (b.do) x.do = str(b.do, 300);
         if (b.enters) x.enters = true; if (b.leaves) x.leaves = true;
+        if (x.who && FACES.includes(b.face)) x.face = b.face;
+        if (+b.pause > 0) x.pause = Math.min(5000, Math.round(+b.pause));
         if (x.say || x.do || x.enters || x.leaves) sc.beats.push(x);
       });
       e.scenes.push(sc);
@@ -176,7 +183,7 @@ How to count:
       lines.push(`=== EPISODE ${e.n}: ${e.title}`);
       for (const s of e.scenes) {
         lines.push(`--- scene ${e.n}.${s.i} · ${s.place} · present at the start: ${s.who.join(', ')}`);
-        for (const b of s.beats) lines.push(`${b.id} ${b.who || '(camera)'}${b.enters ? ' ENTERS' : ''}${b.leaves ? ' LEAVES' : ''}${b.say ? `: « ${b.say} »` : b.do ? ` [${b.do}]` : ''}`);
+        for (const b of s.beats) lines.push(`${b.id} ${b.who || '(camera)'}${b.enters ? ' ENTERS' : ''}${b.leaves ? ' LEAVES' : ''}${b.say ? `: « ${b.say} »` : b.do ? ` [${b.do}]` : ''}${b.face ? ` (face: ${b.face})` : ''}`);
       }
       if (e.ends_on) lines.push(`(episode ${e.n} ends on: ${e.ends_on})`);
     }
@@ -218,7 +225,7 @@ WHAT YOU RETURN
 
   // ===================================================================== 7. COUNTING
   // Duration (C, to be measured on the player by D): a bubble = 0.8 s + 0.33 s a word; an action 1.6 s; enters / leaves 1.2 s.
-  const secOf = (b) => (b.say ? 0.8 + 0.33 * b.say.split(/\s+/).length : b.do ? 1.6 : 1.2);
+  const secOf = (b) => (b.pause || 0) / 1000 + (b.say ? 0.8 + 0.33 * b.say.split(/\s+/).length : b.do ? 1.6 : 1.2);
   const minutes = (e) => e.scenes.reduce((m, s) => m + s.beats.reduce((t, b) => t + secOf(b), 0), 0) / 60;
   const epOf = (at) => +String(at).split('.')[0];
   // his: { beatId: typeId } (his marks; '' = he looked, none) · seen: the episodes he finished reading (only those count for him)
@@ -241,6 +248,6 @@ WHAT YOU RETURN
       precision: J.length ? both.length / J.length : null };     // of what the judge found, how much he kept
   }
 
-  const api = { TYPES, TYPE, SEEDS, N_EP, SYS_EP, FORMAT_EP, promptEp, normEp, beatsOf, auto, SYS_J, promptJudge, readJudge, generate, judge, plain, secOf, minutes, count, agreement };
+  const api = { FACES, TYPES, TYPE, SEEDS, N_EP, SYS_EP, FORMAT_EP, promptEp, normEp, beatsOf, auto, SYS_J, promptJudge, readJudge, generate, judge, plain, secOf, minutes, count, agreement };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MESURE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

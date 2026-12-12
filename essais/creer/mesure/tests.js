@@ -30,4 +30,8 @@ t('episode prompt: the pilot’s guidance, not the engine’s catalog', M.SYS_EP
 t('episode 2 sees episode 1', M.promptEp({}, [M.plain(ep1)], 2).includes('THE EPISODES SO FAR') && M.promptEp({}, [], 1).includes('pilot'));
 t('5 seeds, 10 types, unique ids', M.SEEDS.length === 5 && M.TYPES.length === 10 && new Set(M.TYPES.map((x) => x.id)).size === 10);
 t('the seeds’ first = the pilot example’s idea', M.SEEDS[0].idea === require('../pilote-exemple.js').idea);
+const fe = M.normEp({ scenes: [{ who: ['marc'], beats: [{ who: 'marc', say: 'Hm.', face: 'angry', pause: 99999 }, { who: 'marc', say: 'Ok.', face: 'furious', pause: -3 }] }] }, 1).scenes[0].beats;
+t('face: only the core’s faces; pause clamped', fe[0].face === 'angry' && fe[0].pause === 5000 && !fe[1].face && !fe[1].pause);
+t('a pause counts in the duration', Math.abs(M.secOf({ say: 'Hm.', pause: 1000 }) - 2.13) < 1e-9);
+t('the format asks for the faces', M.FORMAT_EP.includes('neutral | cold'));
 console.log(`${ok} ✓${ko ? ` · ${ko} ✗` : ''}`); process.exit(ko ? 1 : 0);

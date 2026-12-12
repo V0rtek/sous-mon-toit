@@ -17,7 +17,7 @@ Le mandat : `CHANTIERS.md` § 5. Tout est C (ma lecture), sauf ce qui est cité 
 | Lancer sans la page | `ANTHROPIC_API_KEY=… node essais/creer/mesure/run.js [graines] [--model …] [--judge …]` |
 | Les chiffres | `node essais/creer/mesure/count.js [mesure-marks.json]` |
 | Les essais gardés | `essais/creer/mesure/runs/` (un `.json` par essai, et `index.json` que la page lit) |
-| Les tests du code | `node essais/creer/mesure/tests.js` (18) |
+| Les tests du code | `node essais/creer/mesure/tests.js` (21) |
 
 Le vieux `essais/creer/mesure.js` (la grille de Forge) n'est pas touché.
 
@@ -46,6 +46,8 @@ Le vieux `essais/creer/mesure.js` (la grille de Forge) n'est pas touché.
   Le chiffre du juge ne vaut que son accord avec toi : combien de tes marques il trouve, combien des siennes tu gardes.
 - **Une incohérence = un moment** : comptée une fois, au premier temps où elle se voit.
 - **Un mensonge que l'histoire sait être un mensonge n'en est pas une.**
+- **Une fausse piste n'en est pas une** (12/12, avec A1) : une croyance fausse plantée chez le public, puis qui tombe sur une graine, c'est un retournement voulu. Côté moteur, la table des croyances le dit (planté exprès). Côté IA seule, le juge doit voir la graine ; sinon c'est « seedless ».
+- **Chaque temps a un visage et une pause, typés** (12/12) : `face` ∈ les 9 visages du core, `pause` en ms. Les mêmes essais servent donc aussi la vérification n° 3 (le timing et les poses).
 - **L'IA seule est une base honnête, pas sabotée :**
   - le même modèle et les mêmes consignes d'histoire que le pilote (`SYS1`) ;
   - le bible et tous les épisodes précédents en entier dans le prompt ;
@@ -97,3 +99,8 @@ Le vieux `essais/creer/mesure.js` (la grille de Forge) n'est pas touché.
    - S'il est bon (il trouve ≥ 70 % de tes marques et tu gardes ≥ 70 % des siennes : C), il compte le reste, et on passe à 50 épisodes.
    - S'il est mauvais, on corrige **son** prompt avec tes raisons (c'est une mesure, pas l'écriture : la règle du 30/10 ne s'y applique pas).
 4. Ensuite le n° 2 : une vbox par réplique (garder · on the nose · bizarre).
+5. **La revue en 2 colonnes** (sa demande du 12/12, dans l'autre chat : « script (inclu poses perso et infos actuelles ; colonne 1), le output vidéo (colonne 1) et une chart pour mes comments (colonne 2) ») :
+   - colonne 1 : le script temps par temps, avec la pose et ce que chacun sait à ce moment, et la vidéo jouée ;
+   - colonne 2 : la grille de ses marques et commentaires.
+
+   C'est le format de l'onglet ③ pour les 4 vérifications. « Ce que chacun sait » demande la table des croyances (A1) côté moteur ; côté IA seule, rien ne le tient (c'est justement ce qu'on mesure). « La vidéo » demande de jouer un épisode texte dans le lecteur (D).

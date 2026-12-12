@@ -45,7 +45,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{border-bottom:1
 <script src="../../../places/places.js"></script>
 <script src="../../../core.js"></script>
 <script src="../pilote.js"></script>
-<script src="mesure.js?v=20261212a"></script>
+<script src="mesure.js?v=20261212b"></script>
 <script>
 // ---- 📏 The measure (mandate C, 12/12): CHANTIERS.md § 5, MESURE.md. Four tabs:
 // ① the types of incoherence (his ✓ / ✗ first) · ② make the « AI alone » runs (his key, in this browser) · ③ read an episode and
@@ -111,7 +111,7 @@ function read() {
   for (const s of e.scenes) {
     body += `<div class="sc">scene ${e.n}.${s.i} · ${esc(s.place)} · here: ${esc(s.who.join(', '))}</div>`;
     for (const b of s.beats) {
-      body += `<div class="bt${S.pick === b.id ? ' pick' : ''}" data-b="${b.id}"><span class="id">${b.id}</span><span class="who">${esc(b.who || '')}</span>${b.say ? `<span>${esc(b.say)}</span>` : b.do ? `<span class="do">${esc(b.do)}</span>` : `<span class="mv">${b.enters ? 'comes in' : 'leaves'}</span>`}<span>${chips(b.id, r, h, seen)}</span></div>`;
+      body += `<div class="bt${S.pick === b.id ? ' pick' : ''}" data-b="${b.id}"><span class="id">${b.id}</span><span class="who">${esc(b.who || '')}</span>${b.say ? `<span>${esc(b.say)}</span>` : b.do ? `<span class="do">${esc(b.do)}</span>` : `<span class="mv">${b.enters ? 'comes in' : 'leaves'}</span>`}${b.face ? `<span class="mv">${esc(b.face)}</span>` : ''}${b.pause ? `<span class="mv">⏸ ${(b.pause / 1000).toFixed(1)} s</span>` : ''}<span>${chips(b.id, r, h, seen)}</span></div>`;
       if (S.pick === b.id) body += `<div class="menu">${M.TYPES.map((t) => `<button class="btn sm${h.marks[b.id] === t.id ? ' on' : ''}" data-m="${b.id}:${t.id}" type="button">${t.ic} ${esc(t.n)}</button>`).join('')}<button class="btn sm" data-m="${b.id}:" type="button">no error</button></div>`;
     }
   }
