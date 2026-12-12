@@ -380,21 +380,27 @@ class Variant { string Name; string How; int Sil; Face Face; Look Look; string S
       old: ['soustexte.js BOUCLES · FERMETURES', 'orch.js WAIT (the loops the audience waits on)'],
       ideas: ['If the audience is a mind (#21): a loop = a question the audience holds, a Belief with certainty « asks ».'] },
 
-    { no: 21, id: 'knowledge', n: 'Beliefs', ic: '🧩', cat: 'audience', st: '~', where: 'core.js state: knows, knowsThat, doubts, public', phases: ['B', 'E'],
-      line: 'A link table, Person × Info: who believes what, how sure, from which event. Person, Info and Event stay their own cards. The audience is one more row-owner.',
-      logic: `class Belief {                 // a row: Person × Info (a database join)
-  Person     Who;              // Nora, or the audience
-  Info       About;            // "Nico killed Marc"
-  Certainty  How;              // sure | suspects | doubts                 C
-  bool       Value;            // what they believe: true or false         C
-  Event      Source;           // how they came to it                      ~ core (W.source)
+    { no: 21, id: 'knowledge', n: 'Beliefs', ic: '🧩', cat: 'audience', st: '✓', where: 'core.js § THE BELIEFS: S.beliefs (the only store), believe / holds / views; INTERPRET (I1, I2); the condition trusts; the goal avoid', phases: ['B', 'E'],
+      line: 'One table, Holder × Claim: who believes what, how sure, from which event (12/12: was four lists). The audience is one more holder, read by the same rules. A belief is born from an event, through what the holder saw.',
+      logic: `class Belief {                 // a row of S.beliefs (12/12: the only store; knows / knowsThat / doubts / public are views)
+  Person|Audience Holder;      // Ines, or 'public'                                       ✓ core
+  Claim      About;            // fact(info|event) · knows(P, X) · hides(P, X) · judge(P, Quality) · conviction   ✓ core
+  bool       Value;            // what they believe: true or false                        ✓ core
+  int        Sure;             // 0–100: sure ≥ 80 · suspects ≥ 50 · doubts below         ✓ core (C numbers)
+  Event|Step Source;           // the event, or the block that taught it                  ✓ core
+  Rule       By;               // the interpretation that made it (I1, I2)                ✓ core
+  Belief     Was;              // what they believed before (disproved)                   ✓ core
 }
-// sure, false: « Nico didn't kill Marc » · suspects, true: « Lily killed Marc »
-// irony = the audience's row ≠ a character's row, on the same Info
-// today in the core: knows (= sure, true), knowsThat (« Q knows that P knows X »), doubts (« Q senses P hides X »), public (the audience)`,
+class Interpretation {         // INTERPRET: an event they know → a belief                 ✓ core (C)
+  Event.act matches;  reads: only what the holder SAW (the cause too?) · their traits · what they already believed
+  I1 Violence: sees Y hit Z → judge(Y, dangerous) 70 · saw Z start it → false, 60 · kind → less sure · trusted Y → less sure
+  I2 Rescue:   sees Y save Z → judge(Y, trustworthy) 70
+}
+// what a belief changes:  condition trusts (no confiding in someone you believe dangerous ≥ 65) · goal avoid (from the
+// belief) · feeling: scared when they are here, calm again when disproved · irony = the audience's row ≠ a present person's`,
       text: [],
       links: ['info', 'event', 'person', 'loops', 'rule'],
-      old: ['orch.js the information system (l.88): exposure channels; a belief can be right OR wrong; the audience is a mind', 'orch.js l.1136: the audience, moment by moment: knows, suspects (theories), wonders, believes wrongly', 'orch.js MISREAD (a true trace, read wrong) · GLIMPSE (the audience learns first)'],
+      old: ['🗄️ 12/12: the four lists of the core (knows, knowsThat, doubts, public) → rows of S.beliefs; kept as views (views()) for the pages, the tests and the prompts', 'orch.js the information system (l.88): exposure channels; a belief can be right OR wrong; the audience is a mind', 'orch.js l.1136: the audience, moment by moment: knows, suspects (theories), wonders, believes wrongly', 'orch.js MISREAD (a true trace, read wrong) · GLIMPSE (the audience learns first)'],
       ideas: ['From his question (12/12): a belief is born from an event, through an Interpretation (what the holder SAW, their prior beliefs, their traits). « X sees Y punch Z → Y is dangerous » → conditions (refuses to confide), goals (avoid, protect), emotion (fear), delivery. A Claim can be a fact, knows, a judge (Person × Quality) or a conviction. The audience rules (#15) = the audience’s interpretation rules (merge to ask). Plan: CHANTIERS.md § 3 A1.', 'One table instead of four lists. knows / knowsThat / doubts / public become rows; the conditions read the table.', 'From #11 (07/12, his yes): a conviction is a belief too: « those who leave don’t come back », held « sure », left by a past event. Two people holding opposite convictions = the philosophical conflict (#23).'],
       log: [{ when: '12/12', q: '« do beliefs apply to audience too? A belief is created after an event (interpretation). X sees [Y punching Z]. X = new belief: Y is dangerous. = influence behavior? How would u integrate belief. Logic clearly, relation with blocs from system map. » → CHANTIERS.md § 3 A1' }, { when: '07/12', q: '« all infos they "know" are actually belief they can doubt that x is true they can be sure to know for sure. sure - that nico didnt kill marc · suspects - that lily killed marc » · « just probably going to be links to be done, like databases do »' }, { when: '07/12', q: '« yes » (beliefs with a certainty; the audience is a mind) · and on « merge Info + Person + Event into Beliefs »: « ✗ wdym person wouldnt exit and become belief???? » → no: Person, Info, Event stay; only the rows « who knows what » move into this table' }] },
 
@@ -531,7 +537,7 @@ plan(seed, { place, act, here, comes, objectives, goals }, before) → { best, a
       first: 'The next place with places/README.md (the checklist), one per chat; then Exit per role and Entrances.' },
     { t: 'Beliefs → one table', cards: ['knowledge', 'person', 'info', 'event'],
       why: 'knows / knowsThat / doubts / public are four lists today. Person, Info, Event stay.',
-      first: 'Rows Person × Info × Certainty × Source; the conditions read the table; same results on all tests.' },
+      first: 'Rows Person × Info × Certainty × Source; the conditions read the table; same results on all tests.' , done: 'A1, 12/12 (CHANTIERS.md § 3): S.beliefs is the only store; the 60 outputs of before (stories, the 45 bench situations, places, plans) are identical; + the interpretation (I1 violence, I2 rescue), trusts, avoid, the fear, the irony of a judgment, disproved; the fight (core-cases.js) and its 9 tests.', next: 'His call: R1–R11 become the audience’s interpretations (loops = audience rows that wonder) · the mislead (a false audience row that flips = a twist) · a conviction under a trait moves the trait when disproved.' },
     { t: 'Mind: torn, bound by, covert', cards: ['mind'],
       why: 'His examples (07/12), C classes, not built.',
       first: '3 ✓ / ✗ examples each, then Covert as a guard on a goal (reuses notDoubting).' },

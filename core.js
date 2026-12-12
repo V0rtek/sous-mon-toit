@@ -282,8 +282,8 @@
     letsSlip: (S, W, x) => { const m = W.motive(x.who, 'leak'); return m && LEAK_AT.includes(m.m) ? { protects: 'myGoal', sacrifices: 'theirFeelings', on: x.to, why: `letting ${W.name(x.to)} see they know, to get under their skin` } : null; },
     answersFor: (S, W, x) => ({ protects: 'myGoal', sacrifices: 'theirFeelings', on: x.instead, why: `saying what ${W.name(x.instead)} keeps quiet, in front of them` }),
     dropsIt: (S, W, x) => ({ protects: 'theirFeelings', sacrifices: 'myGoal', on: x.to, why: `letting it go, so as not to push ${W.name(x.to)}` }),
-    asks: (S, W, x) => (S.doubts.includes(`${x.who}|${x.to}|${x.info}`) ? { protects: 'myGoal', sacrifices: 'theirFeelings', on: x.to, why: `they already sense ${W.name(x.to)} is hiding it, so asking again means pressing them` } : null),
-    asksHow: (S, W, x) => (S.doubts.includes(`${x.who}|${x.to}|${x.info}`) ? { protects: 'myGoal', sacrifices: 'theirFeelings', on: x.to, why: `they already sense ${W.name(x.to)} is hiding it, so asking again means pressing them` } : null),
+    asks: (S, W, x) => (senses(S, x.who, x.to, x.info) ? { protects: 'myGoal', sacrifices: 'theirFeelings', on: x.to, why: `they already sense ${W.name(x.to)} is hiding it, so asking again means pressing them` } : null),
+    asksHow: (S, W, x) => (senses(S, x.who, x.to, x.info) ? { protects: 'myGoal', sacrifices: 'theirFeelings', on: x.to, why: `they already sense ${W.name(x.to)} is hiding it, so asking again means pressing them` } : null),
   };
   // the pole of their traits that this cost acts on, and how much of them it is
   const traitsOf = (S, W, who) => (S && S.traits && S.traits[who]) || W.person(who).traits || [];
@@ -418,7 +418,7 @@
   // own first, then the default). The state: what changes, block after block.
   function world(seed) {
     const s = clone(seed || {});
-    const W = { people: s.people || [], infos: s.infos || [], events: s.events || [], lines: s.lines || {}, knowsThat0: s.knowsThat || [], doubts0: s.doubts || [] };
+    const W = { people: s.people || [], infos: s.infos || [], events: s.events || [], lines: s.lines || {}, knowsThat0: s.knowsThat || [], doubts0: s.doubts || [], beliefs0: s.beliefs || [] };
     W.places = { ...PLACES, ...(s.places || {}) }; W.acts = { ...ACTS, ...(s.activities || {}) }; W.roles = { ...ROLES, ...(s.roles || {}) }; W.traits = { ...TRAITS, ...(s.traits || {}) };
     W.person = (id) => W.people.find((p) => p.id === id) || { id, name: id, motives: [] };
     W.name = (id) => (id === 'public' ? 'the audience' : W.person(id).name || id);
@@ -433,17 +433,129 @@
     return W;
   }
   const line = (W, k) => (W.lines && W.lines[k]) || LINES[k] || { t: k, touches: [] };
-  function state0(W) {
-    const knows = {}; for (const p of W.people) knows[p.id] = [];
-    const add = (p, x) => { if (!knows[p]) knows[p] = []; if (!knows[p].includes(x)) knows[p].push(x); };
-    for (const i of W.infos) { add(i.about, i.id); (i.known || []).forEach((p) => add(p, i.id)); }
-    for (const e of W.events) [e.who, ...(e.witnesses || [])].filter((p) => W.people.some((x) => x.id === p)).forEach((p) => { add(p, e.id); (e.gives || []).forEach((i) => add(p, i)); (e.betrays || []).forEach((i) => add(p, i)); });
-    const pub = [...W.infos.filter((i) => i.public).map((i) => i.id), ...W.events.filter((e) => e.public).map((e) => e.id)];
-    for (const e of W.events.filter((x) => x.public)) pub.push(...(e.betrays || []));
-    const traits = {}; for (const p of W.people) if ((p.traits || []).length) traits[p.id] = p.traits.map((T) => ({ a: T.a, b: T.b, w: T.w, history: [...(T.history || [])] }));
-    return { knows, knowsThat: [...W.knowsThat0], doubts: [...W.doubts0], public: uniq(pub), loops: [], hist: [], traits, choices: [] };
+  // ===================================================================== THE BELIEFS (card 21, 12/12): one table
+  // Justin (07/12): « all infos they "know" are actually belief… sure - that nico didnt kill marc · suspects - that lily killed
+  // marc » · « just probably going to be links to be done, like databases do ». (12/12): « do beliefs apply to audience too? »
+  // A row = Holder × Claim: { h, c, v, sure, src, rule? }.
+  //   h: a person, or 'public' (the audience: one more holder, the same rules)
+  //   c: fact(info | event) · knows(who, info) « Q knows that P knows X » · hides(who, info) « Q senses P hides X » ·
+  //      judge(who, quality) « Theo is dangerous » · conviction(value) « the kind get walked on » (card 11)
+  //   v: what they believe (true / false) · sure: 0–100 (sure ≥ 80, suspects ≥ 50, doubts below) · src: where it came from
+  //   (an event { ev }, a step { scene, i, b }, 'world', 'about them') · rule: the interpretation that made it.
+  // Was four lists (knows, knowsThat, doubts, public): they are only views now (views(), for the pages; read-only). 🗄️
+  const SURE_B = 80, SUSPECT_MIN = 50, SUSPECTS = 60;   // C
+  const fact = (x) => ({ k: 'fact', info: x });
+  const ckey = (c) => `${c.k}|${c.who || ''}|${c.info || c.q || c.value || ''}`;
+  const rowOf = (S, h, c) => { const k = ckey(c); return (S.beliefs || []).find((r) => r.h === h && ckey(r.c) === k); };
+  const holds = (S, h, c, min) => { const r = rowOf(S, h, c); return !!(r && r.v && r.sure >= (min == null ? SURE_B : min)); };
+  // add a row, or change it (what they believed before is kept: « was »). Returns what changed, or null.
+  function believe(S, h, c, o) {
+    const v = !o || o.v !== false, sure = o && o.sure != null ? o.sure : 100, src = (o && o.src) || null, r = rowOf(S, h, c);
+    if (!r) { const row = { h, c: { ...c }, v, sure, src: src && typeof src === 'object' ? { ...src } : src, ...(o && o.rule ? { rule: o.rule } : {}) }; S.beliefs.push(row); return { row, new: true }; }
+    if (r.v === v && r.sure >= sure) return null;
+    const was = { v: r.v, sure: r.sure, src: r.src }; Object.assign(r, { v, sure, src: src && typeof src === 'object' ? { ...src } : src, was }); if (o && o.rule) r.rule = o.rule;
+    return { row: r, was };
   }
-  const PERSIST = ['knows', 'knowsThat', 'doubts', 'public', 'loops', 'hist', 'traits', 'choices'];
+  const kn = (S, p, x) => holds(S, p, fact(x));                                    // p knows x (sure, true)
+  const pub = (S, x) => kn(S, 'public', x);                                         // the audience knows x
+  const kThat = (S, q, p, x) => holds(S, q, { k: 'knows', who: p, info: x });      // q knows that p knows x
+  const senses = (S, q, p, x) => holds(S, q, { k: 'hides', who: p, info: x }, SUSPECT_MIN);
+  const sensesAny = (S, q, p) => (S.beliefs || []).some((r) => r.h === q && r.c.k === 'hides' && r.c.who === p && r.v && r.sure >= SUSPECT_MIN);
+  const facts = (S, h) => (S.beliefs || []).filter((r) => r.h === h && r.c.k === 'fact' && r.v && r.sure >= SURE_B).map((r) => r.c.info);
+  // the four old lists, read off the table (for the pages, the tests and the prompts)
+  function views(S, W) {
+    const knows = {}; if (W) for (const p of W.people) knows[p.id] = [];
+    const knowsThat = [], doubts = [], pubL = [], judged = [];
+    for (const r of S.beliefs || []) {
+      if (r.c.k === 'fact' && r.v && r.sure >= SURE_B) { if (r.h === 'public') pubL.push(r.c.info); else (knows[r.h] = knows[r.h] || []).push(r.c.info); }
+      else if (r.c.k === 'knows' && r.v && r.sure >= SURE_B) knowsThat.push(`${r.h}|${r.c.who}|${r.c.info}`);
+      else if (r.c.k === 'hides' && r.v && r.sure >= SUSPECT_MIN) doubts.push(`${r.h}|${r.c.who}|${r.c.info}`);
+      else if (r.c.k === 'judge' || r.c.k === 'conviction') judged.push(clone(r));
+    }
+    return { knows, knowsThat, doubts, public: pubL, judged };
+  }
+  // ---- THE INTERPRETATION (12/12): a belief is born from an event, through what the holder SAW.
+  // Justin (12/12): « A belief is created after an event (interpretation). X sees [Y punching Z]. X = new belief: Y is dangerous.
+  // = influence behavior? » An event of the world can carry a typed act: { act, who, to, cause? } (cause: the event it answers).
+  // Each rule reads only what the holder knows (not the truth), their traits and what they already believed. The audience is
+  // read by the same rules (h = 'public'): R1–R11 stay the audience's rules on the loops; to merge with these = his call.
+  const QUALITIES = {   // C: what a person can be judged to be
+    dangerous: { n: 'dangerous', not: 'not dangerous (they had a reason)', opp: 'trustworthy' },
+    trustworthy: { n: 'someone you can trust', not: 'not someone you can trust', opp: 'dangerous' },
+  };
+  const EV_ACTS = { hits: 'hits', pushes: 'shoves', threatens: 'threatens', saves: 'saves' };   // C: the typed acts an event can carry
+  const PROVOKES = ['hits', 'pushes', 'threatens'];
+  const TRUSTS_MIN = 65;   // C: from here a judgment drives what they do (like the « would » gate)
+  const INTERPRET = {
+    I1: { by: 'C', n: 'Violence', t: 'P sees Y hit Z → P believes Y is dangerous (70). Unless P also saw Z start it (the cause): then Y had a reason (60). Kind: less sure. Already trusted Y: less sure.',
+      acts: ['hits', 'threatens'], q: 'dangerous', sure: 70, provoked: 60 },
+    I2: { by: 'C', n: 'Rescue', t: 'P sees Y save Z → P believes Y can be trusted (70). Kind: more sure.', acts: ['saves'], q: 'trustworthy', sure: 70 },
+  };
+  const saw = (S, W, h, evId) => kn(S, h, evId) || W.infos.some((I) => I.of === evId && kn(S, h, I.id));   // saw it, or was told it
+  function readEvent(S, W, h, E, R) {
+    const why = []; let v = true, sure = R.sure;
+    const C0 = E.cause && W.evt(E.cause);
+    if (R.provoked && C0 && PROVOKES.includes(C0.act) && C0.who === E.to && saw(S, W, h, C0.id)) { v = false; sure = R.provoked; why.push(`saw ${W.name(C0.who)} start it`); }
+    const T = h !== 'public' && ((S.traits || {})[h] || []).find((x) => x.a === 'kind');
+    if (T && T.w > 50 && v) { const d = Math.round((T.w - 50) / 2) * (R.q === 'trustworthy' ? -1 : 1); sure -= d; why.push(`kind ${T.w}%: ${d > 0 ? 'gives the benefit of the doubt' : 'believes in people'}`); }
+    const opp = QUALITIES[R.q].opp && rowOf(S, h, { k: 'judge', who: E.who, q: QUALITIES[R.q].opp });
+    if (opp && opp.v && v) { const d = Math.round(opp.sure / 2); sure -= d; why.push(`already believed ${W.name(E.who)} was ${QUALITIES[opp.c.q].n} (${opp.sure})`); }
+    return { v, sure: Math.max(5, Math.min(100, sure)), why };
+  }
+  const claimText = (W, c, v) => (c.k === 'judge' ? `${W.name(c.who)} is ${v ? QUALITIES[c.q].n : QUALITIES[c.q].not}` : c.k === 'fact' ? thatOf(W, c.info).replace(/^that /, '') : ckey(c));
+  // after every block (and at the start): each holder reads each event they know. Then what the judgments make them feel.
+  function interpret(S, W, at, eff) {
+    const holders = ['public', ...W.people.map((p) => p.id)];
+    for (const E of W.events.filter((e) => e.act)) for (const [rid, R] of Object.entries(INTERPRET)) {
+      if (!R.acts.includes(E.act)) continue;
+      for (const h of holders) {
+        if (h === E.who || !saw(S, W, h, E.id)) continue;   // nobody judges themself by their own act
+        const c = { k: 'judge', who: E.who, q: R.q }, r0 = rowOf(S, h, c);
+        if (r0 && r0.rule && r0.rule !== rid) continue;
+        const o = readEvent(S, W, h, E, R);
+        if (r0 && r0.v === o.v && r0.sure === o.sure) continue;
+        const ch = r0 ? (Object.assign(r0, { was: { v: r0.v, sure: r0.sure }, v: o.v, sure: o.sure, why: o.why, ...(at ? { changed: { scene: at.scene, i: at.i } } : {}) }), { row: r0, was: r0.was }) : believe(S, h, c, { v: o.v, sure: o.sure, src: { ev: E.id, ...(at ? { scene: at.scene, i: at.i } : {}) }, rule: rid });
+        if (!r0) ch.row.why = o.why;
+        const who = h === 'public' ? 'the audience' : W.name(h), lvl = o.sure >= SURE_B ? 'is sure' : o.sure >= SUSPECT_MIN ? 'believes' : 'wonders if';
+        if (r0 && r0.was.v !== o.v) eff.push({ r: rid, interp: true, mv: 'disproved', h, t: `disproved: ${who} no longer believes ${claimText(W, c, true)} (${r0.was.sure} → ${o.sure}${o.why.length ? `: ${o.why.join(', ')}` : ''})` });
+        else eff.push({ r: rid, interp: true, mv: r0 ? 'changes' : 'believes', h, t: `${who} ${lvl} ${claimText(W, c, o.v)} (${o.sure}${o.why.length ? `: ${o.why.join(', ')}` : ''})` });
+      }
+    }
+    if (!S.mood || !S.present) return eff;
+    // what a judgment makes them feel: afraid of someone they believe dangerous, when that person is here; calm again when not
+    S.feared = S.feared || {};
+    for (const h of S.present) {
+      const z = S.present.find((y) => y !== h && holds(S, h, { k: 'judge', who: y, q: 'dangerous' }, TRUSTS_MIN));
+      if (z && !S.feared[h] && ['relaxed', 'neutral', 'calm'].includes(S.mood[h] || 'relaxed')) { S.feared[h] = { z, was: S.mood[h] || 'relaxed' }; S.mood[h] = 'scared'; eff.push({ r: 'I1', interp: true, mv: 'feels', h, t: `${W.name(h)} is scared of ${W.name(z)} (in ${W.name(h)}’s eyes, ${W.name(z)} is dangerous)` }); feel(S, h, `afraid of ${W.name(z)}`, at ? at.i : 0); }
+      else if (!z && S.feared[h]) { const F = S.feared[h]; delete S.feared[h]; if (S.mood[h] === 'scared') { S.mood[h] = F.was; eff.push({ r: 'I1', interp: true, mv: 'feels', h, t: `${W.name(h)} isn’t scared of ${W.name(F.z)} anymore` }); } }
+    }
+    return eff;
+  }
+  // the irony of a judgment: the audience and someone there hold opposite beliefs on the same claim
+  function beliefIrony(S, W) {
+    const out = [];
+    for (const r of (S.beliefs || []).filter((x) => x.h === 'public' && x.c.k === 'judge' && x.sure >= SUSPECT_MIN)) for (const p of S.present || []) {
+      const m = rowOf(S, p, r.c); if (m && m.sure >= SUSPECT_MIN && m.v !== r.v) out.push(`the audience believes ${claimText(W, r.c, r.v)}; ${W.name(p)} believes ${claimText(W, r.c, m.v)}`);
+    }
+    return out;
+  }
+  // The start: every row of the table comes from the world (12/12: was four lists).
+  function state0(W) {
+    const S = { beliefs: [], loops: [], hist: [], traits: {}, choices: [] };
+    const add = (p, x, src) => { if (p) believe(S, p, fact(x), { src }); };
+    for (const i of W.infos) { add(i.about, i.id, 'about them'); (i.known || []).forEach((p) => add(p, i.id, 'world')); }
+    for (const e of W.events) [e.who, ...(e.witnesses || [])].filter((p) => W.people.some((x) => x.id === p)).forEach((p) => { add(p, e.id, { ev: e.id }); (e.gives || []).forEach((i) => add(p, i, { ev: e.id })); (e.betrays || []).forEach((i) => add(p, i, { ev: e.id })); });
+    for (const i of W.infos.filter((x) => x.public)) add('public', i.id, 'world');
+    for (const e of W.events.filter((x) => x.public)) add('public', e.id, { ev: e.id });
+    for (const e of W.events.filter((x) => x.public)) for (const i of e.betrays || []) add('public', i, { ev: e.id });
+    for (const k of W.knowsThat0) { const [q, p, x] = k.split('|'); believe(S, q, { k: 'knows', who: p, info: x }, { src: 'world' }); }
+    for (const k of W.doubts0) { const [q, p, x] = k.split('|'); believe(S, q, { k: 'hides', who: p, info: x }, { sure: SUSPECTS, src: 'world' }); }
+    for (const b of W.beliefs0) believe(S, b.h, b.c, { v: b.v !== false, sure: b.sure == null ? 100 : b.sure, src: b.src || 'world' });   // convictions, judgments written in the world
+    for (const p of W.people) if ((p.traits || []).length) S.traits[p.id] = p.traits.map((T) => ({ a: T.a, b: T.b, w: T.w, history: [...(T.history || [])] }));
+    interpret(S, W, null, []);   // what the past events made each one believe
+    return S;
+  }
+  const PERSIST = ['beliefs', 'loops', 'hist', 'traits', 'choices'];
   const nameOf = (W, x) => (W.info(x) ? W.info(x).v : W.evt(x) ? `${W.name(W.evt(x).who)} ${W.evt(x).did}` : x);
   const thatOf = (W, x) => (W.info(x) ? W.info(x).that || `that ${W.info(x).v}` : nameOf(W, x));
   const sayOf = (C) => C.say;
@@ -517,13 +629,13 @@
     moveInAct: { by: 'C', t: '{0} belongs to the current activity', test: (S, W, g) => { const A = S.act && W.act(S.act.k);
       return A && A.moves[g] ? [true] : [false, A ? `this move doesn’t exist in ${A.n}${Object.keys(A.moves).length ? '' : ' (this activity has no moves that show a trait)'}` : 'no activity going on']; } },
     knows: { by: 'C', t: '{0} knows {1} (an event taught it, or it’s about them)', test: (S, W, p, x) => {
-      if ((S.knows[p] || []).includes(x)) { const e = W.source(p, x); return [true, e ? `${W.name(p)} ${e.did}` : W.info(x) && W.info(x).about === p ? 'it’s about them' : 'they know it']; }
+      if (kn(S, p, x)) { const e = W.source(p, x); return [true, e ? `${W.name(p)} ${e.did}` : W.info(x) && W.info(x).about === p ? 'it’s about them' : 'they know it']; }
       return [false, `${W.name(p)} doesn’t know ${thatOf(W, x)}: nothing in the world taught it (➕ write a 📅 event: how they know)`]; } },
-    notKnows: { by: 'C', t: '{0} doesn’t know {1} yet (otherwise there is nothing to ask)', test: (S, W, p, x) => ((S.knows[p] || []).includes(x) ? [false, `${W.name(p)} already knows ${thatOf(W, x)}: they can’t ask about it`] : [true]) },
+    notKnows: { by: 'C', t: '{0} doesn’t know {1} yet (otherwise there is nothing to ask)', test: (S, W, p, x) => (kn(S, p, x) ? [false, `${W.name(p)} already knows ${thatOf(W, x)}: they can’t ask about it`] : [true]) },
     about: { by: 'C', t: '{0} is about {1}', test: (S, W, x, q) => (W.info(x) && W.info(x).about === q ? [true] : [false, `${up(nameOf(W, x))}: it isn’t about ${W.name(q)}`]) },
     notYetKnowsThat: { by: 'C', t: '{0} doesn’t know yet that {1} knows {2}', from: 'replaces history rule h2: it is now a fact of the state',
-      test: (S, W, q, p, x) => (!S.knowsThat.includes(`${q}|${p}|${x}`) ? [true] : [false, `${W.name(q)} already knows that ${W.name(p)} knows: it doesn’t surprise anymore (it happened before)`]) },
-    knowsThat: { by: 'C', t: '{0} knows that {1} knows {2}', test: (S, W, q, p, x) => (S.knowsThat.includes(`${q}|${p}|${x}`) ? [true] : [false, `${W.name(q)} doesn’t know that ${W.name(p)} knows ${thatOf(W, x)}: nothing let it show (you don’t ask « how do you know? » about nothing)`]) },
+      test: (S, W, q, p, x) => (!kThat(S, q, p, x) ? [true] : [false, `${W.name(q)} already knows that ${W.name(p)} knows: it doesn’t surprise anymore (it happened before)`]) },
+    knowsThat: { by: 'C', t: '{0} knows that {1} knows {2}', test: (S, W, q, p, x) => (kThat(S, q, p, x) ? [true] : [false, `${W.name(q)} doesn’t know that ${W.name(p)} knows ${thatOf(W, x)}: nothing let it show (you don’t ask « how do you know? » about nothing)`]) },
     notSaid: { by: 'C', t: '{0} hasn’t been said in this scene', test: (S, W, x) => (!S.said.includes(x) ? [true] : [false, 'already said in this scene: it isn’t strange anymore']) },
     canSlip: { by: 'C', t: '{0} can come out through a detail (not a secret)', test: (S, W, x) => { const I = W.info(x), k = I && KINDS[I.kind];
       return k && k.bridges.length ? [true] : [false, `an info of kind « ${k ? k.n : '?'} » doesn’t come out through a detail: it takes an event that betrays it`]; } },
@@ -550,7 +662,7 @@
     asked: { by: 'C', t: 'a question is waiting for {0}', test: (S, W, p) => (S.question && S.question.to === p ? [true] : [false, `no question is waiting for ${W.name(p)}`]) },
     knowsAnswer: { by: 'C', t: '{0} knows what {1}’s answer would say', test: (S, W, z, p) => {
       const q = S.question; if (!q || q.to !== p) return [false, `no question is waiting for ${W.name(p)}`];
-      const k = (q.how ? q.betrays : [q.on]).filter((t) => (S.knows[z] || []).includes(t));
+      const k = (q.how ? q.betrays : [q.on]).filter((t) => kn(S, z, t));
       return k.length ? [true, `${W.name(z)} knows ${thatOf(W, k[0])}`] : [false, `${W.name(z)} doesn’t know what ${W.name(p)} is keeping quiet: they can’t answer for them`]; } },
     showable: { by: 'C', t: '{0} can be shown on screen', test: (S, W, x) => {
       const I = W.info(x), E = W.evt(x);
@@ -563,13 +675,18 @@
         if (v.k === 'yes') return [true, `${n} is ${V.n} ${v.w}%. ${up(v.cost.why)}, and they do it`, { choice: { pole: v.pole, other: v.other, w: v.w, on: v.cost.on } }];
         if (v.k === 'torn') return [true, `${n} is torn (${V.n} ${v.w}% · ${O.n} ${100 - v.w}%). ${up(v.cost.why)}: they do it, hesitating`, { torn: { pole: v.pole, other: v.other, w: v.w }, choice: { pole: v.pole, other: v.other, w: v.w, on: v.cost.on, torn: true } }];
         return [false, `${n} is ${O.n} ${100 - v.w}%. ${up(v.cost.why)}: that would cost ${v.cost.sacrifices === 'myGoal' ? 'what they want' : `${W.name(v.cost.on)}’s feelings`}. They wouldn’t.`]; } },
-    senses: { by: 'C', t: '{0} senses {1} is hiding something', test: (S, W, q, p) => (S.doubts.some((k) => k.startsWith(`${q}|${p}|`)) ? [true] : [false, `${W.name(q)} doesn’t sense ${W.name(p)} is hiding anything: there is nothing to let go`]) },
+    // 12/12 (C): a judgment drives what they do. Confiding (telling a secret about yourself) needs not believing the other dangerous.
+    trusts: { by: 'C', t: '{0} would confide in {1}', from: 'Justin, 12/12: « X = new belief: Y is dangerous. = influence behavior? »',
+      test: (S, W, q, p, x) => { const I = W.info(x); if (!I || I.about !== q) return [true, 'not a confidence'];
+        const r = rowOf(S, q, { k: 'judge', who: p, q: 'dangerous' });
+        return r && r.v && r.sure >= TRUSTS_MIN ? [false, `${W.name(q)} believes ${W.name(p)} is dangerous (${r.sure}${r.src && r.src.ev ? `, from what they saw: ${W.name(W.evt(r.src.ev).who)} ${W.evt(r.src.ev).did}` : ''}): they won’t confide in them`] : [true, r ? `${W.name(q)} ${r.v ? `only wonders if ${W.name(p)} is dangerous (${r.sure})` : `believes ${W.name(p)} had a reason`}` : 'nothing against them']; } },
+    senses: { by: 'C', t: '{0} senses {1} is hiding something', test: (S, W, q, p) => (sensesAny(S, q, p) ? [true] : [false, `${W.name(q)} doesn’t sense ${W.name(p)} is hiding anything: there is nothing to let go`]) },
     otherMood: { by: 'C', t: '{0} doesn’t already feel {1}', test: (S, W, p, e) => (S.mood[p] !== e ? [true] : [false, `${W.name(p)} is already ${e}`]) },
     // technique conditions (the meaning), not block conditions (the possible)
     motive: { by: 'J', t: '{0} has a reason to {1}', test: (S, W, p, side, x) => { const m = W.motive(p, side, x);
       return m ? [true, `${MOTIVES[m.m].n}${because(m.because)}`] : [false, side === 'hide' ? `${W.name(p)} has no reason to hide it: the silence reads as rudeness, and the loop has nothing behind it (nothing to pay off)` : `${W.name(p)} has no reason to let it show: they’d stay quiet, or lie smoothly`]; } },
     notDoubting: { by: 'C', t: '{0} doesn’t already sense that {1} hides {2}', from: 'replaces history rule h3: it is now a fact of the state',
-      test: (S, W, q, p, x) => (!S.doubts.includes(`${q}|${p}|${x}`) ? [true] : [false, `${W.name(q)} already senses that ${W.name(p)} is hiding it: not answering a 2nd time is a confession (→ the confrontation)`]) },
+      test: (S, W, q, p, x) => (!senses(S, q, p, x) ? [true] : [false, `${W.name(q)} already senses that ${W.name(p)} is hiding it: not answering a 2nd time is a confession (→ the confrontation)`]) },
   };
   // the label of a condition, its slots filled ({0}, {1}… = its arguments: roles « [P] », or names)
   const condLabel = (id, args) => CONDS[id].t.replace(/\{(\d)\}/g, (m, k) => (args && args[+k] != null ? args[+k] : '…'));
@@ -605,14 +722,14 @@
       pre: [['here', 'who'], ['here', 'to'], ['knows', 'who', 'info'], ['about', 'info', 'to'], ['canSlip', 'info'], ['notYetKnowsThat', 'to', 'who', 'info'], ['notSaid', 'info'], ['bridge', 'to', 'info', '@'], ['would', 'who', '@']],
       run: (S, W, x, ctx) => {
         const p = ctx.extra.bridge, ml = W.motive(x.who, 'leak'), F = ml ? MOTIVES[ml.m] : null, d = (F && F.say) || { manner: 'dismissive', gaze: 'down', face: 'neutral' };
-        S.knowsThat.push(`${x.to}|${x.who}|${x.info}`); S.said.push(x.info);
-        if (p.kind !== 'echo' && !S.public.includes(x.info)) S.public.push(x.info);   // the line names the job: the audience hears it
+        believe(S, x.to, { k: 'knows', who: x.who, info: x.info }, { src: S.at }); S.said.push(x.info);
+        if (p.kind !== 'echo') learn(S, 'public', x.info);   // the line names the job: the audience hears it
         const out = [B1(x.who, { t: p.line, ...typed(d), face: d.face, look: d.look })];
         if (F && F.after) out.push(B1(x.who, { sil: F.after.sil, ...typed(F.after), face: F.after.face, look: F.after.look }));
         return out; } },
-    tells: { cat: 'talk', by: 'C', n: '{who} tells {to}, plainly: {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['knows', 'who', 'info']],
-      run: (S, W, x) => { const I = W.info(x.info); learn(S, x.to, x.info); S.said.push(x.info); if (!S.public.includes(x.info)) S.public.push(x.info);
-        if (I.about !== x.to && !S.knowsThat.includes(`${x.to}|${x.who}|${x.info}`)) S.knowsThat.push(`${x.to}|${x.who}|${x.info}`);
+    tells: { cat: 'talk', by: 'C', n: '{who} tells {to}, plainly: {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['knows', 'who', 'info'], ['trusts', 'who', 'to', 'info']],
+      run: (S, W, x) => { const I = W.info(x.info); learn(S, x.to, x.info); S.said.push(x.info); learn(S, 'public', x.info);
+        if (I.about !== x.to) believe(S, x.to, { k: 'knows', who: x.who, info: x.info }, { src: S.at });
         return [B1(x.who, { t: I.clear || `(says it: ${I.v})`, face: 'neutral' })]; } },
     asks: { cat: 'talk', by: 'J', n: '{who} asks {to} about {info}', lab: { info: 'X' }, slots: { who: 'person', to: 'person', info: 'info', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['here', 'to'], ['notKnows', 'who', 'info'], ['knows', 'to', 'info'], ['would', 'who', '@']],
       run: (S, W, x) => { const I = W.info(x.info), A = S.act && S.act.with.includes(x.who) && W.act(S.act.k), t = questionOf(W, I);
@@ -624,13 +741,13 @@
         return [B1(x.who, { sil: anx(S, x.who) ? 1500 : 1200, gesture: 'stops', face: 'doubt' }), B1(x.who, { t: (anx(S, x.who) ? '… ' : '') + t, face: 'suspicious' })]; } },
     answers: { cat: 'talk', by: 'C', n: '{who} answers', slots: { who: 'person', ...TONE }, opt: ['tone'], pre: [['asked', 'who']],
       run: (S, W, x) => { const q = S.question;
-        for (const t of q.betrays) { learn(S, q.from, t); if (!S.public.includes(t)) S.public.push(t); }
-        if (!q.how) { learn(S, q.from, q.on); if (!S.public.includes(q.on)) S.public.push(q.on); }
+        for (const t of q.betrays) { learn(S, q.from, t); learn(S, 'public', t); }
+        if (!q.how) { learn(S, q.from, q.on); learn(S, 'public', q.on); }
         const e = q.how && W.evt(q.betrays[0]); S.question = null;
         return [B1(x.who, { t: e ? e.says || `(says it: ${W.name(e.who)} ${e.did})` : (W.info(q.on).clear || `(answers: ${W.info(q.on).v})`), face: 'neutral' })]; } },
     answersFor: { cat: 'talk', by: 'C', n: '{who} answers instead of {instead}', slots: { who: 'person', instead: 'person', ...TONE }, opt: ['tone'], pre: [['here', 'who'], ['knowsAnswer', 'who', 'instead'], ['would', 'who', '@']],
-      run: (S, W, x) => { const q = S.question, k = (q.how ? q.betrays : [q.on]).filter((t) => (S.knows[x.who] || []).includes(t));
-        for (const t of k) { learn(S, q.from, t); if (!S.public.includes(t)) S.public.push(t); }
+      run: (S, W, x) => { const q = S.question, k = (q.how ? q.betrays : [q.on]).filter((t) => kn(S, x.who, t));
+        for (const t of k) { learn(S, q.from, t); learn(S, 'public', t); }
         S.question = null; const I = k.map((t) => W.info(t)).find(Boolean), E = k.map((t) => W.evt(t)).find(Boolean);
         return [B1(x.who, { t: I ? I.clear || `(says it: ${I.v})` : E ? `(says it: ${W.name(E.who)} ${E.did})` : '…', timing: 'cuts', face: 'neutral' }),
           B1(x.instead, { sil: 1300, at: x.who, gaze: 'holds', face: 'cold' })]; } },
@@ -672,11 +789,11 @@
       run: (S, W, x) => [{ sfx: W.place(S.place).events[x.sound] }] },
     sees: { cat: 'show', by: 'C', n: '{who} sees {fact}', lab: { fact: 'what we show' }, slots: { who: 'witness', fact: 'fact' }, pre: [['showable', 'fact']],
       run: (S, W, x) => { const E = W.evt(x.fact), I = W.info(x.fact), add = [x.fact, ...(E ? E.betrays || [] : [])];
-        for (const t of add) { if (!S.public.includes(t)) S.public.push(t); if (x.who !== 'public') learn(S, x.who, t); }
+        for (const t of add) { learn(S, 'public', t); learn(S, x.who, t); }
         return [E ? { ins: up(E.trace) } : { n: I.shows || `We see: ${I.v}.` }]; } },
   };
   const typed = (d) => { const o = {}; for (const f of TYPED) if (d && d[f] !== undefined) o[f] = d[f]; return o; };
-  const learn = (S, p, x) => { if (!p || p === 'public') return; (S.knows[p] = S.knows[p] || []); if (!S.knows[p].includes(x)) S.knows[p].push(x); };
+  const learn = (S, p, x) => { if (p) believe(S, p, fact(x), { src: S.at }); };   // the audience too: 'public' is one more holder
   const anx = (S, p) => !!(S.mood && S.mood[p] === 'anxious');
   // emotion and tone change how it's played (not the state): silence length, face, voice
   function moodBeat(S, j) {
@@ -713,7 +830,7 @@
   };
   const LOOP_IC = { source: '🔎', secret: '❓', issue: '⏳' };
   function loopQ(W, S, b) {
-    if (b.kind === 'source') return S.public.includes(b.info) ? `How does ${W.name(b.who)} know ${thatOf(W, b.info)}?` : `What does ${W.name(b.who)} know about ${W.name(b.to)}?`;
+    if (b.kind === 'source') return pub(S, b.info) ? `How does ${W.name(b.who)} know ${thatOf(W, b.info)}?` : `What does ${W.name(b.who)} know about ${W.name(b.to)}?`;
     const I = W.info(b.info); return b.kind === 'secret' ? I.q || `What is ${W.name(b.who)} hiding?` : I.next || `Will ${W.name(I.touches || b.to)} find out?`;
   }
   function opens(S, W, kind, o, at, rule, eff) {
@@ -727,11 +844,11 @@
   // the held-back answer (R3), and the attachment (R5) that depends on it
   function held(S, W, q, at, ctx, eff) {
     for (const t of q.betrays) {
-      if (W.evt(t)) { if (!S.public.includes(t)) opens(S, W, 'source', { who: q.to, to: q.from, info: q.on, evt: t }, at, 'R3', eff); continue; }
+      if (W.evt(t)) { if (!pub(S, t)) opens(S, W, 'source', { who: q.to, to: q.from, info: q.on, evt: t }, at, 'R3', eff); continue; }
       const I = W.info(t); if (!I) continue;
-      if (S.public.includes(t)) { if (I.next && !(S.knows[I.touches || q.from] || []).includes(t)) opens(S, W, 'issue', { who: q.to, to: q.from, info: t }, at, 'R3', eff); }
+      if (pub(S, t)) { if (I.next && !kn(S, I.touches || q.from, t)) opens(S, W, 'issue', { who: q.to, to: q.from, info: t }, at, 'R3', eff); }
       else opens(S, W, 'secret', { who: q.to, to: q.from, info: t }, at, 'R3', eff);
-      if (!S.doubts.includes(`${q.from}|${q.to}|${t}`)) { S.doubts.push(`${q.from}|${q.to}|${t}`); eff.push({ r: 'R3', t: `${W.name(q.from)} senses ${W.name(q.to)} is hiding something` }); feel(S, q.from, `senses ${W.name(q.to)} is hiding something`, at); }
+      if (!senses(S, q.from, q.to, t)) { believe(S, q.from, { k: 'hides', who: q.to, info: t }, { sure: SUSPECTS, src: S.at }); eff.push({ r: 'R3', t: `${W.name(q.from)} senses ${W.name(q.to)} is hiding something` }); feel(S, q.from, `senses ${W.name(q.to)} is hiding something`, at); }
       // R5: attachment
       const mh = W.motive(q.to, 'hide', t);
       if (mh) {
@@ -739,7 +856,7 @@
         // the silence's own beat (a variant can start with « Uh… I— » first: that is the effort too, like the cut dodge)
         const sb = prev && prev.b === 'silent' ? prev.beats.find((j) => j.sil) : null, started = !!(prev && prev.b === 'silent' && prev.beats.some((j) => j.t));
         const effort = ctx.dodge === 'cut' || started ? 'starts, then stops' : sb && sb.sil >= 1500 && sb.look === 'away' ? sb.how : null;
-        const conds = [[!!MOTIVES[mh.m].attach, `hides out of ${MOTIVES[mh.m].n}${MOTIVES[mh.m].attach ? '' : ' (not shame or protecting someone)'}`], [S.public.includes(t), S.public.includes(t) ? 'the audience knows what is hidden' : 'the audience doesn’t know what is hidden'], [!!effort, effort ? `we see the effort: ${effort}` : 'we don’t see any effort']];
+        const conds = [[!!MOTIVES[mh.m].attach, `hides out of ${MOTIVES[mh.m].n}${MOTIVES[mh.m].attach ? '' : ' (not shame or protecting someone)'}`], [pub(S, t), pub(S, t) ? 'the audience knows what is hidden' : 'the audience doesn’t know what is hidden'], [!!effort, effort ? `we see the effort: ${effort}` : 'we don’t see any effort']];
         const ok = conds.every((c) => c[0]);
         eff.push({ r: 'R5', ok, conds, t: ok ? 'we care: they want to and can’t' : mh.m === 'strategy' ? 'no attachment: hiding out of strategy, eyes on the other → the silence reads as a threat' : `no attachment: ${conds.filter((c) => !c[0]).map((c) => c[1]).join('; ')}` });
       }
@@ -753,15 +870,15 @@
     for (const z of around) {
       if (x.tone === 'low') { eff.push({ r: 'R9', t: `${W.name(z)} doesn’t hear: it’s said low` }); continue; }
       const learnt = [];
-      const hear = (t) => { if (!(S.knows[z] || []).includes(t)) { learn(S, z, t); learnt.push(t); } };
+      const hear = (t) => { if (!kn(S, z, t)) { learn(S, z, t); learnt.push(t); } };
       const tell = (t) => { const I = W.info(t), touch = !!(I && (I.touches === z || I.about === z));
         eff.push({ r: 'R9', t: `${W.name(z)} hears it, and learns ${thatOf(W, t)}${touch ? ` — it touches ${W.name(z)}: tension rises` : ''}`, touch });
         if (touch) feel(S, z, `shaken: ${thatOf(W, t)}`, ctx.i); };
       if (bid === 'letsSlip') {
         const p = ctx.extra.bridge;
-        if (p && p.kind !== 'echo') hear(x.info); else if (!(S.knows[z] || []).includes(x.info)) eff.push({ r: 'R9', t: `${W.name(z)} hears « ${p ? p.line : '…'} », without understanding` });
+        if (p && p.kind !== 'echo') hear(x.info); else if (!kn(S, z, x.info)) eff.push({ r: 'R9', t: `${W.name(z)} hears « ${p ? p.line : '…'} », without understanding` });
         learnt.splice(0).forEach(tell);
-        if ((S.knows[z] || []).includes(x.info) && !S.knowsThat.includes(`${z}|${x.who}|${x.info}`)) { S.knowsThat.push(`${z}|${x.who}|${x.info}`); eff.push({ r: 'R9', t: `${W.name(z)} understands that ${W.name(x.who)} knows ${thatOf(W, x.info)}` }); }
+        if (kn(S, z, x.info) && !kThat(S, z, x.who, x.info)) { believe(S, z, { k: 'knows', who: x.who, info: x.info }, { src: S.at }); eff.push({ r: 'R9', t: `${W.name(z)} understands that ${W.name(x.who)} knows ${thatOf(W, x.info)}` }); }
       }
       if (bid === 'tells') hear(x.info);
       if ((bid === 'answers' || bid === 'answersFor') && S0.question) { const q = S0.question; (q.how ? q.betrays : [q.on, ...q.betrays]).forEach((t) => hear(t)); }
@@ -769,11 +886,11 @@
     }
   }
   function rules(S0, S, W, bid, x, ctx) {
-    const eff = [], at = ctx.i, fresh = S.public.filter((t) => !S0.public.includes(t));
+    const eff = [], at = ctx.i, was = facts(S0, 'public'), fresh = facts(S, 'public').filter((t) => !was.includes(t));
     for (const t of fresh) eff.push({ r: 'R1', t: W.info(t) ? `the audience learns: ${W.info(t).v}` : `the audience sees: ${nameOf(W, t)}` });
     if (bid === 'letsSlip') {
       const e = W.source(x.who, x.info);
-      if (e && S.public.includes(e.id)) eff.push({ r: 'R2', t: `irony: the audience knows how (${W.name(e.who)} ${e.did}); ${W.name(x.to)} doesn’t` });
+      if (e && pub(S, e.id)) eff.push({ r: 'R2', t: `irony: the audience knows how (${W.name(e.who)} ${e.did}); ${W.name(x.to)} doesn’t` });
       else opens(S, W, 'source', { who: x.who, to: x.to, info: x.info, evt: e ? e.id : null }, at, 'R2', eff);
       if (e) for (const r of e.betrays || []) { const b = S.loops.find((y) => !y.closed && y.info === r && y.kind !== 'source'); if (b) { b.signs.push({ scene: S.scene, at, r: 'R2' }); eff.push({ r: 'R2', mv: 'relaunch', b: b.id, t: `${LOOP_IC[b.kind]} comes back: ${b.q}` }); } }
       eff.push({ r: 'R4', t: `${W.name(x.to)} flinches: ${W.name(x.who)} knows ${thatOf(W, x.info)}` });
@@ -788,22 +905,24 @@
       const E = W.evt(t);
       if (E) {
         for (const b of S.loops.filter((y) => !y.closed && y.kind === 'source' && (y.evt === E.id || (y.who === E.who && (E.gives || []).includes(y.info))))) closes(S, b, at, 'R6', `${W.name(E.who)} ${E.did}`, eff);
-        for (const r of E.raises || []) { const I = W.info(r); if (I && !S.public.includes(r)) opens(S, W, 'secret', { who: I.about, to: x.from || (S0.question && S0.question.from) || null, info: r }, at, 'R11', eff); }
+        for (const r of E.raises || []) { const I = W.info(r); if (I && !pub(S, r)) opens(S, W, 'secret', { who: I.about, to: x.from || (S0.question && S0.question.from) || null, info: r }, at, 'R11', eff); }
       }
       const I = W.info(t);
       if (I) for (const b of S.loops.filter((y) => !y.closed && y.kind === 'secret' && y.info === t)) {
         closes(S, b, at, 'R6', 'the audience knows', eff);
-        const tou = I.touches || b.to; if (I.next && tou && !(S.knows[tou] || []).includes(t)) opens(S, W, 'issue', { who: b.who, to: tou, info: t }, at, 'R6', eff);
+        const tou = I.touches || b.to; if (I.next && tou && !kn(S, tou, t)) opens(S, W, 'issue', { who: b.who, to: tou, info: t }, at, 'R6', eff);
       }
     }
     // R7: the person it touches finds out
-    for (const b of S.loops.filter((y) => !y.closed && y.kind === 'issue')) { const I = W.info(b.info), tou = I.touches || b.to; if ((S.knows[tou] || []).includes(b.info)) { closes(S, b, at, 'R7', `${W.name(tou)} knows`, eff); feel(S, tou, `hit: ${thatOf(W, b.info)}`, at); } }
+    for (const b of S.loops.filter((y) => !y.closed && y.kind === 'issue')) { const I = W.info(b.info), tou = I.touches || b.to; if (kn(S, tou, b.info)) { closes(S, b, at, 'R7', `${W.name(tou)} knows`, eff); feel(S, tou, `hit: ${thatOf(W, b.info)}`, at); } }
+    interpret(S, W, S.at, eff);   // 12/12: what each one makes of the events they now know
     return eff;
   }
   // what the audience holds at each moment: irony (R8), the waiting question, Q who flinched → the tension
   function reading(S, W) {
-    const irony = W.infos.filter((I) => S.public.includes(I.id) && I.touches && S.present.includes(I.touches) && !(S.knows[I.touches] || []).includes(I.id)).map((I) => `the audience knows ${I.that || 'that ' + I.v}; ${W.name(I.touches)} doesn’t`);
-    const fl = S.knowsThat.filter((k) => { const [q, p] = k.split('|'); return S.present.includes(q) && S.present.includes(p) && S.flinched.includes(k); }).length;
+    const irony = W.infos.filter((I) => pub(S, I.id) && I.touches && S.present.includes(I.touches) && !kn(S, I.touches, I.id)).map((I) => `the audience knows ${I.that || 'that ' + I.v}; ${W.name(I.touches)} doesn’t`);
+    const fl = views(S).knowsThat.filter((k) => { const [q, p] = k.split('|'); return S.present.includes(q) && S.present.includes(p) && S.flinched.includes(k); }).length;
+    irony.push(...beliefIrony(S, W));
     return { irony, tension: (S.question ? 1 : 0) + irony.length + fl, open: S.loops.filter((b) => !b.closed).map((b) => b.id) };
   }
 
@@ -832,26 +951,27 @@
   // ===================================================================== 8. THE SCENE OBJECTIVES (the hat) and THE PEOPLE'S GOALS
   // Scene: { k: 'show' | 'open' | 'tease' | 'reveal', info, loop? }: checked on the loops and the audience, at the end of the scene.
   const OBJECTIVES = {
-    show: { by: 'C', n: 'show', t: (W, o) => `the audience learns ${thatOf(W, o.info)}`, test: (S, W, o) => S.public.includes(o.info) },
+    show: { by: 'C', n: 'show', t: (W, o) => `the audience learns ${thatOf(W, o.info)}`, test: (S, W, o) => pub(S, o.info) },
     open: { by: 'J', n: 'open', t: (W, o) => `${LOOP_IC[o.loop || 'secret']} open ${o.loop === 'source' ? `« how do they know ${thatOf(W, o.info)}? »` : `a loop on ${thatOf(W, o.info)}`}`,
       test: (S, W, o, sid) => S.loops.some((b) => b.info === o.info && (!o.loop || b.kind === o.loop) && b.opened.scene === sid) },
     tease: { by: 'J', n: 'tease', t: (W, o) => `tease ${thatOf(W, o.info)}`,
       test: (S, W, o, sid) => S.loops.some((b) => b.info === o.info && b.kind !== 'source' && (b.opened.scene === sid || b.signs.some((x) => x.scene === sid))) },
     reveal: { by: 'J', n: 'reveal', t: (W, o) => `reveal ${o.loop === 'source' ? `how they know ${thatOf(W, o.info)}` : thatOf(W, o.info)}`,
-      test: (S, W, o, sid) => S.loops.some((b) => b.info === o.info && (!o.loop || b.kind === o.loop) && b.closed && b.closed.scene === sid) || (!o.loop && S.public.includes(o.info) && Object.values(S.knows).some((L) => L.includes(o.info))) },
+      test: (S, W, o, sid) => S.loops.some((b) => b.info === o.info && (!o.loop || b.kind === o.loop) && b.closed && b.closed.scene === sid) || (!o.loop && pub(S, o.info) && S.beliefs.some((r) => r.h !== 'public' && r.c.k === 'fact' && r.c.info === o.info && r.v && r.sure >= SURE_B)) },
   };
   const forObjective = (o) => Object.entries(TECHS).filter(([, T]) => T.useWhen && T.useWhen.story.some((h) => h.goal === o.k && (!h.loop || !o.loop || h.loop === o.loop))).map(([k]) => k);
   // Each person's goal in the scene (Justin, 07/12: « et L'objectif de la personne dans la scène »). Typed, so its status is read
   // on the state at every block: ⏳ open · 🛡 holding (so far so good) · ✓ done · ✗ lost. When a scene gives none, it comes from
   // their reason to hide (keep it from the person it touches), marked « from their motive ».
   const GOALS = {
-    learn: { by: 'C', n: 'find out', ic: '🔍', t: (W, g) => `find out ${thatOf(W, g.info)}`, st: (S, W, g, p) => ((S.knows[p] || []).includes(g.info) ? 'done' : 'open') },
+    learn: { by: 'C', n: 'find out', ic: '🔍', t: (W, g) => `find out ${thatOf(W, g.info)}`, st: (S, W, g, p) => (kn(S, p, g.info) ? 'done' : 'open') },
     source: { by: 'C', n: 'find out how they know', ic: '🔎', t: (W, g) => `find out how ${W.name(g.from)} knows ${thatOf(W, g.info)}`,
-      st: (S, W, g, p) => { const e = W.source(g.from, g.info); return e && (S.knows[p] || []).includes(e.id) ? 'done' : 'open'; } },
+      st: (S, W, g, p) => { const e = W.source(g.from, g.info); return e && kn(S, p, e.id) ? 'done' : 'open'; } },
     hide: { by: 'C', n: 'keep it hidden', ic: '🤐', t: (W, g) => `keep ${g.from ? W.name(g.from) : 'everyone'} from learning ${thatOf(W, g.info)}`,
-      st: (S, W, g) => ((g.from ? (S.knows[g.from] || []).includes(g.info) : S.public.includes(g.info)) ? 'lost' : 'holding') },
+      st: (S, W, g) => (kn(S, g.from || 'public', g.info) ? 'lost' : 'holding') },
     unsettle: { by: 'C', n: 'get under their skin', ic: '🎯', t: (W, g) => `get under ${W.name(g.who)}’s skin`,
-      st: (S, W, g, p) => (S.flinched.some((k) => k.startsWith(`${g.who}|${p}|`)) || S.doubts.some((k) => k.startsWith(`${g.who}|${p}|`)) ? 'done' : 'open') },
+      st: (S, W, g, p) => (S.flinched.some((k) => k.startsWith(`${g.who}|${p}|`)) || sensesAny(S, g.who, p) ? 'done' : 'open') },
+    avoid: { by: 'C', n: 'stay away', ic: '🚷', t: (W, g) => `stay away from ${W.name(g.who)}`, st: (S, W, g, p) => (!S.present.includes(p) || !S.present.includes(g.who) ? 'holding' : 'open') },
     keep: { by: 'C', n: 'keep it going', ic: '♟️', t: (W, g) => `keep ${W.act(g.act) ? W.act(g.act).n : g.act} going, nobody leaves`,
       st: (S, W, g) => (S.left.length ? 'lost' : S.act && S.act.k === g.act ? 'holding' : 'open') },
   };
@@ -859,13 +979,15 @@
   // derived: only against someone in the scene who doesn't know it yet (the person it touches first); nobody → no goal
   function goalsOf(W, sc, S) {
     const out = {}, cast = uniq([...(sc.here || []), ...(sc.blocks || []).filter((b) => b.b === 'arrives').map((b) => b.s && b.s.who)].filter(Boolean));
-    const unaware = (z, x) => !(S.knows[z] || []).includes(x);
+    const unaware = (z, x) => !kn(S, z, x);
     for (const p of cast) {
       const g = (sc.goals || {})[p]; if (g && GOALS[g.k]) { out[p] = { ...g }; continue; }
       for (const mh of (W.person(p).motives || []).filter((m) => MOTIVES[m.m] && MOTIVES[m.m].side === 'hide' && m.on && W.info(m.on))) {
         const I = W.info(mh.on), from = [I.touches, I.about, ...cast].find((z) => z && z !== p && cast.includes(z) && unaware(z, mh.on));
         if (from) { out[p] = { k: 'hide', info: mh.on, from, derived: true }; break; }
       }
+      // 12/12: no goal yet, and they believe someone here is dangerous → stay away from them (from the belief)
+      if (!out[p]) { const z = cast.find((y) => y !== p && holds(S, p, { k: 'judge', who: y, q: 'dangerous' }, TRUSTS_MIN)); if (z) out[p] = { k: 'avoid', who: z, derived: true, from: 'belief' }; }
     }
     return out;
   }
@@ -903,6 +1025,9 @@
       const S = { ...clone(P), scene: sc.id, place: sc.place, act: null, present: [...(sc.here || [])], offer: null, question: null, said: [], flinched: [], mood, inner: {}, left: [] };
       // the place's state (a moving car) and who sits where (places/places.js): what the scene says, else its start and seats in order
       { const L = W.place(sc.place); S.pstate = sc.state || (L.states ? L.start : null); S.seats = SET && SET.PLACES[L.set || sc.place] ? SET.autoSeats(L.set || sc.place, sc) : { ...(sc.seats || {}) }; }
+      let startEff = interpret(S, W, null, []);   // 12/12: what their judgments make them feel when the scene opens (a mood the scene sets wins)
+      for (const p of Object.keys(sc.moods || {})) { S.mood[p] = sc.moods[p]; startEff = startEff.filter((e) => !(e.mv === 'feels' && e.h === p)); }
+      startEff = startEff.map((e) => ({ ...e, t: up(e.t) }));
       const goals = goalsOf(W, sc, S);
       const steps = [], S0s = [];
       (sc.blocks || []).forEach((bl, i) => {
@@ -916,7 +1041,7 @@
         const pre = B.pre.map(([c, ...a]) => { const r = CONDS[c].test(S, W, ...a.map((k) => (k === '@' ? ctx : x[k]))); if (r[2]) Object.assign(ctx.extra, r[2]); return { c, a: a.filter((k) => k !== '@').map((k) => x[k]), ok: r[0], why: r[1] || '' }; });
         const fails = pre.filter((r) => !r.ok);
         if (fails.length) { done({ fails, pre, extra: ctx.extra }); return; }
-        const S0 = clone(S); let beats = B.run(S, W, x, ctx);
+        S.at = { scene: sc.id, i, b: bl.b }; const S0 = clone(S); let beats = B.run(S, W, x, ctx);
         if (bl.b === 'letsSlip') S.flinched.push(`${x.to}|${x.who}|${x.info}`);
         // torn (08/12, his: « maybe show hesitation too »): a hesitation first, then what they say comes out nervous. To test.
         if (ctx.extra.torn) { const N = SILENCES.nervous;
@@ -942,12 +1067,12 @@
       for (const t of techs.filter((x) => !x.track)) S.hist.push({ n: S.hist.length + 1, scene: sc.id, tech: t.tech, P: t.roles.P, Q: t.roles.Q, X: t.roles.X, at: t.at, ok: t.ok, ref: t.ref || null, line: t.line || '' });
       const objectives = (sc.objectives || []).map((o) => ({ ...o, ok: !!(OBJECTIVES[o.k] && OBJECTIVES[o.k].test(S, W, o, sc.id)), t: OBJECTIVES[o.k] ? OBJECTIVES[o.k].t(W, o) : o.k, by: forObjective(o) }));
       const fS = snap(S, W), gl = Object.entries(goals).map(([p, g]) => ({ p, ...g, t: GOALS[g.k].t(W, g), st: GOALS[g.k].st(fS, W, g, p) }));
-      out.push({ id: sc.id, n: sc.n, place: sc.place, steps, end, techs, objectives, goals: gl, S: fS });
+      out.push({ id: sc.id, n: sc.n, place: sc.place, start: startEff, steps, end, techs, objectives, goals: gl, S: fS });
       P = {}; for (const k of PERSIST) P[k] = clone(S[k]);
     });
-    return { W, scenes: out, final: P };
+    return { W, scenes: out, final: { ...P, ...views(P, W) } };   // the views: for the pages that show them (read-only)
   }
-  function snap(S, W) { const s = clone({ traits: S.traits, present: S.present, act: S.act, question: S.question, knows: S.knows, knowsThat: S.knowsThat, doubts: S.doubts, public: S.public, loops: S.loops, flinched: S.flinched, mood: S.mood, inner: S.inner, left: S.left }); return { ...s, ...reading(S, W) }; }
+  function snap(S, W) { const s = clone({ traits: S.traits, present: S.present, act: S.act, question: S.question, beliefs: S.beliefs, ...views(S, W), loops: S.loops, flinched: S.flinched, mood: S.mood, inner: S.inner, left: S.left }); return { ...s, ...reading(S, W) }; }
 
   // ===================================================================== 10. WHAT A SLOT ACCEPTS, HERE (for the editor)
   // For a block at position i of a scene: each possible value of the slot, ✓ or ✗ with the reason (the chain is replayed with it).
@@ -1032,14 +1157,14 @@
   }
   // the context of a scene, as text (what is given with the technique, and nothing else)
   function context(seed, d, before, extra) {
-    const W = world(seed), S = before && before.length ? play(seed, before).final : state0(W), L = [], A = d.act && W.act(d.act);
+    const W = world(seed), S = before && before.length ? play(seed, before).final : state0(W), V = views(S, W), L = [], A = d.act && W.act(d.act);
     if (extra && extra.context) L.push(`WHY HERE, WHY NOW: ${extra.context}`);
     const people = [d.P, d.Q, ...(d.Z || [])].map((id) => { const p = W.person(id), h = (d.moods && d.moods[id]) || p.mood || 'relaxed', ag = extra && extra.agenda && extra.agenda[id];
       return `- ${p.name}${p.role ? ` (${W.role(p.role).noun})` : ''}, ${h}${p.captive ? ', held (can’t leave)' : ''}${p.side ? `, side ${p.side}` : ''}.${ag ? ` Wants here: ${ag}.` : ''} Reasons: ${(p.motives || []).map((m) => `${MOTIVES[m.m].side === 'hide' ? 'to hide' : 'to let it slip'}: ${MOTIVES[m.m].n}${m.on && W.info(m.on) ? ` (about: ${W.info(m.on).v})` : ''}${because(m.because)}`).join('; ') || 'none'}.`; });
     L.push(`PLACE: ${W.place(d.place).n}${A ? ` · activity: ${A.n}` : ''}.`, 'PEOPLE:', ...people, 'WHAT IS TRUE:');
-    for (const i of W.infos) L.push(`- ${i.v} (kind: ${i.kind}${i.detail ? `; exact detail: ${Object.values(i.detail).join(' / ')}` : ''}) — who knows: ${Object.keys(S.knows).filter((p) => S.knows[p].includes(i.id)).map((p) => W.name(p)).join(', ') || 'nobody'}; the audience: ${S.public.includes(i.id) ? 'knows' : 'doesn’t know'}.`);
-    for (const e of W.events) L.push(`- Event: ${W.name(e.who)} ${e.did}${e.when ? ` (${e.when})` : ''}${e.trace ? `; trace: ${e.trace}` : ''} — the audience: ${S.public.includes(e.id) ? 'saw it' : 'didn’t see it'}.`);
-    if (S.knowsThat.length) L.push('ALREADY HAPPENED:', ...S.knowsThat.map((k) => { const [q, p, x] = k.split('|'); return `- ${W.name(q)} knows that ${W.name(p)} knows ${thatOf(W, x)}.`; }));
+    for (const i of W.infos) L.push(`- ${i.v} (kind: ${i.kind}${i.detail ? `; exact detail: ${Object.values(i.detail).join(' / ')}` : ''}) — who knows: ${Object.keys(V.knows).filter((p) => V.knows[p].includes(i.id)).map((p) => W.name(p)).join(', ') || 'nobody'}; the audience: ${pub(S, i.id) ? 'knows' : 'doesn’t know'}.`);
+    for (const e of W.events) L.push(`- Event: ${W.name(e.who)} ${e.did}${e.when ? ` (${e.when})` : ''}${e.trace ? `; trace: ${e.trace}` : ''} — the audience: ${pub(S, e.id) ? 'saw it' : 'didn’t see it'}.`);
+    if (V.knowsThat.length) L.push('ALREADY HAPPENED:', ...V.knowsThat.map((k) => { const [q, p, x] = k.split('|'); return `- ${W.name(q)} knows that ${W.name(p)} knows ${thatOf(W, x)}.`; }));
     if (d.objectives && d.objectives.length) L.push('WHAT THE SCENE MUST DO:', ...d.objectives.map((o) => `- ${OBJECTIVES[o.k].t(W, o)}`));
     if (A && Object.keys(A.moves || {}).length) L.push(`POSSIBLE MOVES IN ${A.n.toUpperCase()}: ${Object.values(A.moves).map((c) => `« ${c.say} »${c.trait ? ` (${W.trait(c.trait[0])[c.trait[1] > 0 ? 0 : 1]}${c.clear === 1 ? ', but ambiguous' : ''})` : ' (no trait)'}`).join(', ')}.`);
     return L.join('\n');
@@ -1048,6 +1173,6 @@
   function prompt(id, seed, d, before, extra) { return `${isolate(id)}\n\n—— THE SCENE ——\n${context(seed, d, before, extra)}\n\n${TASK}`; }
 
   const api = { version: 'core · 07/12 (English; was noyau v2)', SILENCES, SILENCE_BY_FEELING, silenceOf, whyOf, GAZES, CUTOFF, WORDS, TIMING, VOLUME, GESTURES, TYPED, SAID_AS, howOf, STAKES, VALUES, COSTS, wouldOf, dodgeOf, SURE, TORN, MINOR, FAR, TYPES, CATS, BLOCKS, CONDS, RULES, TECHS, HIST, OBJECTIVES, GOALS, GOAL_IC, PLACES, ACTS, ROLES, TRAITS, LINES, DODGES, FACES, EMOTIONS, TONES, FORMS, BRIDGE_N,
-    KINDS, MOTIVES, LOOP_IC, accepts, line, condLabel, world, state0, bridgeOf, play, trySlot, build, finish, isolate, context, prompt, TASK, sayOf, thatOf, deepOf };
+    KINDS, MOTIVES, LOOP_IC, accepts, line, condLabel, world, state0, SURE_B, SUSPECT_MIN, TRUSTS_MIN, QUALITIES, EV_ACTS, INTERPRET, believe, holds, rowOf, views, claimText, bridgeOf, play, trySlot, build, finish, isolate, context, prompt, TASK, sayOf, thatOf, deepOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

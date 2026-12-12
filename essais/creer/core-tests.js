@@ -137,6 +137,31 @@
       && !B.shiftRun(B.SHIFT_EX.find((y) => y.id === 'sh-disprove')); });
   t('08/12 · no free « how » left on a block: every beat says how in types, the words come from howOf only', () => {
     const raw = Object.values(C.BLOCKS).map((b) => b.run.toString()).join('\n'); return !/how: ['`][a-z]/.test(raw); });
+  // ---- A1 (12/12): the beliefs, one table · the interpretation (his: « X sees [Y punching Z]. X = new belief: Y is dangerous »)
+  const fight = (mod) => { const w = clone(K.FIGHT); if (mod) mod(w); return C.play(w, K.FIGHT_SCENES).scenes[0]; };
+  const fx = (st) => st.effects.map((e) => e.t).join(' | ');
+  t('Beliefs · one table: knows, knowsThat, doubts and public are views of S.beliefs (each row has its source)', () => { const r = park(), F = r.final;
+    return Array.isArray(F.beliefs) && F.beliefs.length > 0 && F.beliefs.every((b) => b.h && b.c && b.c.k && typeof b.sure === 'number')
+      && Object.entries(F.knows).every(([p, L]) => L.every((x) => F.beliefs.some((b) => b.h === p && b.c.k === 'fact' && b.c.info === x)))
+      && F.public.every((x) => F.beliefs.some((b) => b.h === 'public' && b.c.info === x)) && F.knowsThat.length + F.doubts.length > 0
+      && F.beliefs.some((b) => b.src && b.src.scene && b.src.b); });
+  t('Beliefs · the live state has no lists: only the table (a block that wrote to a list would break here)', () => { const r = park(); return r.scenes.every((sc) => sc.steps.every((s) => s.S.beliefs)) && !('knows' in C.state0(C.world(K.PARK))); });
+  t('Interpretation · Ines only sees the punch: she believes Theo is dangerous (70); the audience saw Marc start it: he had a reason (60)', () => {
+    const st = fight().steps[0], J = st.S.judged, ines = J.find((b) => b.h === 'ines'), aud = J.find((b) => b.h === 'public');
+    return ines.v && ines.sure === 70 && ines.src.ev === 'e_hit' && !aud.v && aud.sure === 60 && /saw Marc start it/.test(fx(st)); });
+  t('Interpretation · the irony is computed (the audience’s row ≠ Ines’s row, Ines is there) and raises the tension', () => { const S = fight().steps[0].S;
+    return S.irony.some((x) => /audience believes Theo is not dangerous.*Ines believes Theo is dangerous/.test(x)) && S.tension >= 1; });
+  t('Interpretation · it drives behavior: Ines is scared (her face), and won’t confide in Theo (the condition « trusts », with the why)', () => { const sc = fight(), a = sc.steps[0], b = sc.steps[1];
+    return a.S.mood.ines === 'scared' && /Ines is scared of Theo/.test(fx(a)) && !b.ok && b.fails.some((f) => f.c === 'trusts' && /believes Theo is dangerous \(70, from what they saw: Theo punched Marc\)/.test(f.why)); });
+  t('Interpretation · disproved: Marc admits he started it → Ines no longer believes it (70 → 60), isn’t scared anymore, and confides', () => { const sc = fight(), c = sc.steps[2], d = sc.steps[3];
+    return /Disproved: Ines no longer believes Theo is dangerous \(70 → 60/.test(fx(c)) && c.S.mood.ines === 'relaxed' && d.ok && d.S.knows.theo.includes('i_debt'); });
+  t('Interpretation · the same punch, kind Ines (80 %): less sure (55), so she still confides', () => { const sc = fight((w) => { w.people[0].traits = [{ a: 'kind', b: 'direct', w: 80 }]; });
+    const r = sc.steps[0].S.judged.find((b) => b.h === 'ines'); return r.sure === 55 && /benefit of the doubt/.test(r.why.join()) && sc.steps[1].ok && sc.steps[0].S.mood.ines === 'relaxed'; });
+  t('Interpretation · she already trusted Theo (80): she finds a reason (30), no fear', () => { const sc = fight((w) => { w.beliefs = [{ h: 'ines', c: { k: 'judge', who: 'theo', q: 'trustworthy' }, sure: 80 }]; });
+    const r = sc.steps[0].S.judged.find((b) => b.h === 'ines' && b.c.q === 'dangerous'); return r.sure === 30 && sc.steps[1].ok; });
+  t('Interpretation · the next scene: the belief stays, and gives her a goal (stay away from Theo, from the belief) and the fear when he is there', () => {
+    const w = clone(K.FIGHT), r = C.play(w, [{ ...K.FIGHT_SCENES[0], blocks: [K.FIGHT_SCENES[0].blocks[0]] }, { id: 'f2', n: 'The next day', place: 'park', here: ['ines', 'theo'], blocks: [{ b: 'looks', s: { who: 'ines', to: 'theo' } }] }]);
+    const s2 = r.scenes[1], g = s2.goals.find((x) => x.p === 'ines'); return g && g.k === 'avoid' && g.who === 'theo' && g.st === 'open' && s2.start.some((e) => /scared of Theo/.test(e.t)) && s2.steps[0].beats[0].face === 'afraid'; });
   const run = () => T.map(({ n, f }) => { try { return { n, ok: !!f() }; } catch (e) { return { n, ok: false, err: String(e && e.stack || e) }; } });
   const api = { run, T };
   if (typeof module !== 'undefined' && module.exports && require.main === module) { const R = run(); R.forEach((r) => console.log(`${r.ok ? '✓' : '✗'} ${r.n}${r.err ? '\n   ' + r.err : ''}`)); console.log(`${R.filter((r) => r.ok).length}/${R.length}`); process.exitCode = R.every((r) => r.ok) ? 0 : 1; }

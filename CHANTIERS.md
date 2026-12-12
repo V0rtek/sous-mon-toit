@@ -173,7 +173,15 @@ class Interpretation {   // NOUVEAU, à côté des règles du public (carte 15)
 
 **Fini quand :** une scène avec deux buts opposés montre le va-et-vient, et chaque bloc s'écrit « x fait y parce qu'il veut z → ce qui déclenche a », où chaque terme est une carte.
 
-**État :** 12/12. A1 à commencer.
+**État :** 12/12. **A1 fait, vérifié** (la carte 21 dans `system.js`, ✓) :
+- `S.beliefs` est le seul endroit où le moteur range qui croit quoi. Les 4 listes ne sont plus que des vues, pour les pages, les tests et les prompts (🗄️ sur la carte).
+- Les 60 sorties d'avant sont **identiques** : les 3 histoires, les 45 situations du banc, les lieux, les plans du planner. Tous les tests passent : 60 · 13 · 40 · 19.
+- L'interprétation : I1 (la violence) et I2 (le sauvetage), la condition `trusts`, le but « s'éloigner », la peur, l'ironie d'un jugement, le démenti. Le cas « The fight » (`core-cases.js`, dans l'éditeur) a 9 tests.
+- **Pas fait :**
+  - la fusion R1–R11 (sa décision, § 10) ;
+  - le mislead (§ 10) ;
+  - une conviction sous un trait qui fait bouger le trait quand elle tombe ;
+  - un événement qui *arrive* dans la scène : aujourd'hui, on montre la trace d'un événement du monde avec `sees`.
 
 ---
 
@@ -255,6 +263,10 @@ class Interpretation {   // NOUVEAU, à côté des règles du public (carte 15)
 
 **Premier livrable :** 5 graines → 5 × 3 épisodes par l'IA seule, comptés. C'est la vraie base, et le chiffre de pitch.
 
+**Le format de revue qu'il demande (12/12, J)** : « Quand generer = moyen de review avec uniquement le script (inclu poses perso et infos actuelles; colonne 1), le output video (colonne 1) et une chart pour mes comments (colonne 2) ». À chaque génération :
+- **colonne 1** : le script seul, avec, à chaque temps, la pose de chaque personnage et ce qui est vrai à ce moment (qui sait quoi, qui croit quoi : les vues de `S.beliefs`, A1). Puis la vidéo jouée.
+- **colonne 2** : un tableau pour ses commentaires, une ligne par réplique ou par temps. Il y marque ✓ / ✗, laquelle des 4 vérifications est touchée (et le type d'incohérence), et un mot.
+
 **État :** 12/12. Les outils sont faits ; aucun essai n'a encore tourné (pas de clé ici).
 - `MESURE.md` ; la page Écrire › 📏 The measure (`essais/creer/mesure/`) : les 10 types en vbox, l'IA seule (le bible du pilote → 3 épisodes) + le juge, la lecture où il marque (le juge caché tant qu'il n'a pas fini l'épisode), les chiffres avec l'accord juge / lui ; `run.js` et `count.js` en node ; 18 tests.
 - Il reste : ses ✓ / ✗ sur les types, puis lancer les 5 graines avec sa clé (dans la page, ou `ANTHROPIC_API_KEY` en variable d'environnement) et marquer.
@@ -301,6 +313,11 @@ class Interpretation {   // NOUVEAU, à côté des règles du public (carte 15)
    - Coupé en 2 ou 3 bulles (CLAUDE.md, Écriture).
 4. **Le test des goûts sans moteur** (§ 8.3 du même fichier) : un épisode fait à la main pour des goûts choisis, contre un épisode générique bien fait. Si « fait pour moi » ne gagne pas, la promesse est à revoir avant le reste.
 
+5. **Brancher le planner dans le pilote** (sa question du 12/12 : « fix ça donc ? qu'est-ce qui empêche ? ») :
+   - L'appel 2 demande à l'IA les **objectifs typés** de chaque scène (show / open / tease / reveal + l'info) au lieu des blocs. Le planner en fait les blocs.
+   - Là où le planner ne trouve rien, ce qui arrivera souvent avec 3 techniques, on garde les blocs de l'IA, **marqués « écrits par l'IA, pas planifiés »**. C'est honnête, ce n'est pas un validateur.
+   - Ce qui empêche, c'est surtout la couverture des techniques. Et après la scène 2, ce sont encore des diapos de l'IA, jusqu'à ce que B donne la recette.
+
 **Fini quand :** 3 goûts → un monde avec des traits, que le planner peut jouer, et les répliques d'une scène écrites par l'IA à partir des blocs (ses ✓ / ✗ par réplique = la vérification n° 2 de C).
 
 **État :** 12/12. Pas commencé.
@@ -342,6 +359,48 @@ class Interpretation {   // NOUVEAU, à côté des règles du public (carte 15)
 La phrase devient vraie quand le pilote appelle le planner. C'est la fin de B : la recette décide, et l'IA écrit le monde et les mots (E).
 
 **« Bad » sur la phrase des traits** : je l'ai lu comme « c'est un trou à boucher ». C'est le point 2 de E.
+
+### Ses questions du 12/12 (le 2ᵉ message)
+
+**« Comment tu ferais : les règles du public (R1–R11) deviennent les interprétations du public ? »**
+
+Aujourd'hui, R1–R11 font deux choses mêlées : elles changent ce que le public *sait*, et elles ouvrent ou ferment des *boucles*. La fusion :
+1. **Une boucle = une ligne du public qui se demande.** « Comment J sait-il ça ? » = une ligne du public, sûre à moins de 50, sur l'affirmation « J sait X par … ».
+   - Elle *s'ouvre* quand la ligne naît dans le doute.
+   - Elle *revient* quand un signe la touche.
+   - Elle *se ferme* quand la ligne devient sûre (≥ 80).
+   - `S.loops` devient une vue de ces lignes, comme les 4 listes en A1.
+2. **R1–R11 rangées selon ce qu'elles produisent :**
+
+   | Elles produisent | Les règles | Deviennent |
+   |---|---|---|
+   | ce que le public sait ou se demande | R1, R2, R3 (côté public), R6, R7, R8, R11 | des interprétations avec `Holder = audience` |
+   | ce que **chacun** perçoit | R9 (les témoins) | le canal « qui a vu / entendu » de tout le monde, pas une règle du public |
+   | des sentiments | R4 (sursaute), R5 (attachement), R10 (réponse volée), le « sent qu'il cache » de R3 | des règles de sentiments, à côté de la peur de I1 |
+
+3. **Le résultat** : un seul moteur d'interprétation, qui donne des lignes (des croyances) et des sentiments. La même règle sert à Ines et au public. Seul ce que chacun a vu change.
+4. **Le coût** : moyen. Comme en A1, toutes les sorties doivent rester identiques. **Mon conseil : le faire avant A2**, parce qu'ensuite un objectif de scène = une ligne du public à atteindre, et la colle générique cherche des lignes, une seule langue. **À lui de dire ✓ / ✗.**
+
+**« Comment tu utiliserais le mislead avec les croyances du public, pour faire des retournements ? Des techniques ? »**
+
+Un retournement, c'est **une ligne du public, sûre et fausse, qui tombe**. Avec la table, ça se calcule et ça se planifie : un objectif `mislead(affirmation)` place la ligne fausse, puis un objectif `twist(affirmation)` la fait tomber.
+
+Des voies, **à lui de choisir et de nommer** (CLAUDE.md : jamais le mot final) :
+- **a. La vue partielle.** On montre l'effet sans la cause, puis la cause (« The fight » : le coup, puis la poussée). Le moteur l'a déjà (`cause` + I1).
+- **b. Le regard emprunté.** Le public ne voit que ce que voit un personnage, donc il hérite de son interprétation, et de son erreur.
+- **c. Le mensonge cru.** Un bloc « ment » écrit une ligne fausse chez celui qui écoute *et* chez le public, quand le public n'a aucune raison d'en douter.
+- **d. La fausse piste.** Des signes qui montrent quelqu'un d'autre. Le public suspecte (50–79) la mauvaise personne.
+- **e. La relecture.** Un même événement est relu quand on apprend une chose nouvelle : I1 relu par sa cause, généralisé.
+
+**Une règle pour un retournement juste** (une condition qui se vérifie) : avant que la ligne tombe, le public a déjà vu au moins un fait qui la contredisait, mais il ne l'a pas lu ainsi (une ligne du public sûre à moins de 50). Sans ça, c'est un retournement qui triche.
+
+**Ce qu'il faut construire :** le bloc « ment », les objectifs `mislead` et `twist`, et ce test dans `Judge`. C'est après la fusion, parce que le mislead, ce sont des lignes du public.
+
+**« Fix ça donc ? Qu'est-ce qui empêche ? »** (le planner pas branché dans le pilote) : la marche est dans E, point 5. Ce qui empêche :
+- la couverture des techniques (3 seulement) ;
+- après la scène 2, l'IA tient encore l'histoire en diapos, jusqu'à ce que B donne la recette d'épisode.
+
+**Le format de revue des 4 vérifications** : noté dans C, § 5.
 
 ---
 

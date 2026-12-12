@@ -132,11 +132,38 @@
       ] },
   ];
 
+  // The fight (12/12, his example: « X sees [Y punching Z]. X = new belief: Y is dangerous. = influence behavior? »). All C.
+  // The audience saw Marc shove Theo first; Ines only sees the punch. Same event, two beliefs: the irony is computed.
+  const FIGHT = {
+    n: 'The fight (beliefs)',
+    people: [
+      { id: 'ines', name: 'Ines', mood: 'relaxed', motives: [] },
+      { id: 'theo', name: 'Theo', mood: 'relaxed', motives: [] },
+      { id: 'marc', name: 'Marc', mood: 'angry', motives: [] },
+    ],
+    infos: [
+      { id: 'i_debt', about: 'ines', kind: 'secret', v: 'Ines owes money to the wrong people', that: 'that Ines owes money to the wrong people', clear: 'I owe money. To the wrong people.' },
+      { id: 'i_push', about: 'marc', kind: 'past', v: 'Marc shoved Theo first', that: 'that Marc shoved Theo first', of: 'e_push', clear: 'I shoved him first. He just hit back.' },
+    ],
+    events: [
+      { id: 'e_push', who: 'marc', did: 'shoved Theo into the bar', act: 'pushes', to: 'theo', public: true, trace: 'Marc shoves Theo into the bar.', gives: [], betrays: [] },
+      { id: 'e_hit', who: 'theo', did: 'punched Marc', act: 'hits', to: 'marc', cause: 'e_push', trace: 'Theo punches Marc. Marc goes down.', gives: [], betrays: [] },
+    ],
+  };
+  const FIGHT_SCENES = [
+    { id: 'f1', n: 'She only sees the punch', place: 'tavern', here: ['ines', 'theo', 'marc'], blocks: [
+      { b: 'sees', s: { who: 'ines', fact: 'e_hit' } },
+      { b: 'tells', s: { who: 'ines', to: 'theo', info: 'i_debt' } },
+      { b: 'tells', s: { who: 'marc', to: 'ines', info: 'i_push' } },
+      { b: 'tells', s: { who: 'ines', to: 'theo', info: 'i_debt' } },
+    ] },
+  ];
   const STORIES = [
     { id: 'park', n: 'The park · 4 linked scenes', world: PARK, scenes: PARK_SCENES, see: 'Section 5 of « En blocs », remade by hand: scene 2 opens 🔎 and ❓; scene 3 closes them (the audience sees the car) and ❓ becomes ⏳; scene 4 brings ⏳ back through another bridge (the echo), with irony instead of a question.' },
     { id: 'tavern', n: 'The tavern · Ray', world: TAVERN, scenes: TAVERN_SCENES, see: 'The bridge by echo: Justin says something vague, Ray gives the exact detail (« Ten years. »).' },
+    { id: 'fight', n: 'The fight · beliefs', world: FIGHT, scenes: FIGHT_SCENES, see: 'Ines only sees the punch: she believes Theo is dangerous, won’t confide in him, is scared of him. The audience saw Marc start it: the irony. Marc admits it: disproved, and she confides.' },
     { id: 'car', n: 'The car · Theo', world: CAR, scenes: CAR_SCENES, see: 'No move in a ride: no bridge through a reputation. You can’t leave a moving car.' },
   ];
-  const api = { G, FACES, STORIES, PARK, PARK_SCENES, TAVERN, TAVERN_SCENES, CAR, CAR_SCENES };
+  const api = { G, FACES, STORIES, PARK, PARK_SCENES, TAVERN, TAVERN_SCENES, CAR, CAR_SCENES, FIGHT, FIGHT_SCENES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CORE_CASES = api;
 })(typeof window !== 'undefined' ? window : globalThis);

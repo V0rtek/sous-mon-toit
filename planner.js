@@ -173,13 +173,14 @@
       if (st.extra && st.extra.torn) because.push({ cls: 'voice', id: 'torn', pole: st.extra.torn.pole, w: st.extra.torn.w });
       for (const e of st.effects || []) {
         if (e.r === 'Δ') triggers.push({ cls: 'voice', id: 'shift', who: e.shift && e.shift.who, t: e.t });
+        else if (e.interp) triggers.push({ cls: 'knowledge', id: e.r, mv: e.mv, who: e.h, t: e.t });   // 12/12: a belief made, changed or disproved
         else if (e.mv) triggers.push({ cls: 'loops', id: e.r, mv: e.mv, t: e.t });
         else triggers.push({ cls: 'rule', id: e.r, ok: e.ok !== false, t: e.t });
       }
       // one chip per rule: a rule that moved a loop says so; the same rule twice is said once
       for (let k = triggers.length - 1; k >= 0; k--) { const l = triggers[k];
         if ((l.cls === 'rule' && triggers.some((m) => m.cls === 'loops' && m.id === l.id)) || triggers.findIndex((m) => m.cls === l.cls && m.id === l.id && m.mv === l.mv) < k) triggers.splice(k, 1); }
-      const was = prev ? prev.S.knows : start.knows, now = st.S.knows;
+      const was = prev ? prev.S.knows : C.views(start, W).knows, now = st.S.knows;
       for (const p of Object.keys(now)) for (const i of now[p]) if (!(was[p] || []).includes(i) && W.info(i)) triggers.push({ cls: 'knowledge', who: p, info: i });
       for (const p of Object.keys(st.S.mood || {})) { const m0 = prev ? prev.S.mood[p] : start.mood[p]; if (m0 && m0 !== st.S.mood[p]) triggers.push({ cls: 'emotion', who: p, from: m0, to: st.S.mood[p] }); }
       return { i: st.i, who: x.who, does: st.b, ok: st.ok, because, triggers, fails: st.ok ? [] : st.fails.map((z) => ({ cls: 'condition', id: z.c, why: z.why })) };
@@ -197,7 +198,7 @@
       if (l.cls === 'voice') return l.id === 'shift' ? `⚖️ ${l.t}` : `⚖️ ${l.id === 'torn' ? 'torn' : 'leans'} ${C.VALUES[l.pole] ? C.VALUES[l.pole].n : l.pole} ${l.w}%`;
       if (l.cls === 'loops') return `${l.mv === 'opens' ? '🔓' : '🔐'} ${l.id} ${C.RULES[l.id] ? C.RULES[l.id].n : ''} (${l.mv})`;
       if (l.cls === 'rule') return `📐 ${l.id} ${C.RULES[l.id] ? C.RULES[l.id].n : ''}${l.ok ? '' : ' ✗'}`;
-      if (l.cls === 'knowledge') return `🧠 ${nm(l.who)} learns ${W.info(l.info).v}`;
+      if (l.cls === 'knowledge') return l.t ? `🧠 ${l.t}` : `🧠 ${nm(l.who)} learns ${W.info(l.info).v}`;
       if (l.cls === 'emotion') return `🌡️ ${nm(l.who)} ${l.from} → ${l.to}`;
       return l.cls;
     },
@@ -214,7 +215,9 @@
   // Every technique for every objective × every cast × every way out → merged → glued → played → judged. Best first.
   function startState(seed, sc, before) {
     const r = C.play(seed, [...(before || []), { ...sc, blocks: [] }]), rs = r.scenes[r.scenes.length - 1];
-    return { W: r.W, S: { ...clone(rs.S), ...clone(r.final), said: [], present: [...(sc.here || [])], question: null } };
+    const S = { ...clone(rs.S), ...clone(r.final), said: [], present: [...(sc.here || [])], question: null };
+    for (const k of ['knows', 'knowsThat', 'doubts', 'public', 'judged']) delete S[k];   // views of the table (12/12): the table is the state
+    return { W: r.W, S };
   }
   function plan(seed, sc, before, opt) {
     const o2 = opt || {}, { W, S } = startState(seed, sc, before);

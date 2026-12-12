@@ -217,16 +217,16 @@ table.tcond td{font-size:12.5px}table.tcond tr.no td{background:#3b1a17;color:#f
 </header>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
-<script src="../../techniques-bank.js?v=20261209120000"></script>
+<script src="../../techniques-bank.js?v=20261212120000"></script>
 <script src="../../places/places.js?v=20261208010000"></script>
-<script src="../../core.js?v=20261209120000"></script>
-<script src="../../planner.js?v=20261209120000"></script>
-<script src="core-cases.js?v=20261209120000"></script>
-<script src="bench.js?v=20261209120000"></script>
-<script src="core-tests.js?v=20261209120000"></script>
-<script src="minivid.js?v=20261209120000"></script>
+<script src="../../core.js?v=20261212120000"></script>
+<script src="../../planner.js?v=20261212120000"></script>
+<script src="core-cases.js?v=20261212120000"></script>
+<script src="bench.js?v=20261212120000"></script>
+<script src="core-tests.js?v=20261212120000"></script>
+<script src="minivid.js?v=20261212120000"></script>
 <script src="../../chars.js"></script>
-<script src="pilote.js?v=20261209120000"></script>
+<script src="pilote.js?v=20261212120000"></script>
 <script src="../../system.js?v=20261208b"></script>
 <script>
 'use strict';
@@ -522,14 +522,16 @@ function sideHtml(sc, rs) {
     const kn = (S.knows[p] || []).map((x) => `<span class="${isNew(S0 && S0.knows[p], x) ? 'new' : ''}">${esc(lab(x))}</span>`).join(' · ') || '—';
     const kt = S.knowsThat.filter((k) => k.startsWith(`${p}|`)).map((k) => { const [, o, x] = k.split('|'); return `<span class="${isNew(S0 && S0.knowsThat, k) ? 'new' : ''}">${esc(nm(o))} knows: ${esc(valLabel('info', x))}</span>`; }).join(' · ');
     const dt = S.doubts.filter((k) => k.startsWith(`${p}|`)).map((k) => { const [, o] = k.split('|'); return `<span class="${isNew(S0 && S0.doubts, k) ? 'new' : ''}">senses ${esc(nm(o))} hides something</span>`; }).join(' · ');
-    const g = t.goal ? `${C.GOAL_IC[t.goal.st]} ${esc(t.goal.t)}${t.goal.derived ? ' <span class="sn">(from their reason to hide)</span>' : ''}` : '<span class="sn">—</span>';
+    const g = t.goal ? `${C.GOAL_IC[t.goal.st]} ${esc(t.goal.t)}${t.goal.derived ? ` <span class="sn">(${/^stay away/.test(t.goal.t) ? 'from a belief' : 'from their reason to hide'})</span>` : ''}` : '<span class="sn">—</span>';
+    const bl = believesOf(S, S0, p);
     const inner = t.inner.map((x) => `<span class="${t.innerNew.includes(x) ? 'new' : ''}">${esc(x)}</span>`).join(' · ');
     return `<div class="ps"><h6><img src="${esc(img(p) || '')}" alt="" onerror="this.style.visibility='hidden'">${esc(nm(p))}</h6>
       <div class="r"><i>does</i>${esc(t.does)}</div><div class="r"><i>goal</i>${g}</div><div class="r"><i>really wants</i>${esc(t.deep)}</div>
       <div class="r"><i>feels</i><span class="${t.moodNew ? 'new' : ''}">${esc(t.mood || '—')}</span>${inner ? ` · ${inner}` : ''}</div>
-      <div class="r"><i>knows</i>${kn}</div>${kt ? `<div class="r"><i>knows that</i>${kt}</div>` : ''}${dt ? `<div class="r"><i>doubts</i>${dt}</div>` : ''}</div>`; }).join('');
+      <div class="r"><i>knows</i>${kn}</div>${kt ? `<div class="r"><i>knows that</i>${kt}</div>` : ''}${dt ? `<div class="r"><i>doubts</i>${dt}</div>` : ''}${bl ? `<div class="r"><i>believes</i>${bl}</div>` : ''}</div>`; }).join('');
+  const blA = believesOf(S, S0, 'public');
   const pub = S.public.map((x) => `<span class="${isNew(S0 && S0.public, x) ? 'new' : ''}">${esc(lab(x))}</span>`).join(' · ') || '—';
-  const aud = `<div class="ps" style="border-color:#7ad7a0"><h6>🎥 The audience</h6><div class="r"><i>knows</i>${pub}</div>${S.irony.length ? `<div class="r"><i>irony</i>${S.irony.map(esc).join(' · ')}</div>` : ''}
+  const aud = `<div class="ps" style="border-color:#7ad7a0"><h6>🎥 The audience</h6><div class="r"><i>knows</i>${pub}</div>${blA ? `<div class="r"><i>believes</i>${blA}</div>` : ''}${S.irony.length ? `<div class="r"><i>irony</i>${S.irony.map(esc).join(' · ')}</div>` : ''}
     ${S.question ? `<div class="r"><i>a question waits</i>${esc(nm(S.question.from))} → ${esc(nm(S.question.to))}: « ${esc(S.question.t)} »</div>` : ''}
     <div class="r"><i>tension</i><span class="meter">${[0, 1, 2, 3, 4].map((k) => `<i class="${k < S.tension ? 'on' : ''}"></i>`).join('')}</span> ${S.tension}</div></div>`;
   return `${mv}${conds}${fx}${loops}${techs ? `<h4>The techniques it is part of</h4>${techs}` : ''}<h4>Each one, after this block <small>(green = new here)</small></h4>${people}${aud}`;
@@ -947,6 +949,12 @@ const TRV = {
   secret: { n: 'he lets the secret show', t: 'the husband lets show « the husband knows, about J and Sophia » instead of « J is a pharmacist ».', fs: (s) => { s[1].blocks[5].s.info = 'i_husband_knows'; } },
   nomotive: { n: 'the husband with no reason', t: 'the husband loses his reason to let it slip (sowing doubt).', fm: (m) => { m.people[0].motives = m.people[0].motives.filter((x) => x.m !== 'doubt'); } },
 };
+// 12/12: the judgments of the table (card 21): « Theo is dangerous (70) », what made it, and what it was before
+function believesOf(S, S0, h) {
+  const W = { name: nm }, old = (r) => ((S0 && S0.judged) || []).find((x) => x.h === r.h && x.c.who === r.c.who && x.c.q === r.c.q);
+  return (S.judged || []).filter((r) => r.h === h).map((r) => { const o = old(r), nw = !o || o.v !== r.v || o.sure !== r.sure;
+    return `<span class="${nw ? 'new' : ''}">${esc(C.claimText(W, r.c, r.v))} (${r.sure})${r.was && r.was.v !== r.v ? ` <span class="sn">was: ${esc(C.claimText(W, r.c, r.was.v))} (${r.was.sure})</span>` : ''}${r.why && r.why.length ? ` <span class="sn">${esc(r.why.join(', '))}</span>` : ''}</span>`; }).join(' · ');
+}
 function traceRun(k) {
   const m = clone(K.PARK), s = clone(K.PARK_SCENES), V = TRV[k] || TRV.asis; if (V.fm) V.fm(m); if (V.fs) V.fs(s);
   const r = C.play(m, s), sc = r.scenes[1], at = sc.steps.findIndex((x) => x.b === 'letsSlip');
